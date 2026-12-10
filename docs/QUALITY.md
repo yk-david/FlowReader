@@ -1,0 +1,169 @@
+# QUALITY
+
+근거: `docs/PRD.pdf` v1.2 §5.2, §14 각 기능의 "실제 PDF 인수 기준", §14.3 인수 절차, §15 비기능 요구사항.
+
+## 0. 판정 규칙
+
+- **R (Real)**: 실제 샘플 PDF(`samples/sample-11p.pdf`) → 실제 백엔드·실제 파서 → 실제 브라우저 화면. 정답표·파서 로그로 판정. **제품 인수는 R만 인정한다.**
+- **M (Mock)**: 고정 JSON, 파서 스텁, 가짜 PDF 등으로 만든 입력. UI 로직 개발 중 회귀 방지용. 통과해도 **인수 증거가 아니다.** 테스트 이름에 `mock`을 붙이고 결과 표에 `M`으로 구분한다.
+- 한 항목이 R로 통과하기 전에는 `done`이 될 수 없다. M만 통과한 항목은 `PROGRESS.md`에 "M만 통과"로 기록한다.
+- 사전 조건(블로커): 샘플 PDF와 독립 정답표가 있어야 R 판정이 가능하다 (T01). 정답표는 **파서 실행 전 작성**하며, 파서 출력으로 정답표를 고치지 않는다. 정답표가 틀렸다면 변경 사유·시각을 `DECISION.md`에 남긴다.
+- "추가 변환 0회"는 `GET /api/documents/{id}/log`의 `parse` 이벤트 수 증가가 0임으로 판정한다. `open`(열기·총 쪽수)은 변환으로 세지 않는다.
+- 390px는 `viewport 390×844`의 Playwright(Chromium)로 측정. 360px·실기기는 별도 열에 기록, 미수행이면 "미수행".
+
+## 1. 기능 요구사항
+
+도구: PW = Playwright, PY = pytest(API·로그), VT = vitest(단위).
+
+### FR-001 PDF 가져오기와 원본 확인
+| ID | 기준 (PRD) | 방법 | 판정 |
+|---|---|---|---|
+| Q-FR001-1 | 11쪽 예제를 열면 총 11쪽으로 표시되고 첫 구간을 읽을 수 있다 | PY: `POST /documents` → `totalPages==11`, 로그에 `open`만 / PW: 화면에 "11" 표시, 첫 구간 문단 보임 | R |
+| Q-FR001-2 | 지정한 그림의 출처를 누르면 정답표의 원본 쪽이 열리고, 돌아오면 같은 그림을 찾을 수 있다 | PW: 출처 클릭 → 원본 화면의 쪽 번호 == 정답표, 복귀 후 해당 그림 요소가 뷰포트 안 | R |
+| Q-FR001-3 | 지원하지 않는 입력은 읽기 완료로 표시하지 않고 원본 확인 또는 재선택 경로 제공 | PY: 비PDF·손상·암호화 → 각 오류 코드 / PW: 오류 문구와 "다른 파일 선택" 경로, 읽기 화면 미진입 / 텍스트층 없는 쪽은 원본 안내 | R (오류 입력 파일은 자체 제작) |
+
+### FR-002 모바일 한 열 읽기
+| ID | 기준 | 방법 | 판정 |
+|---|---|---|---|
+| Q-FR002-1 | 검사 대상 문단 ID가 독립 정답표와 순서·개수까지 일치 | PY: 실제 `[1–5]` 응답 블록의 문단 순서·개수를 정답표와 비교(정확 일치) | R |
+| Q-FR002-2 | 390px 세로에서 본문 가로 스크롤 없음(0px) | PW: 본문 컨테이너 `scrollWidth - clientWidth == 0`, 문서 `scrollWidth ≤ 390` | R |
+| Q-FR002-3 | 지정한 그림과 캡션 한 쌍이 함께 보임 | PW: 정답표의 그림 요소와 캡션 요소가 같은 뷰포트 높이 안에, 캡션이 그림 바로 아래, 그림 가로세로 비율 원본과 ±1% | R |
+| Q-FR002-4 | 판독이 어려운 요소의 원본 쪽을 열 수 있다 / 예시 데이터 화면은 통과 증거에서 제외 | PW: 블록의 원본 쪽 보기 진입점 존재(문단·그림 각 1건) / 결과 표에서 M 제외 확인. **T15(DEC-091, 사용자 결정 2026-12-10) 이후** "문단 진입점"은 "그 문단이 속한 쪽의 쪽 머리 버튼"으로 읽고 Q-UI-PAGEENTRY-1이 판정한다(그림·텍스트층 없는 쪽 진입점은 그대로) | R |
+
+### FR-003 구간 변환과 세션 캐시
+| ID | 기준 | 방법 | 판정 |
+|---|---|---|---|
+| Q-FR003-1 | 빈 캐시에서 열면 1–5쪽만 변환, 버튼 1회에 6–10쪽만 추가, 10쪽에서 멈추면 11쪽 변환 0회 | PY: 로그의 `parse.processedPages` 합집합이 `[1..5]` → 버튼 후 `[1..10]`, 11 포함 `parse` 0건 / PW: 같은 시나리오를 UI로 | R |
+| Q-FR003-2 | 파일 열기·총 쪽수 조회와 실제 변환은 별도 이벤트이며, 요청 범위와 실제 처리 쪽을 기록 | PY: `open` 시점 `parse` 0건, `parse.inputPages == end-start+1`, `processedPages == [start..end]`. 입력 PDF 쪽 수와 파서 결과 쪽 수가 같음 | R |
+| Q-FR003-3 | 첫 구간 복귀 시 캐시 재사용이 기록되고 추가 변환 0회. 같은 파일·절차로 재확인 가능 | PY: 복귀 요청 후 `cache_hit` 증가, `parse` 증가 0 / 새 서버 프로세스(빈 캐시)에서 같은 절차 한 번 더 | R |
+| Q-FR003-4 | 마지막 구간 명시 요청 시 11쪽만 처리. 실패 후 앞 구간 읽기 가능, 재시도해도 블록 중복 없음 | PY: `[11–15]` 요청 → `processedPages==[11]` / 실패 주입(파서 예외)은 M으로 단위 검증, 실제 실패 1건은 R(잘못된 구간) 후 재시도 → `blockId` 중복 0 | R (실패 주입 단위는 M, 구분 표기) |
+
+### FR-004 문단 북마크
+| ID | 기준 | 방법 | 판정 |
+|---|---|---|---|
+| Q-FR004-1 | 북마크 추가 시 현재 PDF 목록에 1회 나타남, 선택하면 이동, 해제하면 사라짐 | PW: 4쪽 문단(정답표 지정) 추가×2회 클릭 시도 → 목록 1건 / 선택 시 같은 문단이 뷰포트 안 / 해제 → 0건. **T16(DEC-097, 사용자 결정 2026-12-10) 이후** "문단 버튼 클릭"은 "문단을 선택해 뜬 막대의 추가 버튼 클릭"으로 읽고, "추가×2회"는 "같은 문단을 두 번 선택해 추가 시도(두 번째는 해제 버튼) → 목록 1건"으로 읽는다. 판정 Q-UI-SELBM-1 | R |
+| Q-FR004-2 | 같은 브라우저에서 같은 PDF를 다시 열고 글꼴·크기·줄 간격을 바꿔도 같은 문단 / 다른 PDF 목록에 없음 | PW: 북마크 → 페이지 새로고침 → 같은 파일 재선택 → 선택 → 문단 텍스트 == 정답표. 설정 3종 변경 후 같은 문단. 다른 PDF 열면 목록 0건 | R (다른 PDF는 자체 제작 2번째 샘플, 쪽수 자유) |
+| Q-FR004-3 | 저장·목록 열기 동안 추가 변환 0회. 선택 시 준비된 구간은 캐시, 미준비 구간은 해당 구간만 요청 | PY: 추가/목록 조작 구간의 `parse` 증가 0 / 새로고침 후 4쪽 북마크 선택 → `parse`는 `[1–5]` 하나만, 6–10·11쪽 0 | R |
+
+## 2. 인터페이스 요구사항
+
+| ID | 기준 | 방법 | 판정 |
+|---|---|---|---|
+| Q-UI001-1 | 저장값 없으면 기기 테마를 따르고, 선택하면 즉시 반영 | PW: `colorScheme: light/dark` 각각으로 새 컨텍스트 → `data-theme` 확인 / 토글 후 배경 색 변화 | R |
+| Q-UI001-2 | 테마 변경 시 언어·읽던 위치·보기 모드·준비 구간 유지, 새로고침 복원 | PW: 4쪽 읽는 중 테마 변경 → 같은 블록, 같은 언어, `parse` 증가 0 → 새로고침 후 테마 유지 | R |
+| Q-UI002-1 | 저장값 없으면 기기 언어와 무관하게 한국어, 영어 선택 시 메뉴·버튼·상태·오류·접근성 레이블이 즉시 영어 | PW: `locale: en-US`로 열어도 ko / 전환 후 화면 문구와 `aria-label`이 사전의 en 값. 사전 ko·en 키 집합 일치 VT | R (+VT는 M 아님, 단위) |
+| Q-UI002-2 | 언어 변경 시 테마·읽던 위치·보기 모드·준비 구간 유지, 새로고침 복원, PDF 본문은 원래 언어 | PW: 위 Q-UI001-2와 동일 방식 / 본문 텍스트가 변하지 않음 | R |
+| Q-UI003-1 | 저장값 없으면 산세리프, 세리프 선택 시 한글·영문에 즉시 적용 | PW: 본문·캡션 `font-family` 계열 확인, 한글·영문이 섞인 문단 | R |
+| Q-UI003-2 | 글꼴 변경 후 원본을 왕복해도 같은 블록, 추가 변환 0회, 새로고침 복원 | PW + 로그 | R |
+| Q-UI004-1 | 기본 18px, 2px 단위 16~24, 16px에서 줄이기·24px에서 키우기 비활성, 기본값 복원 18px | PW: 버튼 상태·`font-size` 계산값(본문), 캡션 크기가 본문에 비례 | R |
+| Q-UI004-2 | 모든 단계에서 390px 가로 넘침 0px, 읽던 블록 유지, 새로고침 복원 | PW: 5단계 × 넘침 측정, 앵커 블록 뷰포트 안 | R |
+| Q-UI005-1 | 본문·캡션 각자 글자 크기의 1.6배로 시작, 1.4·1.6·1.8·2.0 즉시 적용, 기본값 복원 1.6 | PW: `line-height` 계산값 / 글자 크기 바꿔도 배수 유지 | R |
+| Q-UI005-2 | 390px에서 24px·2.0배 포함 모든 글꼴·크기·줄 간격 조합에 잘림·겹침 없음, 새로고침 복원 | PW: 2 × 5 × 4 = 40조합 순회, 각 조합 넘침 0px, 그림 캡션 박스가 인접 요소와 겹치지 않음(`getBoundingClientRect` 교차 검사) | R |
+| Q-UI-CACHE-1 | (§14.2) 어느 읽기 설정을 바꿔도, 원본을 왕복해도 같은 블록이 남고 추가 변환 0 | PW: 설정 5종 각각 변경 → 같은 블록 + `parse` 0 | R |
+| Q-UI-DESIGN-1 | (T14, DEC-086·088) 화면 3종이 PRD 11쪽·21쪽 시안의 모양(크림/어두운 갈색 바탕, 청록·살구 주 버튼, 테라코타 라벨, 세리프 화면 제목, 카드, 아이콘)을 따르고, 시안에 없는 기능을 추가하지 않음 | PW: 라이트·다크 × ko·en × 390px(및 360px) × 문서 열기·한 열 읽기(구간 패널·북마크 목록 펼침·읽기 설정 패널 포함)·원본 보기 스크린샷을 `docs/evidence/T14/`에 저장, PRD 11·21쪽 렌더와 나란히 사람이 검토(스크린샷 판정은 사람 검토이며 자동 단언은 토큰 적용 확인까지) + 마크업 diff에 testid·aria·i18n 키 변경 0 | R (모양 일치 판정은 사람 검토, 자동 판정 아님을 결과에 표기) |
+| Q-UI-CONTRAST-1 | (T14) 두 테마의 본문·UI 글자 대비 4.5:1 이상, 경계·초점 표시·막대 등 비글자 3:1 이상. 상태는 색만으로 구분하지 않음 | PW: 주요 요소의 계산된 글자색과 실제 배경색(투명도 합성)으로 WCAG 대비 비를 계산해 `docs/evidence/T14/contrast.json`에 기록, 요소 목록·수치 공개. 비활성 버튼은 면제하되 수치 기록 | R |
+| Q-UI-STICKY-1 | (T14, DEC-087) 고정된 머리글이 본문 첫 줄·원본 복귀 착지·북마크 이동 착지·읽기 설정 버튼을 가리지 않고, 높이 상한을 지키며, 설정 변경 앵커 오차가 유지됨 | PW: 스크롤 후 고정 영역이 뷰포트 상단에 있고 높이 ≤ 120px(390·360px), `scrollIntoView` 착지 블록 상단 ≥ 고정 영역 하단, 설정 변경 전후 앵커 위치 오차 ≤ 2px, 고정 영역과 `reading-toggle`·버튼 bounding rect 교차 0, 24px·2.0배·ko/en 조합에서 가로 넘침 0 | R |
+| Q-UI-PAGEENTRY-1 | (T15, DEC-091~093) 원본 진입은 쪽 머리 버튼 1개(쪽당)·그림 출처 버튼·텍스트층 없는 쪽 안내 버튼뿐이며(문단·제목·캡션 버튼 0), 각각 정답표 쪽을 열고, 어느 쪽을 보다 와도 복귀 앵커가 정의된 블록·쪽 구분으로 돌아오며, 변환·로그 증가 0 | PW(실제 서버·샘플): `open-original` 개수 = (텍스트층 있는 쪽 수 + 그림 수 + noText 쪽 수), `data-entry-kind` ∈ {page, figure, no-text}, 쪽 버튼 → 원본 쪽 번호가 `data-page`와 일치 → `<` `>` 후 복귀 → 진입 순간 읽던 블록이 뷰포트 안(그림은 같은 그림), 로그 parse·segment_request·open·cache_hit 증가 0 | R |
+| Q-UI-BMCOMPACT-1 | (T15, DEC-094) 문단 북마크 토글이 문단당 한 줄·본문 폭 손실 없이 붙고(오른쪽 정렬 아이콘+짧은 글자), 상태는 글자·`aria-pressed`로 구분되며, 24px·2.0배·ko/en·두 테마·390/360px에서 잘림·겹침·가로 넘침 0, 터치 영역 ≥ 44px | PW: 북마크 토글 높이·폭 ≥ 44px, 다음 블록과 bounding rect 교차 0, `.reader` 문단 폭이 변경 전과 같음, 40조합 단언 불변, 변경 전·후 `reader-body` 높이 수치 기록 | R (T16 이후 문단 토글은 Q-UI-SELBM-1로 대체, 이 ID의 결과는 T15 시점 기록으로 보존) |
+| Q-UI-A11Y-MOTION-1 | (T16, DEC-096) `prefers-reduced-motion: reduce`에서도 대기 표시가 "살아 있음"을 보이되 이동·확대 없음: 막대는 불투명도만 느리게(주기 ≥ 2s) 변하고 `transform` 변화 0, 글자·`role=status` 1곳·`aria-hidden` 막대·퍼센트·`progressbar` 없음 | PW(실제 서버, `emulate_media(reduced_motion="reduce")`, 라이트·다크 × ko·en): 막대 `animation-name`이 이동용이 아님·`animation-duration` ≥ 2s·`iteration-count` infinite, 300ms 이상 간격 샘플에서 `transform` 동일하고 `opacity` 최댓값−최솟값 ≥ 0.4, 막대 폭 = 트랙 폭, 줄무늬(`repeating-linear-gradient`) 0, 글자·알림 1회·`role` 구조 불변, reduce 아닐 때 이동 애니메이션 유지. 실기기 폰에서 깜박임이 보이는지는 사람 검토 | R (실기기는 사람 검토, 미수행이면 "미수행") |
+| Q-UI-SELBM-1 | (T16, DEC-097~099, DEC-094 대체) 본문 선택 시 북마크 막대가 뜨고 문단 단위 추가·해제가 되며, 문단마다 북마크 버튼 0, 북마크된 문단은 아이콘 표식(보이는 글자 없음, 사용자 결정)과 접근성 이름으로 상태 구분, 선택 없는 추가 경로는 사용자 결정으로 제외(2026-12-10, DEC-097), 막대·표식이 본문·고정 머리글(92px)·읽기 설정 버튼·패널을 가리지 않고 변환·로그 증가 0 | PW(실제 서버·샘플, 선택은 `Selection`/`Range`로 만들어 `selectionchange` 발생): 단일 문단·여러 문단(시작 문단 1건)·제목만(버튼 없음, 안내)·캡션만 선택, 이미 북마크된 문단(막대 "북마크 해제"·표식 `aria-label`), 표식 탭 해제·목록 해제(`bookmark-add-current`는 사용자 결정으로 제외, 검증 없음), 선택 해제 시 막대 숨김, `bookmark-toggle-block` 0개, 막대·표식과 고정 머리글·`reading-toggle`·`reading-panel`·다음 블록 bounding rect 교차 0, 터치 ≥ 44px, 390·360px 가로 넘침 0, 40조합 잘림·겹침 0, 로그 `parse`·`cache_hit`·`segment_request`·`open` 증가 0, 설정 변경·원본 왕복·북마크 이동 후 같은 문단. 실제 터치 선택·네이티브 선택 도구 겹침·TalkBack·VoiceOver는 사람 검토 | R (터치 선택·보조기기는 사람 검토/NOT TESTED) |
+| Q-UI-NOTICE-1 | (T17, DEC-105) 파일 선택 화면에 사용자 지정 삭제 안내 문구가 ko·en으로 보이고(영어는 PRD 작성자 검토 대기), 안내가 현재 구현과 사실이며(정상 종료 시 세션 폴더 삭제, 강제 종료 시 잔존), 알림 영역을 추가하지 않고, 390·360px·24px·두 테마에서 가로 넘침·잘림·겹침 0, 글자 대비 4.5:1 | PW(실제 서버): `open-retention-notice` 글자가 사전 문구와 일치(ko·en 전환), `role`·`aria-live` 없음·`role=status` 1곳 유지, 오류 표시 중에도 유지, 읽기 화면에는 없음, 넘침 0·`getBoundingClientRect` 겹침 0(버튼·오류 문구), 대비 수치를 `docs/evidence/T17/contrast.json`에 기록 + PY: 정상 종료 시 세션 폴더 삭제(기존 T04a·T13 증거와 같은 방식으로 한 번 재확인) | R |
+| Q-UI-INDEP-1 | (§14.2) 다섯 설정은 독립 적용·독립 저장, 저장 제한 브라우저에서도 현재 화면에는 적용 | VT: 저장소 키 5개 분리 / PW: `localStorage` 쓰기를 막은 컨텍스트에서 변경이 화면에 반영 | R (저장 차단은 브라우저 컨텍스트 조작) |
+
+## 3. 비기능 요구사항 (§15)
+
+| ID | 항목 | 방법 | 판정 |
+|---|---|---|---|
+| Q-NF-PERF-1 | 파일 선택~첫 본문 표시 시간 기록(첫 열기·되읽기 따로, 기기·파일·캐시 상태 병기). 목표치는 첫 실측 후 | PW: 시각 측정값을 결과 표에 기록. **합격/불합격 아님, 기록 존재 여부로 판정** | R |
+| Q-NF-SEC-1 | 자체 제작/사용 권한 PDF만 사용. 로그에 문서 ID·처리 쪽수만, PDF 원문 없음 | PY: 로그 JSON 키 허용 목록 검사 + 문자열 값에 샘플 본문 부분 문자열이 없음 / 샘플 출처 문서 기재 | R |
+| Q-NF-SCALE-1 | 쪽 범위 단위 요청, 마지막 구간은 남은 쪽에 맞춤 | PY: `[11–15]`→`[11]`, 범위 시작이 총 쪽수 초과 → `range_invalid` | R |
+| Q-NF-STAB-1 | 다음 구간 준비 실패에도 현재 본문 보존, 중복 요청·재시도에서 같은 문단 두 번 표시 안 함 | PW: 실패 응답을 가로챈 상태에서 본문 유지 확인(M) + PY: 동일 구간 동시 요청 2개 → `parse` 1건(R) | R+M 구분 |
+| Q-NF-A11Y-1 | 두 테마 모두 준비 중·완료·실패를 글자로 표시하고 선택한 언어로 보조기기에 알림. 모든 읽기 설정 조합에서 줄바꿈·캡션 잘림 없음 | PW: `aria-live` 영역 텍스트가 선택 언어 / 상태 문구가 색 없이 텍스트로 존재 / UI005-2와 동일 조합 | R |
+| Q-NF-COMPAT-1 | 모바일 웹, 인수 390px, 360px·실기기 별도 기록 | PW: 360×800도 FR-002·UI005 넘침 검사 실행하여 별도 칸 기록. 실기기는 수행하지 않았으면 "미수행" | R |
+| Q-NF-DATA-1 | 테마·언어·글꼴·크기·줄 간격 각각 저장, 북마크는 문서별 브라우저 저장, 변환 캐시는 세션 안 검증, 문서 ID·변환기 버전이 다르면 결과를 섞지 않음, 원본 쪽 번호 보존 | PY: parserVersion을 바꿔 같은 문서 재요청 → `cache_hit` false / 쪽 번호 정답표 일치 / 다른 문서 ID 캐시 비공유 | R |
+| Q-NF-OPS-1 | 시연 환경에서 같은 샘플·실행 방법으로 재구동 | 새 터미널에서 문서 명령만으로 기동·시나리오 통과, 소요 기록 | R |
+| Q-NF-UPLOAD-1 | (T17, DEC-104) 업로드 30 MiB(31,457,280 B) 이하는 열리고 초과는 413 `file_too_large`로 거절되며, 거절은 본문을 다 읽기 전에 일어나고(`Content-Length` 선검사·스트리밍 누적 검사) 세션 폴더·임시 파일·로그에 아무것도 남기지 않으며(문서 ID·파일 이름 없음), 화면은 선택한 언어의 문구를 보이고, 기존 415·422 오류가 바뀌지 않음 | PY(unit): reportlab로 만든 유효 PDF에 `%` 주석 패딩으로 정확한 바이트 크기(상한 직전 −1·정확히 상한·상한+1·상한+64KiB 초과)의 파일을 임시 폴더에 생성 → 201·201·413·413, 413 본문 `{"error":{"code","message"}}`·파일 이름 미포함, 헤더 거짓·청크 전송(`Content-Length` 없음) 본문 → 413과 소비 바이트 상한(한도 + 한 청크) 이하, 413 뒤 세션 폴더·`%TEMP%` 임시 파일·로그 증가 0, 비PDF 31MiB → 413(크기 우선), 비PDF 소형 415·0바이트 415·손상 422·암호화 422 불변 / PW+HTTP(실제 서버·시스템 Chrome 390px): 상한+1 파일 선택 → `open-error` `data-code="file_too_large"`, ko·en 문구, 읽기 화면 미진입, "다른 파일 선택"으로 정상 샘플 열림, 서버 로그에 증가 0, 그 뒤 `%TEMP%\flowreader-*` 파일 목록 불변 | R (생성 파일은 임시·비커밋) |
+| Q-NF-TUNNEL-1 | (T17, DEC-103·106) 터널 주소의 Host(`*.trycloudflare.com`)를 프런트 서버가 허용하고 다른 Host는 계속 막으며, 기존 `127.0.0.1`·`--host 0.0.0.0` 폰 접속·e2e 하네스·`/api` 프록시가 그대로이고, 실제 `cloudflared` quick tunnel로 연 외부 주소에서 `/api/health`와 화면이 응답 | HTTP(`curl.exe`): 선택한 서버(preview 4173 및 dev 5173)에 `Host: x.trycloudflare.com` → 200, `Host: evil.example` → 403, 기본 `127.0.0.1` Host → 200, `/api/health` 프록시 200 / 실제 터널(R, Evaluator가 직접 실행하고 즉시 종료): `cloudflared tunnel --url http://127.0.0.1:<포트>`가 출력한 `https://*.trycloudflare.com` 주소로 `/api/health` 200·`/` HTML 200, 가능하면 시스템 Chrome(390px)으로 그 주소에서 샘플 PDF 열기·첫 구간 표시, 종료 후 터널·서버 포트 정리 확인. 폰에서 터널 주소 접속은 사람 검토 | R (폰 접속은 사람 검토/미수행 표기) |
+| Q-NF-EVENT-1 | (T17, DEC-107) `docs/DEMO.md` "체험 행사(터널 공유)" 절의 명령·순서만으로 기동·터널 열기·주소 확인·워밍·종료가 재현되고, 경고(주소 변동·로그인 없음·공개)와 개발자 메모(서버 용량 미측정)가 명시됨 | 문서 점검(항목 체크리스트: 기동 명령 2, cloudflared 명령, 주소 확인법, 사전 워밍, 참가자 안내(샘플 공유·캐시 공유·권한 있는 PDF만·30MB), 종료 절차(터널 먼저), 임시 폴더 확인, 당일 요령 2~3줄, 경고, 개발자 메모) + 새 PowerShell에서 문서 명령 그대로 실행해 재현(Evaluator) | R (문서 재현) |
+
+## 4. PRD §14.3 제품 인수 절차 (T12에서 순서대로 실행)
+
+1. 저장된 설정 없는 브라우저에서 앱을 열고 파일 선택 화면의 기본 테마·언어 확인 (UI001-1, UI002-1)
+2. 11쪽 예제를 열고 다음 구간까지 준비 (FR003-1)
+3. 한 열 보기와 원본 보기에서 각각 테마·언어를 바꾸고, 원본 같은 쪽에서 복귀했을 때 블록·구간 유지 (UI001-2, UI002-2, FR001-2)
+4. 한 열 보기에서 읽기 설정을 바꾸고 원본 왕복, 같은 블록, `parse` 증가 0 (UI-CACHE-1)
+5. 새로고침 후 다섯 설정의 개별 복원, 기기·브라우저·결과 기록 (UI003~005-x)
+
+## 5. 결과 기록 (T12에서 채움)
+
+| ID | R/M | 해상도 | 결과 | 근거(로그·스크린샷 경로) | 비고 |
+|---|---|---|---|---|---|
+| Q-FR001-1 (PY부분만) | R | - | PASS | docs/evidence/T04/manual.txt (T04 R1) | 화면 "11" 표시는 T07, NOT TESTED |
+| Q-FR001-3 (서버측만) | R | - | PASS | docs/evidence/T04/manual.txt | 텍스트층 없음 안내·화면 오류 문구는 T05·T07, NOT TESTED |
+| Q-FR003-2 (open 부분만) | R | - | PASS | docs/evidence/T04/graceful.txt | parse 쪽수 검증은 T05, NOT TESTED |
+| Q-NF-SEC-1 (open 로그만) | R | - | PASS | docs/evidence/T04/manual.txt | parse 이벤트·샘플 출처는 T05·T12, NOT TESTED |
+| Q-FR002-1 (PY, 전부) | R | - | PASS | docs/evidence/T05/independent_check.txt | 새 uvicorn, [1–5] 39·[6–10] 34·[11] 3·[6–11] 37 전수 일치. 화면은 T07 (T05 R1 전체는 FAIL: 테스트 약화·DEC 누락, 제품 동작 아님) |
+| Q-FR003-1·2·3·4 (PY 부분) | R | - | PASS | docs/evidence/T05/independent_check.txt | processedPages·11쪽 parse 0·cache_hit·[11–15]→[11]. 실패 주입 R은 pytest real 래퍼(출력은 메모). PW는 T09 NOT TESTED |
+| Q-NF-SCALE-1 | R | - | PASS | docs/evidence/T05/independent_check.txt | range_invalid 400 20종(정수 아님·범위·본문 오류), 초과 범위 자름 |
+| Q-NF-STAB-1 (PY 부분) | R | - | PASS | docs/evidence/T05/independent_check2.txt | 실제 어댑터 동시 2요청 parse 1·cache_hit 1. PW는 T09 NOT TESTED |
+| Q-NF-DATA-1 (PY 부분) | R | - | PASS | docs/evidence/T05/independent_check2.txt | parserVersion 변경 시 miss. 문서 격리는 M(NOT TESTED as R) |
+| Q-NF-SEC-1 (parse 로그 부분) | R | - | PASS | docs/evidence/T05/independent_check.txt | 키 ⊆ 13, 파일 이름·경로 없음. 샘플 출처는 T12 NOT TESTED |
+| Q-FR001-3 (no_text_layer 서버) | R | - | PASS | docs/evidence/T05/independent_check.txt | 422, parse 0. 화면은 T07·T08 NOT TESTED |
+| Q-UI001-1 | R | 390 | PASS | docs/evidence/T06/test_indep.py, e2e/test_settings.py | 기기 테마 추종·수동 즉시·새로고침 복원. 읽던 위치 유지(-2)는 T07 NOT TESTED |
+| Q-UI002-1 | R | 390 | PASS | docs/evidence/T06/test_indep.py | 기본 ko(en-US에서도), 영어 선택 시 문구·aria-label·aria-live가 사전 en과 일치. 상태·오류 문구의 실제 표시는 T07 NOT TESTED |
+| Q-UI-INDEP-1 | R | 390 | PASS | docs/evidence/T06/test_indep.py | 5키 독립, 잘못된 값 개별 처리, 저장 차단 3종에서 화면 적용·오류 0. 글꼴·크기·줄 간격 UI는 T11 NOT TESTED |
+| Q-NF-A11Y-1 (알림 영역만) | R | 390 | PASS | docs/evidence/T06/test_indep.py | role=status 글자 알림·선택 언어. 준비·완료·실패 표시·잘림은 T07·T11 NOT TESTED |
+| Q-FR001-1 (화면) | R | 390 | PASS | docs/evidence/T07/test_indep.py | 샘플 업로드 → "총 11쪽", 1–5쪽 텍스트 블록 37개가 정답표와 순서·쪽·text 일치, parse 1. 원본 쪽 열기는 T08 NOT TESTED |
+| Q-FR001-3 (화면) | R | 390 | PASS | docs/evidence/T07/test_indep.py | 비PDF·손상·암호화·no-text-layer: ko·en 문구, "다른 파일 선택", 읽기 화면·준비 완료 없음, 비밀번호 입력 0, no-text-layer parse 0. noTextPages 안내는 이미지 전용 쪽 포함 PDF로 R. 원본 안내 버튼은 T08 NOT TESTED |
+| Q-FR002-2 | R | 390 | PASS | docs/evidence/T07/test_indep.py | 본문 scrollWidth-clientWidth 0, 문서 390, 390 밖 요소 0 |
+| Q-FR002-3 | R | 390 | PASS | docs/evidence/T07/test_indep.py | fig-1(2쪽)·fig-2(4쪽) 비율 원본과 동일, 캡션 간격 4px, IMG→FIGCAPTION, 같은 뷰포트 |
+| Q-NF-A11Y-1 (준비 중·완료·실패) | R | 390 | PASS | docs/evidence/T07/test_indep.py | 실제 변환 중 "1–5쪽 준비 중"·완료·no-text 실패가 글자와 aria-live(ko·en)로 표시. 읽기 설정 조합 잘림은 T11 NOT TESTED, 360px NOT TESTED |
+| Q-UI001-2·Q-UI002-2 (읽기 화면) | R | 390 | PASS(부분) | docs/evidence/T07/test_indep.py | 테마·언어 변경 시 블록·본문 불변, 추가 요청 0, 로그 증가 0. 설정 버튼이 머리글이라 dispatch_event 사용: 사용자 실제 스크롤-변경의 읽던 블록 앵커는 T11 NOT TESTED |
+| Q-FR001-2 | R | 390 | PASS | docs/evidence/T08/test_indep.py | fig-2 출처 → "원본 4쪽", PDF.js 렌더 4쪽(pdfium 독립 렌더 상관 0.979, 다른 쪽 ≤0.58), 복귀 후 그림·캡션 뷰포트 안, parse·segment_request·open·cache_hit 증가 0, 요청 127.0.0.1만 |
+| Q-FR002-4 | R | 390 | PASS | docs/evidence/T08/test_indep.py, e2e/test_original.py | 제목 9·문단 26·그림 2 전부 진입 버튼·쪽 일치, 텍스트층 없는 쪽(직접 만든 PDF)의 안내에서 원본 2쪽 → 복귀 시 안내 보임 |
+| Q-UI-CACHE-1 (테마·언어·원본 왕복) | R | 390 | PASS(부분) | e2e/test_original.py | 테마·언어 변경 후 원본 왕복 같은 블록·parse 0. 글꼴·크기·줄 간격은 T11 NOT TESTED |
+
+### T12 통합 QA 결과 (2026-12-10, Must 항목 전체 R 판정)
+
+환경: 이 PC(Windows 11), 시스템 Chrome 158.0.8127.108, Playwright(Python), Python 3.11.9, Docling 2.157.0, 실제 샘플 `samples/sample-11p.pdf`·정답표. 근거 폴더 `docs/evidence/T12/`(`records.jsonl`, `records_solo_fresh_server.jsonl`, `api_sec.txt`, `api_ops.txt`, `py_independent_check*.txt`). 새 e2e는 `e2e/test_t12_integration.py`(12개)이며 기존 테스트는 바꾸지 않았다.
+
+| ID | R/M | 해상도 | 결과 | 근거 | 비고 |
+|---|---|---|---|---|---|
+| Q-FR001-1 | R | 390 | PASS | e2e/test_open_read.py, T12 py_independent_check(새 uvicorn 8031) | "총 11쪽", 1–5쪽 블록 정답표 일치 |
+| Q-FR001-2 | R | 390 | PASS | e2e/test_original.py, test_t08a_paging.py, T12 acceptance 흐름 | 출처 → 원본 4쪽 → 복귀 같은 블록. 복귀 후 위치 오차는 아래 |
+| Q-FR001-3 | R | 390 | PASS | e2e/test_open_read.py, T12 a11y 4조합 | 텍스트층 없음(ko/en)·읽기 화면 미진입. 비PDF·손상·암호화는 test_open_read |
+| Q-FR002-1 | R | - | PASS | py_independent_check.txt (새 uvicorn, [1–5] 39·[6–10] 34·[11] 3·[6–11] 37 전수) | 정답표 순서·개수 일치, 60 PASS 0 FAIL |
+| Q-FR002-2 | R | 390 / 360 | PASS | e2e/test_open_read.py, T12 360px | 본문 넘침 0px |
+| Q-FR002-3 | R | 390 | PASS | e2e/test_open_read.py | fig-1·fig-2 비율·캡션 인접 |
+| Q-FR002-4 | R | 390 | PASS | e2e/test_original.py | 제목·문단·그림 진입 버튼 |
+| Q-FR003-1 | R | 390 | PASS | e2e/test_segments.py, T12 test_q_fr003_3_real_fresh_server... | [1–5] → 버튼 1회 후 합집합 [1..10], 11쪽 parse 0 |
+| Q-FR003-2 | R | - | PASS | py_independent_check.txt, e2e/test_segments.py | open과 parse 분리, inputPages·processedPages 일치 |
+| Q-FR003-3 | R | 390 | PASS | T12 solo 새 pytest 프로세스(T12_EXPECT_COLD=1: 빈 캐시 cacheHit false, parse 1) + 구간 이동 복귀 cache_hit(1,5) +1·parse +0, py_independent_check(새 uvicorn 8031) | 새 서버 프로세스 재현 완료 |
+| Q-FR003-4 | R+M | 390 | PASS | py_independent_check.txt, backend `-m real` 10 passed, e2e/test_segments.py | [11–15]→[11], 잘못된 구간 후 재시도 중복 0은 R. 실패 주입(UI 실패 응답)은 M(구분) |
+| Q-FR004-1 | R | 390 | PASS | e2e/test_t10_bookmarks.py | 추가 1건·선택·해제 |
+| Q-FR004-2 | R | 390 | PASS | e2e/test_t10_bookmarks.py + T12 test_q_fr004_real_bookmark_survives_setting_changes... | 글꼴 serif·24px·2.0 실제 UI로 바꾼 뒤·새로고침·재선택 후 같은 문단(정답표 텍스트), 다른 PDF 0건 |
+| Q-FR004-3 | R | 390 | PASS | e2e/test_t10_bookmarks.py, T12 | 저장·목록 로그 증가 0, 새로고침 후 [1–5]만 |
+| Q-UI001-1 | R | 390 | PASS | e2e/test_settings.py, T12 test_q_ui001_1_q_ui002_1_real_default... | dark/light 기기(en-US)에서 data-theme dark/light, 배경 rgb(18,18,18)/rgb(255,255,255) |
+| Q-UI001-2 | R | 390 | PASS | T12 acceptance 흐름 | 4쪽 읽는 중 테마 변경: 블록 위치 변화 0px, 1–10쪽 준비 유지, 본문 불변, parse·cache_hit·segment_request·open 증가 0, 새로고침 복원. 원본 보기에서 변경 후 복귀도 같음 |
+| Q-UI002-1 | R | 390 | PASS | T12 test_q_ui001_1_q_ui002_1..., e2e/test_settings.py | en-US 기기에서도 ko, 전환 시 en |
+| Q-UI002-2 | R | 390 | PASS | T12 acceptance 흐름 | 위와 동일, PDF 본문 텍스트 불변(`body_texts` 비교) |
+| Q-UI003-1·2 | R | 390 | PASS | e2e/test_t11_reading_settings.py, T12 | 기본 산세리프, 세리프 즉시, 왕복·새로고침 복원 |
+| Q-UI004-1·2 | R | 390 | PASS | e2e/test_t11_reading_settings.py | 5단계·버튼 비활성·복원 18px |
+| Q-UI005-1 | R | 390 | PASS | e2e/test_t11_reading_settings.py | 1.4·1.6·1.8·2.0, 복원 1.6 |
+| Q-UI005-2 | R | 390 / 360 | PASS | e2e/test_t11_reading_settings.py(390, 4조합×40), T12 360px(ko 밝게·en 어둡게 각 40조합) | 넘침·잘림·겹침 0 |
+| Q-UI-CACHE-1 | R | 390 | PASS | T12 test_q_ui_cache_1... | 5설정 각각 변경 후 같은 블록(오차 최대 0.98px), parse·cache_hit·segment_request·open 증가 0. 원본 왕복 후 같은 블록 뷰포트 안(위치 오차 약 6px, 아래) |
+| Q-UI-INDEP-1 | R | 390 | PASS | T12 test_q_ui_indep_1... | 저장 차단 3종(setItem·getItem·getter 예외)에서 5설정 모두 화면 적용, pageerror 0. 5키 분리는 VT와 e2e/test_settings.py |
+| Q-NF-PERF-1 | R | 390 | 기록 | records_solo_fresh_server.jsonl | 첫 열기(빈 서버 캐시, 실제 변환, 파일 선택~첫 문단 표시) 12.52초(새 서버 프로세스, 이 PC, 앞서 같은 샘플을 변환한 적 있는 워밍 상태). 되읽기(서버 세션 캐시 적중) 0.05초. 이 PC의 다른 측정은 48.68초(모델 첫 로드 포함)로 환경에 따라 크게 다름(C-08). 목표치 없음 |
+| Q-NF-SEC-1 | R | - | PASS | api_sec.txt | 로그 키 ⊆ 13개 허용 목록, 정답표 본문 12글자 조각 351개가 로그에 없음, 파일 이름·경로 없음, 샘플 출처는 `samples/README.md`(자체 제작·가상 본문) |
+| Q-NF-SCALE-1 | R | - | PASS | py_independent_check.txt | [11–15]→[11], 시작이 총 쪽수 초과 → range_invalid |
+| Q-NF-STAB-1 | R+M | 390 | PASS | py_independent_check2.txt(R: 동시 2요청 parse 1), e2e/test_segments.py(M: 실패 응답 가로채기 후 본문 보존) | R과 M 구분 표기 |
+| Q-NF-A11Y-1 | R | 390 | PASS | T12 a11y 4조합(밝게·어둡게 × ko·en) | 준비 중(실제 변환, 전송만 1.5초 지연)·완료·실패가 글자와 role=status aria-live=polite로 선택 언어. 40조합 잘림은 UI005-2 |
+| Q-NF-COMPAT-1 | R | 390 / 360 | PASS(390·360) / 미수행(실기기) | T12 360px 2개 | 360×800: 파일 선택·읽기·북마크 목록·원본 보기 문서 폭 ≤360, 본문 넘침 0, 40조합 ko 밝게·en 어둡게 0. 실제 모바일 기기 미수행. 핀치 확대 미수행 |
+| Q-NF-DATA-1 | R | - | PASS | api_sec.txt, py_independent_check2.txt | 다른 문서 캐시 비공유(R), blockId 문서 ID 접두, parserVersion 변경 시 miss(R), 원본 쪽 번호 정답표 일치 |
+| Q-NF-OPS-1 | R | - | PASS(부분 기록) | api_ops.txt | CLAUDE.md의 백엔드·프런트 명령 그대로 기동: 둘 다 1.1초 안에 응답, 프록시 경유 업로드·[1–5] 변환 정답표 39블록 일치(41.1초: 이 실행은 모델 첫 로드 포함), 정상 종료 확인. 새 터미널 창은 아니고 새 프로세스. T13에서 시연 환경 재실행 |
+
+회귀(느린 검증, 이번에 모두 실행): `pytest backend -m "not real"` 31 passed 3.4초 · `-m real` 10 passed 20.3초 · vitest 103 passed · `init_check` OK 50/FAIL 0 · `init_check --parser` OK 52/FAIL 0(1–5쪽 37/37·11쪽 3/3 재현) · `pytest e2e` 전체 51 passed 120초(기존 39 + T12 12, 단독 12 passed·전체 실행 모두 통과, C-09). 실행 뒤 `%TEMP%\flowreader-*` 전후 동일, 8000·5173 리스너 0.
+
+관찰(실패 아님): ① 한 열 보기에서 스크롤해 읽는 중에는 머리글의 테마·언어 버튼이 화면 밖이라 위로 올라가야 누를 수 있다(설정 3종은 떠 있는 버튼). 테스트는 `dispatch_event`로 눌렀다. ② 원본 보기에서 돌아오면 같은 블록은 뷰포트 안이지만 위치 오차가 약 6px(테마·언어 변경 포함 흐름 6.0, 설정 변경 후 흐름 1.0)다. ③ 영어 UI에서 쪽 범위는 "Pages 1–5"이고 쪽 1개는 "Page 1"이다.
+
+미수행: 실제 모바일 기기(Q-NF-COMPAT-1), 실제 핀치 확대, 실제 보조기기(스크린 리더) 청취, reduced-motion 정지 줄무늬의 사람 검토.

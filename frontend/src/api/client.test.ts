@@ -1,0 +1,74 @@
+// M: fetch는 가짜. 오류 코드 → 사전 키 매핑과 응답 해석.
+import { describe, expect, test } from "vitest";
+import { DICTS } from "../i18n";
+import { ApiError, assetUrl, createApi, errorKey } from "./client";
+
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+describe("errorKey", () => {
+  test("q_fr001_3 mock: every server error code the screen handles maps to its own ko/en text", () => {
+    const codes = ["unsupported_file", "corrupt_pdf", "encrypted_pdf", "document_not_found", "range_invalid", "parse_failed", "no_text_layer", "network", "file_too_large"];
+    const keys = codes.map(errorKey);
+    expect(new Set(keys).size).toBe(codes.length);
+    for (const k of keys) {
+      expect(k).not.toBe("error.generic");
+      expect(DICTS.ko[k].length).toBeGreaterThan(0);
+      expect(DICTS.en[k]).not.toBe(DICTS.ko[k]);
+    }
+  });
+  test("q_fr001_3 mock: unknown codes fall back to the generic text", () => {
+    for (const c of ["internal_error", "not_found", "http_502", "whatever"]) expect(errorKey(c)).toBe("error.generic");
+  });
+});
+
+describe("api", () => {
+  test("q_fr001_1 mock: upload posts multipart file to /api/documents and returns the Document", async () => {
+    let seen: { url: string; init?: RequestInit } | null = null;
+    const api = createApi((async (url: string, init?: RequestInit) => {
+      seen = { url, init };
+      return json(201, { documentId: "x", fileName: "a.pdf", totalPages: 11, parserVersion: "v" });
+    }) as unknown as typeof fetch);
+    const doc = await api.uploadDocument(new File(["%PDF"], "a.pdf"));
+    expect(doc.totalPages).toBe(11);
+    expect(seen!.url).toBe("/api/documents");
+    expect(seen!.init?.method).toBe("POST");
+    expect((seen!.init?.body as FormData).get("file")).toBeInstanceOf(File);
+  });
+  test("q_fr001_1 mock: segment request body is {startPage,endPage}", async () => {
+    let seen: { url: string; init?: RequestInit } | null = null;
+    const api = createApi((async (url: string, init?: RequestInit) => {
+      seen = { url, init };
+      return json(200, { status: "done", blocks: [] });
+    }) as unknown as typeof fetch);
+    await api.requestSegment("abc", 1, 5);
+    expect(seen!.url).toBe("/api/documents/abc/segments");
+    expect(JSON.parse(seen!.init!.body as string)).toEqual({ startPage: 1, endPage: 5 });
+  });
+  const failWith = async (res: Response | Error) => {
+    const api = createApi((async () => {
+      if (res instanceof Error) throw res;
+      return res;
+    }) as unknown as typeof fetch);
+    return api.requestSegment("abc", 1, 5).then(
+      () => null,
+      (e) => (e as ApiError).code,
+    );
+  };
+  test("q_fr001_3 mock: {error:{code}} bodies become ApiError(code) and the server message is not used", async () => {
+    expect(await failWith(json(415, { error: { code: "unsupported_file", message: "English server text" } }))).toBe("unsupported_file");
+    expect(await failWith(json(404, { error: { code: "document_not_found", message: "x" } }))).toBe("document_not_found");
+  });
+  test("q_fr001_3 mock: failed Segment bodies (422/500) carry their code; no_text_layer is not a success", async () => {
+    const seg = (code: string) => ({ documentId: "abc", startPage: 1, endPage: 1, status: "failed", cacheHit: false, blocks: [], noTextPages: [], error: { code, message: "m" } });
+    expect(await failWith(json(422, seg("no_text_layer")))).toBe("no_text_layer");
+    expect(await failWith(json(500, seg("parse_failed")))).toBe("parse_failed");
+  });
+  test("q_fr001_3 mock: network failure, non-JSON error and failed status without error body", async () => {
+    expect(await failWith(new TypeError("Failed to fetch"))).toBe("network");
+    expect(await failWith(new Response("<html>", { status: 502 }))).toBe("http_502");
+    expect(await failWith(json(200, { status: "failed" }))).toBe("parse_failed");
+  });
+  test("q_fr002_3 mock: asset url", () => {
+    expect(assetUrl("abc", "p2f0")).toBe("/api/documents/abc/assets/p2f0");
+  });
+});

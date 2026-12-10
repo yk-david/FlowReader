@@ -1,0 +1,108 @@
+import type { DocumentInfo, Segment } from "../api/types";
+
+/** 문서 열기 세션(메모리만 보관. 영속 저장 없음). File은 T08 원본 보기용으로 들고 있는다. */
+export type Phase = "idle" | "uploading" | "preparing" | "ready" | "failed";
+
+/** 첫 구간 이후의 구간 요청 상태(DEC-070·071). 한 번에 하나만 있다. */
+export interface More {
+  start: number;
+  end: number;
+  state: "loading" | "failed" | "done";
+  errorCode: string | null;
+}
+
+export interface Session {
+  phase: Phase;
+  file: File | null;
+  document: DocumentInfo | null;
+  segment: Segment | null; // 첫 구간[1–5]
+  segments: Segment[]; // 준비된 모든 구간(첫 구간 포함), 시작 쪽 오름차순, 시작 쪽당 하나
+  more: More | null;
+  errorCode: string | null;
+}
+
+export const INITIAL: Session = { phase: "idle", file: null, document: null, segment: null, segments: [], more: null, errorCode: null };
+
+export type Action =
+  | { type: "pick"; file: File }
+  | { type: "uploaded"; document: DocumentInfo }
+  | { type: "segment"; segment: Segment }
+  | { type: "failed"; code: string }
+  | { type: "more-start"; start: number; end: number }
+  | { type: "more-done"; segment: Segment }
+  | { type: "more-failed"; code: string };
+
+export function reduce(s: Session, a: Action): Session {
+  switch (a.type) {
+    case "pick":
+      return { ...INITIAL, phase: "uploading", file: a.file };
+    case "uploaded":
+      return s.phase === "uploading" ? { ...s, phase: "preparing", document: a.document } : s;
+    case "segment":
+      return s.phase === "preparing" ? { ...s, phase: "ready", segment: a.segment, segments: [a.segment] } : s;
+    case "failed":
+      return s.phase === "uploading" || s.phase === "preparing" ? { ...s, phase: "failed", errorCode: a.code } : s;
+    case "more-start":
+      return s.phase === "ready" && s.more?.state !== "loading" ? { ...s, more: { start: a.start, end: a.end, state: "loading", errorCode: null } } : s;
+    case "more-done": {
+      if (s.phase !== "ready" || !s.more) return s;
+      // 같은 시작 쪽은 한 번만 넣는다(되읽기·재시도로 중복이 생기지 않는다)
+      const segments = [...s.segments.filter((g) => g.startPage !== a.segment.startPage), a.segment].sort((x, y) => x.startPage - y.startPage);
+      return { ...s, segments, more: { ...s.more, state: "done" } };
+    }
+    case "more-failed":
+      return s.phase === "ready" && s.more ? { ...s, more: { ...s.more, state: "failed", errorCode: a.code } } : s;
+  }
+}
+
+/** 첫 구간: 1–5쪽(구간 크기 5). 총 쪽수가 5보다 작으면 표시는 총 쪽수까지(서버도 잘라 처리한다). */
+export const FIRST_START = 1;
+export const FIRST_END = 5;
+export const SEGMENT_SIZE = 5;
+
+export interface Range {
+  start: number;
+  end: number;
+}
+
+/** 5쪽 단위 구간 칸 전체(마지막은 총 쪽수에서 자른다). */
+export function slots(total: number): Range[] {
+  const out: Range[] = [];
+  for (let s = 1; s <= total; s += SEGMENT_SIZE) out.push({ start: s, end: Math.min(s + SEGMENT_SIZE - 1, total) });
+  return out;
+}
+
+/** 준비된 구간을 이어 붙은 것끼리 합친 범위(예: [1–5],[6–10] → [1–10]). */
+export function readyRanges(segments: Segment[]): Range[] {
+  const out: Range[] = [];
+  for (const g of segments) {
+    const last = out[out.length - 1];
+    if (last && g.startPage === last.end + 1) last.end = g.endPage;
+    else out.push({ start: g.startPage, end: g.endPage });
+  }
+  return out;
+}
+
+/** 다음 구간 = 준비된 마지막 쪽 + 1부터 5쪽(DEC-030 ①). 더 없으면 null. */
+export function nextRange(segments: Segment[], total: number): Range | null {
+  const start = Math.max(0, ...segments.map((g) => g.endPage)) + 1;
+  return start > total ? null : { start, end: Math.min(start + SEGMENT_SIZE - 1, total) };
+}
+
+/** 아직 준비되지 않은(요청 대기) 구간 칸. */
+export function pendingSlots(segments: Segment[], total: number): Range[] {
+  const ready = new Set(segments.map((g) => g.startPage));
+  return slots(total).filter((r) => !ready.has(r.start));
+}
+
+/** 준비된 구간들을 한 구간처럼 합친 읽기용 Segment(쪽 정렬·blockId 중복 제거는 buildPages가 한다). */
+export function mergeSegments(segments: Segment[]): Segment {
+  const first = segments[0];
+  return {
+    ...first,
+    startPage: Math.min(...segments.map((g) => g.startPage)),
+    endPage: Math.max(...segments.map((g) => g.endPage)),
+    blocks: segments.flatMap((g) => g.blocks),
+    noTextPages: [...new Set(segments.flatMap((g) => g.noTextPages))].sort((a, b) => a - b),
+  };
+}

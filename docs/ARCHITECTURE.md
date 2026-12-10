@@ -1,0 +1,145 @@
+# ARCHITECTURE
+
+근거: `docs/PRD.pdf` v1.2 §13 기술 환경, FR-001~004, UI-001~005. 상태가 "확정"이 아닌 항목은 `DECISION.md`의 ID로 연결한다.
+이 문서는 설계이며 구현은 시작하지 않았다.
+
+## 1. 구성
+
+```
+[브라우저: React+TS+Vite]                [백엔드: FastAPI]
+ ├ PDF.js: 원본 쪽 렌더(로컬 File)         ├ documents: 업로드·쪽수·식별자
+ ├ Reader: 한 열 블록 렌더                 ├ segments: 쪽 범위 → 블록
+ ├ SegmentStore: 메모리 상태               ├ SegmentCache: (docId, parserVer, start, end)
+ ├ Bookmarks / Settings: localStorage      ├ Parser adapter: Docling → (대안) PyMuPDF
+ └ 390px 인수 화면                         └ ConvertLog: JSONL (요청·실제 변환·캐시)
+                    └── HTTP/JSON ──┘
+검증 하네스(pytest · vitest · Playwright)는 정답표(JSON)와 ConvertLog를 읽는다.
+```
+
+원칙 (PRD 제약에서 직접 도출)
+- 파서는 **요청 구간만** 받는다. 전체 PDF를 파서에 넘기는 경로를 코드에 두지 않는다.
+- 외부 LLM API 호출 없음. 파서 설치·모델 다운로드 네트워크만 예외.
+- 원본 쪽 보기는 브라우저가 보유한 `File`을 PDF.js로 그린다. 서버에서 원본을 다시 내려받지 않는다 (D-006).
+- 과도한 계층 금지: DB·큐·인증·배포 구성 없음. 캐시는 프로세스 내 dict + 디스크 임시 폴더.
+
+## 2. 구간(Segment) 규칙
+
+- 크기 5쪽, 양 끝 포함, 1-기반: `[1–5]`, `[6–10]`, `[11–11]`. 마지막 구간은 총 쪽수에서 자른다.
+- 열기: 파일 업로드·총 쪽수 조회만 한다 (**파서 변환 0쪽**) → 곧바로 `[1–5]` 요청.
+- "다음 구간 읽기": 현재 준비된 마지막 쪽 + 1부터 5쪽. 자동 선처리 없음.
+- 북마크 이동: 문단이 속한 구간이 캐시에 없을 때만 그 구간 하나를 요청.
+- 캐시 키: `(documentId, parserVersion, startPage, endPage)`. 키가 다르면 결과를 섞지 않는다.
+
+## 3. 파서 어댑터
+
+```
+ParserAdapter.parse(pdf_path, start, end) -> ParsedSegment
+  1) 구간 쪽만 담은 임시 PDF를 만든다 (pypdfium2 `import_pages`, D-007)
+  2) 임시 PDF를 파서(Docling)에 넘긴다
+  3) 파서 결과의 쪽 번호를 원본 쪽 번호로 환산한다 (임시 n번째 → start+n-1)
+  4) 파서가 실제 본 쪽 수를 ConvertLog.processedPages에 기록한다
+```
+- 이유: 파서가 `page_range` 같은 옵션을 지원하는지와 무관하게, **파서 입력 자체가 요청 구간뿐**임을 구조로 보장한다. 실제 처리 쪽 수는 임시 PDF의 쪽 수와 파서 결과의 쪽 수 두 값으로 교차 확인한다.
+- Docling 채택 확정(S1 통과, D-001). 옵션: `do_ocr=False`, `generate_picture_images=True` (D-019·D-020). PyMuPDF 대안은 보류(D-002).
+- 파서 출력 변환: 라벨 매핑 D-021, bbox는 좌상단 원점 0~1로 정규화 D-008.
+
+## 4. 데이터 모델
+
+모든 필드 이름은 JSON 기준(camelCase). 쪽 번호는 1-기반.
+
+```ts
+Document   { documentId: string        // 파일 바이트 SHA-256 앞 16자 (D-003)
+             fileName: string
+             totalPages: number
+             parserVersion: string }   // 예: "docling-<version>"
+
+Segment    { documentId, startPage, endPage,   // startPage·endPage는 총 쪽수로 자른 실제 범위(DEC-049)
+             status: "done" | "failed",       // 동기 API라 "preparing"은 서버가 반환하지 않는다
+             cacheHit: boolean,
+             noTextPages: number[],           // 구간 안에서 텍스트층이 없는 원본 쪽(DEC-053). 실패 시 []
+             blocks: Block[],
+             error?: { code: string, message: string } }   // status가 "failed"일 때만
+
+Block      { blockId: string           // `${documentId}:p${page}:b${쪽 안 순번}` (DEC-051 임시안. DEC-004 참고)
+             kind: "heading" | "paragraph" | "figure" | "caption"
+             readingOrder: number      // 구간 기준 0..n (DEC-051 임시안. 문서 전체 기준이 아님)
+             page: number              // 원본 쪽
+             bbox: [x0,y0,x1,y1]       // 원본 쪽 좌표, 좌상단 원점, 0~1 정규화 (D-008)
+             text?: string             // heading/paragraph/caption
+             assetId?: string          // figure. `p{page}f{k}` (DEC-054). 해당 없으면 키를 생략
+             captionBlockId?: string   // figure → caption. 해당 없으면 키를 생략
+             figureBlockId?: string }  // caption → figure. 해당 없으면 키를 생략
+
+Bookmark   { documentId, page, blockId, textPreview: string, createdAt }   // localStorage
+
+Settings   { theme: "system"|"light"|"dark", lang: "ko"|"en",
+             font: "sans"|"serif", fontSizePx: 16|18|20|22|24,
+             lineHeight: 1.4|1.6|1.8|2.0 }                                  // 기본: system, ko, sans, 18, 1.6
+```
+- 설정 5개는 키 5개로 각각 저장한다 (독립 저장). 키 접두사 `flowreader.`.
+- 저장 불가(예외) 시 try/catch로 메모리 상태만 사용한다.
+
+ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
+```json
+{"ts":"...","event":"open","documentId":"...","totalPages":11}
+{"ts":"...","event":"segment_request","documentId":"...","start":1,"end":5}
+{"ts":"...","event":"parse","documentId":"...","start":1,"end":5,"inputPages":5,"processedPages":[1,2,3,4,5],"parserVersion":"...","elapsedMs":9700,"blockCount":39,"skippedItems":0}
+{"ts":"...","event":"cache_hit","documentId":"...","start":1,"end":5}
+{"ts":"...","event":"parse_failed","documentId":"...","start":6,"end":10,"code":"..."}
+```
+`open`(열기·쪽수 조회)과 `parse`(실제 변환)는 별도 이벤트다 (PRD 5.2). 이벤트는 `open`·`segment_request`·`parse`·`cache_hit`·`parse_failed` 5종이고 허용 키는 `ts`·`event`·`documentId`·`totalPages`·`start`·`end`·`inputPages`·`processedPages`·`parserVersion`·`elapsedMs`·`blockCount`·`skippedItems`·`code` 13개뿐이다(블록 텍스트·PDF 원문 없음, DEC-055). `elapsedMs`에는 직렬화 락 대기 시간이 포함된다.
+
+## 5. API 계약
+
+기본 경로 `/api`. 오류 응답 `{ "error": { "code": string, "message": string } }`.
+
+| 메서드·경로 | 요청 | 성공 응답 | 비고 |
+|---|---|---|---|
+| `POST /api/documents` | multipart `file` | `201 Document` | 저장·쪽수·식별자만. **파서 호출 금지.** 같은 바이트면 같은 `documentId`(재업로드 허용) |
+| `POST /api/documents/{id}/segments` | `{startPage, endPage}` | `200 Segment` | 멱등. 캐시 적중 시 `cacheHit:true`, 파서 미호출. 범위가 총 쪽수를 넘으면 잘라서 처리, 시작이 총 쪽수를 넘으면 `400` |
+| `GET /api/documents/{id}/assets/{assetId}` | – | 이미지 바이너리 | 그림 자산 |
+| `GET /api/documents/{id}/log` | – | `{events: [...]}` | 검증 하네스용. 문서별 ConvertLog |
+| `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인 |
+
+오류 코드: `unsupported_file`(PDF 아님), `file_too_large`(업로드 크기 상한 초과, DEC-104), `encrypted_pdf`, `corrupt_pdf`, `no_text_layer`(구간 전체에 텍스트층 없음 → 원본 확인 안내), `range_invalid`, `parse_failed`, `document_not_found`(알 수 없거나 형식이 틀린 문서 ID, DEC-039), `internal_error`(저장소 미초기화 방어 분기, DEC-046), `not_found`·`http_<상태>`(라우트 밖 요청, DEC-045).
+HTTP 상태(T04 구현, DEC-039): `unsupported_file` 415(PDF 아님·0바이트·`file` 필드 누락) · `file_too_large` 413(업로드가 30 MiB = 31,457,280 B 초과, 크기 → 시그니처 → 쪽수 순으로 검사, DEC-104) · `corrupt_pdf` 422 · `encrypted_pdf` 422 · `document_not_found` 404 · `internal_error` 500. 구간 API(T05, DEC-048): `range_invalid` 400(정수가 아니거나 범위 밖. 끝이 총 쪽수를 넘는 것은 오류가 아니라 잘라서 처리) · `no_text_layer` 422 · `parse_failed` 500 · `asset_not_found` 404. 구간 변환 실패(`parse_failed`·`no_text_layer`)는 오류 본문이 아니라 `status:"failed"`와 `error`를 담은 Segment 본문으로 응답한다. 그 밖의 모든 오류 본문은 `{"error":{"code","message"}}`다.
+- FR-003 예외: 실패 시 `status:"failed"`와 `error`를 반환하고 캐시에 저장하지 않는다. 재시도는 같은 요청을 다시 보낸다. 클라이언트는 `blockId` 기준으로 중복을 제거한다.
+- 동시 같은 구간 요청은 서버에서 하나로 합친다 (중복 변환 방지, 구현 시 락 한 개).
+
+## 6. 프런트엔드 구조
+
+```
+frontend/src/
+  api/          # fetch 래퍼 (위 API만)
+  reader/       # 한 열 렌더, 블록→DOM, 구간 상태, 읽던 블록 앵커
+  original/     # PDF.js 원본 쪽 보기, 왕복(복귀 블록 ID 유지)
+  bookmarks/    # 추가·해제·목록·이동 (localStorage)
+  settings/     # 5개 설정 + 즉시 적용(CSS 변수/data 속성) + 저장
+  i18n/         # ko, en 사전 (UI 문구·상태·오류·aria-label)
+  app/          # 화면 전환: 문서 열기 / 한 열 읽기 / 원본 보기
+```
+- 화면 3개(PRD §8): 문서 열기, 한 열 읽기, 원본 보기. 이 밖의 화면 없음.
+- 테마·글꼴·크기·줄 간격은 `<html>` 속성/CSS 변수로 적용한다. 한 열 본문·캡션에만 적용하고 원본 지면·앱 메뉴 크기는 유지.
+- 캡션 크기 = 본문 크기에 비례(D-009), 줄 높이 = 각자 글자 크기 × 배수.
+- 원본 왕복: 이동 전 `{blockId, page}` 저장 → 복귀 시 해당 블록으로 스크롤. 구간 상태는 메모리에 유지.
+- 읽던 블록 앵커: 설정 변경 시 현재 뷰포트 상단 블록 ID를 기억했다가 재배치 후 같은 블록으로 스크롤.
+
+## 7. 백엔드 구조
+
+```
+backend/
+  app/main.py        # FastAPI 앱, 라우트 5개
+  app/documents.py   # 저장, 쪽수, 식별자
+  app/segments.py    # 구간 규칙, 캐시, 동시 요청 합치기
+  app/parser/base.py # ParserAdapter 인터페이스
+  app/parser/docling_adapter.py
+  app/parser/pymupdf_adapter.py   # 대안(S1 실패 시에만 구현)
+  app/convert_log.py # JSONL 기록
+  tests/
+```
+- 저장 위치: OS 임시 폴더 아래 세션 폴더. 크기·보관시간 정책(20 MiB, 30분, 7일)은 PRD상 후속이므로 구현하지 않는다.
+
+## 8. 개발·실행 환경 (확인된 값)
+
+- Python 3.11.9, Node v26.14.0, npm 11.21.3 (이 PC 확인). Docling 2.157.0은 `backend/.venv`에 설치됨(T02). PyMuPDF는 쓰지 않음(D-002 보류). Playwright 브라우저 바이너리와 프런트엔드 의존성은 **미구축**(T03). 현재 상태는 `scripts/init_check.py`로 재점검한다.
+- 실행 명령은 구현 시 `CLAUDE.md`와 `PLAN.md`의 해당 작업 완료 시점에 채운다.

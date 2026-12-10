@@ -1,0 +1,11 @@
+# 보호 대상 파일은 바이트 그대로 저장한다 (줄바꿈 자동 변환 금지).
+# scripts/baseline.sha256의 해시와 커밋·복구 후 바이트가 같아야 하기 때문이다.
+# 이 PC는 core.autocrlf=true라 설정이 없으면 CRLF가 LF로 바뀌어 해시가 달라진다.
+flow_reader.pdf -text
+docs/PRD.pdf -text
+samples/*.pdf -text
+samples/invalid/*.pdf -text
+samples/*.json -text
+samples/source/manuscript.json -text
+spike/out/*.json -text
+scripts/baseline.sha256 -text

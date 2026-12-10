@@ -1,0 +1,26 @@
+# 가상환경·의존성·캐시 (재생성 가능, 용량 큼)
+backend/.venv/
+frontend/node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vite/
+dist/
+*.tsbuildinfo
+
+# 평가·설치 임시 산출물
+docs/evidence/
+spike/install.log
+
+# OS·에디터
+.DS_Store
+Thumbs.db
+
+# 비밀값
+.env
+.env.*
+
+# 주의: samples/, spike/out/, docs/PRD.pdf, flow_reader.pdf, .claude/agents/ 는 커밋 대상이다 (기준점).
+
+# 사용자 개인 테스트용 PDF (커밋·보호 대상 아님)
+samples/\[CV\]*.pdf

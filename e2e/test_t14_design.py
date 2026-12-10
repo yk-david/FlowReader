@@ -1,0 +1,499 @@
+"""T14 화면 시안 스타일 e2e (Q-UI-DESIGN-1·Q-UI-CONTRAST-1·Q-UI-STICKY-1). 실제 서버 + 실제 샘플 PDF + 시스템 Chrome (R).
+
+- 스크린샷 매트릭스: 테마 2 x 언어 2 x 폭 2(390x844, 360x800) x 장면 8 -> docs/evidence/T14/<theme>-<lang>-<width>-<shot>.png (뷰포트 캡처).
+- 대비 수치: 390px 4조합에서 계산한 WCAG 비율을 docs/evidence/T14/contrast.json에 모아 단언한다.
+- 모양이 시안과 닮았는지는 사람이 같은 폴더에서 본다(이 파일은 판정하지 않는다).
+서버는 세션당 1회 기동이라 로그가 테스트 사이에 누적된다(C-09): 로그 단언은 시작 스냅샷과의 차이로 한다.
+같은 문서는 서버 캐시에 적중하므로 첫 테스트만 실제 변환(느림)이다(SLOW 주석: 첫 구간·6–10쪽 변환).
+"""
+import json
+import re
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import sync_playwright
+from conftest import bar_toggle
+
+URL = "http://127.0.0.1:5173/"
+ROOT = Path(__file__).resolve().parent.parent
+SAMPLES = ROOT / "samples"
+KEY = json.loads((SAMPLES / "sample-11p.answer.json").read_text(encoding="utf-8"))
+EVID = ROOT / "docs" / "evidence" / "T14"
+SLOW_MS = 240_000
+TARGET_TEXT = re.sub(r"\s+", "", KEY["designated"]["bookmarkBlock"]["text"])
+COUNTED = ("parse", "cache_hit", "segment_request", "open")
+BODY_P = '[data-testid="reader-body"] p[data-kind="paragraph"]'
+HEADER_MAX = 120
+BODY_MIN = {390: 340, 360: 310}
+SIZES = {390: 844, 360: 800}
+CONTRAST = {}  # (lang, theme) -> 측정 목록
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _contrast_file():
+    EVID.mkdir(parents=True, exist_ok=True)
+    CONTRAST.clear()
+    yield
+    if CONTRAST:
+        out = {k: v for k, v in sorted(CONTRAST.items())}
+        (EVID / "contrast.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+@pytest.fixture()
+def browser(servers):
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(channel="chrome")
+        yield b
+        b.close()
+
+
+def new_page(browser, width):
+    ctx = browser.new_context(viewport={"width": width, "height": SIZES[width]})
+    pg = ctx.new_page()
+    pg.set_default_timeout(60_000)
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.page_errors = errors
+    return pg
+
+
+def tid(page, t):
+    return page.get_by_test_id(t)
+
+
+def pick(page, group, value):
+    page.get_by_test_id(group).locator(f'[data-value="{value}"]').click()
+
+
+def settle(page, ms=250):
+    page.wait_for_timeout(ms)
+
+
+def log_events(page, doc_id):
+    r = page.request.get(f"http://127.0.0.1:5173/api/documents/{doc_id}/log")
+    assert r.status == 200
+    return r.json()["events"]
+
+
+def counts(page, doc_id):
+    ev = log_events(page, doc_id)
+    return {k: sum(1 for e in ev if e["event"] == k) for k in COUNTED}
+
+
+def open_sample(page):
+    with page.expect_response(lambda r: r.url.endswith("/api/documents") and r.request.method == "POST") as up:
+        page.set_input_files('[data-testid="file-input"]', str(SAMPLES / "sample-11p.pdf"))
+    tid(page, "screen-reader").wait_for(timeout=SLOW_MS)
+    page.locator(BODY_P).first.wait_for(timeout=SLOW_MS)
+    return up.value.json()["documentId"]
+
+
+def next_segment_to_10(page):
+    tid(page, "next-segment").click()  # SLOW: 6–10쪽 첫 변환(이후 캐시 적중)
+    page.wait_for_function(
+        "(document.querySelector('[data-testid=segment-status]')?.textContent || '').match(/1[–-]10/)", timeout=SLOW_MS
+    )
+
+
+def find_target(page):
+    bid = page.evaluate(
+        """(want) => { const e = [...document.querySelectorAll('[data-testid="reader-body"] p[data-kind="paragraph"]')]
+            .find(x => x.textContent.replace(/\\s+/g, '') === want); return e ? e.dataset.blockId : null; }""",
+        TARGET_TEXT,
+    )
+    assert bid
+    return bid
+
+
+def top_of(page, bid):
+    return page.evaluate(
+        """(id) => { const e = [...document.querySelectorAll('[data-testid="reader-body"] [data-block-id]')].find(x => x.dataset.blockId === id);
+            return e ? e.getBoundingClientRect().top : null; }""",
+        bid,
+    )
+
+
+def header_bottom(page):
+    return page.evaluate("document.querySelector('.app-top').getBoundingClientRect().bottom")
+
+
+def scroll_block_to(page, selector, y):
+    """selector의 첫 요소 위쪽을 뷰포트 y 위치로 가져온다."""
+    page.evaluate(
+        """([sel, y]) => { const e = document.querySelector(sel); window.scrollTo(0, window.scrollY + e.getBoundingClientRect().top - y); }""",
+        [selector, y],
+    )
+    settle(page, 200)
+
+
+# ------------------------------------------------------------------------------------------------
+# 측정 스크립트
+LAYOUT_JS = """(minBody) => {
+    const out = [];
+    const de = document.documentElement;
+    if (de.scrollWidth > de.clientWidth) out.push('page scrollWidth ' + de.scrollWidth + ' > ' + de.clientWidth);
+    if (document.body.scrollWidth > de.clientWidth) out.push('body scrollWidth ' + document.body.scrollWidth);
+    const rb = document.querySelector('[data-testid="reader-body"]');
+    if (rb && rb.offsetParent !== null) {
+        if (rb.scrollWidth - rb.clientWidth !== 0) out.push('reader-body overflow ' + (rb.scrollWidth - rb.clientWidth));
+        if (rb.clientWidth < minBody) out.push('reader-body clientWidth ' + rb.clientWidth + ' < ' + minBody);
+    }
+    for (const b of document.querySelectorAll('button')) {
+        if (!b.getClientRects().length) continue;
+        const r = b.getBoundingClientRect();
+        if (r.height < 43.99) out.push('button height ' + r.height + ' ' + (b.dataset.testid || b.textContent.trim().slice(0, 12)));
+        if (r.right > de.clientWidth + 0.5 || r.left < -0.5) out.push('button outside ' + (b.dataset.testid || b.textContent.trim().slice(0, 12)));
+    }
+    const hd = document.querySelector('.app-top').getBoundingClientRect();
+    if (hd.height > 120) out.push('header height ' + hd.height);
+    const at = document.querySelector('.app-top');
+    if (at.scrollHeight > at.clientHeight + 1 || at.scrollWidth > at.clientWidth + 1) out.push('app-top content clipped ' + at.scrollHeight + '/' + at.clientHeight);
+    if (document.querySelector('.app-header').getBoundingClientRect().top + window.scrollY < 0) out.push('header offset');
+    const fixed = [...document.querySelectorAll('.reading-toggle, .reading-panel')].filter(e => e.getClientRects().length).map(e => ({ n: e.className, r: e.getBoundingClientRect() }));
+    const sticky = [{ n: 'app-top', r: hd }, ...fixed];
+    for (let i = 0; i < sticky.length; i++) for (let j = i + 1; j < sticky.length; j++) {
+        const a = sticky[i].r, b = sticky[j].r;
+        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (w > 1 && h > 1) out.push('fixed overlap ' + sticky[i].n + ' / ' + sticky[j].n);
+    }
+    const scope = rb && rb.offsetParent !== null ? rb : null;
+    if (scope) {
+        const els = [...scope.querySelectorAll('p, h3, img, figcaption, button')].filter(e => e.getClientRects().length);
+        const rects = els.map(e => ({ e, r: e.getBoundingClientRect() }));
+        for (const { e, r } of rects) {
+            if (r.right > de.clientWidth + 0.5 || r.left < -0.5) out.push('outside ' + e.tagName);
+            if (e.scrollWidth > e.clientWidth + 1 && e.tagName !== 'IMG') out.push('clipped ' + e.tagName);
+        }
+        for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+            const a = rects[i].r, b = rects[j].r;
+            if (rects[i].e.contains(rects[j].e) || rects[j].e.contains(rects[i].e)) continue;
+            // T16: 북마크 표식(.bm-mark)은 바로 뒤 문단 위에 떠 있어 상자가 겹친다. 상자 대신 문단 글줄과 교차 0을 본다(글자 가림 0).
+            const mk = rects[i].e.classList.contains('bm-mark') && rects[i].e.nextElementSibling === rects[j].e ? [rects[i], rects[j]] : (rects[j].e.classList.contains('bm-mark') && rects[j].e.nextElementSibling === rects[i].e ? [rects[j], rects[i]] : null);
+            if (mk) {
+                const rg = document.createRange(); rg.selectNodeContents(mk[1].e);
+                for (const q of rg.getClientRects()) { const ww = Math.min(mk[0].r.right, q.right) - Math.max(mk[0].r.left, q.left), hh = Math.min(mk[0].r.bottom, q.bottom) - Math.max(mk[0].r.top, q.top); if (ww > 1 && hh > 1) { out.push('mark covers text'); break; } }
+                continue;
+            }
+            const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (w > 1 && h > 1) out.push('overlap ' + rects[i].e.tagName + ' / ' + rects[j].e.tagName);
+        }
+    }
+    return out;
+}"""
+
+CONTRAST_JS = """(items) => {
+    const parse = (s) => { const m = s.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+    const over = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+    const bgOf = (el) => {
+        const layers = [];
+        for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0) { layers.push(c); if (c.a >= 1) break; } }
+        let base = { r: 255, g: 255, b: 255, a: 1 };
+        if (!layers.length || layers[layers.length - 1].a < 1) base = parse(getComputedStyle(document.documentElement).backgroundColor) || base;
+        for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base);
+        return base;
+    };
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const hex = (c) => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    const res = [];
+    for (const it of items) {
+        const el = [...document.querySelectorAll(it.sel)].find(e => e.getClientRects().length);
+        if (!el) { res.push({ name: it.name, selector: it.sel, missing: true }); continue; }
+        const cs = getComputedStyle(el);
+        const parentBg = bgOf(el.parentElement || el);
+        let fg, bg, crit;
+        if (it.kind === 'text') { fg = parse(cs.color); bg = bgOf(el); fg = over(fg, bg); crit = 4.5; }
+        else if (it.kind === 'border') { fg = parse(cs.borderTopColor); bg = parentBg; crit = 3; }
+        else if (it.kind === 'fill') { fg = parse(cs.backgroundColor); bg = parentBg; crit = 3; }
+        else if (it.kind === 'icon') { fg = parse(cs.color); bg = bgOf(el); crit = 3; }
+        else if (it.kind === 'outline') { fg = parse(cs.outlineColor); bg = parentBg; crit = 3; if (parseFloat(cs.outlineWidth) < 3 || cs.outlineStyle === 'none') { res.push({ name: it.name, selector: it.sel, kind: it.kind, outlineWidth: cs.outlineWidth, outlineStyle: cs.outlineStyle, pass: false }); continue; } }
+        const r = ratio(fg, bg);
+        res.push({ name: it.name, selector: it.sel, kind: it.kind, fg: hex(fg), bg: hex(bg), ratio: Math.round(r * 100) / 100, criterion: crit, disabled: !!el.disabled, pass: el.disabled ? 'exempt(disabled)' : r >= crit });
+    }
+    return res;
+}"""
+
+COMMON_ITEMS = [
+    ("brand h1", ".app-top h1", "text"),
+    ("seg selected", '[data-testid="theme-group"] button[aria-pressed="true"]', "text"),
+    ("seg unselected", '[data-testid="theme-group"] button[aria-pressed="false"]', "text"),
+    ("seg selected border", '[data-testid="theme-group"] button[aria-pressed="true"]', "border"),
+    ("seg unselected border", '[data-testid="theme-group"] button[aria-pressed="false"]', "border"),
+    ("nav current", ".nav button[aria-current='page']", "text"),
+    ("nav other", ".nav button:not([aria-current])", "text"),
+    ("nav current border", ".nav button[aria-current='page']", "border"),
+    ("screen title h2", "main > h2", "text"),
+    ("live region", '[data-testid="live-region"]', "text"),
+]
+OPEN_ITEMS = [
+    ("open desc", ".open-desc", "text"),
+    ("primary choose-file", '[data-testid="choose-file"]', "text"),
+    ("primary choose-file fill", '[data-testid="choose-file"]', "fill"),
+]
+ERROR_ITEMS = [("error box", '[data-testid="open-error"]', "text")]
+READER_ITEMS = [
+    ("reader paragraph", ".reader p[data-kind='paragraph']", "text"),
+    ("reader heading h3", ".reader h3", "text"),
+    ("reader caption", ".reader figcaption", "text"),
+    ("page mark", ".page-mark", "text"),
+    ("doc-info", '[data-testid="doc-info"]', "text"),
+    ("figure source button", ".orig-btn[data-entry-kind='figure']", "text"),
+    ("figure source button fill", ".orig-btn[data-entry-kind='figure']", "fill"),
+    ("orig-btn page", ".orig-btn[data-entry-kind='page']", "text"),
+    ("orig-btn page border", ".orig-btn[data-entry-kind='page']", "border"),
+    ("bm-mark icon 4.5 (T16, text criterion; no visible text)", ".bm-mark", "text"),
+    ("bm-mark icon 3 (T16, non-text)", ".bm-mark", "icon"),
+    ("segment panel text", '[data-testid="segment-status"]', "text"),
+    ("segment select", '[data-testid="segment-select"]', "text"),
+    ("segment select border", '[data-testid="segment-select"]', "border"),
+    ("primary next-segment/segment-go", '[data-testid="segment-go"]', "text"),
+    ("primary segment-go fill", '[data-testid="segment-go"]', "fill"),
+    ("bookmark panel toggle", '[data-testid="bookmark-toggle"]', "text"),
+    ("bookmark item", '[data-testid="bookmark-go"]', "text"),
+    ("bookmark remove", '[data-testid="bookmark-item-remove"]', "text"),
+    ("reading toggle", '[data-testid="reading-settings-toggle"]', "text"),
+    ("reading toggle border", '[data-testid="reading-settings-toggle"]', "border"),
+]
+SETTINGS_ITEMS = [
+    ("reading panel button selected", '[data-testid="font-group"] button[aria-pressed="true"]', "text"),
+    ("reading panel button", '[data-testid="font-group"] button[aria-pressed="false"]', "text"),
+    ("reading panel size value", '[data-testid="size-value"]', "text"),
+    ("reading panel reset", '[data-testid="size-reset"]', "text"),
+    ("reading panel button border", '[data-testid="size-reset"]', "border"),
+]
+ORIGINAL_ITEMS = [
+    ("primary back-to-reader", '[data-testid="back-to-reader"]', "text"),
+    ("primary back-to-reader fill", '[data-testid="back-to-reader"]', "fill"),
+    ("original page label", '[data-testid="original-page"]', "text"),
+    ("original nav button", '[data-testid="page-prev"]', "text"),
+    ("original zoom (disabled, exempt)", '[data-testid="zoom-out"]', "text"),
+    ("zoom level", '[data-testid="zoom-level"]', "text"),
+]
+
+
+def collect(page, bucket, scene, items):
+    res = page.evaluate(CONTRAST_JS, [{"name": n, "sel": s, "kind": k} for n, s, k in items])
+    for r in res:
+        r["scene"] = scene
+    bucket.extend(res)
+
+
+def layout(page, width, scene):
+    bad = page.evaluate(LAYOUT_JS, BODY_MIN[width])
+    assert bad == [], f"{scene} {width}px: {bad[:6]}"
+
+
+def shot(page, theme, lang, width, name):
+    page.screenshot(path=str(EVID / f"{theme}-{lang}-{width}-{name}.png"))
+
+
+def bar_vs_track(page):
+    """대기 막대: 조각 대 트랙 대비(실제 대기 순간은 짧으므로 같은 클래스의 요소를 잠시 만들어 계산 스타일을 읽는다)."""
+    return page.evaluate(
+        """() => {
+        const h = document.createElement('div'); h.className = 'preparing';
+        h.innerHTML = '<div class="preparing-bar"><div class="preparing-bar-chunk"></div></div>';
+        document.querySelector('main').appendChild(h);
+        const parse = (s) => { const p = s.match(/[\\d.]+/g).map(Number); return { r: p[0], g: p[1], b: p[2] }; };
+        const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+        const a = parse(getComputedStyle(h.querySelector('.preparing-bar-chunk')).backgroundColor), b = parse(getComputedStyle(h.querySelector('.preparing-bar')).backgroundColor);
+        const x = lum(a), y = lum(b); h.remove();
+        return { name: 'waiting bar chunk vs track (constructed)', selector: '.preparing-bar-chunk', kind: 'fill', ratio: Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100, criterion: 3 };
+    }"""
+    )
+
+
+def focus_ring(page, bucket, scene, selector, name):
+    page.keyboard.press("Tab")  # :focus-visible이 켜지도록 키보드 상호작용을 한 번 한다
+    page.evaluate("(s) => document.querySelector(s).focus()", selector)
+    bucket.extend(
+        [
+            dict(scene=scene, **r)
+            for r in page.evaluate(CONTRAST_JS, [{"name": name, "sel": selector, "kind": "outline"}])
+        ]
+    )
+    page.evaluate("document.activeElement.blur()")
+
+
+# ------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("width", [390, 360])
+@pytest.mark.parametrize("lang,theme", [("ko", "light"), ("ko", "dark"), ("en", "light"), ("en", "dark")])
+def test_q_ui_design_1_q_ui_contrast_1_q_ui_sticky_1_real_screenshots_layout_and_contrast(browser, lang, theme, width):
+    pg = new_page(browser, width)
+    pg.goto(URL)
+    tid(pg, "app-root").wait_for()
+    pick(pg, "lang-group", lang)
+    pick(pg, "theme-group", theme)
+    assert pg.evaluate("document.documentElement.dataset.theme") == theme
+    bucket = []
+    sh = lambda n: shot(pg, theme, lang, width, n)
+
+    # 1) open
+    settle(pg)
+    layout(pg, width, "open")
+    collect(pg, bucket, "open", COMMON_ITEMS + OPEN_ITEMS)
+    focus_ring(pg, bucket, "open", '[data-testid="choose-file"]', "focus ring on primary button")
+    focus_ring(pg, bucket, "open", '[data-testid="theme-group"] button:last-child', "focus ring on seg button")
+    sh("open")
+    # 2) open-error: PDF가 아닌 파일
+    pg.set_input_files('[data-testid="file-input"]', str(SAMPLES / "invalid" / "not-a-pdf.pdf"))
+    tid(pg, "open-error").wait_for()
+    settle(pg)
+    layout(pg, width, "open-error")
+    collect(pg, bucket, "open-error", ERROR_ITEMS)
+    sh("open-error")
+    # 3) reader-top: 1–10쪽 준비
+    doc = open_sample(pg)
+    next_segment_to_10(pg)
+    tid(pg, "reader-body").wait_for()
+    pg.evaluate("window.scrollTo(0, 0)")
+    settle(pg)
+    layout(pg, width, "reader-top")
+    sh("reader-top")
+    # 4) reader-fig: 4쪽 그림+캡션+원본 쪽 보기 버튼
+    fig = 'figure.fig[data-page="4"]'
+    pg.locator(fig + " img").wait_for()
+    pg.wait_for_function("(s) => { const i = document.querySelector(s + ' img'); return i && i.complete && i.naturalWidth > 0; }", arg=fig)
+    scroll_block_to(pg, fig, 130)
+    y = pg.evaluate("scrollY")
+    assert y > 1000
+    hd = pg.evaluate("(() => { const r = document.querySelector('.app-top').getBoundingClientRect(); return { top: r.top, h: r.height }; })()")
+    assert hd["top"] == 0 and hd["h"] <= HEADER_MAX, hd  # Q-UI-STICKY-1 (1)
+    assert pg.locator('[data-testid="theme-group"] button').first.is_visible() and pg.locator('[data-testid="lang-group"] button').first.is_visible()
+    assert pg.evaluate("document.querySelector('.nav').getBoundingClientRect().bottom") < 0  # nav는 고정하지 않는다 (5)
+    layout(pg, width, "reader-fig")
+    collect(pg, bucket, "reader-fig", COMMON_ITEMS[:6] + READER_ITEMS[:9])
+    sh("reader-fig")
+    # 5) reader-panel: 북마크 추가 -> 구간 패널·북마크 목록
+    bid = find_target(pg)
+    bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼
+    tid(pg, "bookmark-toggle").click()
+    tid(pg, "bookmark-list").wait_for()
+    scroll_block_to(pg, '[data-testid="segment-panel"]', 110)
+    settle(pg)
+    layout(pg, width, "reader-panel")
+    collect(pg, bucket, "reader-panel", READER_ITEMS[8:])
+    sh("reader-panel")
+    # 6) reader-settings
+    tid(pg, "reading-settings-toggle").click()
+    tid(pg, "reading-settings-panel").wait_for()
+    settle(pg)
+    layout(pg, width, "reader-settings")
+    collect(pg, bucket, "reader-settings", SETTINGS_ITEMS)
+    focus_ring(pg, bucket, "reader-settings", '[data-testid="size-reset"]', "focus ring in reading panel")
+    sh("reader-settings")
+    # 7) reader-24-20: 24px, 줄 간격 2.0, 세리프
+    pick(pg, "font-group", "serif")
+    while tid(pg, "size-larger").is_enabled():
+        tid(pg, "size-larger").click()  # 18 -> 24 (한계에서 비활성)
+    pick(pg, "lh-group", "2")
+    assert tid(pg, "size-value").inner_text().replace("px", "").strip() == "24"
+    layout(pg, width, "reader-24-20-panel-open")
+    tid(pg, "reading-settings-toggle").click()
+    scroll_block_to(pg, f'[data-block-id="{bid}"]', 130)
+    settle(pg)
+    layout(pg, width, "reader-24-20")
+    sh("reader-24-20")
+    # 8) original: 4쪽 (그림 진입)
+    pg.evaluate("window.scrollTo(0, 0)")
+    pg.locator(f'{fig} + .orig-btn').scroll_into_view_if_needed()
+    pg.locator(f'{fig} + .orig-btn').click()
+    tid(pg, "original-view").wait_for()
+    tid(pg, "original-canvas").wait_for(timeout=60_000)
+    pg.wait_for_function("document.querySelector('[data-testid=original-canvas]').dataset.renderedPage === '4'", timeout=60_000)
+    settle(pg, 400)
+    assert pg.evaluate("scrollY") == 0
+    cv = pg.evaluate("document.querySelector('[data-testid=original-canvas]').getBoundingClientRect().top")
+    assert cv >= header_bottom(pg) - 1  # (6) 고정 영역이 원본 canvas를 가리지 않는다
+    assert pg.evaluate("getComputedStyle(document.querySelector('[data-testid=original-canvas]')).backgroundColor") == "rgb(255, 255, 255)"
+    layout(pg, width, "original")
+    collect(pg, bucket, "original", ORIGINAL_ITEMS)
+    sh("original")
+    # 대기 막대 조각 대 트랙(비글자 3:1)
+    bar = dict(scene="constructed", **bar_vs_track(pg))
+    bar["pass"] = bar["ratio"] >= bar["criterion"]
+    bucket.append(bar)
+    assert pg.page_errors == []
+    # 로그 확인: 구간 요청은 열기 1회(+6–10쪽 1회)뿐, 파서는 문서 처리 쪽만(여기서는 증가량만 기록)
+    assert counts(pg, doc)["open"] >= 1
+
+    if width == 390:
+        CONTRAST[f"{lang}/{theme}"] = bucket
+    missing = [r["name"] for r in bucket if r.get("missing")]
+    assert missing == [], missing
+    failed = [r for r in bucket if r.get("pass") is False]
+    assert failed == [], failed[:6]
+    pg.context.close()
+
+
+# ------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("width", [390, 360])
+def test_q_ui_sticky_1_real_toggle_theme_lang_while_scrolled_and_landing_below_header(browser, width):
+    """(2) 스크롤 상태에서 테마·언어 전환(본문 위치 0px 변화, 서버 호출 증가 0) (3) 복귀·북마크·구간 이동 착지가 고정 영역 아래 (5) nav 접근."""
+    pg = new_page(browser, width)
+    pg.goto(URL)
+    tid(pg, "app-root").wait_for()
+    doc = open_sample(pg)
+    next_segment_to_10(pg)
+    bid = find_target(pg)
+    scroll_block_to(pg, f'[data-block-id="{bid}"]', 130)
+    assert pg.evaluate("scrollY") > 1000
+    base = counts(pg, doc)
+    t0 = top_of(pg, bid)  # scrollY는 위쪽 nav 줄바꿈 변화를 브라우저가 보정하므로 블록 위치로 판정한다
+    for group, value in (("theme-group", "dark"), ("lang-group", "ko"), ("theme-group", "light"), ("lang-group", "en"), ("theme-group", "system")):
+        btn = pg.get_by_test_id(group).locator(f'[data-value="{value}"]')
+        assert btn.is_visible()
+        box = btn.bounding_box()
+        assert 0 <= box["y"] and box["y"] + box["height"] <= HEADER_MAX
+        btn.click()
+        settle(pg, 150)
+        assert top_of(pg, bid) == t0, (group, value, top_of(pg, bid), t0)  # 본문 블록 위치 변화 0px
+    pick(pg, "theme-group", "dark")
+    assert pg.evaluate("document.documentElement.dataset.theme") == "dark"
+    pick(pg, "lang-group", "ko")
+    assert pg.evaluate("document.documentElement.lang") == "ko"
+    assert counts(pg, doc) == base  # parse·cache_hit·segment_request·open 증가 0
+
+    # 원본 보기 -> 읽기로 돌아가기 : 착지 블록이 고정 영역 아래
+    # T15: 문단 버튼 -> bid가 읽던 블록인 상태에서 그 쪽의 쪽 머리 버튼(화면 밖이라 dispatch)
+    scroll_block_to(pg, f'[data-block-id="{bid}"]', 0)  # bid가 읽던 블록(뷰포트 상단)
+    bpage = pg.evaluate("(id) => [...document.querySelectorAll('[data-testid=\"reader-body\"] [data-block-id]')].find(x => x.dataset.blockId === id).dataset.page", bid)
+    pg.locator(f'[data-testid="reader-body"] section.page[data-page="{bpage}"] [data-entry-kind="page"]').dispatch_event("click")
+    tid(pg, "original-canvas").wait_for(timeout=60_000)
+    assert pg.evaluate("scrollY") == 0
+    assert pg.evaluate("document.querySelector('[data-testid=original-canvas]').getBoundingClientRect().top") >= header_bottom(pg) - 1
+    tid(pg, "back-to-reader").click()
+    tid(pg, "reader-body").wait_for()
+    settle(pg, 400)
+    assert top_of(pg, bid) >= header_bottom(pg) - 1, (top_of(pg, bid), header_bottom(pg))
+
+    # 북마크 이동
+    bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼(추가)
+    tid(pg, "bookmark-toggle").click()
+    pg.evaluate("window.scrollTo(0, 0)")
+    scroll_block_to(pg, '[data-testid="bookmark-panel"]', 300)
+    tid(pg, "bookmark-go").click()
+    settle(pg, 500)
+    assert top_of(pg, bid) >= header_bottom(pg) - 1, ("bookmark", top_of(pg, bid), header_bottom(pg))
+
+    # 구간 이동(6–10쪽 칸 선택 -> 이동)
+    pg.evaluate("window.scrollTo(0, 0)")
+    tid(pg, "segment-select").select_option("6")
+    tid(pg, "segment-go").scroll_into_view_if_needed()
+    tid(pg, "segment-go").click()
+    settle(pg, 500)
+    page6 = pg.evaluate("document.querySelector('[data-testid=reader-body] section.page[data-page=\"6\"]').getBoundingClientRect().top")
+    assert page6 >= header_bottom(pg) - 1, ("segment", page6, header_bottom(pg))
+
+    # (5) nav: 스크롤하면 밖으로, 맨 위로 올라가면 다시 접근 가능
+    pg.evaluate("window.scrollTo(0, 1500)")
+    settle(pg)
+    assert pg.evaluate("document.querySelector('.nav').getBoundingClientRect().bottom") < 0
+    pg.evaluate("window.scrollTo(0, 0)")
+    settle(pg)
+    nb = tid(pg, "app-root").locator(".nav button").first.bounding_box()
+    assert nb and nb["y"] >= 0 and nb["y"] + nb["height"] <= SIZES[width]
+    tid(pg, "app-root").locator('.nav button[data-screen="reader"]').click()
+    assert counts(pg, doc)["open"] == base["open"]
+    assert pg.page_errors == []
+    pg.context.close()

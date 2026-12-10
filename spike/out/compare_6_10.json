@@ -1,0 +1,19 @@
+{
+  "expectedTextBlocks": 33,
+  "gotTextBlocks": 33,
+  "exactOrderMatch": true,
+  "missing": [],
+  "extra": [],
+  "orderOfCommonMatches": true,
+  "firstDiffIndex": null,
+  "pictures": {
+    "expected": 1,
+    "got": 1,
+    "gotPages": [
+      8
+    ],
+    "expectedPages": [
+      8
+    ]
+  }
+}
