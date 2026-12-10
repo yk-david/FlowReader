@@ -2,7 +2,7 @@
 
 규칙: **WIP=1** — `in_progress`는 한 번에 하나. 상태 값: `todo` · `in_progress` · `blocked` · `done`.
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
-작업 시작·종료마다 이 파일을 갱신한다. `in_progress` 표시는 Planner, `done` 표시는 Orchestrator만 하며, Evaluator의 전체 PASS 이후에만 한다 (`CLAUDE.md` Harness 절).
+작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. OpenCode의 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
 최종 갱신: 2026-12-09 (T08 완료, 커밋 후 종료)
 

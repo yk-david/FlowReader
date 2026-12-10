@@ -12,6 +12,14 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 2. `docs/PLAN.md`의 해당 작업(내용·완료 조건·연결 검증 ID), `docs/QUALITY.md`의 해당 ID, `docs/ARCHITECTURE.md`의 해당 절, 관련 `docs/DECISION.md` 항목, `CLAUDE.md`를 읽었다. 필요한 부분만 읽는다(전체 재독 불필요). `docs/tasks/<작업ID>.md` 지시서가 있으면 함께 읽고 그 범위를 따른다. 없는 것은 문제가 아니다.
 3. 완료 조건이 `PLAN.md`만으로 구현할 수 없을 만큼 불명확하거나 `ARCHITECTURE.md`와 어긋나면 멈추고 "Planner 필요"라고 보고한다(임의로 설계하지 않는다).
 
+## OpenCode 병렬 구현
+
+`generator-frontend`와 `generator-backend`는 위 착수 확인을 각각 수행하고, `CLAUDE.md`의 "OpenCode 병렬 구현"과 Orchestrator가 배정한 작업 범위를 따른다. 이 절의 배정·기록 규칙은 아래 단일 Generator용 규칙보다 우선한다.
+
+- 프런트엔드는 `frontend/`, 백엔드는 `backend/` 안의 배정 파일과 테스트를 담당한다. `e2e/`·`scripts/`의 공용 파일은 담당으로 지정된 것만 수정한다. 상대 영역은 읽어서 참고할 수 있다. 합의한 API 계약이나 파일 배정을 바꿔야 하면 수정 전에 Orchestrator에게 알린다.
+- 담당 영역의 테스트를 직접 실행한다. 실제 서버가 필요한 공용 통합 검증은 Orchestrator가 지정한 담당자가 양쪽 완료 후 따로 실행한다. 병렬 단계에서 양쪽 서버를 먼저 실행하지 않는다.
+- 초기 구현과 재작업의 결과는 아래 보고 항목대로 응답으로 전달한다. `COMPOUND 확인함`과 관련 항목 ID, 새 DEC 초안이나 `COMPOUND.md`에 남길 교훈도 응답에 포함한다. 작업 지시서·`DECISION.md`·`COMPOUND.md` 등의 공용 문서는 Orchestrator가 한 번에 기록한다. 구현 전에 기록해야 하는 결정은 먼저 보고하고, 기록 및 승인 여부를 확인한 뒤 해당 변경을 진행한다.
+
 ## 구현 규칙
 - **지시서의 범위만 구현한다.** 범위 밖의 개선·리팩터링·기능 추가 금지. 필요해 보이면 보고서의 "제안"에만 적는다.
 - `CLAUDE.md`와 설계 문서를 따른다. 설계와 다르게 해야 하면 임의로 하지 말고 멈추고 사유를 보고한다.
@@ -20,7 +28,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 - 불필요한 기능과 과도한 구조(DB, 큐, 인증, 배포 설정)를 넣지 않는다.
 - 건드리지 않는다: `docs/PRD.pdf`, `flow_reader.pdf`, `samples/sample-11p.answer.json`, `samples/source/manuscript.json`, `spike/out/`. 정답표를 파서 출력에 맞춰 고치지 않는다. 테스트가 정답표와 맞지 않으면 구현을 고친다.
 - 문서 수정은 `docs/tasks/<작업ID>.md`의 `## 구현 보고`(파일이 없으면 `## 구현 보고` `## 평가 결과` 두 제목만 가진 파일을 새로 만든다), `CLAUDE.md` Run commands(실행 명령이 확정된 경우), 그리고 아래 `docs/DECISION.md` 기록에 한정한다. `PROGRESS.md`의 상태는 바꾸지 않는다(`done` 표시는 Orchestrator가 평가 PASS 후에 한다).
-- 의존성은 지시서가 허용한 것만 설치한다. 설치·네트워크가 필요한데 지시서에 승인이 없으면 멈추고 보고한다. Python은 `backend/.venv`를 쓴다 (Windows: `backend/.venv/Scripts/python.exe`).
+- 의존성은 지시서가 허용한 것만 설치한다. 설치·네트워크가 필요한데 지시서에 승인이 없으면 멈추고 보고한다. Python은 `backend/.venv`를 쓴다 (macOS: `backend/.venv/bin/python`, Windows: `backend/.venv/Scripts/python.exe`).
 
 ## 의사결정 기록 (구현 중 반드시)
 구현하다가 아래에 해당하면 코드만 쓰고 끝내지 말고 **그 작업 안에서** `docs/DECISION.md`에 새 `DEC-nnn` 항목을 추가한다 (다음 번호를 이어서; 형식은 문서 0절).
@@ -47,7 +55,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 - 개발 중에는 바꾼 테스트·관련 테스트만 돌리고 전체 `real`은 마지막에 한 번 돌린다. 구현 보고에 빠른 명령(`-m "not real"`)과 실제 파서 명령(`-m real`)의 소요 시간을 적는다.
 - 구현한 것을 직접 돌려 보고 결과를 그대로 적는다. 돌리지 않은 것은 "실행 안 함"으로 쓴다. 실패한 테스트를 숨기거나 건너뛰도록 바꾸지 않는다.
 
-## 완료 후 보고 (Orchestrator → Evaluator에게 전달할 수 있도록)
+## 완료 후 Orchestrator에게 보고
 `docs/tasks/<작업ID>.md`의 `## 구현 보고`에 쓰고, 같은 내용을 짧게 응답으로 준다:
 1. **변경 파일** 목록 (신규/수정) 한 줄 설명
 2. **실행 방법** — 서버 기동, 테스트, 수동 확인 명령을 그대로 복사해 쓸 수 있게 (경로·venv 포함)

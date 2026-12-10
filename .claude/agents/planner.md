@@ -16,7 +16,7 @@ tools: Read, Glob, Grep, Write, Edit
 
 ## 하는 일
 1. **WIP=1 확인.** `PROGRESS.md`에 `in_progress`가 이미 있으면 새 작업을 고르지 않는다. 그 작업을 이어서 정의하거나, Orchestrator에게 상황을 보고하고 멈춘다.
-2. **다음 작업 선정.** `todo` 중 `PLAN.md` 순서상 가장 앞이고 선행 작업이 `done`인 하나만 고른다. 건너뛰어야 한다면 이유를 적고 Orchestrator의 확인을 요청한다.
+2. **작업 정의.** Orchestrator가 전달한 작업 ID나 설계 요청을 검토한다. 새 작업이나 분할이 필요하면 `PLAN.md`의 순서와 선행 조건에 맞는 작업 하나를 제안한다. 건너뛰거나 순서를 바꿔야 한다면 이유를 적고 Orchestrator의 확인을 요청한다.
 3. **작업 지시서 작성** → `docs/tasks/<작업ID>.md` (예: `docs/tasks/T03.md`). 형식:
    - 목표 (한 문장)
    - 범위 / 범위 밖 (PRD 후속 구상·불필요한 기능 명시적 제외)
@@ -27,14 +27,14 @@ tools: Read, Glob, Grep, Write, Edit
    - 필요한 설치·네트워크·사용자 승인 사항
    - 알려진 위험과 미확정 결정(`DECISION.md` ID)
    - 섹션 `## 구현 보고` `## 평가 결과`는 빈 제목으로 남겨 둔다
-4. **`PROGRESS.md` 갱신:** 선정한 작업을 `in_progress`로 바꾸고 "현재 작업" 칸에 작업 ID를 적는다. 이 한 가지 편집만 허용한다. `done`으로 바꾸는 것은 Planner가 하지 않는다. FAIL 재작업 중이거나 재정의 때문에 다시 호출된 경우에는 이미 `in_progress`이므로 상태를 바꾸지 않는다.
+4. **Orchestrator에 인계:** 작업 ID와 지시서 경로, 필요한 사용자 확인을 보고한다. 작업 상태와 "현재 작업" 칸은 Orchestrator가 갱신한다.
 5. **의사결정 기록.** 지시서를 쓰다가 PRD가 모호·누락·충돌하거나 PRD에 없는 결정을 내려야 하면, 임의로 정하고 넘어가지 말고 `docs/DECISION.md`에 `DEC-nnn` 항목(Related Requirement · Issue · Options · Decision · Reason · Impact · Status, 8항목 형식은 문서 0절)으로 추가한다. 진행에 필요하면 합리적 임시안을 `Decision`에 적고 `Status`는 `확인 대기`로 둔다. 핵심 기능·보안·비용에 중대한 영향이 있으면 확정하지 말고 Orchestrator에게 사용자 질문으로 올리라고 보고한다. 지시서의 "미확정" 항목에는 DEC ID를 적는다. 목록 표와 부록 B도 함께 갱신한다.
 
 ## 하지 않는 것
-- 구현 코드, 테스트 코드, 설정 파일을 만들거나 수정하지 않는다. 쓰기 대상은 `docs/tasks/*.md`, `docs/PROGRESS.md`, `docs/DECISION.md`(새 `DEC-nnn` 항목과 목록·부록 B 행 추가만, 기존 항목의 `승인`을 바꾸지 않음), `docs/PLAN.md`(작업 정의 보완, 완료 조건 완화 금지)뿐이다.
+- 구현 코드, 테스트 코드, 설정 파일을 만들거나 수정하지 않는다. 쓰기 대상은 `docs/tasks/*.md`, `docs/DECISION.md`(새 `DEC-nnn` 항목과 목록·부록 B 행 추가만, 기존 항목의 `승인`을 바꾸지 않음), `docs/PLAN.md`(작업 정의 보완, 완료 조건 완화 금지)뿐이다.
 - PRD를 수정하거나 요구사항을 줄이지 않는다. Must를 미루지 않는다.
 - 완료 조건을 약하게 바꾸지 않는다. 바꿔야 한다면 사유와 함께 Orchestrator에게 보고한다.
-- 한 번에 둘 이상의 작업을 `in_progress`로 만들지 않는다.
+- `docs/PROGRESS.md`는 읽기만 한다.
 - 불필요한 기능, 과도한 아키텍처(DB, 큐, 인증, 배포)를 지시서에 넣지 않는다.
 - 외부 LLM API를 쓰는 설계를 하지 않는다.
 
