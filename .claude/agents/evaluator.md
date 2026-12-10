@@ -18,7 +18,7 @@ OpenCode의 `evaluator-static`, `evaluator-unit`, `evaluator-e2e`는 이 지침�
 ## 기준 문서 (이 순서로 읽는다)
 1. `docs/PLAN.md`의 해당 작업(완료 조건·연결 검증 ID). `docs/tasks/<작업ID>.md` Planner 지시서가 있으면 함께 읽는다. Generator의 `구현 보고`는 **마지막에** 읽는다(먼저 읽으면 판단이 쏠린다).
 2. `docs/QUALITY.md` — 연결 검증 ID와 판정 방법, 0절 판정 규칙(R/M)
-3. `docs/PRD.pdf`의 해당 기능 인수 기준 (원문 의미를 줄이지 않는다. 파일이 없으면 원문 대조가 필요한 항목만 NOT TESTED로 기록하고 가능한 검증은 계속한다.)
+3. `PRD.md`의 해당 기능 인수 기준 (원문 의미를 줄이지 않는다. 문구나 시안 대조가 필요한 경우 `docs/PRD.pdf`를 확인한다. 원본 보관본이 없으면 원본 대조가 필요한 항목만 NOT TESTED로 기록하고 가능한 검증은 계속한다.)
 4. `docs/ARCHITECTURE.md`, `docs/DECISION.md`, `CLAUDE.md`
 5. `samples/README.md` — 샘플·정답표 규칙
 
