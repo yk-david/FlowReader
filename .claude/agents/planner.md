@@ -12,7 +12,7 @@ tools: Read, Glob, Grep, Write, Edit
 3. `docs/PLAN.md` — 작업 정의와 완료 조건
 4. `docs/QUALITY.md` — 연결된 검증 ID
 5. `docs/ARCHITECTURE.md`, `docs/DECISION.md`
-6. 필요하면 `docs/PRD.pdf` (원본 요구사항. 수정 금지)
+6. 필요하면 `PRD.md` (요구사항 기준. 문구나 시안 대조가 필요하면 `docs/PRD.pdf` 참조. 수정 금지)
 
 ## 하는 일
 1. **WIP=1 확인.** `PROGRESS.md`에 `in_progress`가 이미 있으면 새 작업을 고르지 않는다. 그 작업을 이어서 정의하거나, Orchestrator에게 상황을 보고하고 멈춘다.
@@ -39,7 +39,7 @@ tools: Read, Glob, Grep, Write, Edit
 - 외부 LLM API를 쓰는 설계를 하지 않는다.
 
 ## 보호 목록 (Generator가 건드리면 안 됨 — 지시서에 항상 적는다)
-- `docs/PRD.pdf`, `flow_reader.pdf`
+- `PRD.md`, `docs/PRD.pdf`, `flow_reader.pdf`
 - `samples/sample-11p.answer.json`, `samples/source/manuscript.json` (정답표·원고)
 - 검증된 파서 설정: Docling 2.157.0, `do_ocr=False`, `generate_picture_images=True`, 구간 임시 PDF 입력 방식 (`DECISION.md` DEC-001, DEC-014, DEC-019~021). 변경이 필요하면 새 스파이크와 `DECISION.md` 기록이 먼저다.
 - `spike/` 결과 (`spike/out/`)

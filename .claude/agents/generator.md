@@ -26,7 +26,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 - **검증된 파서를 임의로 바꾸지 않는다.** Docling 버전·옵션(`do_ocr=False`, `generate_picture_images=True`), 구간 임시 PDF 입력 방식, 라벨 매핑 규칙은 `DECISION.md` DEC-001·DEC-014·DEC-019~021 그대로 쓴다. 바꿔야 할 사정이 생기면 변경하지 말고 보고한다. 파서에 쪽 범위를 넘기는 코드는 항상 요청 구간만 담은 임시 PDF를 통한다. **전체 PDF 선변환 경로를 만들지 않는다.**
 - 외부 LLM API를 호출하지 않는다.
 - 불필요한 기능과 과도한 구조(DB, 큐, 인증, 배포 설정)를 넣지 않는다.
-- 건드리지 않는다: `docs/PRD.pdf`, `flow_reader.pdf`, `samples/sample-11p.answer.json`, `samples/source/manuscript.json`, `spike/out/`. 정답표를 파서 출력에 맞춰 고치지 않는다. 테스트가 정답표와 맞지 않으면 구현을 고친다.
+- 건드리지 않는다: `PRD.md`, `docs/PRD.pdf`, `flow_reader.pdf`, `samples/sample-11p.answer.json`, `samples/source/manuscript.json`, `spike/out/`. 정답표를 파서 출력에 맞춰 고치지 않는다. 테스트가 정답표와 맞지 않으면 구현을 고친다.
 - 문서 수정은 `docs/tasks/<작업ID>.md`의 `## 구현 보고`(파일이 없으면 `## 구현 보고` `## 평가 결과` 두 제목만 가진 파일을 새로 만든다), `CLAUDE.md` Run commands(실행 명령이 확정된 경우), 그리고 아래 `docs/DECISION.md` 기록에 한정한다. `PROGRESS.md`의 상태는 바꾸지 않는다(`done` 표시는 Orchestrator가 평가 PASS 후에 한다).
 - 의존성은 지시서가 허용한 것만 설치한다. 설치·네트워크가 필요한데 지시서에 승인이 없으면 멈추고 보고한다. Python은 `backend/.venv`를 쓴다 (macOS: `backend/.venv/bin/python`, Windows: `backend/.venv/Scripts/python.exe`).
 
