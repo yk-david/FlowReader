@@ -235,7 +235,7 @@ def test_q_ui_selbm_1_real_bar_mark_geometry_flip_panel_and_scroll_room(browser,
     bar = pg.get_by_test_id("bookmark-selection-bar")
     assert bar.get_attribute("data-position") == "bottom"
     bb, tb, hb = bar.bounding_box(), pg.get_by_test_id("reading-settings-toggle").bounding_box(), pg.locator(".app-top").bounding_box()
-    assert bb["height"] >= 56 and abs(bb["y"] + bb["height"] - (vh - 64)) <= 1.5, bb
+    assert bb["height"] >= 56 and abs(bb["y"] + bb["height"] - (vh - 84)) <= 1.5, bb
     assert not rect_hits(bb, tb) and not rect_hits(bb, hb)
     ab = action(pg).bounding_box()
     assert ab["height"] >= 44 and ab["width"] >= 44 and ab["x"] + ab["width"] <= bb["x"] + bb["width"] + 0.5 and ab["x"] >= bb["x"] - 0.5
@@ -276,10 +276,10 @@ def test_q_ui_selbm_1_real_bar_mark_geometry_flip_panel_and_scroll_room(browser,
     assert g["pw"] == pw0 and g["nextInter"] <= 0 and g["text"] == 0, (g, pw0)
     scroll_block_to(pg, para, 200)
     assert pg.evaluate("document.querySelector('.app-top').getBoundingClientRect().bottom") <= mk.bounding_box()["y"] + 0.5
-    # 마지막까지 스크롤하면 북마크 영역이 막대 자리(하단 64+56px) 위에 온다
+    # 마지막까지 스크롤하면 북마크 영역이 막대 자리(하단 84+56px, DEC-110 도구막대) 위에 온다
     pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     settle(pg, 250)
-    assert pg.evaluate("document.querySelector('[data-testid=bookmark-panel]').getBoundingClientRect().bottom") <= vh - 120 + 1
+    assert pg.evaluate("document.querySelector('[data-testid=bookmark-panel]').getBoundingClientRect().bottom") <= vh - 140 + 1
     assert pg.page_errors == []
     # 정리
     bar_toggle(pg, bid)
