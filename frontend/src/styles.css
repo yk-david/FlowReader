@@ -3,7 +3,7 @@
   --bg: #f7f7f5; --surface: #ffffff; --fg: #1b1d21; --muted: #596069;
   --border: #e2e4e7; --border-strong: #868c95; --accent: #2b5fa6; --sel-bg: #e5edf8;
   --primary-bg: #1b1d21; --primary-fg: #ffffff;
-  --brand: #2b5fa6; --brand-bg: #e5edf8; --brand-fg: #2b5fa6;
+  --brand: #2b5fa6; --brand-bg: #2b5fa6; --brand-fg: #ffffff;
   --tint: #eef0f3; --focus: #2b5fa6; --panel: #eef0f3; --shadow: rgba(20, 22, 26, 0.12);
   --art-page: #ffffff; --art-line: #1b1d21; --art-accent: #2b5fa6; --art-bg: #eef0f3;
   --serif: "Noto Serif KR", Batang, Georgia, serif;
@@ -14,7 +14,7 @@
   --bg: #121315; --surface: #1c1e21; --fg: #e6e7e9; --muted: #a0a6ae;
   --border: #30343a; --border-strong: #6e747d; --accent: #7fa9e8; --sel-bg: #1d2a3d;
   --primary-bg: #e6e7e9; --primary-fg: #121315;
-  --brand: #7fa9e8; --brand-bg: #1d2a3d; --brand-fg: #9cbdf0;
+  --brand: #7fa9e8; --brand-bg: #7fa9e8; --brand-fg: #121315;
   --tint: #26292d; --focus: #7fa9e8; --panel: #26292d; --shadow: rgba(0, 0, 0, 0.5);
   --art-page: #26292d; --art-line: #e6e7e9; --art-accent: #7fa9e8; --art-bg: #26292d;
   color-scheme: dark;
@@ -70,8 +70,8 @@ main[data-testid="screen-open"] > h2 { border-bottom: 0; padding-bottom: 0; font
 .reader [data-block-id], .reader .page { scroll-margin-top: 8px; }
 .orig-btn { display: block; margin: 2px 0 8px; min-height: 44px; font-size: 13px; color: var(--accent); background: transparent; border-radius: 8px; }
 .orig-btn[data-entry-kind="page"] { margin: 0 0 0 auto; min-width: 44px; padding: 0 10px; background: transparent; border-color: var(--border-strong); }
-/* 그림 출처는 그림보다 눈에 띄지 않는 보조 칩(DEC-110). 테두리는 3:1 이상 */
-.orig-btn[data-entry-kind="figure"] { width: auto; font-size: 14px; font-weight: 600; background: var(--brand-bg); color: var(--brand-fg); border-color: var(--accent); }
+/* 그림 출처는 전폭 대신 글자 폭만 차지하는 강조 칩(DEC-110). 채움 3:1 이상 */
+.orig-btn[data-entry-kind="figure"] { width: auto; font-size: 14px; font-weight: 600; background: var(--brand-bg); color: var(--brand-fg); border-color: var(--brand-bg); border-radius: 999px; padding: 0 16px; }
 .original { margin-top: 0; }
 .orig-bar, .orig-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
 .pg-btn { min-width: 44px; font-size: 18px; font-weight: 700; }
