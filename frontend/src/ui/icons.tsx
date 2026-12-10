@@ -27,6 +27,25 @@ export function ArrowIcon({ className = "icon" }: { className?: string }) {
   );
 }
 
+/** 원본 쪽: 두 단 지면(하단 도구막대, DEC-110). */
+export function ColumnsIcon({ className = "icon" }: { className?: string }) {
+  return (
+    <svg className={className} {...deco}>
+      <rect x="4" y="3" width="16" height="18" rx="2" />
+      <path d="M12 3v18M7 8h2M7 12h2M15 8h2M15 12h2" />
+    </svg>
+  );
+}
+
+/** 읽기 설정: 글자 크기(가). */
+export function TextSizeIcon({ className = "icon" }: { className?: string }) {
+  return (
+    <svg className={className} {...deco}>
+      <path d="M4 19l5-14 5 14M6 14h6M15 19l3-8 3 8M16 17h4" />
+    </svg>
+  );
+}
+
 /** 북마크 리본(DEC-094): 추가 전은 외곽선, 추가 후는 채움. 글자·title 없는 장식. */
 export function RibbonIcon({ filled = false, className = "icon" }: { filled?: boolean; className?: string }) {
   return (

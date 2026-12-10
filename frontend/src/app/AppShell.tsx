@@ -19,11 +19,12 @@ import { mergeSegments, slots } from "../reader/session";
 import { useOpenDocument } from "../reader/useOpenDocument";
 import { ReadingSettings } from "../settings/ReadingSettings";
 import { SettingsControls } from "../settings/SettingsControls";
-import { BookIcon } from "../ui/icons";
+import { BookIcon, ColumnsIcon, FileIcon } from "../ui/icons";
 import { OpenScreen } from "./OpenScreen";
 
 export type Screen = "open" | "reader" | "original";
 const SCREENS: Screen[] = ["open", "reader", "original"];
+const SCREEN_ICONS = { open: FileIcon, reader: BookIcon, original: ColumnsIcon } as const;
 
 // 화면 전환은 라우터 없이 메모리 상태로 한다(DEC-060). 원본 왕복 상태(trip)도 메모리에만 둔다(DEC-065).
 export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngine } = {}) {
@@ -214,11 +215,15 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
           <SettingsControls />
         </div>
         <nav aria-label={t("nav.aria")} className="nav">
-          {SCREENS.map((s) => (
-            <button key={s} type="button" data-screen={s} aria-current={screen === s ? "page" : undefined} onClick={() => navTo(s)}>
-              {t(`screen.${s}`)}
-            </button>
-          ))}
+          {SCREENS.map((s) => {
+            const Icon = SCREEN_ICONS[s];
+            return (
+              <button key={s} type="button" data-screen={s} aria-current={screen === s ? "page" : undefined} onClick={() => navTo(s)}>
+                <Icon />
+                <span>{t(`screen.${s}`)}</span>
+              </button>
+            );
+          })}
         </nav>
       </header>
       <main data-testid={`screen-${screen}`}>

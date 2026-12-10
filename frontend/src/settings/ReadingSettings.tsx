@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "../i18n";
+import { TextSizeIcon } from "../ui/icons";
 import { captureAnchor, restoreAnchor, type Anchor } from "./anchor";
 import { LINE_HEIGHTS, stepSize } from "./readingStyle";
 import { useSettings } from "./SettingsContext";
@@ -33,7 +34,8 @@ export function ReadingSettings({ onOpenChange }: { onOpenChange?: (open: boolea
   return (
     <>
       <button type="button" className="reading-toggle" data-testid="reading-settings-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
-        {t("reading.toggle")}
+        <TextSizeIcon />
+        <span>{t("reading.toggle")}</span>
       </button>
       {open && (
         <div id={panelId} className="reading-panel" role="group" aria-label={t("reading.panel.aria")} data-testid="reading-settings-panel">

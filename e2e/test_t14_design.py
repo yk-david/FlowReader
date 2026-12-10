@@ -113,6 +113,10 @@ def top_of(page, bid):
     )
 
 
+def innerheight(page):
+    return page.evaluate("innerHeight")
+
+
 def header_bottom(page):
     return page.evaluate("document.querySelector('.app-top').getBoundingClientRect().bottom")
 
@@ -360,7 +364,8 @@ def test_q_ui_design_1_q_ui_contrast_1_q_ui_sticky_1_real_screenshots_layout_and
     hd = pg.evaluate("(() => { const r = document.querySelector('.app-top').getBoundingClientRect(); return { top: r.top, h: r.height }; })()")
     assert hd["top"] == 0 and hd["h"] <= HEADER_MAX, hd  # Q-UI-STICKY-1 (1)
     assert pg.locator('[data-testid="theme-group"] button').first.is_visible() and pg.locator('[data-testid="lang-group"] button').first.is_visible()
-    assert pg.evaluate("document.querySelector('.nav').getBoundingClientRect().bottom") < 0  # nav는 고정하지 않는다 (5)
+    nv = pg.evaluate("(() => { const r = document.querySelector('.nav').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; })()")
+    assert nv["top"] > hd["h"] and nv["bottom"] <= innerheight(pg), nv  # nav는 화면 아래 도구막대로 고정 (5, DEC-110)
     layout(pg, width, "reader-fig")
     collect(pg, bucket, "reader-fig", COMMON_ITEMS[:6] + READER_ITEMS[:9])
     sh("reader-fig")
@@ -485,11 +490,8 @@ def test_q_ui_sticky_1_real_toggle_theme_lang_while_scrolled_and_landing_below_h
     page6 = pg.evaluate("document.querySelector('[data-testid=reader-body] section.page[data-page=\"6\"]').getBoundingClientRect().top")
     assert page6 >= header_bottom(pg) - 1, ("segment", page6, header_bottom(pg))
 
-    # (5) nav: 스크롤하면 밖으로, 맨 위로 올라가면 다시 접근 가능
+    # (5) nav: 하단 도구막대로 고정(DEC-110). 스크롤해도 화면 안에 있고 누를 수 있다
     pg.evaluate("window.scrollTo(0, 1500)")
-    settle(pg)
-    assert pg.evaluate("document.querySelector('.nav').getBoundingClientRect().bottom") < 0
-    pg.evaluate("window.scrollTo(0, 0)")
     settle(pg)
     nb = tid(pg, "app-root").locator(".nav button").first.bounding_box()
     assert nb and nb["y"] >= 0 and nb["y"] + nb["height"] <= SIZES[width]
