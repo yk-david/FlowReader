@@ -255,10 +255,18 @@ def test_q_ui_selbm_1_real_bar_mark_geometry_flip_panel_and_scroll_room(browser,
     first2 = pg.evaluate("(s) => { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); const q = r.getClientRects()[0]; return { x: q.x, y: q.y, width: q.width, height: q.height }; }", para)
     assert not rect_hits(first2, bb2) and not rect_hits(bb2, pg.locator(".app-top").bounding_box())
     # 읽기 설정 패널이 열리면 막대 숨김, 닫으면 선택이 남아 있어도 다시 뜨지 않는다(선택은 유지, 막대는 패널 닫힘 상태에서만)
+    # C-14: 클릭 전에 DOM 관측을 시작해 패널과 막대가 함께 있던 관측이 0건인지 본다(열기·닫기 모두)
+    pg.evaluate(PANEL_BAR_OBS_JS)
     pg.get_by_test_id("reading-settings-toggle").click()
     pg.get_by_test_id("reading-settings-panel").wait_for()
     assert pg.locator('[data-testid="bookmark-selection-bar"]').count() == 0
     pg.get_by_test_id("reading-settings-toggle").click()
+    pg.get_by_test_id("reading-settings-panel").wait_for(state="detached")
+    obs = pg.evaluate("window.__panelBarStop()")
+    assert obs[0]["bar"] == 1 and obs[0]["panel"] == 0, obs[:3]  # 토글 전 막대가 떠 있음
+    with_panel = [o for o in obs if o["panel"]]
+    assert with_panel and with_panel[0]["bar"] == 0, obs  # 패널이 나타난 첫 관측부터 막대 0
+    assert [o for o in obs if o["panel"] and o["bar"]] == [], obs  # 동시 존재 관측 0건
     clear_selection_safe(pg)
     # 표식: 추가 후 크기·교차·문단 폭 불변·가로 넘침 0
     bar_toggle(pg, bid)
@@ -284,6 +292,17 @@ def test_q_ui_selbm_1_real_bar_mark_geometry_flip_panel_and_scroll_room(browser,
     # 정리
     bar_toggle(pg, bid)
     pg.context.close()
+
+
+PANEL_BAR_OBS_JS = """() => {
+    const n = (id) => document.querySelectorAll(`[data-testid="${id}"]`).length, t0 = performance.now(), log = [];
+    const snap = (why) => log.push({ t: +(performance.now() - t0).toFixed(1), why, panel: n('reading-settings-panel'), bar: n('bookmark-selection-bar') });
+    snap('start');
+    const mo = new MutationObserver(() => snap('mutation'));
+    mo.observe(document.body, { childList: true, subtree: true });
+    let raf = 0; const loop = () => { snap('frame'); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
+    window.__panelBarStop = () => { mo.disconnect(); cancelAnimationFrame(raf); snap('stop'); return log; };
+}"""
 
 
 def clear_selection_safe(pg):

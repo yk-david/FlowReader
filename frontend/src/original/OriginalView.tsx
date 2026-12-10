@@ -23,19 +23,22 @@ export function OriginalView({ file, page: entryPage, total, engine, onBack }: P
   const [handle, setHandle] = useState<PdfHandle | null>(null);
   const [loadErr, setLoadErr] = useState(false);
   const [renderErr, setRenderErr] = useState(false);
-  const [rendered, setRendered] = useState<number | null>(null);
+  // 그리기 완료는 그 요청(쪽·배율·너비·시도·문서)의 key와 함께 둔다: 새 canvas에 이전 요청의 완료가 붙지 않게 한다
+  const [drawn, setDrawn] = useState<{ key: string; page: number } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [width, setWidth] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const zoom = ZOOMS[zoomIdx];
+  const renderKey = `${page}-${zoom}-${width}-${attempt}-${handle ? 1 : 0}`;
+  const rendered = drawn?.key === renderKey ? drawn.page : null; // 최신 요청의 그리기가 끝났을 때만 완료
   const pageOk = validPage(page, total) && (handle === null || validPage(page, handle.numPages));
   const last = Math.min(total, handle?.numPages ?? total);
   const canNav = !!file && validPage(page, total) && pageOk;
 
   useEffect(() => setPage(entryPage), [entryPage]);
   const goPage = (p: number) => {
-    setRendered(null);
+    setDrawn(null);
     setPage(p);
     if (wrap.current) {
       wrap.current.scrollTop = 0;
@@ -81,12 +84,12 @@ export function OriginalView({ file, page: entryPage, total, engine, onBack }: P
   useEffect(() => {
     if (!handle || !pageOk || !canvas.current) return;
     let stale = false;
-    setRendered(null);
+    setDrawn(null);
     setRenderErr(false);
     const job = handle.render(page, canvas.current, (width || FALLBACK_WIDTH) * (zoom / 100));
     job.done
       .then((r) => {
-        if (!stale) setRendered(r.page);
+        if (!stale) setDrawn({ key: renderKey, page: r.page });
       })
       .catch(() => {
         if (!stale) setRenderErr(true);
@@ -95,7 +98,7 @@ export function OriginalView({ file, page: entryPage, total, engine, onBack }: P
       stale = true;
       job.cancel();
     };
-  }, [handle, page, pageOk, zoom, width, attempt]);
+  }, [handle, page, pageOk, zoom, width, attempt, renderKey]);
 
   const retry = () => {
     setRenderErr(false);
@@ -151,7 +154,7 @@ export function OriginalView({ file, page: entryPage, total, engine, onBack }: P
       <div className="orig-scroll" ref={wrap} tabIndex={0} role="region" aria-label={t("original.canvas.aria", vars)}>
         {showCanvas && (
           <canvas
-            key={`${page}-${zoom}-${width}-${attempt}-${handle ? 1 : 0}`}
+            key={renderKey}
             ref={canvas}
             data-testid="original-canvas"
             data-requested-page={page}

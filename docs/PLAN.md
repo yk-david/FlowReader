@@ -122,9 +122,15 @@ PRD 7쪽의 튜링 테스트 슬라이드, 11쪽의 "강변의 아침"은 **화�
 - 연결: Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (신규), 회귀 Q-NF-A11Y-1, Q-FR003-1~4, Q-FR004-1~3(T16 해석 주석), Q-UI-CACHE-1, Q-UI005-2, Q-UI-STICKY-1, Q-UI-CONTRAST-1, Q-UI-DESIGN-1. Q-UI-BMCOMPACT-1(T15 문단 토글)은 T16이 대체한다.
 
 ### T17 · 체험 공유 준비 (사용자 지시 2026-12-10, 반 약 35명이 하루 동안 폰으로 체험, DEC-103~107)
-- 내용: 이 PC에서 앱을 돌리고 `cloudflared` quick tunnel(계정 불필요, 이미 설치)로 임시 https 주소를 여는 행사를 준비한다. **4개만**: ① 파일 선택 화면에 사용자 지정 삭제 안내 문구(ko·en, 영어는 PRD 작성자 검토 대기, DEC-105) ② 업로드 30MB(30 MiB) 상한: 초과 시 서버가 413 `file_too_large`로 거절(Content-Length 선검사 + 스트리밍 누적 검사 + 정확 검사), 화면 ko·en 문구, 거절 시 아무것도 남기지 않음(DEC-104) ③ `frontend/vite.config.ts`의 호스트 허용(`.trycloudflare.com` 한정)과 공유 방식(build+preview 채택, 개발 서버 대체)(DEC-106) ④ `docs/DEMO.md`에 "체험 행사(터널 공유)" 절(기동·터널·워밍·참가자 안내·종료·당일 요령·경고·개발자 메모, DEC-107). 클라우드 배포·로그인·APK/IPA·DB·서버 용량 측정은 범위 밖(DEC-103). 새 패키지 0. 상세 `docs/tasks/T17.md`.
-- 완료 조건: ① [안내] 파일 선택 화면에 문구가 ko·en으로 보이고 알림 영역을 늘리지 않으며 390·360px·24px·두 테마에서 가로 넘침·잘림·겹침 0, 글자 4.5:1, 정상 종료 시 세션 폴더 삭제 사실 재확인 ② [상한] 30 MiB 이하 201, 상한+1 이상 413 `file_too_large`(경계 −1·정확히 상한·+1을 실제 PDF 바이트 크기로 pytest, 헤더 거짓·청크 전송 포함), 거절은 본문을 다 읽기 전, 세션 폴더·임시 파일·로그 증가 0(문서 ID·파일 이름 없음), 실제 서버+브라우저에서 ko·en 문구와 "다른 파일 선택" 복구, 기존 415·422 불변 ③ [터널 허용] 선택한 서버에 `Host: *.trycloudflare.com` 200·다른 Host 403, `127.0.0.1`·`--host 0.0.0.0`·e2e 하네스·`/api` 프록시 불변, 실제 `cloudflared` 터널의 외부 주소에서 `/api/health`와 화면 응답(Evaluator가 직접 실행하고 즉시 종료, 열어 둔 채 두지 않음) ④ [절차] DEMO.md 새 절이 체크리스트 항목을 모두 갖추고 문서 명령 그대로 재현됨, 경고와 개발자 메모 명시 ⑤ 기존 회귀(e2e 전체·vitest·pytest `-m "not real"`·build·init_check) 통과, 수정한 기존 단언은 같은 의미 최소 수정과 전후 목록(약화 0, C-01·C-02), 변환 로그 이벤트 증가 규칙(open·segment_request·parse·cache_hit) 불변 ⑥ 사람 검토(폰에서 터널 주소 접속, 영어 번역 검토)는 분리 기록.
-- 연결: Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (신규), 회귀 Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1, Q-UI005-2, Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-NF-OPS-1
+- 내용: 이 PC에서 앱을 돌리고 `cloudflared` quick tunnel(계정 불필요, 이미 설치)로 임시 https 주소를 여는 행사를 준비한다. **공유 기능은 4개만**: ① 파일 선택 화면에 사용자 지정 삭제 안내 문구(ko·en, 영어는 PRD 작성자 검토 대기, DEC-105) ② 업로드 30MB(30 MiB) 상한: 초과 시 서버가 413 `file_too_large`로 거절(Content-Length 선검사 + 스트리밍 누적 검사 + 정확 검사), 화면 ko·en 문구, 거절 시 아무것도 남기지 않음(DEC-104) ③ `frontend/vite.config.ts`의 호스트 허용(`.trycloudflare.com` 한정)과 공유 방식(build+preview 채택, 개발 서버 대체)(DEC-106) ④ `docs/DEMO.md`에 "체험 행사(터널 공유)" 절(기동·터널·워밍·참가자 안내·종료·당일 요령·경고·개발자 메모, DEC-107). 클라우드 배포·로그인·APK/IPA·DB·서버 용량 측정은 범위 밖(DEC-103). 새 패키지 0. 상세 `docs/tasks/T17.md`.
+- 완료 조건: ① [안내] 파일 선택 화면에 문구가 ko·en으로 보이고 알림 영역을 늘리지 않으며 390·360px·24px·두 테마에서 가로 넘침·잘림·겹침 0, 글자 4.5:1, 정상 종료 시 세션 폴더 삭제 사실 재확인 ② [상한] 서버는 30 MiB 이하 201, 상한+1 이상 413 `file_too_large`(경계 −1·정확히 상한·+1을 실제 PDF 바이트 크기로 pytest, 헤더 거짓·청크 전송 포함), 거절은 본문을 다 읽기 전, 세션 폴더·임시 파일·로그 증가 0(문서 ID·파일 이름 없음). 실제 브라우저에서 초과 파일 선택 시 서버 요청 0, ko·en 문구와 "다른 파일 선택" 복구(DEC-109). 실제 Vite 프록시 경유 HTTP 요청으로 서버 413도 별도 검증. 기존 415·422 불변 ③ [터널 허용] 선택한 서버에 `Host: *.trycloudflare.com` 200·다른 Host 403, `127.0.0.1`·`--host 0.0.0.0`·e2e 하네스·`/api` 프록시 불변, 실제 `cloudflared` 터널의 외부 주소에서 `/api/health`와 화면 응답(Evaluator가 직접 실행하고 즉시 종료, 열어 둔 채 두지 않음) ④ [절차] DEMO.md 새 절이 체크리스트 항목을 모두 갖추고 문서 명령 그대로 재현됨, 경고와 개발자 메모 명시 ⑤ 기존 회귀(e2e 전체·vitest·pytest `-m "not real"`·build·init_check) 통과, 수정한 기존 단언은 같은 의미 최소 수정과 전후 목록(약화 0, C-01·C-02), 변환 로그 이벤트 증가 규칙(open·segment_request·parse·cache_hit) 불변 ⑥ 사람 검토(폰에서 터널 주소 접속, 영어 번역 검토)는 분리 기록.
+- R3 회귀 보완(완료 조건 ⑤에 추가, 사용자 명시 승인 2026-12-10, 현재 T17 안에서만): 원본 150% 1건은 실제 화면 완료와 픽셀 검사 시점을 분리 진단하고 기존 동일 쪽·폭 ×1.5·비백색 `> 500`·스크롤·복귀·로그 단언 유지(제품 결함일 때만 최소 제품 수정). T16 설정 패널 4건(ko/en × 390/360)은 최초 표시부터 선택 막대 부재·동시 표시 0, 기존 선택·접근성 보존. 변경 케이스 단독 및 macOS 전체 E2E R 모두 통과(기존 조건 그대로, sleep·skip·단언 약화 금지). T15는 로컬 복구 기준 사용만(수정 범위 밖), 터널·영어·PRD 조건 불변. 누적 세 번째 전체 FAIL이면 중단·사용자 보고. 허용 파일·검증 맵은 `docs/tasks/T17.md`의 「R3 회귀 보완」.
+- 연결: Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (신규), 회귀 Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1, Q-UI005-2, Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-NF-OPS-1 + R3 보완 Q-FR001-2, Q-FR002-4, Q-UI-CACHE-1, Q-UI-SELBM-1, Q-FR004-1~3, Q-UI-STICKY-1
+
+### T18 · 시작 점검과 작업 인계 정리 (T17 `done` 뒤 착수, DEC-111)
+- 내용: ① macOS·WSL2 공통 `./init.sh --check` ② 사람 확인만 남은 작업의 대기·재개 ③ `PROGRESS.md` 현재 인계. 상세 `docs/tasks/T18.md`.
+- 완료 조건: ① 실제 macOS·WSL2 각각에서 venv·Node/npm·시스템 Chrome·Docling 캐시·보호 파일·문서·포트·현재 작업을 읽기 전용으로 확인. 설치·테스트·서버 기동 없음 ② 사람 확인은 같은 `in_progress`에서 증거를 보존하며, 재개 시 새 결과와 기존 PASS의 적용 범위만 확인하고 필수 조건 충족 후 완료 ③ 현재 인계에 작업 ID·마지막 평가·누적 FAIL·남은 항목·증거·다음 단계가 있고 이력과 기존 기록 책임 유지.
+- 연결: Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 (개발 운영)
 
 ### 조건부 (T13 이후, 시간이 남을 때만)
 - C1 TXT, C2 Markdown (PRD §9.2): PDF·북마크 검증 완료 + 17:00 기능 동결 전 필수 QA 시간이 남을 때만, TXT → Markdown 순서. 착수 시 `DECISION`에 기록하고 PLAN에 작업을 추가한다.
@@ -147,7 +153,9 @@ PRD 7쪽의 튜링 테스트 슬라이드, 11쪽의 "강변의 아침"은 **화�
 | FR-001·FR-002 원본 진입 / FR-004 북마크 UI 정리 | T15 | Q-UI-PAGEENTRY-1, Q-UI-BMCOMPACT-1 + Q-FR001-2, Q-FR002-4, Q-FR004-1~3 회귀 |
 | FR-004 선택 북마크 / FR-003 대기 표시(동작 줄이기) | T16 | Q-UI-SELBM-1, Q-UI-A11Y-MOTION-1 + Q-FR004-1~3, Q-FR003-1~4, Q-NF-A11Y-1 회귀 |
 | FR-001 업로드 한도·안내 / 체험 공유(터널) | T17 | Q-NF-UPLOAD-1, Q-UI-NOTICE-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 + Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀 |
+| FR-001 원본 확대 / FR-004 선택 막대와 읽기 설정 (R3 회귀 보완) | T17 | Q-FR001-2, Q-FR002-4, Q-UI-CACHE-1, Q-UI-SELBM-1, Q-FR004-1~3, Q-UI005-2, Q-UI-STICKY-1, Q-NF-A11Y-1 회귀 |
 | 비기능 | T04~T17 | Q-NF-* |
+| 비기능 (개발 운영: 시작 점검·대기·인계, PRD 외) | T18 | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 |
 
 ## 4. 위험 순서 (먼저 검증할 것)
 
