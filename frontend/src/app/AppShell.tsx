@@ -21,6 +21,7 @@ import { ReadingSettings } from "../settings/ReadingSettings";
 import { SettingsControls } from "../settings/SettingsControls";
 import { BookIcon, ColumnsIcon, FileIcon } from "../ui/icons";
 import { OpenScreen } from "./OpenScreen";
+import { useAutoHideChrome } from "./useAutoHideChrome";
 
 export type Screen = "open" | "reader" | "original";
 const SCREENS: Screen[] = ["open", "reader", "original"];
@@ -44,6 +45,8 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
   const [panelOpen, setPanelOpen] = useState(false); // 읽기 설정 패널이 열리면 선택 막대를 숨긴다(DEC-098)
   const { target: selTarget, clear: clearSelection } = useSelectionTarget(screen === "reader");
   const [trip, setTrip] = useState<Trip | null>(null); // 원본으로 나가기 전 읽던 블록·원본 쪽
+  // 읽는 중 아래로 내리면 위 머리글·아래 도구막대를 숨긴다. 설정 패널·선택 막대가 열려 있으면 보인다(DEC-114)
+  const chromeHidden = useAutoHideChrome(screen === "reader", panelOpen || selTarget !== null);
 
   const go = (s: Screen) => {
     setScreen(s);
@@ -205,7 +208,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
   }
 
   return (
-    <div className="app" data-testid="app-root">
+    <div className="app" data-testid="app-root" data-chrome={chromeHidden ? "hidden" : "shown"}>
       <header className="app-header">
         <div className="app-top">
           <h1>

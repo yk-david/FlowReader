@@ -8,6 +8,7 @@
   --art-page: #ffffff; --art-line: #1b1d21; --art-accent: #2b5fa6; --art-bg: #eef0f3;
   --serif: "Noto Serif KR", Batang, Georgia, serif;
   --ui: "IBM Plex Sans KR", system-ui, "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --glass-bg: rgba(247, 247, 245, 0.85); --glass-surface: rgba(255, 255, 255, 0.85);
   --top-h: 92px;
 }
 :root[data-theme="dark"] {
@@ -17,6 +18,7 @@
   --brand: #7fa9e8; --brand-bg: #7fa9e8; --brand-fg: #121315;
   --tint: #26292d; --focus: #7fa9e8; --panel: #26292d; --shadow: rgba(0, 0, 0, 0.5);
   --art-page: #26292d; --art-line: #e6e7e9; --art-accent: #7fa9e8; --art-bg: #26292d;
+  --glass-bg: rgba(18, 19, 21, 0.85); --glass-surface: rgba(28, 30, 33, 0.85);
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -111,6 +113,15 @@ main[data-testid="screen-open"] > h2 { border-bottom: 0; padding-bottom: 0; font
   /* 이동·크기 변화 없이 불투명도만 2초 주기로 오가 "진행 중"을 알린다(DEC-096) */
   .preparing-bar-chunk { animation: preparing-pulse 2s ease-in-out infinite; transform: none; width: 100%; background: var(--accent); }
 }
+/* 머리글·도구막대 자동 숨김(DEC-114)과 유리 효과(흐림을 못 쓰면 불투명 면 그대로) */
+.app-top, .nav, .reading-toggle { transition: transform 0.2s ease; }
+.app[data-chrome="hidden"] .app-top { transform: translateY(-100%); }
+.app[data-chrome="hidden"] .nav, .app[data-chrome="hidden"] .reading-toggle { transform: translateY(calc(100% + 24px)); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-top { background: var(--glass-bg); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
+  .nav, .reading-toggle { background: var(--glass-surface); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
+}
+@media (prefers-reduced-motion: reduce) { .app-top, .nav, .reading-toggle { transition: none; } }
 @keyframes preparing-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .seg-value { display: inline-flex; align-items: center; min-width: 4em; justify-content: center; font-size: 14px; }
 .reading-toggle { position: fixed; right: max(18px, calc((100vw - 616px) / 2 + 6px)); bottom: 18px; z-index: 26; width: 92px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 12px; font-size: 12px; line-height: 1.2; color: var(--fg); }
