@@ -16,7 +16,7 @@ SLOW_MS = 240_000
 TARGET_TEXT = re.sub(r"\s+", "", KEY["designated"]["bookmarkBlock"]["text"])  # 4쪽 문단(정답표 본문)
 TARGET = None  # 실제 blockId는 화면에서 본문으로 찾는다(find_target)
 # 계산값은 브라우저가 따옴표를 정규화하므로 따옴표를 뺀 문자열로 비교한다
-SANS = 'system-ui, Malgun Gothic, Noto Sans KR, sans-serif'
+SANS = 'IBM Plex Sans KR, system-ui, Malgun Gothic, Noto Sans KR, sans-serif'
 SERIF = 'Batang, Noto Serif KR, Times New Roman, serif'
 SIZES = [16, 18, 20, 22, 24]
 LHS = ["1.4", "1.6", "1.8", "2"]  # 버튼 data-value (String(숫자))

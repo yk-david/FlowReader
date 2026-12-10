@@ -4,9 +4,9 @@ import type { FontFamily, Settings } from "./settings";
 export const SIZES = [16, 18, 20, 22, 24] as const;
 export const LINE_HEIGHTS = [1.4, 1.6, 1.8, 2.0] as const;
 
-// 기기 내장 글꼴만 쓴다(웹폰트 없음). 없으면 일반 계열로 대체된다.
+// 산세리프는 앱에 포함한 IBM Plex Sans KR(DEC-110), 세리프는 기기 내장 글꼴. 없으면 일반 계열로 대체된다.
 export const FONT_STACKS: Record<FontFamily, string> = {
-  sans: 'system-ui, "Malgun Gothic", "Noto Sans KR", sans-serif',
+  sans: '"IBM Plex Sans KR", system-ui, "Malgun Gothic", "Noto Sans KR", sans-serif',
   serif: '"Batang", "Noto Serif KR", "Times New Roman", serif',
 };
 

@@ -22,7 +22,7 @@ KEY = json.loads((SAMPLES / "sample-11p.answer.json").read_text(encoding="utf-8"
 SLOW_MS = 240_000
 EVID = ROOT / "docs" / "evidence" / "T12"
 TARGET_TEXT = re.sub(r"\s+", "", KEY["designated"]["bookmarkBlock"]["text"])
-SANS = "system-ui, Malgun Gothic, Noto Sans KR, sans-serif"
+SANS = "IBM Plex Sans KR, system-ui, Malgun Gothic, Noto Sans KR, sans-serif"
 SERIF = "Batang, Noto Serif KR, Times New Roman, serif"
 COUNTED = ("parse", "cache_hit", "segment_request", "open")
 BODY_P = '[data-testid="reader-body"] p[data-kind="paragraph"]'
