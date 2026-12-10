@@ -1,6 +1,6 @@
 # PLAN
 
-근거: `docs/PRD.pdf` v1.2. **WIP=1**: 한 번에 `in_progress`는 하나뿐이다. 작업이 완료 조건을 모두 만족하기 전에는 다음으로 넘어가지 않는다.
+근거: [PRD.md](../PRD.md) v1.2. **WIP=1**: 한 번에 `in_progress`는 하나뿐이다. 작업이 완료 조건을 모두 만족하기 전에는 다음으로 넘어가지 않는다.
 상태는 `PROGRESS.md`가 정본이다. 시각은 PRD §10의 12/9 KST 일정에 맞춘 목표이며, 약속이 아니다.
 
 PRD 일정 기준점: 14:10 입출력 예시 합의 · 14:35 파서 판단 · 15:30 실제 PDF 첫 통합 · 16:15 세 목표 점검 · 17:00 기능 동결 · 17:30 시연·인계.
@@ -9,7 +9,7 @@ PRD 일정 기준점: 14:10 입출력 예시 합의 · 14:35 파서 판단 · 15
 
 | 항목 | 상태 | 비고 |
 |---|---|---|
-| PRD (`docs/PRD.pdf`) | 있음 | 루트 `flow_reader.pdf`를 복사. 원본 불변 |
+| [PRD.md](../PRD.md) | 있음 | 요구사항 기준. 원본 보관본 `docs/PRD.pdf`와 `flow_reader.pdf`는 바이트 동일(DEC-112) |
 | 11쪽 2단 예제 PDF (텍스트층) | 있음 (2026-12-09 T01) | `samples/sample-11p.pdf`, 자체 제작 가상 본문 |
 | 독립 정답표 | 있음 (2026-12-09 T01) | `samples/sample-11p.answer.json`, 원고에서 생성, 파서 실행 전 |
 | Docling 2.157.0 | 설치됨 (`backend/.venv`, T02) | 모델 캐시 포함. PyMuPDF는 보류(D-002). pytest·FastAPI·reportlab·pypdfium2·playwright(Python) 설치됨 / Playwright 브라우저·Node 의존성은 미구축(T03) |

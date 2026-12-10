@@ -1,6 +1,6 @@
 # Project overview
 
-FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프로젝트). 요구사항 정본은 `docs/PRD.pdf` (v1.2, 다른 기획자가 작성). **PRD는 수정하지 않고, 요구사항을 임의로 줄이지 않는다.**
+FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프로젝트). 요구사항은 원본 v1.2를 옮긴 [PRD.md](PRD.md)를 기준으로 읽는다. 문구나 시안을 원문과 대조할 때는 보관본 `docs/PRD.pdf`를 확인한다. **PRD는 수정하지 않고, 요구사항을 임의로 줄이지 않는다.**
 
 - 목적: 휴대폰을 세로로 든 채 두 단 기술 PDF의 문단과 그림을 한 열로 읽고, 그림 출처로 원본 쪽을 왕복한다.
 - 핵심 가치: 읽은 만큼만 변환(첫 1–5쪽, 버튼 1회에 6–10쪽), 같은 세션 되읽기는 재변환 0회.
@@ -27,7 +27,9 @@ FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프�
 
 | 문서 | 내용 |
 |---|---|
-| `docs/PRD.pdf` | 요구사항 정본 (루트 `flow_reader.pdf`의 복사본) |
+| [PRD.md](PRD.md) | 요구사항 기준 문서 (v1.2 Markdown 전사본) |
+| [docs/SPEC.md](docs/SPEC.md) | 사용자 흐름별 동작, 구현·검증 상태 및 시안과의 차이 |
+| `docs/PRD.pdf`, `flow_reader.pdf` | 원본 대조용 보관본 (바이트 동일) |
 | `docs/ARCHITECTURE.md` | 시스템 구조, 데이터 모델, API 계약, 구간 규칙 |
 | `docs/PLAN.md` | 작업 T01~T13, 순서, 완료 조건, Must↔작업↔검증 추적 |
 | `docs/QUALITY.md` | FR/UI/비기능 검증 기준, Real/Mock 구분, 결과 기록 |
@@ -106,7 +108,7 @@ OpenCode V2에서는 `opencode.jsonc`가 `orchestrator`를 새 세션의 기본 
 
 **문서 규칙**: 변경 없는 문서를 다시 쓰지 않는다(부분 편집만). 에이전트 보고는 변경 사항·경로·ID 중심으로 짧게 쓰고 지시서·보고 전문을 다시 붙이지 않는다. 평가 정본은 `PROGRESS.md`이고 `docs/tasks/<ID>.md`에는 `구현 보고`와 평가 위치 한 줄만 둔다. `init_check --parser`는 파서·변환 코드가 바뀐 작업 직후와 T12에서만 돌린다.
 
-보호 대상(어느 역할도 임의 변경 금지): `docs/PRD.pdf`, `samples/sample-11p.answer.json`, `samples/source/manuscript.json`, `spike/out/`, 검증된 Docling 설정(DEC-001·014·019~021). 바꾸려면 새 검증과 `docs/DECISION.md` 기록, 사용자 확인이 먼저다.
+보호 대상(어느 역할도 임의 변경 금지): `PRD.md`의 요구사항 본문, `docs/PRD.pdf`, `flow_reader.pdf`, `samples/sample-11p.answer.json`, `samples/source/manuscript.json`, `spike/out/`, 검증된 Docling 설정(DEC-001·014·019~021). 바꾸려면 새 검증과 `docs/DECISION.md` 기록, 사용자 확인이 먼저다.
 
 ## OpenCode 병렬 구현
 

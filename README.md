@@ -4,6 +4,8 @@
 
 텍스트층이 있는 **30 MiB 이하(31,457,280바이트)**의 PDF를 대상으로 합니다. 스캔본 OCR, 비밀번호로 잠긴 PDF, 복잡한 표·수식의 한 열 변환은 지원 범위에 포함되지 않습니다.
 
+1차 요구사항과 인수 기준은 [PRD.md](PRD.md), 현재 구현과 검증 상태는 [docs/SPEC.md](docs/SPEC.md), 2차 요구사항 초안은 [docs/PRD-R2.md](docs/PRD-R2.md)에서 확인할 수 있습니다.
+
 ## 로컬에서 시작하기
 
 모든 명령은 저장소 루트에서 실행합니다. **Python 3.11**과 **Node.js/npm**이 필요합니다. Node.js는 22.22.2 이상인 22.x를 권장합니다. 브라우저 테스트에는 설치된 Google Chrome을 사용합니다.
@@ -119,7 +121,7 @@ npm --prefix frontend run preview
 
 macOS에서 브라우저 테스트를 마친 뒤 Vite 프로세스가 5173 포트에 남는 것을 확인했습니다. 다음 실행에서 포트가 사용 중이면 `lsof -nP -iTCP:5173 -sTCP:LISTEN`으로 확인하고, 이전 테스트가 띄운 Vite 프로세스만 종료하세요. 같은 환경의 Chrome 158에서는 [`e2e/test_original.py`](e2e/test_original.py)의 원본 150% 확대 캔버스 검사도 실패가 재현되었습니다.
 
-`backend/.venv/bin/python scripts/init_check.py`는 의존성·모델 캐시와 보호 파일 해시를 점검합니다. 현재 Git 체크아웃에는 요구사항 원본 `docs/PRD.pdf`와 `flow_reader.pdf`가 포함되어 있지 않아, 원본을 별도로 확보하기 전에는 해당 점검이 실패합니다. 앱 실행과 샘플 검증에는 저장소에 포함된 샘플 PDF를 사용합니다.
+`backend/.venv/bin/python scripts/init_check.py`는 의존성·모델 캐시와 보호 파일 해시를 점검합니다. 보호 대상인 [PRD 원본 보관본](docs/PRD.pdf)과 [루트 사본](flow_reader.pdf)은 저장소에 포함되어 있어 별도로 복사할 필요가 없습니다. 앱 실행과 샘플 검증에는 저장소의 샘플 PDF를 사용합니다.
 
 ## 관련 문서
 
