@@ -1,7 +1,8 @@
 """T17 e2e (R: 실제 uvicorn + Vite 프록시 + 시스템 Chrome). Q-NF-UPLOAD-1 · Q-UI-NOTICE-1.
 
-- 상한+1 바이트 PDF(실제 샘플 바이트 + `%` 주석 패딩, 파일 경로로 set_input_files)를 Vite 프록시 경유로 고르면
-  화면에 file_too_large 문구가 나오는지(DEC-104 위험 확인), 읽기 화면 미진입·segment 요청 0·세션 폴더/로그 불변.
+- 상한+1 바이트 PDF(실제 샘플 바이트 + `%` 주석 패딩, 파일 경로로 set_input_files)를 Chrome에서 고르면
+  프런트 사전 검사(DEC-109)로 업로드 요청 0, file_too_large 문구, 읽기 화면 미진입·segment 요청 0·세션 폴더/로그 불변, 재선택 복구.
+- 같은 파일을 Vite 프록시(5173 /api)로 직접 HTTP 전송하면 413·정확한 오류 JSON·세션 폴더/로그 불변(C-11).
 - 정확히 상한 크기 PDF는 HTTP(httpx, 파일 스트리밍)로 201.
 - 안내 단락: 문구 정확 일치, 4조합 x 폭 2개 x (기본 / 24px·2.0 저장) 넘침·겹침 0, 대비 >= 4.5 -> docs/evidence/T17/contrast.json.
 - 정상 종료 시 세션 폴더 삭제 재확인(별도 포트 8010의 서버를 CTRL_BREAK로 종료).
@@ -116,7 +117,8 @@ def events(doc_id):
 
 
 @pytest.mark.parametrize("lang", ["ko", "en"])
-def test_q_nf_upload_1_real_limit_plus_1_shows_file_too_large_via_vite_proxy(browser, big_pdfs, lang):
+def test_q_nf_upload_1_real_limit_plus_1_rejected_in_browser_without_request(browser, big_pdfs, lang):
+    # DEC-109: 상한+1 선택은 프런트 사전 검사로 거절되어 POST가 나가지 않는다(C-11). 서버 413은 아래 HTTP 테스트가 맡는다.
     anchor = http_upload(SAMPLES / "sample-other-3p.pdf")  # 열기만(변환 아님): 세션 폴더·로그 기준점
     assert anchor.status_code == 201
     doc_id = anchor.json()["documentId"]
@@ -125,15 +127,19 @@ def test_q_nf_upload_1_real_limit_plus_1_shows_file_too_large_via_vite_proxy(bro
 
     pg = new_page(browser, storage={"flowreader.lang": lang})
     seg_requests = []
+    api_requests = []
     pg.on("request", lambda r: "/segments" in r.url and seg_requests.append(r.url))
+    pg.on("request", lambda r: "/api/" in r.url and api_requests.append((r.method, r.url)))
     pg.goto(FRONT + "/")
     pg.get_by_test_id("file-input").wait_for(state="attached")
-    with pg.expect_response(lambda r: r.url.endswith("/api/documents") and r.request.method == "POST", timeout=SLOW_MS) as up:
-        pg.set_input_files('[data-testid="file-input"]', str(big_pdfs["plus"]))  # 경로로 전달(버퍼 아님)
+    api_requests.clear()
+    pg.set_input_files('[data-testid="file-input"]', str(big_pdfs["plus"]))  # 경로로 전달(버퍼 아님)
     pg.get_by_test_id("open-error").wait_for(timeout=60_000)
     err = pg.get_by_test_id("open-error")
-    RESULTS[f"proxy_413_{lang}"] = {"http_status": up.value.status, "data_code": err.get_attribute("data-code"), "text": err.inner_text()}
-    assert up.value.status == 413
+    pg.wait_for_timeout(500)  # 늦게 나가는 요청이 있으면 잡히도록 잠시 둔다
+    uploads = [r for r in api_requests if r[0] == "POST" or "/api/documents" in r[1]]
+    RESULTS[f"precheck_limit_plus_1_{lang}"] = {"upload_requests": len(uploads), "data_code": err.get_attribute("data-code"), "text": err.inner_text()}
+    assert uploads == []  # 업로드 요청 0건
     assert err.get_attribute("data-code") == "file_too_large"
     assert err.inner_text().strip() == TOO_LARGE[lang]
     assert pg.get_by_test_id("screen-reader").count() == 0
@@ -151,6 +157,25 @@ def test_q_nf_upload_1_real_limit_plus_1_shows_file_too_large_via_vite_proxy(bro
     pg.get_by_test_id("screen-reader").wait_for(timeout=SLOW_MS)
     assert pg.get_by_test_id("open-retention-notice").count() == 0  # 읽기 화면에는 없음
     assert pg.get_by_test_id("open-error").count() == 0
+
+
+def test_q_nf_upload_1_real_limit_plus_1_http_via_vite_proxy_is_413_and_not_stored(servers, big_pdfs):
+    # 브라우저 사전 검사를 거치지 않는 직접 요청으로 서버 413·정확한 오류 JSON·비저장을 Vite 프록시 경유로 확인한다(C-11).
+    anchor = http_upload(SAMPLES / "sample-other-3p.pdf")  # 열기만(변환 아님): 세션 폴더·로그 기준점
+    assert anchor.status_code == 201
+    doc_id = anchor.json()["documentId"]
+    session = session_of(doc_id)
+    snap_before, temps_before, ev_before = snapshot(session), temp_names(), len(events(doc_id))
+
+    with open(big_pdfs["plus"], "rb") as f:  # 스트리밍, 프런트 dev 서버(/api 프록시)로 보낸다
+        r = httpx.post(f"{FRONT}/api/documents", files={"file": ("plus.pdf", f, "application/pdf")}, timeout=120)
+    RESULTS["proxy_413_http"] = {"http_status": r.status_code, "body": r.text}
+    assert r.status_code == 413
+    assert r.json() == {"error": {"code": "file_too_large", "message": "The file is larger than the 30 MB limit."}}
+
+    assert snapshot(session) == snap_before  # 세션 폴더(문서 폴더·source.pdf(.tmp)·로그 파일) 불변
+    assert temp_names() == temps_before
+    assert len(events(doc_id)) == ev_before
 
 
 def test_q_nf_upload_1_real_exact_limit_http_is_accepted_without_conversion(servers, big_pdfs):

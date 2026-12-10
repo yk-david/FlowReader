@@ -1,5 +1,6 @@
 // UI-003~005 단위 테스트(가짜 저장소·DOM = M). 인수 증거 아님. 실제 조합 검증은 e2e(R).
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { SettingsProvider } from "./SettingsContext";
 import { ReadingSettings } from "./ReadingSettings";
@@ -70,6 +71,63 @@ test("q_ui003_1 mock: font choice stored under its own key", () => {
   fireEvent.click(screen.getByRole("button", { name: "세리프" }));
   expect(store.m.get("flowreader.font")).toBe("serif");
   expect([...store.m.keys()]).toEqual(["flowreader.font"]);
+});
+
+test("q_ui_selbm_1 mock: panel open/close and the selection bar switch in the same commit, and remount starts closed (C-14)", () => {
+  // AppShell과 같은 연결: 패널이 열렸다고 알리면 막대(자리 표시)를 그리지 않는다
+  function Host({ show }: { show: boolean }) {
+    const [panelOpen, setPanelOpen] = useState(false);
+    return (
+      <SettingsProvider storage={mem()}>
+        {show && <ReadingSettings onOpenChange={setPanelOpen} />}
+        {!panelOpen && <div data-testid="bar" />}
+      </SettingsProvider>
+    );
+  }
+  const { rerender } = render(<Host show />);
+  // act가 effect까지 비우므로 DOM 변경 기록을 순서대로 되짚어 패널·막대가 함께 있던 순간을 찾는다
+  const recs: MutationRecord[] = [];
+  const mo = new MutationObserver((r) => recs.push(...r));
+  mo.observe(document.body, { subtree: true, childList: true });
+  const has = (n: Node, id: string) => n instanceof Element && (n.matches(`[data-testid="${id}"]`) || !!n.querySelector(`[data-testid="${id}"]`));
+  let panel = false;
+  let bar = true;
+  const both: number[] = [];
+  const replay = () => {
+    for (const r of [...recs.splice(0), ...mo.takeRecords()]) {
+      for (const n of r.removedNodes) {
+        if (has(n, "reading-settings-panel")) panel = false;
+        if (has(n, "bar")) bar = false;
+      }
+      for (const n of r.addedNodes) {
+        if (has(n, "reading-settings-panel")) panel = true;
+        if (has(n, "bar")) bar = true;
+      }
+      if (panel && bar) both.push(1);
+    }
+  };
+  const toggle = screen.getByTestId("reading-settings-toggle");
+  fireEvent.click(toggle);
+  replay();
+  expect(screen.getByTestId("reading-settings-panel")).toBeTruthy();
+  expect(screen.queryByTestId("bar")).toBeNull();
+  expect([panel, bar]).toEqual([true, false]);
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(toggle);
+  replay();
+  expect(screen.queryByTestId("reading-settings-panel")).toBeNull();
+  expect(screen.getByTestId("bar")).toBeTruthy();
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(both).toEqual([]);
+  mo.disconnect();
+  // 패널을 연 채 화면 전환(언마운트) 뒤 다시 마운트하면 패널은 닫힘, 막대 자리는 다시 보인다
+  fireEvent.click(screen.getByTestId("reading-settings-toggle"));
+  expect(screen.queryByTestId("bar")).toBeNull();
+  rerender(<Host show={false} />);
+  rerender(<Host show />);
+  expect(screen.queryByTestId("reading-settings-panel")).toBeNull();
+  expect(screen.getByTestId("reading-settings-toggle").getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getByTestId("bar")).toBeTruthy();
 });
 
 test("q_ui004_1 mock: dictionary has all reading keys in both languages", () => {

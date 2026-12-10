@@ -13,7 +13,16 @@ export function ReadingSettings({ onOpenChange }: { onOpenChange?: (open: boolea
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const anchor = useRef<Anchor | null>(null);
-  useEffect(() => onOpenChange?.(open), [open, onOpenChange]); // 선택 북마크 막대가 패널과 같은 자리를 쓰므로 알린다(DEC-101)
+  // 선택 북마크 막대가 패널과 같은 자리를 쓰므로 알린다(DEC-101). 열기/닫기 입력에서 로컬 상태와 같은 값을 함께 보내
+  // 패널 표시와 막대 숨김이 같은 커밋에 들어가게 한다(C-14). 언마운트되면(화면 전환) 닫힘으로 되돌린다.
+  const notify = useRef(onOpenChange);
+  notify.current = onOpenChange;
+  useEffect(() => () => notify.current?.(false), []);
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    onOpenChange?.(next);
+  };
 
   // 새 값이 DOM에 적용된 직후(같은 커밋) 같은 블록 위치로 보정한다(DEC-084)
   useLayoutEffect(() => {
@@ -33,7 +42,7 @@ export function ReadingSettings({ onOpenChange }: { onOpenChange?: (open: boolea
   ];
   return (
     <>
-      <button type="button" className="reading-toggle" data-testid="reading-settings-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="reading-toggle" data-testid="reading-settings-toggle" aria-expanded={open} aria-controls={panelId} onClick={toggle}>
         <TextSizeIcon />
         <span>{t("reading.toggle")}</span>
       </button>

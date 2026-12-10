@@ -2,13 +2,13 @@
 
 규칙: **WIP=1** — `in_progress`는 한 번에 하나. 상태 값: `todo` · `in_progress` · `blocked` · `done`.
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
-작업 시작·종료마다 이 파일을 갱신한다. `in_progress` 표시는 Planner, `done` 표시는 Orchestrator만 하며, Evaluator의 전체 PASS 이후에만 한다 (`CLAUDE.md` Harness 절).
+작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. OpenCode의 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-09 (T08 완료, 커밋 후 종료)
+최종 갱신: 2026-12-10 (T17 라운드 4 자동 검증 통과, 사람 확인 일부 대기)
 
 ## 현재 작업 (WIP)
 
-T17 체험 공유 준비(안내 문구·30MB 상한·터널 허용·행사 절차) 진행 중(2026-12-10). T16 done(16:19, 폰 확인은 T17 뒤로 이월). T15 done(15:18, 사용자 폰 확인). T13 기능 동결·시연 인계 done, T00~T14 done. T14 화면 시안 스타일 적용 done(사용자가 스크린샷으로 모양·읽기 편의·색·머리글 고정을 확인, 2026-12-10). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
+T17 체험 공유 준비 `in_progress`. 라운드 4 자동 검증은 모두 통과했고, 휴대폰 외부 터널 접속과 DEC-105 영어 번역의 PRD 작성자 검토가 남았다. T16에서 이월된 폰 동작은 T17에서 사용자가 확인했다. T18은 T17 `done` 이후 착수한다. 아래 T09 인수인계는 과거 기록이다.
 
 ## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
 
@@ -49,6 +49,7 @@ T17 체험 공유 준비(안내 문구·30MB 상한·터널 허용·행사 절�
 
 | T16 | 대기 표시 동작 줄이기 보정 + 선택 북마크 (T15 done 뒤 실행) | done | Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (+Q-FR003-1~4, Q-FR004-1~3, Q-UI-CACHE-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 중). 지시서 `docs/tasks/T16.md`, DEC-096~100. 선택 기반 북마크의 접근성·PRD 인수 영향은 사용자 확인 필요(DEC-097) |
 | T17 | 체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차) | in_progress | Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10), 반 약 35명 폰 체험. 지시서 `docs/tasks/T17.md`, DEC-103~107. T16 폰 확인은 T17 서버 기동 뒤로 이월됨. 착수 시 Orchestrator가 `in_progress`로 바꾼다 |
+| T18 | 시작 점검과 작업 인계 정리 | todo | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 | T17 `done` 후 착수. `docs/tasks/T18.md`, DEC-111. 실제 macOS·WSL2 검증 필요. |
 
 ## Must 요구사항 상태
 
@@ -740,9 +741,58 @@ Orchestrator에게: 완료 조건의 문서 절차 재현은 PASS. NOT TESTED 2�
 
 **Orchestrator에게**: 모든 완료 조건이 PASS이지만 완료 조건 11은 사람 확인이고, 큰 파일(상한+64KiB 초과) 413이 화면에 연결 오류로 보이는 위험이 실제로 확인됐으므로 사용자에게 선택지를 올려 결정을 받은 뒤 `done` 처리. 결정 전까지는 PARTIAL.
 
+### T17 · 라운드 2 · 전체: FAIL (DEC-109 실제 동작 PASS, 기존 E2E 단언 1종 FAIL, 사람 검토 미수행)
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 1 안내 Q-UI-NOTICE-1 | E2E R | 부분 확인 | 초과 오류 중 안내 유지와 ko/en 문구 확인. 라운드 1 이후 DEC-110에서 색·글꼴이 바뀌어 현재 빌드의 안내 대비·배치 16조합은 재확인 필요 |
+| 2–4 서버 경계·조기 거절·비저장 | Unit + HTTP R | PASS | 31,457,279/280/281 B → 201/201/413, 초과 헤더는 본문 0 B에 413, 청크·거짓 헤더는 Unit 소비량 상한 충족. 직접 HTTP와 Vite 경유 413 JSON 일치, 거절 뒤 폴더·로그 증가 0, 415·422 유지 |
+| 5 DEC-109 Q-NF-UPLOAD-1 | E2E R | PASS | Chrome 390px dev·preview × ko/en: 45 MiB에서 POST·구간 요청·로그 증가 0, 용량 초과 문구·선택 언어 알림, 재선택으로 샘플 39블록 일치. 정확한 상한에서 읽기 성공. 상한+1에서 사전 거절·요청 0도 직접 확인 |
+| 6–8 터널·운영 | HTTP R | PASS | macOS에서 dev·preview Host 허용 200/비허용 403·health 200, 백엔드 정상 종료 확인. 터널 주소와 운영 절차의 R 증거는 Vite 설정·백엔드·운영 문서에 변경이 없어 라운드 1 Windows 재현을 유지 |
+| 9 회귀 | Unit·Static·E2E | **FAIL (F1)** | pytest 빠른 회귀 45, Vitest 123, 빌드·타입 검사, `init_check` FAIL 0, 관련 E2E 18 통과(R 15/M 3). 기존 상한+1 ko 테스트가 Chrome에서 존재하지 않아야 할 POST의 413 응답을 기다리다 실패(en은 같은 단언). macOS의 Vite 잔존은 이번 프로세스만 정리했고, 기존 150% 확대 검사는 이번에 미실행 |
+| 10 범위·보호·DEC | Static | PASS | PRD 두 파일 바이트 동일, 보호 해시 16/16 일치. 파서·변환·로그·의존성 불변. DEC-109 필수 필드·목록·부록 B·변경 로그 확인, 상태는 `확인 대기 (사용자)`. `init_check`의 전체 PASS 경고는 PARTIAL 제목의 `PASS` 문구를 잡은 오탐 |
+| 11 사람 확인 | 실기기·사람 | NOT TESTED | 터널로 폰 접속·샘플 읽기·초과 안내, 영어 번역(DEC-105), T16 이월 실기기 확인 대기 |
+
+**F1 재작업 요구**: 상한+1을 선택한 Chrome 테스트는 ko/en에서 POST 0과 오류 문구·읽기 미진입·재선택 복구·비저장을 검증한다. 기존 HTTP 413·정확한 응답·거절 후 비저장 단언은 실제 서버에 Vite 프록시를 거쳐 직접 요청하는 테스트에 유지한다. DEC-109대로 동작하는 앱 코드는 수정할 필요가 없다. 증거: `docs/evidence/T17/e2e/round2-pytest.txt`, `round2-independent.jsonl`, `round2-independent-first.txt`. 교훈 C-11.
+
+**라운드 2 이후 실기기 확인 (2026-12-10)**: 사용자가 Mac과 같은 Wi-Fi에서 휴대폰으로 정상 PDF 열기와 45 MiB 초과 안내를 확인했다. T16에서 이월한 `동작 줄이기` 대기 표시, 선택 막대와 북마크 표식도 모두 정상이라고 확인했다. 이 Mac의 Cloudflare quick tunnel은 공식 `cloudflared` 2026.12.0으로 두 번 시도했으나 주소 발급 단계에서 HTTP 429(`Tunnelstore request failed`)로 실패했다. 폰의 **외부 터널 접속**과 DEC-105 영어 번역의 PRD 작성자 검토는 미수행. LAN 테스트 후 프런트·백엔드를 정상 종료하고 8000·4173·5173 리스너 0을 확인했다.
+
+### T17 · 라운드 3 · 전체: FAIL (T17 E2E 23/23, 기존 회귀 6건, 사람 확인 일부 미수행)
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 1 안내 Q-UI-NOTICE-1 | E2E R | PASS | 390/360px·ko/en·라이트/다크·기본/24px·2.0 16/16 통과, 가로 넘침·잘림·겹침 0, 대비 라이트 6.36:1/다크 6.81:1, 알림 영역 불변·정상 종료 후 세션 폴더 삭제 |
+| 2–5 Q-NF-UPLOAD-1 / F1 | Unit + HTTP·E2E R | PASS | 단독 실서버 6/6, 전체에서 T17 23/23. Chrome 상한+1·45 MiB ko/en 요청 0·안내·재선택, 별도 Vite 경유 413 정확한 JSON·비저장, 30 MiB HTTP·Chrome 201. 서버/Unit 경계·조기 거절은 라운드 2 증거 유지(해당 코드 불변) |
+| 6–8 터널·운영 | HTTP R | PASS 유지 | Windows 실제 터널·운영 재현은 라운드 1, 로컬 Host/프록시는 라운드 2 근거 유지. 라운드 3의 Mac 외부 터널·폰 실기기 결과는 위 별도 기록 |
+| 9 회귀 | Unit·Static·E2E | **FAIL** | Mac 전체 `pytest e2e -vv -ra -s` 115 passed / 6 failed. 원본 150% 1건, T15 기준 입력 누락 1건, T16 설정 패널 4건. R2 빠른 회귀 45/123·빌드 PASS 유지(제품 코드·의존성 불변). R3 `init_check` FAIL 0, `git diff --check` 통과 |
+| 10 범위·보호·DEC·COMPOUND | Static | PASS | 보호 해시 16/16, PRD 두 파일 바이트 동일. 기존 413·JSON·비저장 단언은 별도 실제 Vite 경유 HTTP로 유지, skip/xfail·단언 약화 없음. DEC-109의 `확인 대기` 상태와 코드 일치, 새 DEC 없음. C-11 해결·규칙 확인 |
+| 11 사람 확인 | 실기기·사람 | NOT TESTED 일부 | 실제 폰 LAN 읽기·45 MiB 거절·T16 이월 동작 확인. 실제 폰 외부 터널 접속과 영어 번역 검토 미수행 |
+
+**조건 9 실패 분류**:
+- 원본 150% 확대: 첫 픽셀 검사에서 비백색 픽셀 0(기준 >500). 별도 진단에서 250 ms 뒤 비백색 33,951·캔버스 폭 344→516px·복귀 성공을 확인했다. 기존 README 재현과 일치하며 타이밍 관련 원인은 미확정(C-12).
+- T15 높이 비교: Git 제외 대상인 `docs/evidence/T15/before-height.json`이 없어 실패. Generator 기록과 독립 T15 평가가 일치하는 당시 변경 전 수치(6,765px, 원본 버튼 37, 북마크 토글 26)를 출처와 함께 로컬 기준 입력으로 복구했다. 라운드 3 보완으로 실제 Chrome에서 해당 비교만 재검증해 1 passed(현재 3,364px, 기준 6,765px). 변경 전 `db51454` 객체는 현재 저장소에 없어 재측정하지 않았다(C-13). 증거: `docs/evidence/T17/e2e/round3-t15-supplement.txt`.
+- T16 설정 패널: ko/en × 390/360px 4건에서 설정 패널과 북마크 선택 막대가 약 18 ms 함께 렌더됐다. T17 재작업 전 `81865e3`에서도 동일한 단언 실패를 재현했다(C-14).
+
+**증거**: `docs/evidence/T17/e2e/round3-focused.txt`, `round3-full.txt`, `round3-t17-contrast.json`, `round3-diagnostics.jsonl`, `round3-baseline-t16.txt`, `round3-panel.jsonl`. 기존 증거 보존을 위해 소스 스냅샷에서 실행했고, 테스트 서버는 모두 종료했다. 전체 FAIL은 누적 2라운드(2·3). T17은 `in_progress` 유지.
+
+### T17 · 라운드 4 · 전체: PARTIAL (자동 검증 전부 PASS, 사람 확인 2건 미수행)
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 1 안내 Q-UI-NOTICE-1 | E2E R | PASS | 안내 16/16, 대비 6.36–6.81:1, 넘침·잘림·겹침 0, 종료 후 세션 폴더 삭제 |
+| 2–5 업로드 Q-NF-UPLOAD-1 | Unit·HTTP·E2E R | PASS | 실제 경계와 413·비저장, 상한+1·45 MiB의 ko/en 안내·요청 0·재선택, 30 MiB 허용. 이전 조기 거절 소비량 증거는 백엔드 코드 불변으로 유지. T17 E2E 23/23 |
+| 6–8 터널·운영 | HTTP R | PASS 유지 | Host/프록시는 라운드 2, 외부 터널·문서 운영 재현은 라운드 1 Windows의 R 근거 유지. macOS 주소 발급은 429였고 이번에는 재시도하지 않음 |
+| 9 회귀 및 C-12·14 | Static·Unit·E2E R/M | PASS | 원본 확대 1/1(같은 캔버스 픽셀·폭·복귀·로그), 설정 패널 4/4(첫 표시부터 선택 막대 0, 동시 관측 0). macOS 실제 Chrome 전체 121/121(317.88초, 제외·skip·xfail 0, T15 복구 기준 6,765 → 3,364px 포함). pytest 빠른 회귀 45, Vitest 125, 빌드·타입 검사 통과, `init_check` FAIL 0 |
+| 10 범위·보호·DEC·COMPOUND | Static | PASS | 보호 해시 16/16, 기존 픽셀·폭·복귀·로그 단언과 설정 네 조합·기존 단언 16개 유지. C-12·14 해결·규칙 확인. T17 새 DEC 없음(DEC-111은 T18 별도 승인) |
+| 11 사람 확인 | 실기기·사람 | NOT TESTED 일부 | 사용자가 폰 LAN에서 읽기·45 MiB 초과 안내·T16 이월 동작 확인. 폰 외부 터널 접속과 DEC-105 영어 번역 검토는 미수행 |
+
+**증거**: `docs/evidence/T17/e2e/round4-standalone-a.txt`, `round4-standalone-b.txt`, `round4-full.txt`, `round4-t17-contrast.json`, `round4-t15-after-height.json`, `docs/evidence/T17/static/round4-build.txt`, `round4-init-check.txt`. 세 pytest 종료 코드 0. 별도 증거 감사(`round4-evidence-audit.txt`)에서 병렬 Static 증거 추가 외 기존 증거 미변경, 백엔드 정상 종료 및 리스너 0을 확인했다. 파서 코드 불변으로 실제 파서 전수 변환과 `--parser` 생략.
+
+**판정**: 누적 전체 FAIL 2회(라운드 2·3). 라운드 4는 사람이 확인할 두 항목만 남아 `PARTIAL`; T17은 `in_progress`를 유지한다.
+
 ## 블로커·열린 항목
 
-- 현재 블로커 없음.
+- T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
 - 후속 검토(T03 평가에서 나옴): ① `init_check.py`의 'Playwright Chromium 바이너리' 점검이 NOT BUILT로 남음 — D-022(시스템 Chrome)에 맞게 기준을 바꿀지 사용자와 결정 ② `npm run build`는 실행되지 않음(T03 범위 밖이면 T12 전에 확인) ③ 기존 venv 불변을 파일 시각으로 확인하지는 않음(설치 버전·pip check로만 확인) ④ 첫 git 커밋 미실행.
 - 주의: Docling 모델 첫 다운로드가 약 2분(이 PC에 이미 받아 둠). 다른 환경에서 시연하려면 사전 실행 필요.
 - 주의: 샘플 하나·PC 하나의 결과임. 실제 강의 PDF에서는 T12 이후 추가 확인 필요.
