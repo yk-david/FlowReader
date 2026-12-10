@@ -1,22 +1,22 @@
-/* 색 토큰(DEC-086·089). 글자 4.5:1, 비글자(버튼·입력 테두리, 초점, 선택 표시) 3:1 이상으로 맞춘 값이다. */
+/* 색 토큰: 디자인 시스템 "포커스 잉크"(DEC-110). 흰 바탕·흑연색 글자·파란 강조 하나. 글자 4.5:1, 비글자(버튼·입력 테두리, 초점, 선택 표시) 3:1 이상. */
 :root, :root[data-theme="light"] {
-  --bg: #f6efe2; --surface: #fbf7ee; --fg: #2b2420; --muted: #66594d;
-  --border: #d9cbb6; --border-strong: #85745f; --accent: #17443f; --sel-bg: #e3eee9;
-  --primary-bg: #17443f; --primary-fg: #ffffff;
-  --brand: #a2432a; --brand-bg: #a2432a; --brand-fg: #ffffff;
-  --tint: #ecf0e6; --focus: #17443f; --panel: #e4dccb; --shadow: rgba(60, 40, 20, 0.18);
-  --art-page: #fbf7ee; --art-line: #17443f; --art-accent: #a2432a; --art-bg: #dde9e3;
+  --bg: #f7f7f5; --surface: #ffffff; --fg: #1b1d21; --muted: #596069;
+  --border: #e2e4e7; --border-strong: #868c95; --accent: #2b5fa6; --sel-bg: #e5edf8;
+  --primary-bg: #1b1d21; --primary-fg: #ffffff;
+  --brand: #2b5fa6; --brand-bg: #2b5fa6; --brand-fg: #ffffff;
+  --tint: #eef0f3; --focus: #2b5fa6; --panel: #eef0f3; --shadow: rgba(20, 22, 26, 0.12);
+  --art-page: #ffffff; --art-line: #1b1d21; --art-accent: #2b5fa6; --art-bg: #eef0f3;
   --serif: "Noto Serif KR", Batang, Georgia, serif;
-  --ui: system-ui, "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --ui: "IBM Plex Sans KR", system-ui, "Malgun Gothic", "Noto Sans KR", sans-serif;
   --top-h: 92px;
 }
 :root[data-theme="dark"] {
-  --bg: #241c18; --surface: #2f2520; --fg: #f2e8dc; --muted: #c4b4a4;
-  --border: #4a3b33; --border-strong: #93816f; --accent: #f2a184; --sel-bg: #4a3429;
-  --primary-bg: #f2a184; --primary-fg: #2a1810;
-  --brand: #e8987a; --brand-bg: #f2a184; --brand-fg: #2a1810;
-  --tint: #3d2c25; --focus: #f2a184; --panel: #3a2e27; --shadow: rgba(0, 0, 0, 0.5);
-  --art-page: #3a2e27; --art-line: #f2a184; --art-accent: #e8987a; --art-bg: #3a2e27;
+  --bg: #121315; --surface: #1c1e21; --fg: #e6e7e9; --muted: #a0a6ae;
+  --border: #30343a; --border-strong: #6e747d; --accent: #7fa9e8; --sel-bg: #1d2a3d;
+  --primary-bg: #e6e7e9; --primary-fg: #121315;
+  --brand: #7fa9e8; --brand-bg: #7fa9e8; --brand-fg: #121315;
+  --tint: #26292d; --focus: #7fa9e8; --panel: #26292d; --shadow: rgba(0, 0, 0, 0.5);
+  --art-page: #26292d; --art-line: #e6e7e9; --art-accent: #7fa9e8; --art-bg: #26292d;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -27,14 +27,14 @@ html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: va
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* 머리글: 브랜드+테마·언어 영역(.app-top)만 화면 위에 고정하고 nav는 본문과 함께 스크롤한다(DEC-087·089). 고정 영역 높이만큼 header 위쪽을 비운다. */
 .app-header { padding-top: var(--top-h); }
-.app-top { position: fixed; top: 0; left: 0; right: 0; z-index: 30; max-width: 640px; height: var(--top-h); margin: 0 auto; padding: 6px 8px; background: var(--bg); border-bottom: 1px solid var(--border-strong); }
-.app-header h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; height: 28px; font-family: var(--serif); font-size: 20px; line-height: 28px; color: var(--fg); }
-.app-header h1 .icon { color: var(--brand); }
+.app-top { position: fixed; top: 0; left: 0; right: 0; z-index: 30; max-width: 640px; height: var(--top-h); margin: 0 auto; padding: 6px 8px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.app-header h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; height: 28px; font-family: var(--ui); font-size: 19px; font-weight: 700; line-height: 28px; letter-spacing: -0.01em; color: var(--fg); }
+.app-header h1 .icon { color: var(--accent); }
 .settings { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .seg { display: flex; flex-wrap: wrap; gap: 4px; }
 .settings button { padding: 0 8px; font-size: 13px; }
 button { min-height: 44px; padding: 0 12px; background: var(--surface); color: var(--fg); border: 1px solid var(--border-strong); border-radius: 8px; font-family: var(--ui); font-size: 14px; }
-button[aria-pressed="true"], button[aria-current="page"] { border: 2px solid var(--accent); background: var(--sel-bg); font-weight: 700; }
+button[aria-pressed="true"], button[aria-current="page"] { border: 2px solid var(--accent); background: var(--sel-bg); color: var(--fg); font-weight: 600; }
 .nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .nav button { border-radius: 999px; padding: 0 16px; }
 .live { min-height: 1.4em; color: var(--muted); font-size: 14px; padding: 4px 4px 0; }
@@ -44,19 +44,20 @@ button:disabled { opacity: 0.6; }
 .btn-wide { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 0 14px; font-size: 15px; }
 .btn-wide span { flex: 1 1 auto; text-align: left; }
 /* 카드 화면 */
-main { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; box-shadow: 0 1px 6px var(--shadow); }
-main > h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--brand); }
-main[data-testid="screen-open"] > h2 { border-bottom: 0; padding-bottom: 0; font-family: var(--serif); font-size: 26px; letter-spacing: 0; color: var(--fg); }
+/* 본문이 주인공: 카드 테두리·그림자 없이 면 하나로 읽는다(DEC-110) */
+main { background: var(--surface); border: 0; border-radius: 12px; padding: 16px 14px; box-shadow: none; }
+main > h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+main[data-testid="screen-open"] > h2 { border-bottom: 0; padding-bottom: 0; font-family: var(--ui); font-size: 26px; font-weight: 700; letter-spacing: -0.01em; color: var(--fg); }
 .open-art { margin: 8px 0 12px; padding: 12px; border-radius: 12px; background: var(--art-bg); }
 .open-art .art { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
 .open-desc { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
 .open-notice { margin: 14px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 [data-testid="open-error"] { border: 2px solid var(--accent); border-radius: 8px; padding: 8px; background: var(--sel-bg); }
 .doc-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 14px; }
-.doc-head .icon { color: var(--brand); }
+.doc-head .icon { color: var(--accent); }
 [data-testid="doc-name"] { font-weight: 700; min-width: 0; }
 .reader { font-family: var(--reader-font, system-ui, sans-serif); font-size: var(--reader-size, 18px); line-height: var(--reader-lh, 1.6); }
-.reader h3 { font-size: 1.15em; margin: 1em 0 0.4em; }
+.reader h3 { font-size: 1.25em; font-weight: 700; letter-spacing: -0.01em; margin: 1.1em 0 0.4em; }
 .reader p { margin: 0.6em 0; }
 .page { border-top: 1px solid var(--border); margin-top: 12px; }
 .page-mark, .notext { color: var(--muted); font-size: 14px; margin: 6px 0; }
@@ -64,12 +65,13 @@ main[data-testid="screen-open"] > h2 { border-bottom: 0; padding-bottom: 0; font
 .page-head .page-mark { margin: 6px 0; }
 .notext { border: 1px dashed var(--border-strong); border-radius: 8px; padding: 6px 8px; }
 .fig { margin: 1em 0; padding: 0; }
-.fig img { display: block; max-width: 100%; height: auto; border-radius: 12px; }
+.fig img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
 .fig figcaption, .reader .caption { font-size: 0.9em; margin-top: 4px; color: var(--muted); }
 .reader [data-block-id], .reader .page { scroll-margin-top: 8px; }
 .orig-btn { display: block; margin: 2px 0 8px; min-height: 44px; font-size: 13px; color: var(--accent); background: transparent; border-radius: 8px; }
-.orig-btn[data-entry-kind="page"] { margin: 0 0 0 auto; min-width: 44px; padding: 0 10px; background: var(--tint); border-color: var(--accent); }
-.orig-btn[data-entry-kind="figure"] { width: 100%; font-size: 14px; font-weight: 700; background: var(--brand-bg); color: var(--brand-fg); border-color: var(--brand-bg); }
+.orig-btn[data-entry-kind="page"] { margin: 0 0 0 auto; min-width: 44px; padding: 0 10px; background: transparent; border-color: var(--border-strong); }
+/* 그림 출처는 전폭 대신 글자 폭만 차지하는 강조 칩(DEC-110). 채움 3:1 이상 */
+.orig-btn[data-entry-kind="figure"] { width: auto; font-size: 14px; font-weight: 600; background: var(--brand-bg); color: var(--brand-fg); border-color: var(--brand-bg); border-radius: 999px; padding: 0 16px; }
 .original { margin-top: 0; }
 .orig-bar, .orig-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
 .pg-btn { min-width: 44px; font-size: 18px; font-weight: 700; }
