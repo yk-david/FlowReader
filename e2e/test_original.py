@@ -6,6 +6,7 @@ R = 실제 샘플 PDF + 실제 서버(Docling) + 실제 PDF.js 렌더. M = 응�
 import json
 import re
 from pathlib import Path
+from conftest import open_menu
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -147,7 +148,9 @@ def test_q_fr001_2_q_fr002_4_q_ui_cache_1_real_figure_source_opens_answer_page_a
     n2 = len(reqs)
 
     # Q-UI-CACHE-1(테마·언어): 바꾼 뒤 원본을 왕복해도 같은 블록이 남고 parse 0
+    open_menu(page, "theme-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="어둡게").dispatch_event("click")
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").dispatch_event("click")
     page.wait_for_function("document.documentElement.lang === 'en'")
     para.scroll_into_view_if_needed()
@@ -160,6 +163,7 @@ def test_q_fr001_2_q_fr002_4_q_ui_cache_1_real_figure_source_opens_answer_page_a
     wait_rendered(page, 2)
     assert inked_pixels(page) > 500
     assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="한국어").click()  # 원본 보기 중 언어 전환은 UI 문구에만 적용
     page.wait_for_function("document.documentElement.lang === 'ko'")
     assert page.get_by_test_id("original-page").inner_text() == "원본 2쪽 (총 11쪽)"
@@ -277,6 +281,7 @@ def test_q_fr001_2_mock_invalid_original_page_number_shows_message_and_back(page
     assert err.get_attribute("data-kind") == "bad-page"
     assert "원본에 99쪽이 없습니다(총 11쪽)" in err.inner_text()
     assert page.get_by_test_id("original-canvas").count() == 0
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").click()
     assert "The original has no page 99" in err.inner_text()
     page.get_by_test_id("back-to-reader").click()
@@ -294,6 +299,7 @@ def test_q_fr001_2_mock_pdfjs_failure_shows_message_retry_and_back(page):
     assert err.get_attribute("data-kind") in ("load", "render")
     assert "원본" in err.inner_text() and "다시 시도" in err.inner_text()
     assert page.get_by_test_id("original-retry").is_visible()
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").click()
     assert "original" in err.inner_text().lower() and "Try again" in err.inner_text()
     page.get_by_test_id("back-to-reader").click()

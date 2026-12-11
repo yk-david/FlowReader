@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import sync_playwright
-from conftest import bar_toggle
+from conftest import MENU_TRIGGER, bar_toggle, pick_menu
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -89,6 +89,9 @@ def open_sample(page):
 
 
 def pick(page, group, value):
+    if group in MENU_TRIGGER:  # T22: 테마·언어 버튼은 머리글 팝오버 안 -> 트리거로 열고 고른다(DEC-095 같은 의미)
+        pick_menu(page, group, value)
+        return
     page.get_by_test_id(group).locator(f'[data-value="{value}"]').click()
 
 
@@ -571,7 +574,7 @@ def test_q_nf_a11y_1_real_preparing_done_failed_are_text_and_live_region_in_sele
     pg.wait_for_function("(t) => document.querySelector('[data-testid=live-region]')?.textContent === t", arg=done)
     # 실패(텍스트층 없는 PDF)도 글자로, 선택 언어로
     pg.unroute("**/segments")
-    pg.get_by_role("button", name="문서 열기" if lang == "ko" else "Open document").click()
+    pg.get_by_role("button", name="문서 열기" if lang == "ko" else "Open", exact=True).click()
     pg.set_input_files('[data-testid="file-input"]', str(SAMPLES / "invalid" / "no-text-layer.pdf"))
     err = pg.get_by_test_id("open-error")
     err.wait_for(timeout=SLOW_MS)

@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-T25(Railway 배포, R2-003)가 유일한 `in_progress`다(2026-12-11 착수, 브랜치 `feat/t25-railway`, 수동 위임). 착수 전 사용자 승인: DEC-153·155·156·157·160, Dockerfile 방식(사용자는 Docker를 직접 쓰지 않고 Railway가 클라우드에서 빌드). 문서 PR #10(DR-03 채택·R2 정의) 열림. T25 뒤 후속: 지시서 상태 줄 + init_check 일치 검사(DEC-163).
+T22(DR-03 1단계: 52px 머리글 팝오버·문서 열기)가 `in_progress`다(2026-12-11 약 16:50 착수, 브랜치 `feat/t22-header-open`). **WIP 예외(사용자 승인 2026-12-11 "일단 할 수 있는 데까지만 해보자")**: T25는 배포본 자동 검증(e2e 라운드 2) 결과만 남아 `blocked`로 옮겼으며(DEC-177), 결과를 기다리지 않고 T22를 착수했다(목표: 17:30 전 PR 미리보기). T25 결과가 오면 그대로 기록·마무리한다. T25 사용자 확인 완료: Railway 빌드 로그(K2 근거, `docs/evidence/T25/apply/railway-build-log-2026-12-11.txt`), 사용량 알림 $5·하드 한도 $10(K9 d), 휴대폰 화면 확인(K13: iPhone 18 Pro Max Safari 개인정보 보호 탭에서 비밀번호 화면, 로그인 뒤 51쪽 PDF 1–5쪽 한 열 읽기, 문서 열기 화면 보관 안내 문구).
 
 **R2 일정·범위 (사용자 결정 2026-12-11)**: 2026-12-14(월) 오후까지 PRD-R2 요구사항 완료·배포. 순서 고정: ① Railway 배포(R2-003, Hobby $5 플랜, 서비스 1개·공유 비밀번호·PR 미리보기·유휴 시 재우기·사용량 알림, 디자인 검토를 배포 주소로) ② DR-03 1·2·3단계(T22~T24, DEC-137·138) ③ 이전 PDF 다시 열기(R2-002, 브라우저 저장소 IndexedDB) ④ 본문 검색(R2-001, 준비 구간 정확 검색 + 미준비 구간 텍스트층 미리보기 + 누르면 그 5쪽 창만 변환) + 순서 무관 구간 로드 ⑤ 배포본 최종 인수. 요구사항이 더 추가될 여지는 있으나 미확정. **상시 승인**: R2 기간 동안 자동 검증 모두 PASS이고 디자인 검토(사람 확인)만 남은 작업은 매번 묻지 않고 `blocked`로 옮기고 다음 작업으로 넘어간다(DEC-116 전환, PASS 기록 전 `done` 아님). DR-03 PO 답(2026-12-11): 원본 보기 플로팅 필 높이 52px(§4 기준, 독은 54px), 원본 보기 화면의 테마·언어 메뉴는 디자이너 가이드대로 제거(Q-UI001-2·Q-UI002-2의 원본 화면 전환 흐름 해석 변경 → DEC, PRD 작성자 확인 권장), 문구 키 질문은 재질문 중. 조건부 요구사항(사용자 결정 2026-12-11): R2-009 음성 읽기(Web Speech API), R2-010 DOCX·TXT·MD — T28 뒤 시간이 남으면. EPUB·DOC은 2차에서 아예 제외. 문서 동기화(사용자 지시): PRD-R2·SPEC·작업 지시서(T#)는 서로 같은 요구사항 ID로 맞춘다. 서버 보관(사용자 결정 2026-12-11): 월요일 배포는 읽는 동안만 서버 임시 보관 + 마지막 접근 후 30분 미사용 시 삭제(서버가 잠들 때도 삭제), 영구 볼륨 없음, 보관 안내 문구(DEC-105) 갱신. 서버 무보관(브라우저가 요청 구간만 잘라 전송)은 R2 다음 후보. DEC는 Planner 작업이 끝난 뒤 기록.
 
@@ -58,8 +58,8 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T18 | 시작 점검과 작업 인계 정리 | todo | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 | T17 `done` 후 착수. `docs/tasks/T18.md`, DEC-111. 실제 macOS·WSL2 검증 필요. |
 | T20 | Claude Code 개발 하네스 변환 | done | 작업 지시서의 역할·위임·workflow·기록 검증 | 라운드 9 PASS(누적 FAIL 5). DEC-118~132. Q-NF-HANDOFF-1 T17 대조는 T17 재개로 이동(DEC-132). |
 | T21 | 디자인 문서 구조·CLAUDE.md 얇은 층·작업 지도 | done | 지시서 전용 검사(A·B·C) + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀 | 라운드 1 PASS. DEC-115·133~136. `docs/tasks/T21.md` |
-| T25 | Railway 배포(R2-003) | in_progress | Q-R2-DEPLOY-1, Q-R2-AUTH-1, Q-R2-RETENTION-1, Q-UI-NOTICE-1 | R2 순서 1. `docs/tasks/T25.md`, DEC-145~147·154~157. 사용자 단계 포함 |
-| T22 | DR-03 1단계: 52px 머리글 팝오버·문서 열기 | todo | DR-03 1단계 완료 조건 + 디자인 검토(PO) | DEC-137·139~142. `docs/tasks/T22.md`. R2 순서상 배포 작업 뒤 |
+| T25 | Railway 배포(R2-003) | blocked | Q-R2-DEPLOY-1, Q-R2-AUTH-1, Q-R2-RETENTION-1, Q-UI-NOTICE-1 | R2 순서 1. `docs/tasks/T25.md`, DEC-145~147·154~157. 사용자 단계 포함 |
+| T22 | DR-03 1단계: 52px 머리글 팝오버·문서 열기 | in_progress | DR-03 1단계 완료 조건 + 디자인 검토(PO) | DEC-137·139~142. `docs/tasks/T22.md`. R2 순서상 배포 작업 뒤 |
 | T23 | DR-03 2단계: 안 C 몰입형 읽기·하단 독·바텀시트 | todo | DR-03 2단계 완료 조건 + 디자인 검토(PO) | DEC-137·139~142. `docs/tasks/T23.md`. R2 순서상 배포 작업 뒤 |
 | T24 | DR-03 3단계: 원본 보기 상단 1줄·플로팅 필 | todo | DR-03 3단계 완료 조건 + 디자인 검토(PO) | DEC-137·139~142. `docs/tasks/T24.md`. R2 순서상 배포 작업 뒤 |
 | T26 | 이전 PDF 다시 열기(R2-002) | todo | Q-R2-LIB-1~3 | `docs/tasks/T26.md`, DEC-148·158 |
@@ -1005,6 +1005,93 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 **증거**: `docs/evidence/T21/{apply,static,unit,e2e}/`.
 
 **판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
+
+### T25 · 라운드 1 · 전체: PARTIAL (FAIL 0, 로컬 R 전부 PASS, 배포본 항목 NOT TESTED, 2026-12-11)
+
+수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD c19cfa3). 평가 전후 공용 기록 해시 불변. **사용자가 e2e 판정 전에 PR #11을 병합(07:05)** — 남은 판정은 `main`(05efa06) 운영 배포로 이어 한다.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 로컬 불변 | Static·Unit·E2E R | PASS | build OK, init_check FAIL 0, pytest not real 80(기준 45 + 새 35), real 10, Vitest 148(기준 125 + 새 23), `pytest e2e` 148 passed·1 failed — 실패는 `test_t15_page_entry` 높이 비교가 Git 제외 `docs/evidence/T15/before-height.json`을 찾지 못한 것(C-13, T25 무관). 기존 단언 변경 3건(라우트 집합 +2, 문구 상수 2곳) 약화 0. 환경 변수 없이 HARNESS §8 명령으로 기동 확인 |
+| K2 이미지 | Static·E2E | NOT TESTED | 이 PC에 Docker 없음. 정적 확인(버전·`+cpu` 단언, 비루트, 오프라인 모델, 허용 목록 컨텍스트로 프런트 빌드)만. Railway 빌드 로그로 판정 |
+| K3 파서 불변 | Static R / E2E | PASS(S) · NOT TESTED(배포본) | 파서·버전·로그·업로드 상한·vite 설정 diff 0. 로컬 실제 Docling [1–5] 39/39 정답표 일치(배포본 증거 아님) |
+| K4 비밀번호(서버) | Unit R | PASS | test_auth 18, 우회 경로 7종 401, 큰 업로드 본문 0바이트 읽고 401, 지연 1.01초, 비밀 값 노출 0 |
+| K5 비밀번호 화면 | E2E R | PASS | ko·en 흐름, 390·360 × 테마 × 언어 8조합, 44px, 대비 글자 최소 5.93·테두리 3.39, 미설정이면 화면 없음, 독립 API 확인 |
+| K6 30분 보관 | Unit R(가짜 시계) · E2E R | PASS | 경계 −1초 유지·+1초 삭제, 진행 중 비삭제, 브라우저 만료 20.5초 → segments·POST documents·segments 순서, 6–10만 parse, 1–5 되읽기 요청 0 |
+| K7 보관 안내 문구 | Static·E2E R | PASS | DEC-156 문구 글자 일치, 16조합 넘침 0·대비 최소 6.36 |
+| K8 배포본 R | E2E | NOT TESTED | 배포 주소·비밀번호 환경 변수 없음, `e2e_deployed` 9개 skip |
+| K9 Railway 기능 | E2E | NOT TESTED | 사용자 단계 진행 중 |
+| K10 DEPLOY.md | Static | PASS | 사용자 단계 1~6, 공식 문서 19개 링크, 확인 필요 절 |
+| K11 범위·비밀 | Static | PASS | 보호 대상 16/16, 의존성 diff 0, 비밀 값 0, LLM 호출 0 |
+| K12 의사결정 기록 | Static | PASS | DEC-164~176 형식·목록·부록 B, 코드 결정 모두 대응 |
+| K13 화면 확인 | 사람 | NOT TESTED (사람 확인: PO) | 배포 주소에서 390px 확인 |
+
+**관찰(FAIL 아님)**: ① PLAN·T25.md K8의 "37블록·그림 2"는 정답표 기준 39블록(텍스트 37·그림 2) — 문구 수정함 ② Linux에서 e2e 하네스가 vite를 남김(`conftest._kill_tree`, T25 이전부터) ③ 전체 e2e가 다른 작업의 Git 제외 증거 파일을 덮어씀 ④ `test_retention.py` 247행 고정 `sleep(0.3)`(부정 단언용) ⑤ Railway가 GitHub 연결 즉시 저장소를 자동 분석해 서비스 2개(`flowreader-api`·`flowreader-web`)를 비밀번호 없이 배포 → 사용자가 삭제, 빈 서비스 + `main` 연결로 다시 진행. 원인 후보였던 옛 Render 설정 `render.yaml`은 삭제.
+
+**증거**: `docs/evidence/T25/{apply,static,unit,e2e}/`.
+
+**판정**: 전체 PARTIAL(FAIL 0, 누적 FAIL 0). 남은 것: Railway 빌드 로그(K2), 운영 주소 `e2e_deployed`(K3·K8, Q-R2-DEPLOY-1), Railway 기능 관찰(K9: 자동 배포·잠들기·사용량 한도, PR 미리보기는 #11이 이미 병합돼 다음 PR에서), PO 화면 확인(K13).
+
+### T25 · 라운드 2 · 전체: FAIL (K8 배포본 러너 1건, 누적 FAIL 1, 2026-12-11)
+
+evaluator-e2e만 재검증(라운드 1 NOT TESTED 항목). 운영 `https://flowreader-production.up.railway.app`(`main` 05efa06, 코드 트리 = c19cfa3). 비용 실행 3회. 같은 시기 사용자 확인: Railway 빌드 로그(`docs/evidence/T25/apply/railway-build-log-2026-12-11.txt`: Dockerfile 사용, `docling 2.157.0 torch 2.15.0+cpu`, `docling models load offline`, 비루트 uid 10001, 빌드 약 2분, 이미지 크기 미표시), 사용량 알림 $5·하드 한도 $10 설정(K9 d), 휴대폰 화면 확인(K13, iPhone 18 Pro Max Safari 개인정보 보호 탭: 비밀번호 화면 → 로그인 → 51쪽 PDF 1–5쪽 한 열 → 문서 열기 화면 보관 안내).
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K3 파서 불변(배포본) | E2E R | PASS | 운영 [1–5] 정답표 39/39 정확 일치(텍스트 37·그림 2), parse 1건 `processedPages` 1..5, `docling-2.157.0`, 11쪽 parse 0 |
+| K8 배포본 R | E2E R | **FAIL** | `e2e_deployed` 8 passed·1 failed: 브라우저 테스트가 로그인 완료 전에 파일을 골라 업로드 401(숨은 file-input의 `attached` 대기가 바로 통과). 로그인 완료 뒤 같은 흐름은 39블록 1.01초·넘침 0(진단). 실패 traceback에 비밀번호 원문 출력(증거에서는 가림) — K11과 충돌 |
+| Q-R2-AUTH-1(배포본) | E2E R | PASS | 쿠키 없음 6종 401, 틀림 401 ≥1초·쿠키 없음, 맞음 204·HttpOnly·Lax·Secure·7일 |
+| Q-R2-RETENTION-1(배포본) | E2E R | PASS | 14.8분 무요청 뒤 깨우기 3.94초, 이전 문서 `document_not_found`(30분 전 — 컨테이너 재시작에 따른 삭제). 배포본 30분 만료 자체는 미관찰(로컬 R PASS) |
+| K9(c) 잠들기·깨우기 | E2E R | PASS | 위와 같음 |
+| K2 이미지 | 사용자 빌드 로그 | (다음 static 판정) | e2e는 화면 로그 접근 불가로 NOT TESTED. 사용자 제공 로그로 판정 예정 |
+| K9(a)(b)(d) | 사용자 | (d) 사용자 확인 / (a)(b) NOT TESTED | (a) PR 미리보기는 T22 PR에서, (b) 운영본에 T25 기능 존재(간접) |
+| K13 | 사람 확인 | PASS (사용자, 2026-12-11, iPhone 18 Pro Max Safari) | 위 휴대폰 확인 |
+
+**측정(Q-NF-PERF-1, 기록만)**: 운영 첫 구간 32.0초(parse 31.9초, 로컬 약 10초), 캐시 재요청 0.16초, 깨우기 health 3.94초.
+
+**재작업 요청(evaluator-e2e 원문)**: "[generator-backend] e2e_deployed 브라우저 단계가 로그인 완료(비밀번호 화면 사라짐/열기 화면 표시) 뒤에 파일을 고르도록 하여 운영 주소에서 9/9 통과. 어떤 실패에서도 pytest 출력에 비밀번호 값이 나오지 않아야 함"
+
+**판정**: 전체 FAIL(누적 1). 제품 결함이 아니라 배포본 러너 결함. T25는 `blocked` 유지(DEC-177), 재작업 진행은 사용자 확인 후.
+
+### T25 · 라운드 3 · 전체: PARTIAL (FAIL 0, K8 PASS, K2·K9(a)(b) 남음, 2026-12-11)
+
+재작업 1(PR #12, 러너만) 뒤 evaluator-e2e(K8)·evaluator-static(K2·K11·K12) 재검증.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K8 배포본 R | E2E R | PASS | 운영(`main` 05efa06)에서 러너 922df9f: 9 passed 30.8초, 비용 실행 1회. 첫 구간 19.1초(parse 19.0초), 재요청 cache hit 0.11초, 30 MiB+1 413, 브라우저 로그인→열기→첫 구간 통과. 출력 내 비밀번호 0회, 강제 실패 5종에서도 0회(`<redacted>` 23회) |
+| K2 이미지 | Static R | NOT TESTED | 빌드 로그로 빌드 성공·docling 2.157.0 단언·비루트·빌드 때 오프라인 초기화는 확인. 남은 근거: 실행 시점 모델 다운로드 0(Deploy Logs), 이미지 크기, 이미지 파일 목록(정적 근거만) |
+| K11 범위·비밀(회귀) | Static R | PASS | 재작업 diff는 `e2e_deployed/` 2파일, 제품 코드 0, 단언 약화 0, 비밀 값 0 |
+| K12 의사결정 기록 | Static R | PASS | init_check FAIL 0, DEC-177 형식 완비 |
+
+**판정**: 전체 PARTIAL(FAIL 0, 누적 FAIL 1 유지). 남은 것: K2(사용자에게 Deploy Logs·이미지 크기 요청), K9(a) PR 미리보기(PR #12·T22 PR), K9(b) `main` 자동 배포 기록(사용자 확인).
+
+### T22 · 라운드 1 · 전체: FAIL (K11 기록 누락 1건, 누적 1, 2026-12-11)
+
+수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 3960a05). 평가 전후 공용 기록 해시 불변. Railway PR 미리보기 `https://flowreader-flowreader-pr-13.up.railway.app` 생성(PR 환경 켜기·Base Environment production, PR 재열기로 생성).
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 토큰 | Static·E2E R | PASS | styles.css 값이 지시서·DR-03 §3과 글자 일치, 브라우저 계산값 8조합 일치, `--pill-*`·`--dock-h` 없음 |
+| K2 머리글 | Static·E2E R | PASS | 세 화면 × 4환경 × 390·360 높이 ≤ 52, 트리거 1줄·44px 이상, `role=menu`·`aria-haspopup` 0 |
+| K3 팝오버 | E2E R | PASS | 열기·ESC·바깥·재클릭 닫기, 뷰포트 안, 선택 표시(aria-pressed·체크·`--sel-bg`), 열림 2.6~14ms, 키보드 조작 |
+| K4 테마·언어 불변 | E2E R | PASS | settings 5/5, 전환 5회 블록 위치 ≤ 2px·로그 증가 0, sticky 2/2 |
+| K5 문서 열기 | E2E R | PASS | 세그먼트·CTA 52px·칩·보관 안내 문구, 오류 복구, T17 안내 23/23 |
+| K6 드래그&드롭 없음 | Static | PASS | 처리기 0 |
+| K7 i18n | Static·Unit | PASS | 새 키 5개가 DR-03 §7과 일치, 기존 키 변경 0 |
+| K8 대비 | E2E R | PASS | 4환경 × 29항목 실패 0(최소 3.55·5.92), T14 57항목 재생성 실패 0 |
+| K9 레이아웃 회귀 | E2E R | PASS | 넘침 0, 40조합 390·360 통과. 실기기 미수행 |
+| K10 기존 회귀 | Static·Unit·E2E | PASS | build·init_check OK, Vitest 152, pytest not real 80, e2e 160 passed·1 failed(T15 Git 제외 기준 파일 부재 C-13 → 기록값으로 복구 후 1 passed), 단언 약화 0 |
+| K11 범위 | Static | **FAIL** | 보호 대상·백엔드·설정 변경 0. 그러나 지시서 목록 밖 Vitest 5개(`Auth`·`Bookmarks`·`Preparing`·`Roundtrip`·`Segments.test.tsx`) 수정이 DEC에 없음(DEC-184는 e2e만) |
+| K12 스크린샷 | E2E R | PASS | 42장 |
+| K13 의사결정 기록 | Static | PASS | DEC-177~184 형식 완비. 경미: `position-try-fallbacks: flip-inline`, 카드 안 상태·오류 배치 미기재 |
+| K14 디자인 검토 | 사람 | **디자인 검토: FAIL (사용자/PO, 2026-12-11, iPhone 18 Pro Max Safari, PR 미리보기 pr-13)** | DR-03 §10 1 머리글·2 메뉴·3 문서 열기는 PASS(제목–카드 빈 공간, 안내 박스 일부가 Safari 하단 바에 걸리는 것 포함해 수용). 고칠 점: English 세그먼트 탭 `Single-column reading` 두 줄 줄바꿈 → **한 줄로** |
+
+**관찰**: ① 390×844 열기 화면에서 보관 안내 박스가 첫 화면 아래로 일부 밀림(PO 판단) ② English에서 세그먼트 `Single-column reading` 두 줄 줄바꿈(PO 판단) ③ `BookArt` 미사용 export 잔존 ④ Linux e2e 뒤 vite 잔존(기존) ⑤ 변경 전 Vitest 목록 기준점 미보관(Orchestrator 누락, 평가자가 diff로 대신 확인).
+
+**재작업 요청(evaluator-static 원문)**: "메인 세션 기록 필요: DEC-184(또는 새 DEC)에 Vitest 지시서 목록 밖 5개 파일 수정(getByRole→menuItem, 단언 변경 0)을 추가. 코드 수정 불필요"
+
+**판정**: 전체 FAIL(누적 1). K11은 기록 보완(재작업 1), K14 고칠 점은 코드 재작업 2(generator-frontend: 세그먼트 탭 한 줄).
 
 ## 블로커·열린 항목
 

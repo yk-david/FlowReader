@@ -1,5 +1,6 @@
 // M: 가짜 api로 열기 흐름·상태 문구·오류 표시를 확인한다(인수 증거 아님, 인수는 e2e R).
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { menuItem } from "../settings/menuTestUtils";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ApiError, type Api } from "../api/client";
 import type { DocumentInfo, Segment } from "../api/types";
@@ -62,7 +63,7 @@ test("q_nf_a11y_1 mock: switching language re-translates the status text and the
   const { up, seg, pick } = setup();
   pick();
   await act(async () => up.resolve(DOC));
-  fireEvent.click(screen.getByRole("button", { name: "English" }));
+  fireEvent.click(menuItem("English"));
   expect(screen.getByTestId("open-status").textContent).toBe("Pages 1–5 preparing");
   expect(live()).toBe("Pages 1–5 preparing");
   await act(async () => seg.resolve(segmentFixture()));
@@ -96,7 +97,7 @@ for (const [code, ko, en] of ERRORS) {
     expect(choose.textContent).toBe("다른 파일 선택");
     expect(choose.disabled).toBe(false);
     expect(live()).toContain("준비 실패");
-    fireEvent.click(screen.getByRole("button", { name: "English" }));
+    fireEvent.click(menuItem("English"));
     expect(screen.getByTestId("open-error").textContent).toContain(en);
     expect(screen.getByTestId("choose-file").textContent).toBe("Choose another file");
     expect(live()).toContain("failed");
@@ -144,9 +145,9 @@ test("q_ui_notice_1 mock: retention notice shows exact ko/en text with no live-r
   expect(n().tagName).toBe("P");
   expect(n().getAttribute("role")).toBeNull();
   expect(n().getAttribute("aria-live")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "English" }));
+  fireEvent.click(menuItem("English"));
   expect(n().textContent).toBe(NOTICE_EN);
-  fireEvent.click(screen.getByRole("button", { name: "한국어" }));
+  fireEvent.click(menuItem("한국어"));
   pick();
   await act(async () => up.reject(new ApiError("file_too_large")));
   expect(screen.getByTestId("open-error").getAttribute("data-code")).toBe("file_too_large");
@@ -194,7 +195,7 @@ test("q_nf_upload_1 mock: limit+1 is rejected before any request, ko then en, an
   expect(screen.queryByTestId("screen-reader")).toBeNull();
   expect(screen.getByTestId("open-retention-notice")).toBeTruthy();
   expect(live()).toContain("준비 실패");
-  fireEvent.click(screen.getByRole("button", { name: "English" }));
+  fireEvent.click(menuItem("English"));
   expect(screen.getByTestId("open-error").textContent).toContain("larger than 30 MB");
   const choose = screen.getByTestId("choose-file") as HTMLButtonElement;
   expect(choose.disabled).toBe(false);

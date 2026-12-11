@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import sync_playwright
-from conftest import bar_toggle
+from conftest import MENU_TRIGGER, bar_toggle, close_menu, open_menu, pick_menu
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,6 +62,9 @@ def tid(page, t):
 
 
 def pick(page, group, value):
+    if group in MENU_TRIGGER:  # T22: 테마·언어 버튼은 머리글 팝오버 안 -> 트리거로 열고 고른다(DEC-095 같은 의미)
+        pick_menu(page, group, value)
+        return
     page.get_by_test_id(group).locator(f'[data-value="{value}"]').click()
 
 
@@ -272,7 +275,12 @@ ORIGINAL_ITEMS = [
 
 
 def collect(page, bucket, scene, items):
+    menu = any("theme-group" in s for _, s, _ in items)
+    if menu:  # T22: 테마 버튼은 팝오버 안에 있으므로 열어 둔 상태에서 잰다
+        open_menu(page, "theme-group")
     res = page.evaluate(CONTRAST_JS, [{"name": n, "sel": s, "kind": k} for n, s, k in items])
+    if menu:
+        close_menu(page, "theme-group")
     for r in res:
         r["scene"] = scene
     bucket.extend(res)
@@ -333,7 +341,9 @@ def test_q_ui_design_1_q_ui_contrast_1_q_ui_sticky_1_real_screenshots_layout_and
     layout(pg, width, "open")
     collect(pg, bucket, "open", COMMON_ITEMS + OPEN_ITEMS)
     focus_ring(pg, bucket, "open", '[data-testid="choose-file"]', "focus ring on primary button")
+    open_menu(pg, "theme-group")  # T22: 팝오버 안 버튼의 초점 링
     focus_ring(pg, bucket, "open", '[data-testid="theme-group"] button:last-child', "focus ring on seg button")
+    close_menu(pg, "theme-group")
     sh("open")
     # 2) open-error: PDF가 아닌 파일
     pg.set_input_files('[data-testid="file-input"]', str(SAMPLES / "invalid" / "not-a-pdf.pdf"))
@@ -359,7 +369,12 @@ def test_q_ui_design_1_q_ui_contrast_1_q_ui_sticky_1_real_screenshots_layout_and
     assert y > 1000
     hd = pg.evaluate("(() => { const r = document.querySelector('.app-top').getBoundingClientRect(); return { top: r.top, h: r.height }; })()")
     assert hd["top"] == 0 and hd["h"] <= HEADER_MAX, hd  # Q-UI-STICKY-1 (1)
-    assert pg.locator('[data-testid="theme-group"] button').first.is_visible() and pg.locator('[data-testid="lang-group"] button').first.is_visible()
+    # T22: 고정 머리글의 테마·언어 트리거가 보이고 머리글 안에 있으며, 열면 팝오버 버튼이 보인다
+    for trig, group in (("theme-menu-trigger", "theme-group"), ("lang-menu-trigger", "lang-group")):
+        tb = tid(pg, trig).bounding_box()
+        assert tid(pg, trig).is_visible() and 0 <= tb["y"] and tb["y"] + tb["height"] <= HEADER_MAX, (trig, tb)
+        assert open_menu(pg, group).locator("button").first.is_visible()
+        close_menu(pg, group)
     assert pg.evaluate("document.querySelector('.nav').getBoundingClientRect().bottom") < 0  # nav는 고정하지 않는다 (5)
     layout(pg, width, "reader-fig")
     collect(pg, bucket, "reader-fig", COMMON_ITEMS[:6] + READER_ITEMS[:9])
@@ -441,10 +456,12 @@ def test_q_ui_sticky_1_real_toggle_theme_lang_while_scrolled_and_landing_below_h
     base = counts(pg, doc)
     t0 = top_of(pg, bid)  # scrollY는 위쪽 nav 줄바꿈 변화를 브라우저가 보정하므로 블록 위치로 판정한다
     for group, value in (("theme-group", "dark"), ("lang-group", "ko"), ("theme-group", "light"), ("lang-group", "en"), ("theme-group", "system")):
-        btn = pg.get_by_test_id(group).locator(f'[data-value="{value}"]')
+        tb = tid(pg, MENU_TRIGGER[group]).bounding_box()  # T22: 트리거는 고정 머리글 안
+        assert 0 <= tb["y"] and tb["y"] + tb["height"] <= HEADER_MAX
+        btn = open_menu(pg, group).locator(f'[data-value="{value}"]')
         assert btn.is_visible()
         box = btn.bounding_box()
-        assert 0 <= box["y"] and box["y"] + box["height"] <= HEADER_MAX
+        assert 0 <= box["y"] and box["y"] + box["height"] <= SIZES[width]  # 열린 팝오버 버튼은 뷰포트 안
         btn.click()
         settle(pg, 150)
         assert top_of(pg, bid) == t0, (group, value, top_of(pg, bid), t0)  # 본문 블록 위치 변화 0px

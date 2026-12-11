@@ -6,6 +6,7 @@ R = 실제 샘플 PDF + 실제 서버(Docling) + 실제 브라우저. 서버는 
 import json
 import re
 from pathlib import Path
+from conftest import open_menu
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -136,6 +137,7 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
 
     # 언어 전환: 패널 문구·aria-live가 영어로 바뀌고 본문은 그대로, 추가 로그 0
     snap = len(log_events(page, doc_id))
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").dispatch_event("click")
     assert page.get_by_test_id("segment-status").inner_text() == "Pages 1–11 ready"
     assert re.fullmatch(r"Reading position: page 1[01]", page.get_by_test_id("reading-position").inner_text())

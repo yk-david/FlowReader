@@ -1,5 +1,6 @@
 // M: 가짜 api로 T25 비밀번호 화면(DEC-155)·401 처리를 확인한다(인수 증거 아님, 인수는 e2e/test_t25_auth_retention.py R).
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { menuItem } from "../settings/menuTestUtils";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ApiError, type Api } from "../api/client";
 import type { Segment, SessionInfo } from "../api/types";
@@ -108,7 +109,7 @@ test("q_r2_auth_1 mock: wrong password shows text (ko/en), right password opens 
   expect(screen.getByTestId("auth-error").textContent).toBe("비밀번호가 맞지 않습니다. 다시 입력해 주세요.");
   expect(screen.getByTestId("auth-error").dataset.code).toBe("auth_failed");
   expect(live()).toBe("비밀번호가 맞지 않습니다. 다시 입력해 주세요.");
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "English" })));
+  await act(async () => fireEvent.click(menuItem("English")));
   expect(screen.getByTestId("auth-error").textContent).toBe("The password is incorrect. Please enter it again.");
   expect(screen.getByTestId("screen-auth").querySelector("h2")?.textContent).toBe("Enter password");
   expect(screen.getByLabelText("Password")).toBe(screen.getByTestId("auth-password"));

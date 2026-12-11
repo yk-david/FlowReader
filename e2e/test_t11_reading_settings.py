@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 import pytest
+from conftest import MENU_TRIGGER, pick_menu
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,6 +51,9 @@ def panel(page):
 
 
 def pick(page, group, value):
+    if group in MENU_TRIGGER:  # T22: 테마·언어 버튼은 머리글 팝오버 안 -> 트리거로 열고 고른다(DEC-095 같은 의미)
+        pick_menu(page, group, value)
+        return
     page.get_by_test_id(group).locator(f'[data-value="{value}"]').click()
 
 

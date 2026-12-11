@@ -198,6 +198,15 @@
 | DEC-174 | 서버가 잊은 구간은 메모리에서만 되읽기(T25) | 개발 운영·R2-003 T25 | 확인 대기 (사용자) |
 | DEC-175 | 비밀번호 화면 스타일 적용 방식(T25) | 개발 운영·R2-003 T25 | 확인 대기 (사용자) |
 | DEC-176 | T25 e2e 실행 방식(T25) | 개발 운영·R2-003 T25 | 확인 대기 (사용자) |
+| DEC-177 | T25를 배포본 자동 검증 결과 대기 중 `blocked`로 옮기고 T22 착수(WIP 예외) | 개발 운영, WIP=1, DEC-116·153 | 승인 (사용자, 2026-12-11) |
+| DEC-178 | 팝오버 항목을 고른 뒤 닫기(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
+| DEC-179 | popover 미지원 브라우저 대체 구현 없음(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
+| DEC-180 | 문서 열기 화면 h2 유지(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
+| DEC-181 | 세그먼트 트랙을 세 화면 모두에 유지(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
+| DEC-182 | DR-03에 없던 치수·값(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
+| DEC-183 | 단위 테스트에서 팝오버 안 버튼 찾기(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
+| DEC-184 | 기존 e2e 같은 의미 수정 범위(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
+| DEC-185 | 세그먼트 탭 전용 짧은 라벨(en `Open`·`1-column`·`Original`), 접근성 이름 = 보이는 라벨 | R2-004·005, DR-03 §4·§7, UI-002 | 승인 (사용자, 2026-12-11) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -1768,6 +1777,87 @@
 - **Impact**: 테스트가 `npm run build`를 실행하고 포트 8011·8012를 쓴다.
 - **Status**: 확인 대기 (사용자)
 
+### DEC-177 · T25 자동 검증 결과 대기 중 T22 착수 (WIP 예외)
+- **Related Requirement**: PRD 외 개발 운영, WIP=1, DEC-116·153, T25·T22
+- **Issue**: 사용자가 17:30 전에 DR-03 적용을 최대한 진행하길 원했다. T25는 배포본 e2e(라운드 2) 결과만 남았는데, 이는 사람 확인이 아니라 자동 검증이라 DEC-116 전환 조건에 해당하지 않는다.
+- **Options**: ① T25 결과를 기다린 뒤 T22 착수 ② 사용자 승인으로 T25를 `blocked`(배포본 자동 검증 결과 대기)로 옮기고 T22 착수
+- **Decision**: ② (사용자 승인 2026-12-11 "일단 할 수 있는 데까지만 해보자"). T25는 결과가 오면 같은 ID로 재개해 기록·판정한다. `blocked`는 PASS가 아니며 T25 `done` 조건은 바뀌지 않는다.
+- **Reason**: 남은 T25 검증은 실행 중이라 결과를 기다리는 동안 다른 작업을 막을 이유가 작고, 사용자 일정이 우선이다.
+- **Impact**: 이번 한 번의 예외다. T25 결과가 FAIL이면 T22를 멈추지 않고 T25 재작업을 사용자에게 묻는다.
+- **Status**: 승인 (사용자, 2026-12-11)
+
+### DEC-178 · 팝오버 항목을 고른 뒤 닫기(T22)
+- **Related Requirement**: R2-004, DR-03 §5
+- **Issue**: 고른 뒤 팝오버를 닫을지 DR-03에 없다.
+- **Options**: 열어 둔다 / 닫는다
+- **Decision**: 고르면 바로 반영하고 열려 있을 때만 `hidePopover()` 뒤 트리거로 초점(`preventScroll`).
+- **Reason**: 한 손 조작, 선택 하나뿐인 메뉴, 읽던 위치 유지.
+- **Impact**: e2e 헬퍼 `pick_menu`가 닫힘을 기다린다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-179 · popover 미지원 브라우저 대체 구현 없음(T22)
+- **Related Requirement**: R2-004, Q-NF-COMPAT-1
+- **Issue**: DR-03에 popover 미지원 시 동작이 없다.
+- **Options**: 대체 구현 / 위험으로만 기록
+- **Decision**: 대체 구현 없음. 미지원 환경에서는 테마·언어를 바꿀 수 없다.
+- **Reason**: 범위와 일정.
+- **Impact**: Q-NF-COMPAT-1 실기기 기록 대상. PO에게 알린다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-180 · 문서 열기 화면 h2 유지(T22)
+- **Related Requirement**: R2-005, DR-03 §4
+- **Issue**: 기존 화면 제목 h2와 새 헤드라인의 관계가 정해지지 않았다.
+- **Options**: 숨김 / 유지
+- **Decision**: 기존 h2(26px)를 보이게 유지하고 헤드라인은 카드 안 `p.open-headline`(제목 요소 아님).
+- **Reason**: 지시서 임시안.
+- **Impact**: 390×844에서 보관 안내 박스가 첫 화면 아래로 약간 밀린다(PO 검토).
+- **Status**: 확인 대기 (사용자)
+
+### DEC-181 · 세그먼트 트랙을 세 화면 모두에 유지(T22)
+- **Related Requirement**: DEC-140 (b), R2-004·005
+- **Issue**: T22~T23 사이 중간 상태에서 화면 이동 메뉴 모양을 정해야 한다.
+- **Options**: 열기 화면만 / 세 화면 모두
+- **Decision**: `nav.nav`를 세 화면 모두 트랙 모양으로 둔다.
+- **Reason**: 단계 사이 화면 이동을 잃지 않는다.
+- **Impact**: 디자인 검토는 DR-03 §10 1~3번만.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-182 · DR-03에 없던 치수·값(T22)
+- **Related Requirement**: R2-004·005, DR-03 §3·§4
+- **Issue**: 트리거·팝오버·세그먼트·칩·카드의 세부 치수와 새 testid가 DR-03에 없다.
+- **Options**: Generator가 대비·360px 한 줄 조건을 맞추는 최소값으로 정함
+- **Decision**: 트리거 13px·`padding 0 8px`·셰브론 16px, 트리거 간격 6px, 팝오버 padding 6px·min 168px·max `100vw-16px`·radius 12px·`position-area block-end span-inline-start`·`position-try-fallbacks: flip-inline`·margin-top 8px(폴백 top 56px·right 8px), 항목 14px·선택은 `--accent-ink` 700 + 2px accent 테두리 + `--sel-bg` + 체크 16px, 세그먼트 radius 9px·13px·현재 탭 2px accent 테두리, 헤드라인 22px/700, 칩 min 32px·`--tint`·1px `--border-strong`, 보관 안내 박스 `--tint`·radius 12px, 열기 화면 main 투명·`padding 12px 0 0`, 파일명·상태·오류(`doc-info`·`open-status`·`open-error`)는 카드 안 칩 아래(상대 순서 유지). 새 testid `theme-menu-trigger`·`lang-menu-trigger`·`theme-menu`·`lang-menu`·`open-chips`·`open-chip-limit`·`open-chip-chunk`.
+- **Reason**: DR-03 범위 안의 최소 결정.
+- **Impact**: 대비 통과(contrast.json). PO 디자인 검토 대상. 360 en에서 브랜드와 트리거 여유가 거의 없다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-183 · 단위 테스트에서 팝오버 안 버튼 찾기(T22)
+- **Related Requirement**: DEC-095
+- **Issue**: jsdom은 닫힌 popover를 숨기지만 열 수 없다.
+- **Options**: setup 파일로 숨김 해제(vite.config 변경 금지라 불가) / `hidden:true`로 찾고 popover·트리거 연결 확인
+- **Decision**: 후자(`menuTestUtils.ts`의 `menuItem`).
+- **Reason**: 설정 파일 불변.
+- **Impact**: 열림·닫힘·가시성 판정은 e2e 몫.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-184 · 기존 e2e 같은 의미 수정 범위(T22)
+- **Related Requirement**: DEC-095
+- **Issue**: 메뉴로 옮긴 버튼을 접근성 이름으로 누르던 테스트가 지시서 목록 밖에도 있었다.
+- **Options**: 목록만 / 목록 밖도
+- **Decision**: 목록 밖 6개 파일(`test_open_read`·`test_original`·`test_segments`·`test_t08a_paging`·`test_t10_bookmarks`·`test_t25_auth_retention`)도 `open_menu` 한 줄 또는 같은 의미 수정. **보충(T22 라운드 1 K11)**: 지시서 목록 밖 Vitest 5개(`frontend/src/app/Auth.test.tsx`·`Bookmarks.test.tsx`·`Preparing.test.tsx`·`Roundtrip.test.tsx`·`Segments.test.tsx`)도 테마·언어 버튼 클릭 대상만 `getByRole("button",{name})` → `menuItem(name)`으로 바꿨다(단언 변경·삭제 0, evaluator-unit·static diff 확인). 의미가 바뀐 단언: t14 두 곳(트리거가 머리글 안 + 팝오버 버튼은 뷰포트 안), t25 안내 구조(박스 안 마지막 요소). 단언 삭제·skip 0.
+- **Reason**: DEC-095 같은 의미 수정.
+- **Impact**: Evaluator가 단언 약화 여부를 확인한다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-185 · 세그먼트 탭 전용 짧은 라벨 (T22 재작업 2)
+- **Related Requirement**: R2-004·005, DR-03 §4(세그먼트)·§7(기존 키 변경 금지), UI-002, T22 디자인 검토 4
+- **Issue**: PO 디자인 검토에서 영어 탭 `Single-column reading`의 두 줄 줄바꿈을 한 줄로 고치라고 했다. PO 제안 `1-column reading`만으로는 390px 현재 탭·360px(`Open document` 현재 탭 96.7/93px 포함)에서 여전히 넘쳤다(실측). `screen.*` 키는 화면 제목 h2와 전환 알림에도 쓰여 값을 바꿀 수 없다.
+- **Options**: (a) reader 칸만 `1-column reading` + aria-label 전체 이름(한 줄 미달·WCAG 2.5.3 불일치) (b) CSS 축소 12px·padding 2px(여유 약 1.6px로 불안정) (c) 세 칸 모두 짧은 전용 키, 접근성 이름 = 보이는 라벨 (d) 두 줄 허용
+- **Decision**: (c) (PO 선택 "세 탭 모두 짧게", 2026-12-11). 새 키 `nav.label.open`·`nav.label.reader`·`nav.label.original`(en `Open`·`1-column`·`Original`, ko는 기존 화면 이름과 같은 값). aria-label 없음. h2·알림은 `screen.*` 유지. CSS 변경 없음.
+- **Reason**: 한 줄 실측 통과(3화면 × 390·360 × ko·en × 라이트·다크), 보이는 라벨과 접근성 이름 일치.
+- **Impact**: en 탭 접근성 이름이 바뀌어 이름으로 탭을 찾던 테스트 3곳(Vitest 1, e2e 2)을 같은 의미로 수정(DEC-095), e2e 탭 찾기에 `exact=True`. en에서 탭 이름(`1-column`)과 화면 제목(`Single-column reading`)이 다르다.
+- **Status**: 승인 (사용자, 2026-12-11)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -1930,10 +2020,23 @@
 | DEC-174 | PRD 작성자 확인 대상 아님(개발 운영) | 서버가 잊은 구간은 메모리에서만 되읽기(T25) | 임시안 (사용자 확인 대기) |
 | DEC-175 | PRD 작성자 확인 대상 아님(개발 운영) | 비밀번호 화면 스타일 적용 방식(T25) | 임시안 (사용자 확인 대기) |
 | DEC-176 | PRD 작성자 확인 대상 아님(개발 운영) | T25 e2e 실행 방식(T25) | 임시안 (사용자 확인 대기) |
+| DEC-177 | PRD 작성자 확인 대상 아님(개발 운영) | T25 결과 대기 중 T22 착수 | 사용자 승인(2026-12-11) |
+| DEC-178 | PRD 작성자 확인 대상 아님(개발 운영) | 팝오버 항목을 고른 뒤 닫기(T22) | 임시안 (사용자 확인 대기) |
+| DEC-179 | PRD 작성자 확인 대상 아님(개발 운영) | popover 미지원 브라우저 대체 구현 없음(T22) | 임시안 (사용자 확인 대기) |
+| DEC-180 | PRD 작성자 확인 대상 아님(개발 운영) | 문서 열기 화면 h2 유지(T22) | 임시안 (사용자 확인 대기) |
+| DEC-181 | PRD 작성자 확인 대상 아님(개발 운영) | 세그먼트 트랙을 세 화면 모두에 유지(T22) | 임시안 (사용자 확인 대기) |
+| DEC-182 | PRD 작성자 확인 대상 아님(개발 운영) | DR-03에 없던 치수·값(T22) | 임시안 (사용자 확인 대기) |
+| DEC-183 | PRD 작성자 확인 대상 아님(개발 운영) | 단위 테스트에서 팝오버 안 버튼 찾기(T22) | 임시안 (사용자 확인 대기) |
+| DEC-184 | PRD 작성자 확인 대상 아님(개발 운영) | 기존 e2e 같은 의미 수정 범위(T22) | 임시안 (사용자 확인 대기) |
+| DEC-185 | PRD 작성자 확인 권장(UI-002 영어 탭 이름) | 세그먼트 탭 짧은 라벨 | 사용자 승인(2026-12-11) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-11: DEC-185 추가(T22 재작업 2, PO 선택).
+- 2026-12-11: DEC-184 보충(목록 밖 Vitest 5개), DEC-182 보충(flip-inline, 카드 안 상태·오류 배치) — T22 라운드 1 K11·K13 지적 대응.
+- 2026-12-11: DEC-178~184 추가(T22 구현 세부).
+- 2026-12-11: DEC-177 추가(T22 착수 WIP 예외, 사용자 승인).
 - 2026-12-11: DEC-164~176 추가(T25 구현 세부, Generator 초안 번호 정리: backend 164~170, frontend 171~176).
 - 2026-12-11: DEC-163 추가(지시서 상태 줄, 사용자 승인).
 - 2026-12-11: DEC-153·155·156·157·160 사용자 승인(T25 착수 전, Dockerfile 방식 확인).

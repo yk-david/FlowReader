@@ -9,7 +9,7 @@ import sys
 import re
 from pathlib import Path
 
-from conftest import bar_toggle, select_paragraph
+from conftest import bar_toggle, open_menu, select_paragraph
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -175,6 +175,7 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
 
     # 언어 전환: 문구·알림이 영어로, 본문은 원문 그대로, 추가 서버 로그 0
     snap = len(log_events(page, doc_id))
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").dispatch_event("click")
     assert page.get_by_test_id("bookmark-toggle").inner_text() == "Bookmark list (1)"
     select_paragraph(page, bid)
