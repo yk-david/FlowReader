@@ -51,3 +51,9 @@ FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프�
 메인 Claude Code 세션이 곧 **Orchestrator**다(별도 orchestrator 에이전트·`--agent` 시작 없음, OpenCode 퇴역 DEC-121). 사용자와 대화하고, 설계·구현·평가를 위임하고, 상태를 최종 확정한다. 코드를 직접 짜지 않는다(소규모 환경 확인 제외). 평소에는 제약 없이 일하고, 작업(T-ID)을 진행할 때는 아래 import된 절차를 따른다. 전문 6역할과 task-pipeline 실행 동의(DEC-119·127)는 HARNESS §1·§6.
 
 @docs/HARNESS.md
+
+## 세션 이어 하기
+
+어느 기기에서든 세션의 **첫 응답**에서 아래 인수인계(`docs/HANDOFF.md`) 기준으로 현재 작업·마지막으로 한 일·바로 다음 할 일·사용자에게 받을 것을 한 단락으로 먼저 말한다. 세부는 `docs/PROGRESS.md`를 정본으로 확인한다.
+
+@docs/HANDOFF.md

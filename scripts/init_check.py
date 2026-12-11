@@ -282,6 +282,11 @@ FORBIDDEN_BODY = (r"(?<![A-Za-z])hooks?(?![A-Za-z])", r"settings\.json", r"--age
 # 메인 세션 절차 문서(DEC-125): CLAUDE.md가 단독 줄 @import로 불러온다
 HARNESS_DOC = "docs/HARNESS.md"
 HARNESS_IMPORT_LINE = "@" + HARNESS_DOC
+# 세션 인수인계(T-ID 없는 하네스 보강, 2026-12-11): 누락·불일치는 WARN만 (다른 작업을 막지 않는다)
+HANDOFF_DOC = "docs/HANDOFF.md"
+HANDOFF_IMPORT_LINE = "@" + HANDOFF_DOC
+HANDOFF_MAX_LINES = 40
+HANDOFF_CURRENT_PREFIX = "- 현재 작업:"
 CLAUDE_MAX_LINES = 100
 RETURN_STATUSES = ("PASS", "FAIL", "PARTIAL", "CONFLICT", "STOPPED_FAIL_LIMIT", "STOPPED_APPROVAL",
                    "STOPPED_PLANNER", "STOPPED_ROUTING", "INVALID_ARGS")
@@ -327,8 +332,9 @@ def _shared(text, group):
     return text[text.index(o) + len(o):text.index(c)]
 
 
-def _import_lines(text):
+def _import_lines(text, target=None):
     """코드 블록(``` · ~~~ 펜스, 4칸 들여쓰기) 밖에서 import 줄과 정확히 같은 단독 줄의 줄 번호."""
+    target = target or HARNESS_IMPORT_LINE
     out, fence = [], None
     for n, line in enumerate(text.splitlines(), 1):
         st = line.strip()
@@ -339,7 +345,7 @@ def _import_lines(text):
             elif m.group(1)[0] == fence:
                 fence = None
             continue
-        if fence is None and st == HARNESS_IMPORT_LINE and not re.match(r"^( {4}|\t)", line):
+        if fence is None and st == target and not re.match(r"^( {4}|\t)", line):
             out.append(n)
     return out
 
@@ -420,6 +426,7 @@ def check_harness():
     say("FAIL" if n_lines > CLAUDE_MAX_LINES else "OK", f"CLAUDE.md 줄 수 {n_lines} (상한 {CLAUDE_MAX_LINES})")
     imp = _import_lines(claude_text)
     say("OK" if imp else "FAIL", f"CLAUDE.md 코드 블록·백틱 밖 단독 줄 {HARNESS_IMPORT_LINE}: " + (f"{imp}행" if imp else "없음"))
+    check_handoff(claude_text)
     htext = hdoc.read_text(encoding="utf-8") if hdoc.is_file() else ""
     miss_st = [s for s in RETURN_STATUSES if not ("`" + s + "`") in htext]
     say("FAIL" if miss_st else "OK", f"{HARNESS_DOC} 반환 상태 {len(RETURN_STATUSES)}종(백틱 표기): " + (f"누락 {miss_st}" if miss_st else "모두 있음"))
@@ -457,6 +464,33 @@ def check_harness():
                 hits.append(f"{f.relative_to(ROOT).as_posix()}:{n}")
     say("FAIL" if hits else "OK", f"활성 실행 안내 {len(_active_files())}개 파일의 이전 실행기 참조(퇴역 기록 제외): " + (", ".join(hits[:10]) if hits else "0"))
     check_taskmap()
+
+
+def check_handoff(claude_text):
+    """인수인계 문서: 존재·줄 수·현재 작업 줄 ↔ PROGRESS in_progress·CLAUDE.md import. 모두 WARN까지만."""
+    imp = _import_lines(claude_text, HANDOFF_IMPORT_LINE)
+    say("OK" if imp else "WARN", f"CLAUDE.md 코드 블록·백틱 밖 단독 줄 {HANDOFF_IMPORT_LINE}: " + (f"{imp}행" if imp else "없음"))
+    f = ROOT / HANDOFF_DOC
+    if not f.is_file():
+        say("WARN", f"{HANDOFF_DOC} 없음 — 다른 기기 세션이 이어 받을 인수인계가 없다 (메인 세션이 세션 종료·작업 상태 변경 때 작성)")
+        return
+    say("OK", f"{HANDOFF_DOC} 있음")
+    text = f.read_text(encoding="utf-8")
+    n = len(text.splitlines())
+    say("WARN" if n > HANDOFF_MAX_LINES else "OK", f"{HANDOFF_DOC} 줄 수 {n} (상한 {HANDOFF_MAX_LINES})")
+    prog = ROOT / "docs/PROGRESS.md"
+    rows = re.findall(r"^\| (T\d{2}[a-z]?) \| [^|]*\| ([a-z_]+)(?: \([^)]*\))? \|", prog.read_text(encoding="utf-8"), re.M) if prog.is_file() else []
+    ip = {t for t, s in rows if s == "in_progress"}
+    cur = [ln.strip() for ln in text.splitlines() if ln.strip().startswith(HANDOFF_CURRENT_PREFIX)]
+    if len(cur) != 1:
+        say("WARN", f"{HANDOFF_DOC} '{HANDOFF_CURRENT_PREFIX}' 줄이 정확히 1개가 아님 ({len(cur)}개) — PROGRESS in_progress {sorted(ip)}와 대조 못 함")
+        return
+    val = cur[0][len(HANDOFF_CURRENT_PREFIX):].strip()
+    ids = set(re.findall(r"(?<![A-Za-z0-9])T\d{2}[a-z]?(?![A-Za-z0-9])", val))
+    if not ids and not val.startswith("없음"):
+        say("WARN", f"{HANDOFF_DOC} 현재 작업 줄을 해석 못 함: '{val[:60]}' (작업 ID 또는 '없음' 필요) — PROGRESS in_progress {sorted(ip)}")
+        return
+    say("OK" if ids == ip else "WARN", f"{HANDOFF_DOC} 현재 작업 {sorted(ids)} ↔ PROGRESS in_progress {sorted(ip)}: " + ("일치" if ids == ip else "불일치 (HANDOFF 갱신 필요)"))
 
 
 # 작업 지도(T21, DEC-134): 낡음은 WARN만 (다른 작업의 평가를 막지 않는다)

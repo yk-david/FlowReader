@@ -101,6 +101,7 @@ Generator → Evaluator 3종 병렬 → 판정 → FAIL 재작업 루프를 코�
 - 변경 없는 문서를 다시 쓰지 않는다(부분 편집만). 에이전트 보고는 변경 사항·경로·ID 중심으로 짧게 쓰고 지시서·보고 전문을 다시 붙이지 않는다. 평가 정본은 `PROGRESS.md`다.
 - `init_check --parser`는 파서·변환 코드가 바뀐 작업 직후와 T12에서만 돌린다.
 - **경계(DEC-118)**: 역할별 쓰기 경로·민감 파일 읽기·Bash 범위는 지시문 수준의 경계이며 실행기가 강제하지 않는다. 강제되는 것은 각 역할의 `tools` 노출과 사용자의 Claude Code 기본 권한 확인뿐이다. 그래서 workflow 전후 해시 대조와 Evaluator의 변경 범위 점검을 빠뜨리지 않는다.
+- 인수인계(`docs/HANDOFF.md`, CLAUDE.md가 import, 40줄 이내): 메인 세션이 **세션을 마칠 때와 작업 상태가 바뀔 때** 같은 갱신 안에서 고친다. 담는 것: 현재 작업 ID·상태(PROGRESS와 같게), 마지막으로 한 일, 바로 다음 할 일, 열린 PR·브랜치, 사용자에게 받아야 할 것, 그 기기에만 있던 것(비밀 파일·브라우저·Git 제외 증거). 세부·이력은 PROGRESS에 두고 HANDOFF에는 요약만. `init_check`가 HANDOFF의 현재 작업 줄과 PROGRESS `in_progress`가 다르면 경고한다.
 - 요구사항 동기화: 2차 요구사항은 `docs/PRD-R2.md` §3의 ID(R2-nnn)를 기준으로 `docs/SPEC.md` §12, `docs/PLAN.md` 작업 절의 연결, `docs/tasks/<ID>.md` 근거 줄을 같은 갱신 안에서 함께 고친다. 작업이 `done`이 되면 SPEC §12 행의 동작을 해당 화면 절로 옮긴다.
 - 작업 상태 표(PROGRESS)나 PLAN 작업 절을 바꾸면 같은 갱신 안에서 `scripts/build_taskmap.py`로 `docs/taskmap.html`을 다시 만든다(DEC-134).
 
