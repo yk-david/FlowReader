@@ -1066,6 +1066,33 @@ evaluator-e2e만 재검증(라운드 1 NOT TESTED 항목). 운영 `https://flowr
 
 **판정**: 전체 PARTIAL(FAIL 0, 누적 FAIL 1 유지). 남은 것: K2(사용자에게 Deploy Logs·이미지 크기 요청), K9(a) PR 미리보기(PR #12·T22 PR), K9(b) `main` 자동 배포 기록(사용자 확인).
 
+### T22 · 라운드 1 · 전체: FAIL (K11 기록 누락 1건, 누적 1, 2026-12-11)
+
+수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 3960a05). 평가 전후 공용 기록 해시 불변. Railway PR 미리보기 `https://flowreader-flowreader-pr-13.up.railway.app` 생성(PR 환경 켜기·Base Environment production, PR 재열기로 생성).
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 토큰 | Static·E2E R | PASS | styles.css 값이 지시서·DR-03 §3과 글자 일치, 브라우저 계산값 8조합 일치, `--pill-*`·`--dock-h` 없음 |
+| K2 머리글 | Static·E2E R | PASS | 세 화면 × 4환경 × 390·360 높이 ≤ 52, 트리거 1줄·44px 이상, `role=menu`·`aria-haspopup` 0 |
+| K3 팝오버 | E2E R | PASS | 열기·ESC·바깥·재클릭 닫기, 뷰포트 안, 선택 표시(aria-pressed·체크·`--sel-bg`), 열림 2.6~14ms, 키보드 조작 |
+| K4 테마·언어 불변 | E2E R | PASS | settings 5/5, 전환 5회 블록 위치 ≤ 2px·로그 증가 0, sticky 2/2 |
+| K5 문서 열기 | E2E R | PASS | 세그먼트·CTA 52px·칩·보관 안내 문구, 오류 복구, T17 안내 23/23 |
+| K6 드래그&드롭 없음 | Static | PASS | 처리기 0 |
+| K7 i18n | Static·Unit | PASS | 새 키 5개가 DR-03 §7과 일치, 기존 키 변경 0 |
+| K8 대비 | E2E R | PASS | 4환경 × 29항목 실패 0(최소 3.55·5.92), T14 57항목 재생성 실패 0 |
+| K9 레이아웃 회귀 | E2E R | PASS | 넘침 0, 40조합 390·360 통과. 실기기 미수행 |
+| K10 기존 회귀 | Static·Unit·E2E | PASS | build·init_check OK, Vitest 152, pytest not real 80, e2e 160 passed·1 failed(T15 Git 제외 기준 파일 부재 C-13 → 기록값으로 복구 후 1 passed), 단언 약화 0 |
+| K11 범위 | Static | **FAIL** | 보호 대상·백엔드·설정 변경 0. 그러나 지시서 목록 밖 Vitest 5개(`Auth`·`Bookmarks`·`Preparing`·`Roundtrip`·`Segments.test.tsx`) 수정이 DEC에 없음(DEC-184는 e2e만) |
+| K12 스크린샷 | E2E R | PASS | 42장 |
+| K13 의사결정 기록 | Static | PASS | DEC-177~184 형식 완비. 경미: `position-try-fallbacks: flip-inline`, 카드 안 상태·오류 배치 미기재 |
+| K14 디자인 검토 | 사람 | NOT TESTED (PO 검토 진행 중) | PR 미리보기에서 사용자 확인 중(머리글·메뉴 캡처 받음) |
+
+**관찰**: ① 390×844 열기 화면에서 보관 안내 박스가 첫 화면 아래로 일부 밀림(PO 판단) ② English에서 세그먼트 `Single-column reading` 두 줄 줄바꿈(PO 판단) ③ `BookArt` 미사용 export 잔존 ④ Linux e2e 뒤 vite 잔존(기존) ⑤ 변경 전 Vitest 목록 기준점 미보관(Orchestrator 누락, 평가자가 diff로 대신 확인).
+
+**재작업 요청(evaluator-static 원문)**: "메인 세션 기록 필요: DEC-184(또는 새 DEC)에 Vitest 지시서 목록 밖 5개 파일 수정(getByRole→menuItem, 단언 변경 0)을 추가. 코드 수정 불필요"
+
+**판정**: 전체 FAIL(누적 1). 기록만 보완하면 되는 FAIL.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.

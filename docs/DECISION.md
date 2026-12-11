@@ -1825,7 +1825,7 @@
 - **Related Requirement**: R2-004·005, DR-03 §3·§4
 - **Issue**: 트리거·팝오버·세그먼트·칩·카드의 세부 치수와 새 testid가 DR-03에 없다.
 - **Options**: Generator가 대비·360px 한 줄 조건을 맞추는 최소값으로 정함
-- **Decision**: 트리거 13px·`padding 0 8px`·셰브론 16px, 트리거 간격 6px, 팝오버 padding 6px·min 168px·max `100vw-16px`·radius 12px·`position-area block-end span-inline-start`·margin-top 8px(폴백 top 56px·right 8px), 항목 14px·선택은 `--accent-ink` 700 + 2px accent 테두리 + `--sel-bg` + 체크 16px, 세그먼트 radius 9px·13px·현재 탭 2px accent 테두리, 헤드라인 22px/700, 칩 min 32px·`--tint`·1px `--border-strong`, 보관 안내 박스 `--tint`·radius 12px, 열기 화면 main 투명·`padding 12px 0 0`. 새 testid `theme-menu-trigger`·`lang-menu-trigger`·`theme-menu`·`lang-menu`·`open-chips`·`open-chip-limit`·`open-chip-chunk`.
+- **Decision**: 트리거 13px·`padding 0 8px`·셰브론 16px, 트리거 간격 6px, 팝오버 padding 6px·min 168px·max `100vw-16px`·radius 12px·`position-area block-end span-inline-start`·`position-try-fallbacks: flip-inline`·margin-top 8px(폴백 top 56px·right 8px), 항목 14px·선택은 `--accent-ink` 700 + 2px accent 테두리 + `--sel-bg` + 체크 16px, 세그먼트 radius 9px·13px·현재 탭 2px accent 테두리, 헤드라인 22px/700, 칩 min 32px·`--tint`·1px `--border-strong`, 보관 안내 박스 `--tint`·radius 12px, 열기 화면 main 투명·`padding 12px 0 0`, 파일명·상태·오류(`doc-info`·`open-status`·`open-error`)는 카드 안 칩 아래(상대 순서 유지). 새 testid `theme-menu-trigger`·`lang-menu-trigger`·`theme-menu`·`lang-menu`·`open-chips`·`open-chip-limit`·`open-chip-chunk`.
 - **Reason**: DR-03 범위 안의 최소 결정.
 - **Impact**: 대비 통과(contrast.json). PO 디자인 검토 대상. 360 en에서 브랜드와 트리거 여유가 거의 없다.
 - **Status**: 확인 대기 (사용자)
@@ -1843,7 +1843,7 @@
 - **Related Requirement**: DEC-095
 - **Issue**: 메뉴로 옮긴 버튼을 접근성 이름으로 누르던 테스트가 지시서 목록 밖에도 있었다.
 - **Options**: 목록만 / 목록 밖도
-- **Decision**: 목록 밖 6개 파일(`test_open_read`·`test_original`·`test_segments`·`test_t08a_paging`·`test_t10_bookmarks`·`test_t25_auth_retention`)도 `open_menu` 한 줄 또는 같은 의미 수정. 의미가 바뀐 단언: t14 두 곳(트리거가 머리글 안 + 팝오버 버튼은 뷰포트 안), t25 안내 구조(박스 안 마지막 요소). 단언 삭제·skip 0.
+- **Decision**: 목록 밖 6개 파일(`test_open_read`·`test_original`·`test_segments`·`test_t08a_paging`·`test_t10_bookmarks`·`test_t25_auth_retention`)도 `open_menu` 한 줄 또는 같은 의미 수정. **보충(T22 라운드 1 K11)**: 지시서 목록 밖 Vitest 5개(`frontend/src/app/Auth.test.tsx`·`Bookmarks.test.tsx`·`Preparing.test.tsx`·`Roundtrip.test.tsx`·`Segments.test.tsx`)도 테마·언어 버튼 클릭 대상만 `getByRole("button",{name})` → `menuItem(name)`으로 바꿨다(단언 변경·삭제 0, evaluator-unit·static diff 확인). 의미가 바뀐 단언: t14 두 곳(트리거가 머리글 안 + 팝오버 버튼은 뷰포트 안), t25 안내 구조(박스 안 마지막 요소). 단언 삭제·skip 0.
 - **Reason**: DEC-095 같은 의미 수정.
 - **Impact**: Evaluator가 단언 약화 여부를 확인한다.
 - **Status**: 확인 대기 (사용자)
@@ -2022,6 +2022,7 @@
 
 ## 변경 로그
 
+- 2026-12-11: DEC-184 보충(목록 밖 Vitest 5개), DEC-182 보충(flip-inline, 카드 안 상태·오류 배치) — T22 라운드 1 K11·K13 지적 대응.
 - 2026-12-11: DEC-178~184 추가(T22 구현 세부).
 - 2026-12-11: DEC-177 추가(T22 착수 WIP 예외, 사용자 승인).
 - 2026-12-11: DEC-164~176 추가(T25 구현 세부, Generator 초안 번호 정리: backend 164~170, frontend 171~176).
