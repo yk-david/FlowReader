@@ -23,12 +23,66 @@ REQUEST_TIMEOUT_S = 330  # 한 요청의 상한. Railway 엣지는 5분 동안 �
 UPLOAD_TIMEOUT_S = 330  # 30 MiB 전송. Railway 엣지는 요청 본문을 5분 안에 다 받아야 한다
 
 RESULTS: dict = {}  # 측정값(구현 보고·증거용). 비밀 값은 넣지 않는다
+MASK = "<redacted>"
+
+
+class Secret:
+    """비밀번호 감싸개. repr·str·format이 값을 드러내지 않는다(실패 traceback의 함수 인자·지역 변수 표시 포함).
+    원문은 요청 본문·입력 칸에 넣을 때만 `reveal()`로 꺼내고 지역 변수·assert 식에 두지 않는다."""
+
+    __slots__ = ("_value",)
+
+    def __init__(self, value: str):
+        self._value = value
+
+    def reveal(self) -> str:
+        return self._value
+
+    def found_in(self, text: str) -> bool:
+        return bool(self._value) and self._value in (text or "")
+
+    def __bool__(self):
+        return bool(self._value)
+
+    def __repr__(self):
+        return MASK
+
+    __str__ = __repr__
+
+    def __format__(self, spec):
+        return MASK
+
+    def __reduce__(self):  # 직렬화로 값이 새지 않게 한다
+        raise TypeError("Secret is not serializable")
 
 
 def _settings():
     base = os.environ.get(BASE_ENV, "").strip().rstrip("/")
     password = os.environ.get(PASSWORD_ENV, "")
     return base, password
+
+
+def _redact(text):
+    """보고서 문자열에서 비밀번호 원문을 가린다. 라이브러리 내부 프레임의 인자(예: fill(value=...), json={...})까지 덮는 마지막 방어선."""
+    pw = _settings()[1]
+    if pw and isinstance(text, str) and pw in text:
+        return text.replace(pw, MASK)
+    return text
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """모든 단계(setup·call·teardown) 보고서의 실패 내용과 캡처 출력에서 비밀번호 원문을 지운다."""
+    outcome = yield
+    rep = outcome.get_result()
+    if not _settings()[1]:
+        return
+    if rep.longrepr is not None:
+        text = str(rep.longrepr)
+        red = _redact(text)
+        if red is not text:
+            rep.longrepr = red
+    rep.sections = [(title, _redact(content)) for title, content in rep.sections]
 
 
 def pytest_collection_modifyitems(config, items):
@@ -57,7 +111,7 @@ def base_url():
 
 @pytest.fixture(scope="session")
 def password():
-    return _settings()[1]
+    return Secret(_settings()[1])
 
 
 @pytest.fixture(scope="session")
