@@ -2,13 +2,15 @@
 
 규칙: **WIP=1** — `in_progress`는 한 번에 하나. 상태 값: `todo` · `in_progress` · `blocked` · `done`.
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
-작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. OpenCode의 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
+작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-10 (T17 라운드 4 자동 검증 통과, 사람 확인 일부 대기)
+최종 갱신: 2026-12-11 (DEC-116 전환 승인, T20 우선 · DEC-118~121 T20 재설계, OpenCode 퇴역)
 
 ## 현재 작업 (WIP)
 
-T17 체험 공유 준비 `in_progress`. 라운드 4 자동 검증은 모두 통과했고, 휴대폰 외부 터널 접속과 DEC-105 영어 번역의 PRD 작성자 검토가 남았다. T16에서 이월된 폰 동작은 T17에서 사용자가 확인했다. T18은 T17 `done` 이후 착수한다. 아래 T09 인수인계는 과거 기록이다.
+T20 Claude Code 개발 하네스 변환이 유일한 `in_progress`다. 2026-12-11 사용자 지시로 재설계했다(DEC-118~121): 메인 세션이 Orchestrator, 전문 6역할, `task-pipeline` workflow. OpenCode는 퇴역했고 마지막 `opencode.jsonc`는 커밋 `8ab19f3`에 보존 후 삭제했다. Claude Code 역할에는 모델을 지정하지 않는다. 구현 라운드 1 완료(`docs/tasks/T20.md` 구현 보고). 2026-12-11 사용자가 `T20-apply.md` 1·2·4절로 두 패치를 원본에 적용했다(3절 실제 CLI 검증은 건너뛰고 평가로 미룸). 원본 `init_check` OK 64·WARN 1(기존 결번 DEC-113~115)·FAIL 0, 3b 하네스 17항목 OK. 다음: 새 `claude` 세션에서 6역할 로딩 확인 → 세 Evaluator 평가. ③④ 실제 세션 검증은 실행 전 비용·상한 승인 필요.
+
+DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 `blocked`, 아래 **T17 라운드 4**의 증거 경로와 판정 `PARTIAL`을 유지한다(필수 자동 검증 PASS, 누적 전체 FAIL 2회, 미해결 FAIL 없음). 사용자의 휴대폰 외부 터널 접속과 PRD 작성자의 DEC-105 영어 안내문 검토가 남았다. T20 중에는 새 증거만 수집하고, WIP가 비면 T17로 재개해 기존 PASS의 적용 범위와 대조한다. T18은 T17 `done` 뒤에만 착수한다.
 
 ## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
 
@@ -48,8 +50,9 @@ T17 체험 공유 준비 `in_progress`. 라운드 4 자동 검증은 모두 통�
 | T15 | 원본 진입 쪽 단위 정리 + 북마크 토글 정리 (동결 이후 변경) | done | Q-UI-PAGEENTRY-1, Q-UI-BMCOMPACT-1 (+Q-FR001-2, Q-FR002-4, Q-FR004-1~3, Q-UI-CACHE-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 후). 지시서 `docs/tasks/T15.md`, DEC-091~095. 동결 14:10 이후 변경이므로 완료 때 T13 동결 기록 절에 변경 사유 추가 |
 
 | T16 | 대기 표시 동작 줄이기 보정 + 선택 북마크 (T15 done 뒤 실행) | done | Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (+Q-FR003-1~4, Q-FR004-1~3, Q-UI-CACHE-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 중). 지시서 `docs/tasks/T16.md`, DEC-096~100. 선택 기반 북마크의 접근성·PRD 인수 영향은 사용자 확인 필요(DEC-097) |
-| T17 | 체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차) | in_progress | Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10), 반 약 35명 폰 체험. 지시서 `docs/tasks/T17.md`, DEC-103~107. T16 폰 확인은 T17 서버 기동 뒤로 이월됨. 착수 시 Orchestrator가 `in_progress`로 바꾼다 |
+| T17 | 체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차) | blocked | Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀) | 사람 확인 2건 대기. 현재 작업 절 및 라운드 4 참조. |
 | T18 | 시작 점검과 작업 인계 정리 | todo | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 | T17 `done` 후 착수. `docs/tasks/T18.md`, DEC-111. 실제 macOS·WSL2 검증 필요. |
+| T20 | Claude Code 개발 하네스 변환 | in_progress | 작업 지시서의 역할·위임·workflow·기록 검증 | DEC-118~121 재설계. 기존 사용자 변경 보존. |
 
 ## Must 요구사항 상태
 
