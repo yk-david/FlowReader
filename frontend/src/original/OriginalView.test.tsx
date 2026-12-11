@@ -51,7 +51,7 @@ test("q_fr001_2 mock: renders the requested page, shows its number, and the back
   let backs = 0;
   view(engine, 4, 11, file, () => backs++);
   await flush();
-  expect(screen.getByTestId("original-page").textContent).toBe("원본 4쪽 (총 11쪽)");
+  expect(screen.getByTestId("original-page").textContent).toBe("원본 4/11쪽"); // T24(DEC-151): 상단 1줄 짧은 쪽 표시 original.pageShort
   expect(log.renders.at(-1)?.page).toBe(4);
   expect(screen.getByTestId("original-canvas").getAttribute("data-rendered-page")).toBe("4");
   fireEvent.click(screen.getByTestId("back-to-reader"));
@@ -193,4 +193,79 @@ test("q_fr001_2 mock: the handle is destroyed on unmount", async () => {
   await flush();
   cleanup();
   expect(log.destroys).toBe(log.loads);
+});
+
+// ---- T24 (DR-03 3단계): 상단 1줄·플로팅 필·캔버스 탭 토글 (M, 실제 화면은 e2e/test_dr03_immersive.py R) ----
+const chromeOf = () => screen.getByTestId("original-view").dataset.chrome;
+
+test("dr03_t24_k1_k2 mock: top line has back, short page text (the only live region) and Fit; the pill has prev/next and zoom with names, page digits hidden from AT", async () => {
+  const { engine } = fakeEngine();
+  view(engine, 4, 11);
+  await flush();
+  const top = document.querySelector<HTMLElement>(".orig-top")!;
+  const pill = screen.getByTestId("original-pill");
+  expect(top.contains(screen.getByTestId("back-to-reader"))).toBe(true);
+  expect(top.contains(screen.getByTestId("original-page"))).toBe(true);
+  expect(top.contains(screen.getByTestId("zoom-fit"))).toBe(true);
+  expect(screen.getByTestId("zoom-fit").textContent).toBe("맞춤"); // original.fitShort
+  expect(screen.getByRole("button", { name: "화면에 맞춤" })).toBe(screen.getByTestId("zoom-fit")); // 접근성 이름은 기존 original.zoomFit(보이는 글자 포함)
+  for (const [id, name] of [["page-prev", "이전 쪽"], ["page-next", "다음 쪽"], ["zoom-out", "축소"], ["zoom-in", "확대"]] as const) {
+    expect(pill.contains(screen.getByTestId(id))).toBe(true);
+    expect(screen.getByRole("button", { name })).toBe(screen.getByTestId(id));
+  }
+  expect(screen.getByTestId("original-pill-page").textContent).toBe("4/11");
+  expect(screen.getByTestId("original-pill-page").getAttribute("aria-hidden")).toBe("true"); // D-1: 알림은 상단 하나
+  expect(pill.contains(screen.getByTestId("zoom-level"))).toBe(true);
+  expect(document.querySelectorAll("[aria-live]").length).toBe(1);
+  expect(top.querySelector('[data-testid="theme-menu-trigger"], [data-testid="lang-menu-trigger"], [data-testid="theme-group"], [data-testid="lang-group"]')).toBeNull(); // Q-D
+  expect(screen.getByTestId("original-view").dataset.bars).toBe("fixed");
+});
+
+test("dr03_t24_k4 mock: one tap on the canvas stage hides the top line and pill, another tap shows them; taps on buttons never toggle; entry is shown", async () => {
+  const { engine } = fakeEngine();
+  view(engine, 4, 11);
+  await flush();
+  expect(chromeOf()).toBe("shown"); // D-3: 들어오면 항상 표시
+  fireEvent.click(screen.getByTestId("original-canvas"));
+  expect(chromeOf()).toBe("hidden");
+  fireEvent.click(screen.getByTestId("original-canvas"));
+  expect(chromeOf()).toBe("shown");
+  fireEvent.click(screen.getByRole("region", { name: "원본 4쪽 화면" })); // 캔버스 둘레 스테이지 빈 곳도 탭
+  expect(chromeOf()).toBe("hidden");
+  fireEvent.click(screen.getByRole("region", { name: "원본 4쪽 화면" }));
+  for (const id of ["zoom-in", "page-next", "page-prev", "zoom-out", "back-to-reader"]) {
+    fireEvent.click(screen.getByTestId(id));
+    await flush();
+    expect(chromeOf()).toBe("shown"); // 버튼 조작 중 표시 유지(D-3), 토글 0
+  }
+  fireEvent.click(screen.getByTestId("original-page"));
+  fireEvent.click(screen.getByTestId("original-pill"));
+  expect(chromeOf()).toBe("shown"); // 스테이지 밖(바 안의 글자·필 바탕)은 토글하지 않는다
+});
+
+test("dr03_t24_k4 mock: a click after the pointer moved more than 10px (drag/scroll on the canvas) is not a tap; 10px still is", async () => {
+  const { engine } = fakeEngine();
+  view(engine, 4, 11);
+  await flush();
+  const c = screen.getByTestId("original-canvas");
+  const press = (x: number, y: number) => c.dispatchEvent(Object.assign(new MouseEvent("pointerdown", { bubbles: true, clientX: x, clientY: y })));
+  press(100, 100);
+  fireEvent.click(c, { clientX: 111, clientY: 100 });
+  expect(chromeOf()).toBe("shown");
+  press(100, 100);
+  fireEvent.click(c, { clientX: 106, clientY: 108 }); // 거리 10px
+  expect(chromeOf()).toBe("hidden");
+});
+
+test("dr03_t24 mock: without a local file the bars stay in the flow (no tap hiding) and the page text is empty instead of 'page 1 of 0'", async () => {
+  const { engine } = fakeEngine();
+  view(engine, 1, 0, null);
+  await flush();
+  expect(screen.getByTestId("original-view").dataset.bars).toBe("inline");
+  expect(chromeOf()).toBeUndefined();
+  expect(screen.getByTestId("original-page").textContent).toBe("");
+  expect(screen.getByTestId("original-pill-page").textContent).toBe("");
+  fireEvent.click(document.querySelector(".orig-scroll")!);
+  expect(chromeOf()).toBeUndefined();
+  expect(screen.getByTestId("original-error").dataset.kind).toBe("no-file");
 });

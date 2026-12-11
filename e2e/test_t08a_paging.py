@@ -62,7 +62,7 @@ def test_q_fr001_2_q_ui_cache_1_real_paging_from_figure_source_matches_pdfium_ke
     src.scroll_into_view_if_needed()
     src.click()
     page.get_by_test_id("screen-original").wait_for()
-    assert page.get_by_test_id("original-page").inner_text() == "원본 4쪽 (총 11쪽)"
+    assert page.get_by_test_id("original-page").inner_text() == "원본 4/11쪽"  # T24(DEC-151): original.pageShort
     wait_rendered(page, 4)
     before, n0 = log_events(page, doc_id), len(reqs)
     page.get_by_test_id("zoom-in").click()
@@ -71,7 +71,7 @@ def test_q_fr001_2_q_ui_cache_1_real_paging_from_figure_source_matches_pdfium_ke
 
     # > : 5쪽
     page.get_by_test_id("page-next").click()
-    assert page.get_by_test_id("original-page").inner_text() == "원본 5쪽 (총 11쪽)"
+    assert page.get_by_test_id("original-page").inner_text() == "원본 5/11쪽"
     wait_rendered(page, 5)
     assert page.get_by_test_id("zoom-level").inner_text() == zoom  # 배율 유지
     s5 = canvas_sig(page)
@@ -80,12 +80,12 @@ def test_q_fr001_2_q_ui_cache_1_real_paging_from_figure_source_matches_pdfium_ke
     # < 두 번: 3쪽
     page.get_by_test_id("page-prev").click()
     page.get_by_test_id("page-prev").click()
-    assert page.get_by_test_id("original-page").inner_text() == "원본 3쪽 (총 11쪽)"
+    assert page.get_by_test_id("original-page").inner_text() == "원본 3/11쪽"
     wait_rendered(page, 3)
     # 다시 6쪽까지 > 세 번
     for _ in range(3):
         page.get_by_test_id("page-next").click()
-    assert page.get_by_test_id("original-page").inner_text() == "원본 6쪽 (총 11쪽)"
+    assert page.get_by_test_id("original-page").inner_text() == "원본 6/11쪽"
     wait_rendered(page, 6)
     assert page.get_by_test_id("original-error").count() == 0
 
@@ -130,12 +130,12 @@ def test_q_fr001_2_real_paging_bounds_disable_prev_on_1_and_next_on_11_and_retur
     for _ in range(5):
         prev.click()
     wait_rendered(page, 1)
-    assert page.get_by_test_id("original-page").inner_text() == "원본 1쪽 (총 11쪽)"
+    assert page.get_by_test_id("original-page").inner_text() == "원본 1/11쪽"
     assert prev.is_disabled() and not nxt.is_disabled()
     for _ in range(10):
         nxt.click()
     wait_rendered(page, 11)
-    assert page.get_by_test_id("original-page").inner_text() == "원본 11쪽 (총 11쪽)"
+    assert page.get_by_test_id("original-page").inner_text() == "원본 11/11쪽"
     assert nxt.is_disabled() and not prev.is_disabled()
     assert page.get_by_test_id("original-page").get_attribute("aria-live") == "polite"
     # 복귀: 진입한 문단이 뷰포트 안
@@ -156,13 +156,23 @@ def test_q_nf_a11y_1_q_ui_cache_1_real_paging_names_follow_language_and_390_no_o
     before = log_events(page, doc_id)
     page.get_by_test_id("page-next").click()
     wait_rendered(page, 5)
+    # T24(DEC-152): 원본 화면에는 테마·언어 메뉴가 없다 → 읽기 화면에서 바꾼 뒤 같은 그림 출처로 다시 들어가 같은 쪽(5쪽)으로 간다
+    assert page.get_by_test_id("theme-menu-trigger").count() == 0 and page.get_by_test_id("lang-menu-trigger").count() == 0
+    page.get_by_test_id("back-to-reader").click()
+    page.get_by_test_id("screen-reader").wait_for()
     open_menu(page, "theme-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="어둡게").dispatch_event("click")
     open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").dispatch_event("click")
     page.wait_for_function("document.documentElement.lang === 'en'")
+    src.scroll_into_view_if_needed()
+    src.click()
+    page.get_by_test_id("screen-original").wait_for()
+    page.get_by_test_id("page-next").click()
+    wait_rendered(page, 5)
+    assert page.evaluate("document.documentElement.dataset.theme") == "dark"
     assert page.get_by_role("button", name="Previous page").count() == 1 and page.get_by_role("button", name="Next page").count() == 1
-    assert page.get_by_test_id("original-page").inner_text() == "Original page 5 of 11"  # 언어를 바꿔도 쪽 유지
+    assert page.get_by_test_id("original-page").inner_text() == "Original p.5/11"  # 바뀐 언어로 같은 쪽(T24, DEC-151·152)
     for tid in ("page-prev", "page-next"):
         box = page.get_by_test_id(tid).bounding_box()
         assert box["width"] >= 44 and box["height"] >= 44, (tid, box)

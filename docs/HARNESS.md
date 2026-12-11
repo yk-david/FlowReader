@@ -126,6 +126,7 @@ T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드
 - 작업 지도(T21, DEC-134): 생성 `backend/.venv/bin/python scripts/build_taskmap.py`, 낡음 확인 `backend/.venv/bin/python scripts/build_taskmap.py --check`(일치 0·불일치 1·해석 오류 2), 테스트 `backend/.venv/bin/python -m pytest scripts/test_build_taskmap.py -q`
 - 배포(T25, `docs/DEPLOY.md`): 배포본 확인 `backend/.venv/bin/python -m pytest e2e_deployed -rA`(`FLOWREADER_BASE_URL`·`FLOWREADER_PASSWORD` 환경 변수 필요, 둘 다 없으면 skip). T25 로컬 e2e `backend/.venv/bin/python -m pytest e2e/test_t25_auth_retention.py -q`(포트 8000·5173·8011·8012가 비어 있어야 함). Linux·macOS에서는 e2e 뒤 5173에 vite가 남을 수 있으니 `ss -ltnp | grep 5173`(macOS `lsof -iTCP:5173 -sTCP:LISTEN`)으로 확인하고 자기가 띄운 것만 끈다.
 - T23 e2e만: `backend/.venv/bin/python -m pytest e2e/test_dr03_immersive.py -q -k t23`
+- T24 원본 e2e만: `backend/.venv/bin/python -m pytest e2e/test_dr03_immersive.py -q -k t24`(약 35초)
 
 ## 9. 디자인 라운드와 디자인 검토
 

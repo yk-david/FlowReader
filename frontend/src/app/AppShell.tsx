@@ -317,10 +317,17 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
   const ready = readerReady && seg && doc;
   // 읽기 바·독은 문서가 준비된 읽기 화면에서만. 문서가 없는 읽기 화면(안내 글)은 독이 없으므로 기존 머리글·세그먼트 트랙을 둔다(T23)
   const readerBar = !!ready;
+  // 원본 화면(T24, DR-03 §4): 로컬 파일이 있으면 공통 머리글·세그먼트 트랙 대신 OriginalView의 상단 1줄을 쓴다.
+  // 파일이 없는 원본 화면은 이동 수단을 남기려고 기존 머리글·세그먼트 트랙을 둔다(T23의 문서 없는 읽기 화면과 같은 규칙)
+  const origFile = session.document ? session.file : null;
+  const origBar = screen === "original" && !locked && !!origFile;
 
   return (
-    <div className="app" data-testid="app-root" data-view={screen} data-chrome={ready ? (chrome.hidden ? "hidden" : "shown") : undefined}>
+    <div className="app" data-testid="app-root" data-view={screen} data-chrome={ready ? (chrome.hidden ? "hidden" : "shown") : undefined} data-original-bar={origBar ? "" : undefined}>
       <header className="app-header">
+        {origBar ? (
+          <h1 className="sr-only">{t("app.name")}</h1>
+        ) : (
         <div className="app-top" data-chrome-bar="top">
           {readerBar ? (
             <>
@@ -339,7 +346,8 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
           )}
           <SettingsControls />
         </div>
-        {!locked && !readerBar && (
+        )}
+        {!locked && !readerBar && !origBar && (
           <nav aria-label={t("nav.aria")} className="nav">
             {SCREENS.map((s) => (
               // 세그먼트 칸 전용 짧은 라벨(영어 한 줄 표시). 접근성 이름 = 보이는 라벨(WCAG 2.5.3). 화면 제목·알림은 screen.* 그대로.
@@ -358,7 +366,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
       )}
       <main data-testid={`screen-${screen}`} hidden={locked}>
         {/* 읽기 화면의 화면 제목은 보조기기용으로만 남긴다(DR-03 §6) */}
-        <h2 className={readerBar ? "sr-only" : undefined}>{t(`screen.${screen}`)}</h2>
+        <h2 className={readerBar || origBar ? "sr-only" : undefined}>{t(`screen.${screen}`)}</h2>
         {screen === "open" && <OpenScreen session={session} onPick={open} />}
         {(screen === "reader" || (screen === "original" && trip && session.phase === "ready")) && (
           <div hidden={screen !== "reader"} data-testid="reader-pane">
@@ -382,7 +390,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
           </div>
         )}
         {screen === "original" && (
-          <OriginalView file={session.document ? session.file : null} page={trip?.page ?? 1} total={session.document?.totalPages ?? 0} engine={pdf} onBack={() => go("reader")} />
+          <OriginalView file={origFile} page={trip?.page ?? 1} total={session.document?.totalPages ?? 0} engine={pdf} onBack={() => go("reader")} />
         )}
       </main>
       {ready && (

@@ -46,7 +46,8 @@ test("q_fr001_2 mock: > and < change the rendered page, keep the zoom, and never
   fireEvent.click(b("page-next"));
   await flush();
   expect(log.renders.at(-1)).toEqual({ page: 5, width: w });
-  expect(screen.getByTestId("original-page").textContent).toBe("원본 5쪽 (총 11쪽)");
+  expect(screen.getByTestId("original-page").textContent).toBe("원본 5/11쪽"); // T24(DEC-151): original.pageShort
+  expect(screen.getByTestId("original-pill-page").textContent).toBe("5/11"); // 필의 쪽 숫자도 같은 쪽
   expect(screen.getByTestId("original-canvas").getAttribute("data-rendered-page")).toBe("5");
   fireEvent.click(b("page-prev"));
   fireEvent.click(b("page-prev"));

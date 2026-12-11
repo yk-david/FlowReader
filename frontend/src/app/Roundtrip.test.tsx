@@ -54,7 +54,7 @@ test("q_fr001_2 mock: figure source opens the figure's page; back returns to the
   fireEvent.click(btn);
   await flush();
   expect(screen.getByTestId("screen-original")).toBeTruthy();
-  expect(screen.getByTestId("original-page").textContent).toBe("원본 2쪽 (총 11쪽)");
+  expect(screen.getByTestId("original-page").textContent).toBe("원본 2/11쪽"); // T24(DEC-151): original.pageShort
   expect(screen.getByTestId("original-canvas").getAttribute("data-rendered-page")).toBe("2");
   fireEvent.click(screen.getByTestId("back-to-reader"));
   await flush();
@@ -76,24 +76,26 @@ test("q_fr002_4 mock: page-head, figure and no-text-page entries exist (no parag
   expect(byKind("no-text").length).toBe(1); // noTextPages=[3]
   fireEvent.click(byKind("page").find((b) => b.getAttribute("data-page") === "4")!);
   await flush();
-  expect(screen.getByTestId("original-page").textContent).toBe("원본 4쪽 (총 11쪽)");
+  expect(screen.getByTestId("original-page").textContent).toBe("원본 4/11쪽");
   fireEvent.click(screen.getByTestId("back-to-reader"));
   await flush();
   fireEvent.click(byKind("no-text")[0]);
   await flush();
-  expect(screen.getByTestId("original-page").textContent).toBe("원본 3쪽 (총 11쪽)");
+  expect(screen.getByTestId("original-page").textContent).toBe("원본 3/11쪽");
   fireEvent.click(screen.getByTestId("back-to-reader"));
   await flush();
   expect(scrolled.at(-1)).toEqual({ id: null, page: "3" }); // 쪽 구분으로 복귀
 });
 
-test("q_ui_cache_1 mock: changing language while in the original view keeps the same block and sends no requests", async () => {
+test("q_ui_cache_1 mock: changing language in the reader, then going to the original and back keeps the same block and sends no requests (DEC-152)", async () => {
   const calls = await openReader();
-  fireEvent.click(screen.getByRole("button", { name: "그림 출처 · 원본 2쪽 보기" }));
-  await flush();
+  // T24(DEC-152): 원본 화면에는 테마·언어 메뉴가 없다 → 읽기 화면에서 바꾼 뒤 원본으로 간다. 원본은 바뀐 언어로 그려진다
   fireEvent.click(menuItem("English"));
   await flush();
-  expect(screen.getByTestId("original-page").textContent).toBe("Original page 2 of 11");
+  fireEvent.click(screen.getByRole("button", { name: "Figure source · View original page 2" }));
+  await flush();
+  expect(screen.queryByTestId("lang-menu-trigger")).toBeNull();
+  expect(screen.getByTestId("original-page").textContent).toBe("Original p.2/11");
   expect(screen.getByTestId("back-to-reader").textContent).toBe("Back to reading");
   fireEvent.click(screen.getByTestId("back-to-reader"));
   await flush();
@@ -109,8 +111,10 @@ test("q_fr001_2 mock: the nav 'Original view' button opens the page of the block
   // jsdom은 레이아웃이 없어 모든 rect.bottom이 0이다 → 상단 블록 없음 → 1쪽으로 연다
   fireEvent.click(screen.getByRole("button", { name: "원본 현재 쪽" }));
   await flush();
-  expect(screen.getByTestId("original-page").textContent).toBe("원본 1쪽 (총 11쪽)");
-  fireEvent.click(screen.getByRole("button", { name: "한 열 읽기" })); // 메뉴로 돌아와도 복귀 처리
+  expect(screen.getByTestId("original-page").textContent).toBe("원본 1/11쪽");
+  // T24(DEC-140 (b)): 원본 화면은 세그먼트 트랙 대신 상단 1줄의 `읽기로 돌아가기`로 돌아온다(같은 복귀 처리)
+  expect(screen.queryByRole("navigation", { name: "화면 이동" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "읽기로 돌아가기" }));
   await flush();
   expect(screen.getByTestId("screen-reader")).toBeTruthy();
   expect(scrolled.length).toBe(1);
@@ -139,15 +143,24 @@ test("q_fr001_2 mock: paging in the original with > > then back returns to the e
   fireEvent.click(screen.getByTestId("page-next"));
   fireEvent.click(screen.getByTestId("page-next"));
   await flush();
-  expect(screen.getByTestId("original-page").textContent).toBe("원본 6쪽 (총 11쪽)");
+  expect(screen.getByTestId("original-page").textContent).toBe("원본 6/11쪽");
   expect(screen.getByRole("button", { name: "이전 쪽" })).toBe(screen.getByTestId("page-prev"));
-  fireEvent.click(menuItem("English"));
-  await flush();
-  expect(screen.getByRole("button", { name: "Previous page" })).toBe(screen.getByTestId("page-prev"));
-  expect(screen.getByRole("button", { name: "Next page" })).toBe(screen.getByTestId("page-next"));
-  expect(screen.getByTestId("original-page").textContent).toBe("Original page 6 of 11");
   fireEvent.click(screen.getByTestId("back-to-reader"));
   await flush();
   expect(scrolled.at(-1)).toEqual({ id: null, page: "4" }); // 읽던 블록이 없어 쪽 구분(쪽 이동과 무관, DEC-093)
+  // T24(DEC-152): 언어는 읽기 화면에서 바꾸고 같은 쪽 진입·> > 를 다시 한다. 원본 화면의 이름·쪽 표시는 바뀐 언어
+  fireEvent.click(menuItem("English"));
+  await flush();
+  fireEvent.click(screen.getAllByTestId("open-original").find((b) => b.getAttribute("data-entry-kind") === "page" && b.getAttribute("data-page") === "4")!);
+  await flush();
+  fireEvent.click(screen.getByTestId("page-next"));
+  fireEvent.click(screen.getByTestId("page-next"));
+  await flush();
+  expect(screen.getByRole("button", { name: "Previous page" })).toBe(screen.getByTestId("page-prev"));
+  expect(screen.getByRole("button", { name: "Next page" })).toBe(screen.getByTestId("page-next"));
+  expect(screen.getByTestId("original-page").textContent).toBe("Original p.6/11");
+  fireEvent.click(screen.getByTestId("back-to-reader"));
+  await flush();
+  expect(scrolled.at(-1)).toEqual({ id: null, page: "4" });
   expect(calls).toEqual(["upload", "segment 1-5"]);
 });
