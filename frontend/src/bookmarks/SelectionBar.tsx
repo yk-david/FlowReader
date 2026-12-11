@@ -3,14 +3,15 @@ import { useT } from "../i18n";
 import { RibbonIcon } from "../ui/icons";
 import type { SelectionTarget } from "./useSelectionTarget";
 
-export const BAR_HEIGHT = 56;
-const BOTTOM_OFFSET = 64; // 읽기 설정 버튼(44px) 줄 바로 위, 읽기 설정 패널과 같은 자리(DEC-098)
+export const BAR_HEIGHT = 54; // 하단 독과 같은 높이(DR-03 §4, `--dock-h`)
+const BOTTOM_OFFSET = 12; // 하단 독 자리(bottom: 12px + safe-area)에 1:1 교체(DR-03 §4, T23)
 const preview = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, 30);
 
 /** 첫 줄이 하단 막대 자리와 겹치고 상단 자리와는 겹치지 않을 때만 상단으로 뒤집는다(DEC-098). */
 function shouldFlip(t: SelectionTarget): { flip: boolean; top: number } {
   const vh = window.innerHeight;
-  const headerBottom = document.querySelector(".app-top")?.getBoundingClientRect().bottom ?? 0;
+  // 선택 중에는 상단 바가 숨김 잠금으로 표시되므로(안 C) 전환 중 위치 대신 배치 높이(52px)를 쓴다
+  const headerBottom = document.querySelector<HTMLElement>(".app-top")?.offsetHeight ?? 0;
   const topY = headerBottom + 8;
   const hits = (a: number, b: number) => t.top < b && t.bottom > a;
   const bottomHit = hits(vh - BOTTOM_OFFSET - BAR_HEIGHT, vh - BOTTOM_OFFSET);
@@ -18,7 +19,7 @@ function shouldFlip(t: SelectionTarget): { flip: boolean; top: number } {
   return { flip: bottomHit && !topHit, top: topY };
 }
 
-/** 본문 선택 시 화면 하단에 뜨는 북마크 막대. 알림 영역이 아니다(결과는 기존 알림 영역이 1회 알림). */
+/** 본문 선택 시 하단 독 자리에 뜨는 북마크 막대(독과 1:1 교체). 알림 영역이 아니다(결과는 기존 알림 영역이 1회 알림). 시트가 열려 있으면 숨긴다(T23 D-7). */
 export function SelectionBar({ target, marked, hidden, onToggle }: { target: SelectionTarget | null; marked: boolean; hidden: boolean; onToggle: () => void }) {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);

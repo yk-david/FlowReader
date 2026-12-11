@@ -3,7 +3,7 @@ import { assetUrl } from "../api/client";
 import type { Block, Segment } from "../api/types";
 import { useT } from "../i18n";
 import type { Entry } from "../original/roundtrip";
-import { RibbonIcon } from "../ui/icons";
+import { ExternalIcon, RibbonIcon } from "../ui/icons";
 import { readingVars } from "../settings/readingStyle";
 import { useSettings } from "../settings/SettingsContext";
 import { buildPages, type Item } from "./model";
@@ -15,6 +15,7 @@ function OriginalButton({ entry, label, kind, onOpen }: { entry: Entry; label: s
   return (
     <button type="button" className="orig-btn" data-testid="open-original" data-entry-kind={kind} data-for-block={entry.blockId ?? undefined} data-page={entry.page} onClick={() => onOpen(entry)}>
       {label}
+      {kind === "page" && <ExternalIcon />}
     </button>
   );
 }
@@ -55,10 +56,12 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
     <div className="reader" data-testid="reader-body" style={readingVars(settings) as CSSProperties}>
       {pages.map((g) => (
         <section key={g.page} className="page" data-page={g.page} aria-label={t("reader.page", { page: String(g.page) })}>
+          {/* 쪽 구분선 헤더(DR-03 §4): [N쪽] 배지 + 1px 선 + "원본 N쪽 보기 ↗" */}
           <div className="page-head">
             <p className="page-mark" data-testid="page-mark">
               {t("reader.page", { page: String(g.page) })}
             </p>
+            <span className="page-rule" aria-hidden="true" />
             {!g.noText && onOpenOriginal && <OriginalButton entry={{ page: g.page, blockId: null, kind: "page" }} label={t("reader.original.page", { page: String(g.page) })} kind="page" onOpen={onOpenOriginal} />}
           </div>
           {g.noText && (
@@ -77,11 +80,15 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
                 </h3>
               );
             const marked = bookmarked?.has(b.blockId) ?? false;
-            // 북마크된 문단 바로 앞에 아이콘 표식만 둔다(보이는 글자 없음, 사용자 결정 DEC-097). 문단 <p>는 그대로.
+            // 북마크된 문단 바로 앞(형제)에 위쪽 1줄 배지(리본 + "북마크됨")를 둔다. 누르면 해제. 왼쪽 3px 선은 CSS(.bm-mark, .bm-mark + p).
+            // DR-03 §4·DEC-141: DEC-097의 "아이콘만"을 배지 글자로 대체. 문단 <p>의 글자·data-*는 그대로.
             const mark =
               onToggleBookmark && marked && it.type === "paragraph" ? (
                 <button type="button" className="bm-mark" data-testid="bookmark-mark" data-for-block={b.blockId} aria-label={t("bookmark.mark.aria", { preview: preview(b.text) })} onClick={() => onToggleBookmark(b)}>
-                  <RibbonIcon filled />
+                  <span className="bm-badge">
+                    <RibbonIcon filled />
+                    {t("bookmark.markedBadge")}
+                  </span>
                 </button>
               ) : null;
             return (

@@ -149,9 +149,11 @@ test("q_fr003_3 mock: segment move shows one indicator in the panel only (none i
   renderApp(api);
   await pickFile();
   await settle();
-  await click("bookmark-toggle"); // 목록을 펼친 채로 구간 이동
-  fireEvent.change(screen.getByTestId("segment-select"), { target: { value: "11" } });
-  await click("segment-go");
+  // T23: 시트는 한 번에 하나라 구간 칩으로 이동한 뒤(시트 닫힘) 요청 중에 북마크 목록 시트를 펼친다(같은 의미: 목록이 펼쳐진 채 구간 이동 대기)
+  await click("dock-segments");
+  await act(async () => fireEvent.click(document.querySelector<HTMLElement>('[data-testid="segment-chip"][data-start="11"]')!));
+  await click("bookmark-toggle");
+  expect(screen.getByTestId("bookmark-list")).toBeTruthy();
   expect(indicators()).toHaveLength(1);
   expect(screen.getByTestId("segment-more-status").textContent).toBe("11쪽 준비 중");
   expect(screen.queryAllByTestId("bookmark-wait-status")).toHaveLength(0);

@@ -22,7 +22,7 @@ import httpx
 import pytest
 from playwright.sync_api import sync_playwright
 
-from conftest import _stop_backend, _wait, bar_toggle
+from conftest import _stop_backend, _wait, bar_toggle, dock_bookmark_count, move_segment
 from test_t14_design import CONTRAST_JS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -379,8 +379,7 @@ def test_q_r2_retention_1_real_expiry_reupload_converts_only_new_window(retentio
     assert parse["processedPages"] == [6, 7, 8, 9, 10]
     # 1–5 되읽기: 서버 요청·재변환 0, 화면 블록 유지
     seen.clear()
-    pg.select_option('[data-testid="segment-select"]', "1")
-    pg.get_by_test_id("segment-go").click()
+    move_segment(pg, 1)  # T23(DEC-140): 구 segment-select("1") + segment-go → 구간 시트의 [1–5] 칩
     pg.wait_for_function("document.querySelector('[data-testid=live-region]')?.textContent === '1–5쪽 준비 완료'", timeout=30_000)
     assert [c for c in seen if "/segments" in c[1] or c[1] == "/api/documents"] == []
     after_ids = pg.evaluate("[...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].map(e => e.dataset.blockId)")
@@ -391,5 +390,5 @@ def test_q_r2_retention_1_real_expiry_reupload_converts_only_new_window(retentio
     assert len([e for e in events2 if e["event"] == "parse"]) == 1
     # 북마크 유지
     assert any(b.get("blockId") == bid for b in json.loads(pg.evaluate(f"localStorage.getItem('flowreader.bookmarks.{doc_id}')")))
-    assert pg.get_by_test_id("bookmark-toggle").inner_text().strip().endswith("(1)")
+    assert dock_bookmark_count(pg).strip().endswith(" 1")  # T23: 독 북마크 칸의 개수 글자(구 "북마크 목록 (1)")
     pg.context.close()

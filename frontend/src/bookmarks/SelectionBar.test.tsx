@@ -98,7 +98,7 @@ test("q_ui_selbm_1 mock: already bookmarked paragraph -> bar button is 'remove' 
   document.dispatchEvent(new Event("selectionchange"));
   await wait(200);
   const m = screen.getByTestId("bookmark-mark");
-  expect(m.textContent).toBe("");
+  expect(m.textContent).toBe("북마크됨"); // DEC-141: 배지 글자(DEC-097의 "보이는 글자 없음" 대체)
   await act(async () => fireEvent.click(m));
   expect(screen.getByTestId("live-region").textContent).toBe("2쪽 북마크를 해제했습니다.");
   expect(screen.queryAllByTestId("bookmark-mark")).toHaveLength(0);
@@ -120,8 +120,21 @@ test("q_ui_selbm_1 mock: bar hides while the reading settings panel is open", as
   await setup();
   await select(el("a"));
   expect(screen.getByTestId("bookmark-selection-bar")).toBeTruthy();
+  // T23(DR-03 §4): 선택 중에는 독이 막대로 1:1 교체되어 독 칸이 없다
+  expect(screen.queryByTestId("reader-dock")).toBeNull();
+  expect(screen.queryByTestId("reading-settings-toggle")).toBeNull();
+  window.getSelection()!.removeAllRanges();
+  document.dispatchEvent(new Event("selectionchange"));
+  await wait(200);
+  expect(screen.getByTestId("reader-dock")).toBeTruthy();
+  // 읽기 설정 시트(패널)를 연 채 선택하면 막대는 숨는다(T23 D-7), 시트를 닫으면 다시 보인다
   await act(async () => fireEvent.click(screen.getByTestId("reading-settings-toggle")));
+  expect(screen.getByTestId("sheet-settings")).toBeTruthy();
+  await select(el("a"));
   expect(screen.queryByTestId("bookmark-selection-bar")).toBeNull();
+  await act(async () => fireEvent.click(screen.getByTestId("sheet-close")));
+  expect(screen.queryByTestId("sheet-settings")).toBeNull();
+  expect(screen.getByTestId("bookmark-selection-bar")).toBeTruthy();
 });
 
 test("q_ui_selbm_1 mock: selection outside the reader body is ignored", async () => {

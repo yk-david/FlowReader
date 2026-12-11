@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import sync_playwright
-from conftest import MENU_TRIGGER, bar_toggle, close_menu, open_menu, pick_menu
+from conftest import MENU_TRIGGER, bar_toggle, chrome_state, close_menu, close_sheet, move_segment, open_menu, open_sheet, pick_menu, show_chrome
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -152,8 +152,10 @@ LAYOUT_JS = """(minBody) => {
     const at = document.querySelector('.app-top');
     if (at.scrollHeight > at.clientHeight + 1 || at.scrollWidth > at.clientWidth + 1) out.push('app-top content clipped ' + at.scrollHeight + '/' + at.clientHeight);
     if (document.querySelector('.app-header').getBoundingClientRect().top + window.scrollY < 0) out.push('header offset');
-    const fixed = [...document.querySelectorAll('.reading-toggle, .reading-panel')].filter(e => e.getClientRects().length).map(e => ({ n: e.className, r: e.getBoundingClientRect() }));
-    const sticky = [{ n: 'app-top', r: hd }, ...fixed];
+    // T23(DR-03 §4): 고정 요소 = 상단 바(.app-top)·하단 독·미니 배지·선택 막대·토스트(뷰포트 안에 있는 것만). 바텀시트는 독 위를 덮는 설계라 제외
+    const inView = (r) => r.bottom > 0.5 && r.top < innerHeight - 0.5;
+    const fixed = [...document.querySelectorAll('.reader-dock, .dock-mini, .selection-bar, .toast')].filter(e => e.getClientRects().length && inView(e.getBoundingClientRect())).map(e => ({ n: e.className, r: e.getBoundingClientRect() }));
+    const sticky = [...(inView(hd) ? [{ n: 'app-top', r: hd }] : []), ...fixed];
     for (let i = 0; i < sticky.length; i++) for (let j = i + 1; j < sticky.length; j++) {
         const a = sticky[i].r, b = sticky[j].r;
         const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -207,6 +209,7 @@ CONTRAST_JS = """(items) => {
         let fg, bg, crit;
         if (it.kind === 'text') { fg = parse(cs.color); bg = bgOf(el); fg = over(fg, bg); crit = 4.5; }
         else if (it.kind === 'border') { fg = parse(cs.borderTopColor); bg = parentBg; crit = 3; }
+        else if (it.kind === 'border-left') { fg = parse(cs.borderLeftColor); bg = parentBg; crit = 3; }
         else if (it.kind === 'fill') { fg = parse(cs.backgroundColor); bg = parentBg; crit = 3; }
         else if (it.kind === 'icon') { fg = parse(cs.color); bg = bgOf(el); crit = 3; }
         else if (it.kind === 'outline') { fg = parse(cs.outlineColor); bg = parentBg; crit = 3; if (parseFloat(cs.outlineWidth) < 3 || cs.outlineStyle === 'none') { res.push({ name: it.name, selector: it.sel, kind: it.kind, outlineWidth: cs.outlineWidth, outlineStyle: cs.outlineStyle, pass: false }); continue; } }
@@ -234,29 +237,38 @@ OPEN_ITEMS = [
     ("primary choose-file fill", '[data-testid="choose-file"]', "fill"),
 ]
 ERROR_ITEMS = [("error box", '[data-testid="open-error"]', "text")]
-READER_ITEMS = [
+# T23(DR-03 2단계, DEC-095 같은 의미): 그림 출처 칩은 채움 대신 틴트 면 + 1.5px 강조 테두리(비글자 3:1은 테두리로), 쪽 원본 버튼은 테두리 없는
+# 글자 버튼(비글자 3:1은 ↗ 아이콘으로), 북마크 표식은 배지 글자(4.5:1)·리본 아이콘(3:1)·왼쪽 3px 선(3:1)(DEC-141), 구간 선택+이동(select·go)은 시트 칩
+# (칩 대비는 e2e/test_dr03_immersive.py contrast.json)이라 인라인 카드의 주 버튼 next-segment로, 북마크·읽기 설정 토글은 하단 독 칸·독 테두리로 잰다.
+READER_FIG_ITEMS = [
     ("reader paragraph", ".reader p[data-kind='paragraph']", "text"),
     ("reader heading h3", ".reader h3", "text"),
     ("reader caption", ".reader figcaption", "text"),
     ("page mark", ".page-mark", "text"),
     ("doc-info", '[data-testid="doc-info"]', "text"),
     ("figure source button", ".orig-btn[data-entry-kind='figure']", "text"),
-    ("figure source button fill", ".orig-btn[data-entry-kind='figure']", "fill"),
+    ("figure source chip border", ".orig-btn[data-entry-kind='figure']", "border"),
     ("orig-btn page", ".orig-btn[data-entry-kind='page']", "text"),
-    ("orig-btn page border", ".orig-btn[data-entry-kind='page']", "border"),
-    ("bm-mark icon 4.5 (T16, text criterion; no visible text)", ".bm-mark", "text"),
-    ("bm-mark icon 3 (T16, non-text)", ".bm-mark", "icon"),
+    ("orig-btn page arrow icon", ".orig-btn[data-entry-kind='page'] svg", "icon"),
+]
+READER_PANEL_ITEMS = [
+    ("bm-mark badge text 4.5 (DEC-141)", ".bm-mark .bm-badge", "text"),
+    ("bm-mark ribbon icon 3", ".bm-mark .bm-badge svg", "icon"),
+    ("bm-mark left rule 3", ".bm-mark", "border-left"),
     ("segment panel text", '[data-testid="segment-status"]', "text"),
-    ("segment select", '[data-testid="segment-select"]', "text"),
-    ("segment select border", '[data-testid="segment-select"]', "border"),
-    ("primary next-segment/segment-go", '[data-testid="segment-go"]', "text"),
-    ("primary segment-go fill", '[data-testid="segment-go"]', "fill"),
-    ("bookmark panel toggle", '[data-testid="bookmark-toggle"]', "text"),
+    ("primary next-segment", '[data-testid="next-segment"]', "text"),
+    ("primary next-segment fill", '[data-testid="next-segment"]', "fill"),
+    ("bookmark dock slot", '[data-testid="bookmark-toggle"] .dock-main', "text"),
     ("bookmark item", '[data-testid="bookmark-go"]', "text"),
     ("bookmark remove", '[data-testid="bookmark-item-remove"]', "text"),
-    ("reading toggle", '[data-testid="reading-settings-toggle"]', "text"),
-    ("reading toggle border", '[data-testid="reading-settings-toggle"]', "border"),
+    ("reading dock slot", '[data-testid="reading-settings-toggle"] .dock-sub', "text"),
+    ("dock border", '[data-testid="reader-dock"]', "border"),
 ]
+# 읽기 화면 머리글(T23): 브랜드 h1·세그먼트 트랙 대신 읽기 바의 ← 파일 이름과 테마·언어 메뉴
+READER_HEADER_ITEMS = [
+    ("reader bar back (file name)", '[data-testid="reader-back"]', "text"),
+    ("reader bar back arrow icon", '[data-testid="reader-back"] svg', "icon"),
+] + COMMON_ITEMS[1:5]
 SETTINGS_ITEMS = [
     ("reading panel button selected", '[data-testid="font-group"] button[aria-pressed="true"]', "text"),
     ("reading panel button", '[data-testid="font-group"] button[aria-pressed="false"]', "text"),
@@ -367,6 +379,10 @@ def test_q_ui_design_1_q_ui_contrast_1_q_ui_sticky_1_real_screenshots_layout_and
     scroll_block_to(pg, fig, 130)
     y = pg.evaluate("scrollY")
     assert y > 1000
+    # T23(DEC-141): 아래로 스크롤하면 안 C가 상단 바를 숨긴다(뷰포트 밖). 고정 영역 판정은 표시 상태(미니 배지 1탭 복귀)에서 한다
+    assert chrome_state(pg) == "hidden"
+    assert pg.evaluate("document.querySelector('.app-top').getBoundingClientRect().bottom") <= 0.5
+    show_chrome(pg)
     hd = pg.evaluate("(() => { const r = document.querySelector('.app-top').getBoundingClientRect(); return { top: r.top, h: r.height }; })()")
     assert hd["top"] == 0 and hd["h"] <= HEADER_MAX, hd  # Q-UI-STICKY-1 (1)
     # T22: 고정 머리글의 테마·언어 트리거가 보이고 머리글 안에 있으며, 열면 팝오버 버튼이 보인다
@@ -375,22 +391,22 @@ def test_q_ui_design_1_q_ui_contrast_1_q_ui_sticky_1_real_screenshots_layout_and
         assert tid(pg, trig).is_visible() and 0 <= tb["y"] and tb["y"] + tb["height"] <= HEADER_MAX, (trig, tb)
         assert open_menu(pg, group).locator("button").first.is_visible()
         close_menu(pg, group)
-    assert pg.evaluate("document.querySelector('.nav').getBoundingClientRect().bottom") < 0  # nav는 고정하지 않는다 (5)
+    assert pg.locator(".nav").count() == 0  # (5) T23(DEC-140): 읽기 화면은 세그먼트 트랙 대신 읽기 바(← 문서 열기)·하단 독(원본)
     layout(pg, width, "reader-fig")
-    collect(pg, bucket, "reader-fig", COMMON_ITEMS[:6] + READER_ITEMS[:9])
+    collect(pg, bucket, "reader-fig", READER_HEADER_ITEMS + READER_FIG_ITEMS)
     sh("reader-fig")
     # 5) reader-panel: 북마크 추가 -> 구간 패널·북마크 목록
     bid = find_target(pg)
     bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼
-    tid(pg, "bookmark-toggle").click()
+    open_sheet(pg, "bookmarks")  # T23: 목록 = 독 북마크 칸 → 시트
     tid(pg, "bookmark-list").wait_for()
     scroll_block_to(pg, '[data-testid="segment-panel"]', 110)
     settle(pg)
     layout(pg, width, "reader-panel")
-    collect(pg, bucket, "reader-panel", READER_ITEMS[8:])
+    collect(pg, bucket, "reader-panel", READER_PANEL_ITEMS)
     sh("reader-panel")
     # 6) reader-settings
-    tid(pg, "reading-settings-toggle").click()
+    open_sheet(pg, "settings")  # T23: 읽기 설정 = 독 `가 설정` 칸 → 시트
     tid(pg, "reading-settings-panel").wait_for()
     settle(pg)
     layout(pg, width, "reader-settings")
@@ -404,7 +420,7 @@ def test_q_ui_design_1_q_ui_contrast_1_q_ui_sticky_1_real_screenshots_layout_and
     pick(pg, "lh-group", "2")
     assert tid(pg, "size-value").inner_text().replace("px", "").strip() == "24"
     layout(pg, width, "reader-24-20-panel-open")
-    tid(pg, "reading-settings-toggle").click()
+    close_sheet(pg)  # 패널 닫기(T23: 시트 닫기)
     scroll_block_to(pg, f'[data-block-id="{bid}"]', 130)
     settle(pg)
     layout(pg, width, "reader-24-20")
@@ -455,7 +471,11 @@ def test_q_ui_sticky_1_real_toggle_theme_lang_while_scrolled_and_landing_below_h
     assert pg.evaluate("scrollY") > 1000
     base = counts(pg, doc)
     t0 = top_of(pg, bid)  # scrollY는 위쪽 nav 줄바꿈 변화를 브라우저가 보정하므로 블록 위치로 판정한다
+    # T23(DEC-141): 스크롤로 안 C가 상단 바를 숨겼으면 미니 배지 1탭으로 복귀한 표시 상태에서 판정한다(복귀는 본문 위치를 바꾸지 않는다)
+    show_chrome(pg)
+    assert top_of(pg, bid) == t0
     for group, value in (("theme-group", "dark"), ("lang-group", "ko"), ("theme-group", "light"), ("lang-group", "en"), ("theme-group", "system")):
+        show_chrome(pg)
         tb = tid(pg, MENU_TRIGGER[group]).bounding_box()  # T22: 트리거는 고정 머리글 안
         assert 0 <= tb["y"] and tb["y"] + tb["height"] <= HEADER_MAX
         btn = open_menu(pg, group).locator(f'[data-value="{value}"]')
@@ -486,28 +506,35 @@ def test_q_ui_sticky_1_real_toggle_theme_lang_while_scrolled_and_landing_below_h
 
     # 북마크 이동
     bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼(추가)
-    tid(pg, "bookmark-toggle").click()
     pg.evaluate("window.scrollTo(0, 0)")
+    open_sheet(pg, "bookmarks")  # T23: 목록 = 독 북마크 칸 → 시트
     scroll_block_to(pg, '[data-testid="bookmark-panel"]', 300)
     tid(pg, "bookmark-go").click()
     settle(pg, 500)
     assert top_of(pg, bid) >= header_bottom(pg) - 1, ("bookmark", top_of(pg, bid), header_bottom(pg))
 
-    # 구간 이동(6–10쪽 칸 선택 -> 이동)
+    # 구간 이동(6–10쪽 칸 선택 -> 이동). T23: 구간 시트의 [6–10] 칩 1회
     pg.evaluate("window.scrollTo(0, 0)")
-    tid(pg, "segment-select").select_option("6")
-    tid(pg, "segment-go").scroll_into_view_if_needed()
-    tid(pg, "segment-go").click()
+    move_segment(pg, 6)
     settle(pg, 500)
     page6 = pg.evaluate("document.querySelector('[data-testid=reader-body] section.page[data-page=\"6\"]').getBoundingClientRect().top")
     assert page6 >= header_bottom(pg) - 1, ("segment", page6, header_bottom(pg))
 
-    # (5) nav: 스크롤하면 밖으로, 맨 위로 올라가면 다시 접근 가능
-    pg.evaluate("window.scrollTo(0, 1500)")
+    # (5) 화면 이동: T23(DEC-140)에서 읽기 화면의 세그먼트 트랙은 읽기 바(← 문서 열기)·하단 독(원본)으로 대체된다.
+    # 스크롤하면 안 C로 밖으로 숨고, 미니 배지 1탭으로 다시 접근 가능 → 원본으로 갔다가 원본 화면의 트랙으로 읽기에 돌아온다
+    assert pg.locator(".nav").count() == 0
+    pg.evaluate("window.scrollTo(0, 0)")  # 맨 위(표시)에서
     settle(pg)
-    assert pg.evaluate("document.querySelector('.nav').getBoundingClientRect().bottom") < 0
-    pg.evaluate("window.scrollTo(0, 0)")
+    pg.evaluate("window.scrollTo(0, 1500)")  # 아래로 스크롤
     settle(pg)
+    assert chrome_state(pg) == "hidden"
+    assert pg.evaluate("document.querySelector('[data-testid=reader-dock]').getBoundingClientRect().top") >= SIZES[width] - 0.5
+    show_chrome(pg)
+    for t in ("reader-back", "dock-original"):
+        nb = tid(pg, t).bounding_box()
+        assert nb and nb["y"] >= 0 and nb["y"] + nb["height"] <= SIZES[width], (t, nb)
+    tid(pg, "dock-original").click()
+    tid(pg, "original-view").wait_for()
     nb = tid(pg, "app-root").locator(".nav button").first.bounding_box()
     assert nb and nb["y"] >= 0 and nb["y"] + nb["height"] <= SIZES[width]
     tid(pg, "app-root").locator('.nav button[data-screen="reader"]').click()

@@ -79,3 +79,30 @@ export function ReflowArt() {
     </svg>
   );
 }
+
+/** 읽기 바의 뒤로(←) 화살표(장식, DR-03 §4 한 열 읽기 상단 바). */
+export function BackIcon({ className = "icon" }: { className?: string }) {
+  return (
+    <svg className={className} {...deco}>
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </svg>
+  );
+}
+
+/** 쪽 구분선 헤더의 "원본 N쪽 ↗" 화살표(장식, DR-03 §2 범위 3). 버튼 글자는 기존 키 그대로. */
+export function ExternalIcon({ className = "icon icon-sm" }: { className?: string }) {
+  return (
+    <svg className={className} {...deco}>
+      <path d="M8 16L16 8M9 8h7v7" />
+    </svg>
+  );
+}
+
+/** 바텀시트 닫기(×, 장식). 이름은 버튼의 aria-label(`sheet.close`). */
+export function CloseIcon({ className = "icon" }: { className?: string }) {
+  return (
+    <svg className={className} {...deco}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}

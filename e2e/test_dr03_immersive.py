@@ -39,7 +39,13 @@ TOKENS = {
     "--shadow-sm": ("0 2px 8px rgba(20, 22, 26, 0.08)", "0 2px 10px rgba(0, 0, 0, 0.4)"),
     "--shadow-lg": ("0 8px 24px rgba(20, 22, 26, 0.14)", "0 8px 28px rgba(0, 0, 0, 0.55)"),
 }
-NOT_YET = ("--pill-glass", "--pill-fg", "--dock-h")  # T23에서 처음 넣는다
+# T23(DEC-140)에서 넣은 토큰. T22 시점에는 비어 있어야 했으나(NOT_YET) T23부터는 이 값이어야 한다(같은 의미: 토큰 반영 시점 계약)
+T23_TOKENS = {
+    "--pill-glass": ("rgba(27, 29, 33, 0.82)", "rgba(38, 41, 45, 0.92)"),
+    "--pill-fg": ("#ffffff", "#e6e7e9"),
+    "--dock-h": ("54px", "54px"),
+}
+NOT_YET = tuple(T23_TOKENS)
 CONTRAST = {}
 
 
@@ -200,8 +206,8 @@ def test_dr03_t22_k1_k2_k3_k5_k8_k9_k12_real_header_popover_open_screen(browser,
     got = pg.evaluate("(names) => Object.fromEntries(names.map(n => [n, getComputedStyle(document.documentElement).getPropertyValue(n).trim()]))", list(TOKENS) + list(NOT_YET))
     for k, v in TOKENS.items():
         assert got[k].lower() == v[idx], (k, got[k], v[idx])
-    for k in NOT_YET:
-        assert got[k] == "", (k, got[k])
+    for k in NOT_YET:  # T23: 이제 정의되어 있다(값은 T23_TOKENS)
+        assert got[k].lower() == T23_TOKENS[k][idx], (k, got[k])
 
     # K2: 세 화면 머리글
     check_header(pg, lang, "open")
@@ -377,3 +383,614 @@ def test_dr03_t22_k6_static_no_drag_and_drop_handlers():
                 if pat.search(line):
                     hits_.append(f"{p.relative_to(ROOT)}:{i}")
     assert hits_ == []
+
+
+# ================================================================================================
+# T23 (DR-03 2단계): 안 C 몰입형 읽기·하단 독·바텀시트·토스트·본문 리듬. docs/tasks/T23.md K1~K14·K19.
+# 실제 서버 + 시스템 Chrome (R). 증거는 docs/evidence/T23/ (Git 제외).
+# C-09: 이 파일은 test_open_read.py보다 먼저 돌기 때문에 원본 샘플 대신 T22 K4와 같은 바이트의 사본(쪽·본문 동일, documentId만 다름)을 연다.
+#        같은 사본이므로 첫 구간 변환은 세션에서 한 번뿐이고 나머지는 서버 캐시 적중이다. 로그는 시작 스냅샷과의 차이로 단언한다.
+from conftest import (  # noqa: E402
+    chrome_state, clear_selection, close_sheet, open_sheet, select_paragraph, settle_frames, show_chrome,
+)
+from test_t14_design import BODY_MIN, LAYOUT_JS  # noqa: E402
+
+EVID23 = ROOT / "docs" / "evidence" / "T23"
+COPY_SUFFIX = b"\n% t22-dr03 copy\n"  # T22 K4 사본과 같은 바이트(같은 documentId)
+CONTRAST23 = {}
+MEASURE23 = {}
+DOCK_SLOTS = ("dock-segments", "bookmark-toggle", "dock-original", "reading-settings-toggle")
+SHEETS = {"segments": ("dock-segments", {"ko": "구간 이동", "en": "Go to segment"}),
+          "bookmarks": ("bookmark-toggle", {"ko": "북마크", "en": "Bookmarks"}),
+          "settings": ("reading-settings-toggle", {"ko": "읽기 설정", "en": "Reading settings"})}
+GUIDE = {"ko": "본문 문단의 글자를 선택하면 하단 막대에서 북마크를 추가할 수 있어요.", "en": "Select any paragraph text to add a bookmark from the bottom bar."}
+BADGE = {"ko": "북마크됨", "en": "Bookmarked"}
+LABELS = {"ko": ["글꼴", "글자 크기", "줄 간격"], "en": ["Font", "Text size", "Line spacing"]}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _evidence23():
+    EVID23.mkdir(parents=True, exist_ok=True)
+    CONTRAST23.clear()
+    MEASURE23.clear()
+    yield
+    if CONTRAST23:
+        out = {"method": "WCAG 2.x relative luminance; background = alpha-composited ancestor backgrounds over the page background (CONTRAST_JS of T14). "
+                         "--glass/--pill-glass are composited over the page background (--bg), not over the text that may scroll beneath. text 4.5, non-text 3",
+               "results": dict(sorted(CONTRAST23.items()))}
+        (EVID23 / "contrast.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if MEASURE23:
+        (EVID23 / "measure.json").write_text(json.dumps(dict(sorted(MEASURE23.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+@pytest.fixture(scope="module")
+def copy_pdf(tmp_path_factory):
+    p = tmp_path_factory.mktemp("t23") / "sample-11p.pdf"
+    p.write_bytes((ROOT / "samples" / "sample-11p.pdf").read_bytes() + COPY_SUFFIX)
+    return p
+
+
+def open23(pg, pdf):
+    with pg.expect_response(lambda r: r.url.endswith("/api/documents") and r.request.method == "POST") as up:
+        pg.set_input_files('[data-testid="file-input"]', str(pdf))
+    pg.get_by_test_id("screen-reader").wait_for(timeout=240_000)  # SLOW: 사본 첫 구간(세션 첫 회만 실제 변환)
+    pg.locator('[data-testid="reader-body"] p[data-kind="paragraph"]').first.wait_for(timeout=240_000)
+    pg.wait_for_function("document.querySelector('[data-testid=app-root]').dataset.chrome === 'shown'")
+    return up.value.json()["documentId"]
+
+
+def shot23(pg, theme, lang, width, name):
+    pg.screenshot(path=str(EVID23 / f"{name}-{theme}-{lang}-{width}.png"))
+
+
+def wait_toast_gone(pg):
+    pg.get_by_test_id("toast").wait_for(state="detached", timeout=10_000)
+
+
+def chrome_geometry(pg):
+    return pg.evaluate("""() => { const t = document.querySelector('.app-top').getBoundingClientRect(), d = document.querySelector('[data-testid=reader-dock]');
+        const dr = d ? d.getBoundingClientRect() : null;
+        return { topBottom: t.bottom, topTop: t.top, topH: t.height, dockTop: dr ? dr.top : null, dockBottom: dr ? dr.bottom : null, vh: innerHeight,
+                 state: document.querySelector('[data-testid=app-root]').dataset.chrome }; }""")
+
+
+def wait_hidden_geometry(pg):
+    """숨김 상태 + 전환 끝: 상단 바 rect가 뷰포트 위 밖, 독 rect가 뷰포트 아래 밖."""
+    pg.wait_for_function("""() => { const a = document.querySelector('[data-testid=app-root]'); if (a.dataset.chrome !== 'hidden') return false;
+        const t = document.querySelector('.app-top').getBoundingClientRect(), d = document.querySelector('[data-testid=reader-dock]').getBoundingClientRect();
+        return t.bottom <= 0 && d.top >= innerHeight; }""")
+
+
+def wait_shown_geometry(pg):
+    pg.wait_for_function("""() => { const a = document.querySelector('[data-testid=app-root]'); if (a.dataset.chrome !== 'shown') return false;
+        const t = document.querySelector('.app-top').getBoundingClientRect(), d = document.querySelector('[data-testid=reader-dock]');
+        return Math.abs(t.top) < 0.5 && (!d || d.getBoundingClientRect().bottom <= innerHeight - 11.5); }""")
+
+
+def wheel(pg, dy):
+    """사용자 휠 스크롤 dy(px). 스크롤이 끝날 때(scrollY가 dy만큼 바뀜, 경계에서 clamp)까지 기다린다."""
+    y0 = pg.evaluate("scrollY")
+    pg.mouse.wheel(0, dy)
+    pg.wait_for_function("([y0, dy]) => { const max = document.documentElement.scrollHeight - innerHeight; const want = Math.min(Math.max(y0 + dy, 0), max); return Math.abs(scrollY - want) < 1; }", arg=[y0, dy])
+    settle_frames(pg, 3)
+
+
+BAR_HITS_JS = """(sel) => { const t = document.querySelector(sel).getBoundingClientRect();
+    return [...document.querySelectorAll('[data-testid=reader-pane] button')].filter(b => b.getClientRects().length).map(b => ({ b, r: b.getBoundingClientRect() }))
+        .filter(({ r }) => Math.min(r.right, t.right) - Math.max(r.left, t.left) > 1 && Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top) > 1)
+        .map(({ b }) => b.dataset.testid || b.textContent.trim().slice(0, 16)); }"""
+
+
+VISIBLE_FIXED_JS = """() => [...document.querySelectorAll('body *')].filter(e => {
+        const cs = getComputedStyle(e); if (cs.position !== 'fixed' || cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) === 0) return false;
+        const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0.5 && r.top < innerHeight - 0.5 && r.right > 0.5 && r.left < innerWidth - 0.5;
+    }).map(e => e.dataset.testid || e.className)"""
+
+
+def fixed_rect(pg, tid_):
+    return pg.evaluate("(t) => { const r = document.querySelector(`[data-testid=\"${t}\"]`).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, x: r.x, y: r.y, w: r.width, h: r.height }; }", tid_)
+
+
+def counts23(pg, doc):
+    ev = pg.request.get(f"http://127.0.0.1:5173/api/documents/{doc}/log").json()["events"]
+    return {k: sum(1 for e in ev if e["event"] == k) for k in ("parse", "cache_hit", "segment_request", "open")}, ev
+
+
+# ------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("width", [390, 360])
+@pytest.mark.parametrize("theme,lang", ENVS)
+def test_dr03_t23_k1_k3_k4_k5_k6_k10_k12_k14_k19_real_immersive_chrome_dock_sheets_toast(browser, copy_pdf, theme, lang, width):
+    pg = new_page(browser, width, theme, lang)
+    doc = open23(pg, copy_pdf)
+    vh = SIZES[width]
+    idx = 0 if theme == "light" else 1
+    meas = {}
+    bucket = []
+
+    # K1: 새 토큰 3개(계산값)
+    got = pg.evaluate("(names) => Object.fromEntries(names.map(n => [n, getComputedStyle(document.documentElement).getPropertyValue(n).trim()]))", list(T23_TOKENS))
+    for k, v in T23_TOKENS.items():
+        assert got[k].lower() == v[idx], (k, got[k])
+
+    # 표시 상태: 상단 바 52px, 독 4칸, 진행선. K5 크기, K12 넘침·본문 폭
+    wait_toast_gone(pg)
+    g = chrome_geometry(pg)
+    assert g["state"] == "shown" and g["topTop"] == 0 and g["topH"] <= 52, g  # K13: 표시 상태 상단 바 높이 <= 52
+    assert abs(g["dockBottom"] - (vh - 12)) <= 1.5, g
+    for t in DOCK_SLOTS:
+        r = fixed_rect(pg, t)
+        assert r["w"] >= 44 and r["h"] >= 44, (t, r)
+    assert pg.evaluate("document.querySelectorAll('[data-testid=reader-dock] button').length") == 4
+    assert pg.get_by_test_id("read-progress").get_attribute("aria-hidden") == "true"
+    pr = fixed_rect(pg, "read-progress")
+    assert pr["top"] == 0 and abs(pr["h"] - 2.5) < 0.01, pr
+    # 독 칸 글자는 잘리지 않는다(넘침 0)
+    clip = pg.evaluate("[...document.querySelectorAll('.dock-slot span')].filter(s => s.scrollWidth > s.clientWidth + 0.5).map(s => s.textContent)")
+    assert clip == [], clip
+    no_overflow(pg)
+    bw = pg.evaluate("document.querySelector('[data-testid=reader-body]').clientWidth")
+    assert bw >= BODY_MIN[width], bw
+    meas["readerBodyClientWidth"] = bw
+    meas["topBarHeight"] = g["topH"]
+    # K13: 표시 상태 상단 바와 본문 조작 버튼 교차 0(맨 위에서 본문은 바 아래 66px부터 시작)
+    assert pg.evaluate(BAR_HITS_JS, ".app-top") == [], pg.evaluate(BAR_HITS_JS, ".app-top")
+    shot23(pg, theme, lang, width, "shown")
+
+    # K3: 휠 아래 >= 24px → 숨김, 위 40px → 유지, 위 75px 이상 → 복귀
+    pg.evaluate("window.scrollTo(0, 700)")
+    settle_frames(pg, 3)
+    show_chrome(pg)
+    wait_shown_geometry(pg)
+    pg.mouse.move(width / 2, vh / 2)
+    wheel(pg, 60)
+    wait_hidden_geometry(pg)
+    assert pg.get_by_test_id("dock-mini").is_visible()
+    wheel(pg, -40)
+    assert chrome_state(pg) == "hidden"
+    wheel(pg, -80)
+    wait_shown_geometry(pg)
+    assert pg.get_by_test_id("dock-mini").count() == 0
+    # 본문 빈 곳(왼쪽 여백) 클릭 → 토글
+    wheel(pg, 60)
+    wait_hidden_geometry(pg)
+    pg.mouse.click(5, vh / 2)
+    wait_shown_geometry(pg)
+    pg.mouse.click(5, vh / 2)
+    wait_hidden_geometry(pg)
+
+    # K4: 숨김 상태에서 보이는 고정 요소는 진행선·미니 배지뿐, 면적 >= 99%
+    wait_toast_gone(pg)
+    vis = pg.evaluate(VISIBLE_FIXED_JS)
+    assert sorted(set(vis)) == ["dock-mini", "read-progress"], vis
+    ratio = (vh - pr["h"]) / vh
+    assert ratio >= 0.99, ratio
+    mini = fixed_rect(pg, "dock-mini")
+    assert mini["w"] >= 44 and mini["h"] >= 44 and mini["right"] <= width + 0.5 and mini["bottom"] <= vh + 0.5, mini
+    meas["hidden"] = {"visibleFixed": sorted(set(vis)), "areaRatio": round(ratio, 4), "miniBadge": mini}
+    shot23(pg, theme, lang, width, "hidden")
+    # 문단 선택 중 클릭 → 토글하지 않음(선택이 잠금이라 표시 상태)
+    bid = pg.evaluate("[...document.querySelectorAll('[data-testid=reader-body] p[data-kind=paragraph]')].find(p => { const r = p.getBoundingClientRect(); return r.top > 120 && r.bottom < innerHeight - 160; }).dataset.blockId")
+    select_paragraph(pg, bid, center=False)
+    wait_shown_geometry(pg)
+    before = chrome_state(pg)
+    p_rect = pg.evaluate("(id) => { const r = [...document.querySelectorAll('[data-block-id]')].find(x => x.dataset.blockId === id).getBoundingClientRect(); return [r.left + 20, r.top + 6]; }", bid)
+    pg.mouse.click(p_rect[0], p_rect[1])  # 선택을 푸는 클릭: 토글 안 함
+    pg.get_by_test_id("bookmark-selection-bar").wait_for(state="detached")
+    assert chrome_state(pg) == before == "shown"
+    # 미니 배지 → 복귀 / 최상단 → 복귀 / 최하단 → 복귀
+    wheel(pg, 60)
+    wait_hidden_geometry(pg)
+    pg.get_by_test_id("dock-mini").click()
+    wait_shown_geometry(pg)
+    wheel(pg, 60)
+    wait_hidden_geometry(pg)
+    pg.evaluate("window.scrollTo(0, 10)")
+    wait_shown_geometry(pg)
+    wheel(pg, 300)
+    wait_hidden_geometry(pg)
+    pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    wait_shown_geometry(pg)
+    # K12: 최하단에서 마지막 블록과 독 교차 0
+    last = pg.evaluate("""() => { const bs = [...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')]; const r = bs[bs.length - 1].getBoundingClientRect();
+        const d = document.querySelector('[data-testid=reader-dock]').getBoundingClientRect(); return { lastBottom: r.bottom, dockTop: d.top }; }""")
+    assert last["lastBottom"] <= last["dockTop"] + 0.5, last
+    assert pg.evaluate(BAR_HITS_JS, '[data-testid="reader-dock"]') == []  # K13: 최하단에서 독과 본문 조작 버튼 교차 0
+    meas["lastBlockVsDockAtBottom"] = last
+
+    # K5: 독 칸 1회 클릭 → 시트, role·aria-modal·aria-label(선택 언어), 시트 안 버튼 >= 44, 시트 열림 중 숨김 잠금, ESC·백드롭·닫기 → 초점 복귀
+    pg.evaluate("window.scrollTo(0, 600)")
+    settle_frames(pg, 3)
+    show_chrome(pg)
+    wait_toast_gone(pg)
+    closers = {"segments": "esc", "bookmarks": "backdrop", "settings": "close"}
+    for kind, (slot, names) in SHEETS.items():
+        pg.get_by_test_id(slot).click()
+        sh = pg.get_by_test_id(f"sheet-{kind}")
+        sh.wait_for(state="visible")
+        assert pg.locator('[role="dialog"]').count() == 1
+        assert sh.get_attribute("role") == "dialog" and sh.get_attribute("aria-modal") == "false" and sh.get_attribute("aria-label") == names[lang]
+        assert pg.get_by_test_id(slot).get_attribute("aria-expanded") == "true"
+        pg.wait_for_function("(t) => { const a = document.querySelector(`[data-testid=\"${t}\"]`).getAnimations(); return a.every(x => x.playState !== 'running'); }", arg=f"sheet-{kind}")
+        small = pg.evaluate("(t) => [...document.querySelector(`[data-testid=\"${t}\"]`).querySelectorAll('button')].map(b => { const r = b.getBoundingClientRect(); return { t: b.dataset.testid || b.textContent.trim().slice(0, 10), w: r.width, h: r.height }; }).filter(r => r.w < 44 || r.h < 44)", f"sheet-{kind}")
+        assert small == [], (kind, small)
+        r = fixed_rect(pg, f"sheet-{kind}")
+        assert r["h"] <= vh * 0.7 + 1 and r["bottom"] <= vh + 0.5, (kind, r)
+        no_overflow(pg)
+        shot23(pg, theme, lang, width, f"sheet-{kind}")
+        if width == 390:
+            items = [{"name": "sheet title", "sel": ".sheet-title", "kind": "text"}, {"name": "sheet close icon", "sel": '[data-testid="sheet-close"]', "kind": "icon"}]
+            if kind == "segments":
+                items += [{"name": "chip ready text", "sel": '[data-testid="segment-chip"][data-state="ready"] .seg-chip-range', "kind": "text"},
+                          {"name": "chip ready state text", "sel": '[data-testid="segment-chip"][data-state="ready"] .seg-chip-state', "kind": "text"},
+                          {"name": "chip ready border", "sel": '[data-testid="segment-chip"][data-state="ready"]', "kind": "border"},
+                          {"name": "chip pending text", "sel": '[data-testid="segment-chip"][data-state="pending"] .seg-chip-range', "kind": "text"},
+                          {"name": "chip pending state text", "sel": '[data-testid="segment-chip"][data-state="pending"] .seg-chip-state', "kind": "text"},
+                          {"name": "chip pending border", "sel": '[data-testid="segment-chip"][data-state="pending"]', "kind": "border"},
+                          {"name": "sheet next-segment text", "sel": '[data-testid="sheet-next-segment"]', "kind": "text"},
+                          {"name": "sheet next-segment fill", "sel": '[data-testid="sheet-next-segment"]', "kind": "fill"}]
+            elif kind == "bookmarks":
+                items += [{"name": "bookmark guide text", "sel": '[data-testid="bookmark-guide"]', "kind": "text"},
+                          {"name": "bookmark empty text", "sel": '[data-testid="bookmark-empty"]', "kind": "text"}]
+            else:
+                items += [{"name": "settings label", "sel": ".rs-label", "kind": "text"},
+                          {"name": "settings button text", "sel": '[data-testid="size-reset"]', "kind": "text"},
+                          {"name": "settings button border", "sel": '[data-testid="size-reset"]', "kind": "border"},
+                          {"name": "reset-all text", "sel": '[data-testid="reading-reset-all"]', "kind": "text"},
+                          {"name": "done text", "sel": '[data-testid="sheet-done"]', "kind": "text"},
+                          {"name": "done fill", "sel": '[data-testid="sheet-done"]', "kind": "fill"}]
+            bucket += [dict(scene=f"sheet-{kind}", **x) for x in pg.evaluate(CONTRAST_JS, items)]
+        # 시트 열림 중 숨김 잠금: 휠로 아래 스크롤해도 표시
+        pg.mouse.move(width / 2, 30)
+        pg.mouse.wheel(0, 120)
+        settle_frames(pg, 6)
+        assert chrome_state(pg) == "shown", kind
+        how = closers[kind]
+        if how == "esc":
+            pg.keyboard.press("Escape")
+        elif how == "backdrop":
+            pg.mouse.click(width / 2, 70)  # 시트 위쪽 백드롭
+        else:
+            pg.get_by_test_id("sheet-close").click()
+        sh.wait_for(state="detached")
+        assert pg.evaluate("document.activeElement && document.activeElement.dataset.testid") == slot, (kind, how)
+        assert pg.get_by_test_id(slot).get_attribute("aria-expanded") == "false"
+        pg.evaluate("document.activeElement.blur()")
+    # 시트는 한 번에 하나
+    pg.get_by_test_id("dock-segments").click()
+    pg.get_by_test_id("sheet-segments").wait_for()
+    pg.keyboard.press("Escape")
+    pg.get_by_test_id("sheet-segments").wait_for(state="detached")
+
+    # K6: 문단 선택 → 독 비표시·막대가 독 자리(하단 오차 <= 2px), 막대·독 rect 교차 0을 전환 전부터 관측(C-14)
+    show_chrome(pg)
+    wait_shown_geometry(pg)
+    dock0 = fixed_rect(pg, "reader-dock")
+    bid = pg.evaluate("[...document.querySelectorAll('[data-testid=reader-body] p[data-kind=paragraph]')].find(p => { const r = p.getBoundingClientRect(); return r.top > 120 && r.bottom < innerHeight - 160; }).dataset.blockId")
+    pg.evaluate("""() => { const log = []; const t0 = performance.now();
+        const snap = () => { const d = document.querySelector('[data-testid=reader-dock]'), b = document.querySelector('[data-testid=bookmark-selection-bar]');
+            let hit = false; if (d && b) { const x = d.getBoundingClientRect(), y = b.getBoundingClientRect(); hit = Math.min(x.right, y.right) - Math.max(x.left, y.left) > 0.5 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 0.5; }
+            log.push({ t: +(performance.now() - t0).toFixed(1), dock: !!d, bar: !!b, hit }); };
+        snap(); const mo = new MutationObserver(snap); mo.observe(document.body, { childList: true, subtree: true });
+        let raf = 0; const loop = () => { snap(); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
+        window.__dockBarStop = () => { mo.disconnect(); cancelAnimationFrame(raf); snap(); return log; }; }""")
+    select_paragraph(pg, bid, center=False)
+    bar = fixed_rect(pg, "bookmark-selection-bar")
+    assert pg.get_by_test_id("reader-dock").count() == 0
+    assert pg.get_by_test_id("bookmark-selection-bar").get_attribute("data-position") == "bottom"
+    assert abs(bar["bottom"] - dock0["bottom"]) <= 2, (bar, dock0)
+    shot23(pg, theme, lang, width, "selection")
+    if width == 390:
+        bucket += [dict(scene="selection", **x) for x in pg.evaluate(CONTRAST_JS, [
+            {"name": "selection bar border", "sel": '[data-testid="bookmark-selection-bar"]', "kind": "border"},
+            {"name": "selection target text", "sel": '[data-testid="bookmark-selection-target"]', "kind": "text"},
+            {"name": "selection action text", "sel": '[data-testid="bookmark-selection-action"]', "kind": "text"}])]
+    # K10: 북마크 추가 → 토스트가 독 위에, 2400ms(±200) 뒤 사라짐, live-region 글자 유지, 알림 영역 수 = 기준점(1·1)
+    pg.evaluate("""() => { window.__toast = []; const t0 = performance.now(); const mo = new MutationObserver(() => {
+            const e = document.querySelector('[data-testid=toast]'); window.__toast.push({ t: performance.now() - t0, text: e ? e.textContent : null, state: e ? e.dataset.state : null }); });
+        mo.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ['data-state'] }); window.__toastStop = () => { mo.disconnect(); return window.__toast; }; }""")
+    pg.get_by_test_id("bookmark-selection-action").click()
+    pg.get_by_test_id("bookmark-selection-bar").wait_for(state="detached")
+    obs = pg.evaluate("window.__dockBarStop()")
+    assert obs[0]["dock"] and not obs[0]["bar"], obs[:2]
+    assert [o for o in obs if o["dock"] and o["bar"]] == [], [o for o in obs if o["dock"] and o["bar"]][:3]  # 동시 존재 0
+    assert [o for o in obs if o["hit"]] == []
+    toast = pg.get_by_test_id("toast")
+    toast.wait_for(state="visible")
+    want = pg.get_by_test_id("live-region").inner_text()
+    assert toast.inner_text() == want and toast.get_attribute("aria-hidden") == "true" and toast.get_attribute("aria-live") is None
+    assert re.search(r"(북마크를 추가했습니다|Bookmark added)", want), want
+    tr = fixed_rect(pg, "toast")
+    pg.wait_for_function("document.querySelector('[data-testid=reader-dock]') !== null")
+    dr = fixed_rect(pg, "reader-dock")
+    assert tr["bottom"] <= dr["top"] + 0.5, (tr, dr)  # 독 위
+    assert pg.evaluate("document.querySelectorAll('[aria-live]').length") == 1 and pg.evaluate("document.querySelectorAll('[role=status]').length") == 1
+    shot23(pg, theme, lang, width, "toast")
+    if width == 390:
+        bucket += [dict(scene="toast", **x) for x in pg.evaluate(CONTRAST_JS, [{"name": "toast text", "sel": '[data-testid="toast"]', "kind": "text"}])]
+    toast.wait_for(state="detached", timeout=6000)
+    tl = pg.evaluate("window.__toastStop()")
+    shown_at = next(o["t"] for o in tl if o["text"] == want and o["state"] == "in")
+    out_at = next(o["t"] for o in tl if o["state"] == "out" and o["t"] > shown_at)
+    meas["toastVisibleMs"] = round(out_at - shown_at, 1)
+    assert 2200 <= out_at - shown_at <= 2600, tl[-6:]
+    assert pg.get_by_test_id("live-region").inner_text() == want  # 알림 영역 글자는 그대로
+
+    # 북마크 배지·왼쪽 선, 쪽 헤더, 그림 칩(대비·스크린샷)
+    if width == 390:
+        pg.evaluate("(id) => [...document.querySelectorAll('[data-block-id]')].find(x => x.dataset.blockId === id).scrollIntoView({ block: 'center' })", bid)
+        show_chrome(pg)
+        bucket += [dict(scene="reader", **x) for x in pg.evaluate(CONTRAST_JS, [
+            {"name": "reader bar back text", "sel": '[data-testid="reader-back"]', "kind": "text"},
+            {"name": "reader bar back icon", "sel": '[data-testid="reader-back"] svg', "kind": "icon"},
+            {"name": "reader bar theme trigger text", "sel": '[data-testid="theme-menu-trigger"]', "kind": "text"},
+            {"name": "dock main text", "sel": '[data-testid="dock-segments"] .dock-main', "kind": "text"},
+            {"name": "dock sub text", "sel": '[data-testid="dock-segments"] .dock-sub', "kind": "text"},
+            {"name": "dock glyph text", "sel": '[data-testid="reading-settings-toggle"] .dock-glyph', "kind": "text"},
+            {"name": "dock border", "sel": '[data-testid="reader-dock"]', "kind": "border"},
+            {"name": "progress line", "sel": '[data-testid="read-progress"]', "kind": "fill"},
+            {"name": "bookmark badge text", "sel": ".bm-badge", "kind": "text"},
+            {"name": "bookmark badge icon", "sel": ".bm-badge svg", "kind": "icon"},
+            {"name": "bookmark left rule", "sel": ".bm-mark", "kind": "border-left"},
+            {"name": "page head mark text", "sel": ".page-head .page-mark", "kind": "text"},
+            {"name": "page head original text", "sel": ".orig-btn[data-entry-kind='page']", "kind": "text"},
+            {"name": "page head original icon", "sel": ".orig-btn[data-entry-kind='page'] svg", "kind": "icon"},
+            {"name": "figure source chip text", "sel": ".orig-btn[data-entry-kind='figure']", "kind": "text"},
+            {"name": "figure source chip border", "sel": ".orig-btn[data-entry-kind='figure']", "kind": "border"},
+        ])]
+        wheel(pg, 60)
+        wait_hidden_geometry(pg)
+        bucket += [dict(scene="hidden", **x) for x in pg.evaluate(CONTRAST_JS, [{"name": "mini badge text", "sel": '[data-testid="dock-mini"]', "kind": "text"}])]
+    mk = pg.locator(f'[data-testid="bookmark-mark"][data-for-block="{bid}"]')
+    assert mk.inner_text() == BADGE[lang]
+    assert pg.evaluate("(id) => { const p = [...document.querySelectorAll('p[data-block-id]')].find(x => x.dataset.blockId === id); const c = getComputedStyle(p); return [c.borderLeftWidth, c.borderLeftStyle, c.paddingLeft, getComputedStyle(p.previousElementSibling).float]; }", bid) == ["3px", "solid", "12px", "none"]
+    assert pg.evaluate(LAYOUT_JS, BODY_MIN[width]) == []
+    no_overflow(pg)
+    shot23(pg, theme, lang, width, "bookmark")
+    mk.click()  # 정리(해제)
+    assert pg.page_errors == []
+    MEASURE23[f"{theme}-{lang}-{width}"] = meas
+    if width == 390:
+        CONTRAST23[f"{theme}/{lang}"] = bucket
+        assert [r["name"] for r in bucket if r.get("missing")] == []
+        bad = [r for r in bucket if r.get("pass") is False]
+        assert bad == [], bad[:6]
+    pg.context.close()
+
+
+# ------------------------------------------------------------------------------------------------
+def test_dr03_t23_k7_k13_real_segment_chips_and_next_from_sheet_logs(browser, copy_pdf):
+    """K7: 칩 = 구간 칸, 상태 글자, 준비된 칩 → segment_request + cache_hit만(parse 0), 다음 구간(시트)은 누를 때만 6–10 1회, 11쪽 parse 0, 칩 [11] → 11만.
+    K13: 칩 이동 착지 블록이 상단 바 아래."""
+    pg = new_page(browser, 390, "light", "ko")
+    doc = open23(pg, copy_pdf)
+    base, ev0 = counts23(pg, doc)
+    assert not any(e["event"] == "parse" and e["end"] >= 6 for e in ev0)  # 열기만으로 6쪽 이후 변환 0
+    sheet = open_sheet(pg, "segments")
+    chips = pg.evaluate("[...document.querySelectorAll('[data-testid=segment-chip]')].map(c => ({ start: c.dataset.start, state: c.dataset.state, text: c.innerText.replace(/\\n/g, '|') }))")
+    assert chips == [{"start": "1", "state": "ready", "text": "1–5쪽|준비 완료"}, {"start": "6", "state": "pending", "text": "6–10쪽|요청 대기"}, {"start": "11", "state": "pending", "text": "11쪽|요청 대기"}], chips
+    assert pg.get_by_test_id("sheet-next-segment").inner_text() == "다음 구간 읽기 · 6–10쪽"
+    # 준비된 칩 [1–5] (아래로 내려가 있다가 이동): 시트 닫힘, 1쪽으로, 로그는 segment_request + cache_hit만
+    close_sheet(pg)
+    pg.evaluate("window.scrollTo(0, 1500)")
+    settle_frames(pg, 3)
+    open_sheet(pg, "segments")
+    pg.locator('[data-testid="segment-chip"][data-start="1"]').click()
+    sheet.wait_for(state="detached")
+    pg.wait_for_function("document.querySelector('[data-testid=live-region]').textContent === '1–5쪽 준비 완료'")
+    pg.wait_for_function("(() => { const r = document.querySelector('[data-testid=reader-body] section.page[data-page=\"1\"]').getBoundingClientRect(); return r.top >= 0 && r.top < 200; })()")
+    t1 = pg.evaluate("document.querySelector('[data-testid=reader-body] section.page[data-page=\"1\"]').getBoundingClientRect().top")
+    assert t1 >= pg.evaluate("document.querySelector('.app-top').getBoundingClientRect().bottom") - 1  # K13 착지(잠금 중 표시 상태)
+    assert chrome_state(pg) == "shown"
+    c1, _ = counts23(pg, doc)
+    assert {k: c1[k] - base[k] for k in c1} == {"parse": 0, "cache_hit": 1, "segment_request": 1, "open": 0}
+    # 다음 구간(시트 버튼): 요청 중 두 다음 구간 버튼·칩 비활성, 끝나면 6–10만 1회
+    def hold(route):
+        pg.wait_for_timeout(1500)
+        route.continue_()
+    pg.route("**/segments", hold)
+    open_sheet(pg, "segments")
+    pg.get_by_test_id("sheet-next-segment").click()
+    pg.wait_for_function("document.querySelector('[data-testid=sheet-next-segment]').disabled")
+    assert pg.evaluate("document.querySelector('[data-testid=next-segment]').disabled")
+    assert pg.evaluate("[...document.querySelectorAll('[data-testid=segment-chip]')].every(c => c.disabled)")
+    pg.get_by_test_id("segment-status").filter(has_text="1–10쪽").wait_for(timeout=240_000)  # SLOW: 사본 6–10쪽 첫 변환
+    pg.unroute("**/segments")
+    c2, ev2 = counts23(pg, doc)
+    assert c2["segment_request"] - c1["segment_request"] == 1 and c2["open"] == c1["open"]
+    assert (c2["parse"] - c1["parse"]) + (c2["cache_hit"] - c1["cache_hit"]) == 1
+    assert all(set(e["processedPages"]) <= set(range(6, 11)) for e in ev2[len(ev0):] if e["event"] == "parse")
+    assert not any(e["event"] == "parse" and 11 in e["processedPages"] for e in ev2)  # 11쪽 parse 0
+    assert pg.locator('[data-testid="segment-chip"][data-start="6"]').get_attribute("data-state") == "ready"
+    # 칩 [11] → 11쪽만
+    pg.locator('[data-testid="segment-chip"][data-start="11"]').click()
+    pg.get_by_test_id("segment-status").filter(has_text="1–11쪽").wait_for(timeout=240_000)  # SLOW: 사본 11쪽 첫 변환
+    c3, ev3 = counts23(pg, doc)
+    new = [e for e in ev3[len(ev2):] if e["event"] in ("parse", "cache_hit")]
+    assert [(e["start"], e["end"]) for e in new] == [(11, 11)], new
+    assert c3["segment_request"] - c2["segment_request"] == 1
+    assert pg.page_errors == []
+    pg.context.close()
+
+
+@pytest.mark.parametrize("theme,lang", [("light", "ko"), ("dark", "en")])
+def test_dr03_t23_k8_k9_k13_real_bookmark_sheet_settings_sheet_and_landing(browser, copy_pdf, theme, lang):
+    """K8: 시트의 안내 배너·목록·이동(상단 바 아래 뷰포트 안)·해제, 배지·왼쪽 선, 새로고침 후 같은 문단.
+    K9: 가시 라벨, 크기 경계 비활성, 설정별 기본값·통합 초기화(테마·언어 불변), 설정 5종 변경 시 같은 블록 오차 <= 2px·변환 0.
+    K13: 원본 복귀 착지가 상단 바 아래."""
+    pg = new_page(browser, 390, theme, lang)
+    doc = open23(pg, copy_pdf)
+    bid = find_target(pg)
+    base, _ = counts23(pg, doc)
+    # K8 추가 → 배지·선
+    select_paragraph(pg, bid)
+    pg.get_by_test_id("bookmark-selection-action").click()
+    pg.get_by_test_id("bookmark-selection-bar").wait_for(state="detached")
+    mk = pg.locator(f'[data-testid="bookmark-mark"][data-for-block="{bid}"]')
+    assert mk.inner_text() == BADGE[lang] and mk.locator("svg").get_attribute("aria-hidden") == "true"
+    assert pg.evaluate("(id) => { const p = [...document.querySelectorAll('p[data-block-id]')].find(x => x.dataset.blockId === id); const c = getComputedStyle(p); return [c.borderLeftWidth, c.borderLeftStyle, c.borderLeftColor === getComputedStyle(document.querySelector('.bm-mark')).borderLeftColor]; }", bid) == ["3px", "solid", True]
+    # 시트: 안내 배너 + 목록, 이동(맨 위에서) → 상단 바 아래 뷰포트 안
+    pg.evaluate("window.scrollTo(0, 0)")
+    open_sheet(pg, "bookmarks")
+    assert pg.get_by_test_id("bookmark-guide").inner_text() == GUIDE[lang]
+    assert pg.get_by_test_id("bookmark-item").count() == 1
+    pg.get_by_test_id("bookmark-go").click()
+    pg.get_by_test_id("sheet-bookmarks").wait_for(state="detached")
+    pg.wait_for_function("(id) => { const e = [...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].find(x => x.dataset.blockId === id); const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }", arg=bid)
+    top_bar = pg.evaluate("document.querySelector('.app-top').getBoundingClientRect().bottom")
+    assert top_of(pg, bid) >= top_bar - 1 and chrome_state(pg) == "shown", (top_of(pg, bid), top_bar)
+    assert pg.evaluate("document.activeElement && document.activeElement.dataset.testid") == "bookmark-toggle"
+    # K9: 설정 시트 라벨·경계·초기화
+    open_sheet(pg, "settings")
+    assert pg.evaluate("[...document.querySelectorAll('[data-testid=sheet-settings] .rs-label')].map(e => e.innerText)") == LABELS[lang]
+    assert pg.evaluate("[...document.querySelectorAll('[data-testid=sheet-settings] .rs-label')].every(e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility === 'visible' && parseFloat(c.opacity) === 1; })")
+    while pg.get_by_test_id("size-smaller").is_enabled():
+        pg.get_by_test_id("size-smaller").click()
+    assert pg.get_by_test_id("size-value").inner_text() == "16px" and pg.get_by_test_id("size-larger").is_enabled()
+    while pg.get_by_test_id("size-larger").is_enabled():
+        pg.get_by_test_id("size-larger").click()
+    assert pg.get_by_test_id("size-value").inner_text() == "24px" and pg.get_by_test_id("size-smaller").is_enabled()
+    pg.get_by_test_id("size-reset").click()
+    assert pg.get_by_test_id("size-value").inner_text() == "18px"
+    close_sheet(pg)
+    # 설정 5종: 같은 블록 오차 <= 2px, 변환 0 (앵커 = 뷰포트 상단에 걸친 읽던 블록, DEC-084 → bid를 상단에 둔다)
+    scroll_block_to(pg, f'[data-block-id="{bid}"]', 0)
+    t0 = top_of(pg, bid)
+    other_theme = "dark" if theme == "light" else "light"
+    other_lang = "en" if lang == "ko" else "ko"
+    set_theme(pg, other_theme)
+    assert abs(top_of(pg, bid) - t0) <= 2
+    set_lang(pg, other_lang)
+    assert abs(top_of(pg, bid) - t0) <= 2
+    open_sheet(pg, "settings")
+    pg.get_by_test_id("font-group").locator('[data-value="serif"]').click()
+    assert abs(top_of(pg, bid) - t0) <= 2
+    pg.get_by_test_id("size-larger").click()
+    assert abs(top_of(pg, bid) - t0) <= 2
+    pg.get_by_test_id("lh-group").locator('[data-value="2"]').click()
+    assert abs(top_of(pg, bid) - t0) <= 2
+    # 통합 초기화: 세 읽기 설정만 기본값, 테마·언어 불변, 앵커 유지
+    pg.get_by_test_id("reading-reset-all").click()
+    assert abs(top_of(pg, bid) - t0) <= 2
+    st = pg.evaluate("Object.fromEntries(['theme','lang','font','fontSizePx','lineHeight'].map(k => [k, localStorage.getItem('flowreader.' + k)]))")
+    assert st == {"theme": other_theme, "lang": other_lang, "font": "sans", "fontSizePx": "18", "lineHeight": "1.6"}, st
+    assert pg.evaluate("[document.documentElement.dataset.theme, document.documentElement.lang]") == [other_theme, other_lang]
+    pg.get_by_test_id("sheet-done").click()
+    pg.get_by_test_id("sheet-settings").wait_for(state="detached")
+    c1, _ = counts23(pg, doc)
+    assert c1 == base  # 설정 변경·북마크·이동 동안 변환 로그 증가 0
+    # K13 원본 복귀 착지
+    scroll_block_to(pg, f'[data-block-id="{bid}"]', 0)
+    bpage = pg.evaluate("(id) => [...document.querySelectorAll('[data-testid=\"reader-body\"] [data-block-id]')].find(x => x.dataset.blockId === id).dataset.page", bid)
+    pg.locator(f'[data-testid="reader-body"] section.page[data-page="{bpage}"] [data-entry-kind="page"]').dispatch_event("click")
+    pg.get_by_test_id("original-canvas").wait_for(timeout=60_000)
+    pg.get_by_test_id("back-to-reader").click()
+    pg.get_by_test_id("reader-body").wait_for()
+    pg.wait_for_function("document.querySelector('[data-testid=app-root]').dataset.chrome === 'shown'")
+    settle_frames(pg, 3)
+    assert top_of(pg, bid) >= pg.evaluate("document.querySelector('.app-top').getBoundingClientRect().bottom") - 1
+    # 새로고침 → 같은 파일 → 목록 이동 → 같은 문단(배지 유지)
+    pg.reload()
+    pg.get_by_test_id("app-root").wait_for()
+    assert open23(pg, copy_pdf) == doc
+    open_sheet(pg, "bookmarks")
+    pg.get_by_test_id("bookmark-go").click()
+    pg.wait_for_function("(id) => { const e = [...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].find(x => x.dataset.blockId === id); const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }", arg=bid)
+    assert mk.count() == 1
+    # 해제(표식) → 목록 0
+    mk.click()
+    open_sheet(pg, "bookmarks")
+    assert pg.get_by_test_id("bookmark-item").count() == 0
+    close_sheet(pg)
+    assert pg.page_errors == []
+    pg.context.close()
+
+
+@pytest.mark.parametrize("theme,lang", [("light", "ko"), ("dark", "en")])
+def test_dr03_t23_k11_real_reduced_motion_immediate_transitions(browser, copy_pdf, theme, lang):
+    """K11: reduce에서 상단 바·독·토스트 transition-duration 0, 시트 animation none, 숨김·복귀가 즉시."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme=theme, reduced_motion="reduce")
+    ctx.add_init_script(f"localStorage.setItem('flowreader.lang', '{lang}')")
+    pg = ctx.new_page()
+    pg.set_default_timeout(60_000)
+    pg.goto(URL)
+    pg.get_by_test_id("app-root").wait_for()
+    open23(pg, copy_pdf)
+    assert pg.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+    # 토스트를 확실히 띄우려고 북마크를 추가한다(알림 갱신)
+    bid = find_target(pg)
+    select_paragraph(pg, bid)
+    pg.get_by_test_id("bookmark-selection-action").click()
+    pg.get_by_test_id("bookmark-selection-bar").wait_for(state="detached")
+    pg.get_by_test_id("toast").wait_for(state="visible")
+    dur = pg.evaluate("""() => { const d = (s) => getComputedStyle(document.querySelector(s)).transitionDuration;
+        return { top: d('.app-top'), dock: d('[data-testid=reader-dock]'), toast: d('[data-testid=toast]') }; }""")
+    assert dur == {"top": "0s", "dock": "0s", "toast": "0s"}, dur
+    # 토스트 사라짐도 페이드 없이: out 상태가 되는 순간 불투명도 0(전환 없음)
+    pg.wait_for_function("document.querySelector('[data-testid=toast]')?.dataset.state === 'out'", timeout=6000)
+    assert pg.evaluate("(() => { const e = document.querySelector('[data-testid=toast]'); return e ? getComputedStyle(e).opacity : '0'; })()") == "0"
+    open_sheet(pg, "settings")
+    assert pg.evaluate("getComputedStyle(document.querySelector('[data-testid=sheet-settings]')).animationName") == "none"
+    close_sheet(pg)
+    # 즉시 전환: 숨김 상태가 되는 같은 프레임 안에 rect가 화면 밖
+    pg.evaluate("window.scrollTo(0, 600)")
+    settle_frames(pg, 3)
+    show_chrome(pg)
+    pg.mouse.move(195, 400)
+    pg.mouse.wheel(0, 80)
+    pg.wait_for_function("document.querySelector('[data-testid=app-root]').dataset.chrome === 'hidden'")
+    g = chrome_geometry(pg)
+    assert g["topBottom"] <= 0 and g["dockTop"] >= g["vh"], g
+    pg.get_by_test_id("dock-mini").click()
+    pg.wait_for_function("document.querySelector('[data-testid=app-root]').dataset.chrome === 'shown'")
+    g = chrome_geometry(pg)
+    assert g["topTop"] == 0 and abs(g["dockBottom"] - (g["vh"] - 12)) <= 0.5, g
+    ctx.close()
+
+
+@pytest.mark.parametrize("width", [390, 360])
+@pytest.mark.parametrize("theme,lang", [("light", "ko"), ("dark", "en")])
+def test_dr03_t23_k12_real_40_combos_with_badge_figure_chip_page_head_and_dock(browser, copy_pdf, theme, lang, width):
+    """K12: 40조합(글꼴 2 x 크기 5 x 줄 간격 4)에서 넘침·잘림·겹침 0(북마크 배지·왼쪽 선·그림 칩·쪽 헤더 포함), 최하단 마지막 블록과 독 교차 0."""
+    pg = new_page(browser, width, theme, lang)
+    doc = open23(pg, copy_pdf)
+    bid = find_target(pg)
+    select_paragraph(pg, bid)
+    pg.get_by_test_id("bookmark-selection-action").click()
+    pg.get_by_test_id("bookmark-selection-bar").wait_for(state="detached")
+    base, _ = counts23(pg, doc)
+    open_sheet(pg, "settings")
+    n = 0
+    worst = {}
+    for font in ("sans", "serif"):
+        pg.get_by_test_id("font-group").locator(f'[data-value="{font}"]').click()
+        for px in (16, 18, 20, 22, 24):
+            while int(pg.get_by_test_id("size-value").inner_text().replace("px", "")) != px:
+                cur = int(pg.get_by_test_id("size-value").inner_text().replace("px", ""))
+                pg.get_by_test_id("size-larger" if cur < px else "size-smaller").click()
+            for v in ("1.4", "1.6", "1.8", "2"):
+                pg.get_by_test_id("lh-group").locator(f'[data-value="{v}"]').click()
+                bad = pg.evaluate(LAYOUT_JS, BODY_MIN[width])
+                assert bad == [], f"{width}/{theme}/{lang}/{font}/{px}/{v}: {bad[:5]}"
+                extra = pg.evaluate("""() => { const out = []; const W = document.documentElement.clientWidth;
+                    for (const s of ['.bm-mark', '.bm-badge', '.page-head', '.page-rule', ".orig-btn[data-entry-kind='figure']", 'figure.fig']) for (const e of document.querySelectorAll(s)) {
+                        const r = e.getBoundingClientRect(); if (r.right > W + 0.5 || r.left < -0.5) out.push('outside ' + s); if (e.scrollWidth > e.clientWidth + 1 && s !== 'figure.fig') out.push('clipped ' + s); }
+                    for (const h of document.querySelectorAll('.page-head')) { const [m, rule, b] = [h.querySelector('.page-mark'), h.querySelector('.page-rule'), h.querySelector('.orig-btn')];
+                        if (b) { const a = m.getBoundingClientRect(), c = b.getBoundingClientRect(); if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0.5 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0.5) out.push('page-head overlap'); } }
+                    const max = document.documentElement.scrollHeight - innerHeight; return { out, max }; }""")
+                assert extra["out"] == [], f"{width}/{theme}/{lang}/{font}/{px}/{v}: {extra['out'][:5]}"
+                n += 1
+    assert n == 40
+    # 마지막 조합(세리프 24px 2.0)에서 최하단: 마지막 블록·본문 버튼과 독 교차 0
+    close_sheet(pg)
+    pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    wait_shown_geometry(pg)
+    last = pg.evaluate("""() => { const bs = [...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')]; const r = bs[bs.length - 1].getBoundingClientRect();
+        const d = document.querySelector('[data-testid=reader-dock]').getBoundingClientRect(); return { lastBottom: r.bottom, dockTop: d.top }; }""")
+    assert last["lastBottom"] <= last["dockTop"] + 0.5, last
+    assert pg.evaluate(BAR_HITS_JS, '[data-testid="reader-dock"]') == []
+    worst["bottom"] = last
+    MEASURE23[f"k12-{theme}-{lang}-{width}"] = {"combos": n, "readerBodyClientWidth": pg.evaluate("document.querySelector('[data-testid=reader-body]').clientWidth"), **worst}
+    c1, _ = counts23(pg, doc)
+    assert c1 == base
+    assert pg.page_errors == []
+    pg.context.close()

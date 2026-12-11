@@ -9,7 +9,7 @@ import sys
 import re
 from pathlib import Path
 
-from conftest import bar_toggle, open_menu, select_paragraph
+from conftest import bar_toggle, close_sheet, dock_bookmark_count, open_menu, open_sheet, select_paragraph, show_chrome
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,8 +72,9 @@ def mark_for(page, block_id):
 
 
 def open_list(page):
-    if page.get_by_test_id("bookmark-toggle").get_attribute("aria-expanded") != "true":
-        page.get_by_test_id("bookmark-toggle").click()
+    # T23: 목록은 하단 독 북마크 칸(`bookmark-toggle`, aria-expanded = 시트 열림)으로 여는 바텀시트 안에 있다
+    open_sheet(page, "bookmarks")
+    assert page.get_by_test_id("bookmark-toggle").get_attribute("aria-expanded") == "true"
     page.get_by_test_id("bookmark-list").wait_for()
 
 
@@ -84,7 +85,12 @@ def items(page):
 def assert_no_overflow(page):
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
     assert page.evaluate("document.body.scrollWidth") <= 390
+    opened = page.get_by_test_id("bookmark-panel").count() == 0
+    if opened:  # T23: 목록 패널은 시트 안에만 있으므로 닫혀 있으면 열어서 잰 뒤 닫는다
+        open_list(page)
     assert page.evaluate("(() => { const b = document.querySelector('[data-testid=bookmark-panel]'); return b.scrollWidth - b.clientWidth; })()") <= 0
+    if opened:
+        close_sheet(page)
     assert page.evaluate("(() => { const b = document.querySelector('[data-testid=reader-body]'); return b.scrollWidth - b.clientWidth; })()") <= 0
 
 
@@ -99,7 +105,7 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     bid = block_id_for(page, TARGET["text"])
     assert bid and bid.endswith(":p4:b2"), bid  # 정답표 4쪽 지정 문단 == DOM 문단, 쪽 안 순번 2
     base = log_events(page, doc_id)
-    assert page.get_by_test_id("bookmark-toggle").inner_text() == "북마크 목록 (0)"
+    assert dock_bookmark_count(page) == "북마크 0"  # T23: 독 북마크 칸의 개수 글자(구 "북마크 목록 (0)")
 
     # 추가(T16: 문단 선택 -> 막대 버튼): 목록에 1건, 같은 문단을 다시 선택하면 막대 버튼은 글자로 "북마크 해제", 알림, 추가 버튼은 없음(중복 추가 불가)
     assert page.locator('[data-testid="bookmark-toggle-block"]').count() == 0
@@ -110,7 +116,7 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     assert mark_for(page, bid).count() == 1 and "북마크됨" in mark_for(page, bid).get_attribute("aria-label")
     page.evaluate("getSelection().removeAllRanges()")
     assert live(page) == "4쪽 북마크를 추가했습니다."
-    assert page.get_by_test_id("bookmark-toggle").inner_text() == "북마크 목록 (1)"
+    assert dock_bookmark_count(page) == "북마크 1"
     open_list(page)
     assert items(page) == 1
     item = page.get_by_test_id("bookmark-item").first
@@ -129,14 +135,16 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     assert ns(block_text(page, bid)) == ns(TARGET["text"])
     assert live(page) == "4쪽 북마크로 이동했습니다."
 
-    # 해제 → 사라짐, 다시 추가
+    # 해제 → 사라짐, 다시 추가 (이동하면 시트는 닫힌다. 선택 막대는 시트가 닫혀 있을 때만 보인다)
+    assert page.get_by_test_id("sheet-bookmarks").count() == 0
     bar_toggle(page, bid)
     open_list(page)
     assert items(page) == 0
     assert page.get_by_test_id("bookmark-empty").inner_text() == "저장한 북마크가 없습니다."
     assert live(page) == "4쪽 북마크를 해제했습니다."
+    close_sheet(page)
     bar_toggle(page, bid)
-    assert page.get_by_test_id("bookmark-toggle").inner_text() == "북마크 목록 (1)"
+    assert dock_bookmark_count(page) == "북마크 1"
 
     # Q-FR004-3: 저장·해제·목록·선택(준비된 구간) 동안 서버 로그가 하나도 늘지 않았다(parse 0 포함)
     assert log_events(page, doc_id) == base
@@ -163,21 +171,25 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     assert_no_overflow(page)
 
     # 다른 PDF(자체 제작 2번째 샘플)에서는 이 목록이 없다. 다시 원래 PDF를 열면 돌아온다.
+    # T23: 읽기 화면의 "문서 열기"는 상단 읽기 바의 ← 버튼(접근성 이름 "문서 열기 · {파일 이름}", D-1). 안 C로 숨었으면 먼저 복귀
+    show_chrome(page)
     page.get_by_role("button", name="문서 열기").click()
     other = open_sample(page, "sample-other-3p.pdf")
     assert other != doc_id
-    assert page.get_by_test_id("bookmark-toggle").inner_text() == "북마크 목록 (0)"
+    assert dock_bookmark_count(page) == "북마크 0"
     open_list(page)
     assert items(page) == 0
+    close_sheet(page)
+    show_chrome(page)
     page.get_by_role("button", name="문서 열기").click()
     assert open_sample(page) == doc_id
-    assert page.get_by_test_id("bookmark-toggle").inner_text() == "북마크 목록 (1)"
+    assert dock_bookmark_count(page) == "북마크 1"
 
     # 언어 전환: 문구·알림이 영어로, 본문은 원문 그대로, 추가 서버 로그 0
     snap = len(log_events(page, doc_id))
     open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").dispatch_event("click")
-    assert page.get_by_test_id("bookmark-toggle").inner_text() == "Bookmark list (1)"
+    assert dock_bookmark_count(page) == "Bookmarks 1"
     select_paragraph(page, bid)
     assert page.get_by_test_id("bookmark-selection-action").inner_text() == "Remove bookmark"
     assert "Bookmarked" in mark_for(page, bid).get_attribute("aria-label")
@@ -197,7 +209,7 @@ def test_q_fr004_3_real_unprepared_segment_bookmark_requests_only_that_segment(p
     bid = block_id_for(page, p8["text"])
     assert bid and ":p8:" in bid
     bar_toggle(page, bid)
-    assert page.get_by_test_id("bookmark-toggle").inner_text() == "북마크 목록 (1)"
+    assert dock_bookmark_count(page) == "북마크 1"
 
     # 새 세션: 1–5쪽만 준비된 상태에서 8쪽 북마크 선택 → [6–10]만 요청, 11쪽·1–5 재요청 없음
     snap = len(log_events(page, doc_id))

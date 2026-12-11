@@ -51,6 +51,11 @@ async function openDoc(api: Api) {
 }
 const click = async (id: string) => act(async () => fireEvent.click(screen.getByTestId(id)));
 const text = (id: string) => screen.getByTestId(id).textContent;
+// T23(DEC-140): 구간 선택+이동(segment-select·segment-go)은 하단 독 구간 칸 → 시트의 구간 칩 1회 클릭으로 바뀌었다(같은 요청·스크롤, D-5)
+const moveTo = async (start: number) => {
+  await click("dock-segments");
+  await act(async () => fireEvent.click(document.querySelector<HTMLElement>(`[data-testid="segment-chip"][data-start="${start}"]`)!));
+};
 
 test("q_r2_retention_1 mock: next segment after expiry re-uploads the held file once and retries the same range once", async () => {
   const { api, calls, st } = await (async () => {
@@ -72,8 +77,7 @@ test("q_r2_retention_1 mock: re-reading a ready segment after expiry keeps memor
   const { api, calls, st } = fakeServer();
   await openDoc(api);
   st.known = false;
-  fireEvent.change(screen.getByTestId("segment-select"), { target: { value: "1" } });
-  await click("segment-go");
+  await moveTo(1);
   expect(calls).toEqual(["upload", "1-5", "1-5"]); // 되읽기 조회 1회, 재업로드 0
   expect(screen.queryByTestId("segment-more-error")).toBeNull();
   expect(text("segment-status")).toBe("1–5쪽 준비 완료");
@@ -86,13 +90,11 @@ test("q_r2_retention_1 mock: after a re-upload, re-reading segments shown before
   await openDoc(api);
   st.known = false;
   await click("next-segment"); // 6-10: 404 -> 재업로드 -> 재시도
-  fireEvent.change(screen.getByTestId("segment-select"), { target: { value: "1" } });
-  await click("segment-go");
+  await moveTo(1);
   expect(calls).toEqual(["upload", "1-5", "6-10", "upload", "6-10"]); // 1-5 되읽기 요청 0
   expect(document.querySelectorAll('[data-block-id="d:p1:b0"]').length).toBe(1);
   expect(screen.getByTestId("live-region").textContent).toBe("1–5쪽 준비 완료");
-  fireEvent.change(screen.getByTestId("segment-select"), { target: { value: "6" } });
-  await click("segment-go");
+  await moveTo(6);
   expect(calls).toEqual(["upload", "1-5", "6-10", "upload", "6-10", "6-10"]); // 재업로드 뒤 받은 구간은 서버 캐시 조회
   await click("next-segment");
   expect(calls.slice(-1)).toEqual(["11-11"]);
@@ -102,14 +104,12 @@ test("q_r2_retention_1 mock: a new file pick clears the memory-only marks", asyn
   const { api, calls, st } = fakeServer();
   await openDoc(api);
   st.known = false;
-  fireEvent.change(screen.getByTestId("segment-select"), { target: { value: "1" } });
-  await click("segment-go"); // 404 -> 메모리
+  await moveTo(1); // 404 -> 메모리
   st.known = true;
-  fireEvent.click(screen.getByRole("button", { name: "문서 열기" }));
+  fireEvent.click(screen.getByTestId("reader-back")); // T23: 읽기 화면의 문서 열기 이동은 상단 읽기 바의 ← 버튼(D-1)
   await act(async () => fireEvent.change(screen.getByTestId("file-input"), { target: { files: [new File(["%PDF"], "s.pdf", { type: "application/pdf" })] } }));
   await act(async () => {});
-  fireEvent.change(screen.getByTestId("segment-select"), { target: { value: "1" } });
-  await click("segment-go");
+  await moveTo(1);
   expect(calls).toEqual(["upload", "1-5", "1-5", "upload", "1-5", "1-5"]);
 });
 

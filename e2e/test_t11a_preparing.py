@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import bar_toggle, pick_menu
+from conftest import bar_toggle, close_sheet, move_segment, open_sheet, pick_menu
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -195,7 +195,7 @@ def test_q_fr003_1_3_real_next_and_move_indicator_end_of_panel_no_log_change(pag
     assert during["reader-body"]["y"] == top["reader-body"]["y"]
     assert abs(during["reading-position"]["y"] - top["reading-position"]["y"]) < 1  # 패널 끝에 붙으므로 위쪽이 밀리지 않음
     ind = rect(page, "preparing-indicator")
-    for tid in ("next-segment", "segment-go"):
+    for tid in ("next-segment",):  # T23(DEC-140): 인라인 카드의 구간 이동(segment-go)은 시트의 구간 칩으로 옮겨져 카드 안 버튼은 next-segment뿐
         assert not overlap(ind, rect(page, tid)), tid
     assert page.get_by_test_id("next-segment").is_disabled()
     no_overflow(page)
@@ -208,8 +208,7 @@ def test_q_fr003_1_3_real_next_and_move_indicator_end_of_panel_no_log_change(pag
 
     # 구간 이동(준비된 [1–5]로 되읽기): 표시 1개, 완료 뒤 0개, cache_hit +1 / parse +0
     base = log_events(page, doc_id)
-    page.get_by_test_id("segment-select").select_option("1")
-    page.get_by_test_id("segment-go").click()
+    move_segment(page, 1)  # T23: 구 segment-select("1") + segment-go → 구간 시트의 [1–5] 칩
     page.get_by_test_id("segment-more-status").wait_for()
     assert n_ind(page) == 1 and page.get_by_test_id("segment-more-status").inner_text() == "1–5쪽 준비 중"
     no_overflow(page)
@@ -255,8 +254,7 @@ def test_q_fr003_4_real_failure_removes_indicator_retry_shows_again_dark(page):
 def _bookmark_page11_then_reopen(page):
     fresh(page)
     doc_id = open_sample_wait(page)
-    page.get_by_test_id("segment-select").select_option("11")
-    page.get_by_test_id("segment-go").click()
+    move_segment(page, 11)  # T23: 구 segment-select("11") + segment-go → [11] 칩
     page.get_by_test_id("segment-status").filter(has_text="11쪽").wait_for(timeout=SLOW_MS)
     bid = page.evaluate("[...document.querySelectorAll('[data-testid=reader-body] p[data-kind=paragraph]')].pop().dataset.blockId")  # T16: 마지막 문단을 선택해 막대로 추가
     assert bid.startswith(f"{doc_id}:p11:")
@@ -270,7 +268,7 @@ def _bookmark_page11_then_reopen(page):
 def test_q_fr004_3_real_bookmark_move_shows_two_indicators_and_one_announcement(page):
     doc_id, _ = _bookmark_page11_then_reopen(page)
     delay_segments(page)
-    page.get_by_test_id("bookmark-toggle").click()
+    open_sheet(page, "bookmarks")  # T23: 목록 펼치기 = 독 북마크 칸 → 북마크 시트
     page.get_by_test_id("bookmark-list").wait_for()
     base = log_events(page, doc_id)
     list_items_before = rect(page, "bookmark-item")
@@ -313,18 +311,19 @@ def test_q_fr004_3_real_bookmark_move_failure_and_collapsed_list_have_no_list_in
 
     page.route("**/segments", handler)
     # 목록을 펼쳐 북마크 이동 요청 → 요청 중 접으면 목록 안 표시 0, 패널 끝 1
-    page.get_by_test_id("bookmark-toggle").click()
+    open_sheet(page, "bookmarks")  # T23: 펼치기 = 북마크 시트 열기
     page.get_by_test_id("bookmark-go").first.click()
     page.get_by_test_id("bookmark-wait-status").wait_for()
     assert n_ind(page) == 2
-    page.get_by_test_id("bookmark-toggle").click()  # 요청 중 접기
+    close_sheet(page)  # 요청 중 접기(T23: 시트 닫기)
     assert page.get_by_test_id("bookmark-wait-status").count() == 0 and n_ind(page) == 1
     page.get_by_test_id("segment-more-error").wait_for(timeout=SLOW_MS)  # 실패 주입: 둘 다 소멸
     assert n_ind(page) == 0
     # 패널의 다음 구간·재시도(북마크 출처 아님): 목록을 펼쳐 둬도 목록 안 표시 0, 패널 끝 1
-    page.get_by_test_id("bookmark-toggle").click()
-    page.get_by_test_id("bookmark-list").wait_for()
+    # T23: 시트가 열린 동안 백드롭이 본문 카드를 덮으므로 재시도를 누른 뒤 요청 중에 목록 시트를 펼쳐 같은 상태(목록 펼침 + 패널 재시도 대기)를 만든다
     page.get_by_test_id("segment-retry").click()
+    open_sheet(page, "bookmarks")
+    page.get_by_test_id("bookmark-list").wait_for()
     page.get_by_test_id("segment-more-status").wait_for()
     assert n_ind(page) == 1 and page.get_by_test_id("bookmark-wait-status").count() == 0
     page.get_by_test_id("segment-more-status").wait_for(state="detached", timeout=SLOW_MS)

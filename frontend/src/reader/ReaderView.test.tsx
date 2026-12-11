@@ -45,7 +45,7 @@ test("q_ui_pageentry_1 mock: page button label follows the language (en)", () =>
   expect(document.querySelector('section.page[data-page="4"] [data-entry-kind="page"]')!.textContent).toBe("View original page 4");
 });
 
-test.each([["ko", "북마크됨: 넷째 쪽 문단 (누르면 해제)"], ["en", "Bookmarked: 넷째 쪽 문단 (press to remove)"]] as const)("q_ui_selbm_1 mock: no per-paragraph toggle; marked paragraph has an icon-only mark with aria-label, decorative icon, no visible text (%s)", (lang, label) => {
+test.each([["ko", "북마크됨: 넷째 쪽 문단 (누르면 해제)", "북마크됨"], ["en", "Bookmarked: 넷째 쪽 문단 (press to remove)", "Bookmarked"]] as const)("q_ui_selbm_1 mock: no per-paragraph toggle; marked paragraph has a badge mark with aria-label, decorative icon, visible badge text (DEC-141) (%s)", (lang, label, badge) => {
   const { toggle } = draw(lang, ["d:p4:b0"]);
   expect(screen.queryAllByTestId("bookmark-toggle-block")).toHaveLength(0); // T16: 문단마다 버튼 0
   const marks = screen.getAllByTestId("bookmark-mark");
@@ -53,7 +53,8 @@ test.each([["ko", "북마크됨: 넷째 쪽 문단 (누르면 해제)"], ["en", 
   const m = marks[0];
   expect(m.getAttribute("data-for-block")).toBe("d:p4:b0");
   expect(m.getAttribute("aria-label")).toBe(label);
-  expect(m.textContent).toBe(""); // 사용자 결정(DEC-097): 보이는 글자 없음
+  expect(m.textContent).toBe(badge); // DEC-141(DR-03 §4): DEC-097의 "보이는 글자 없음"을 배지 글자 `북마크됨`/`Bookmarked`로 대체
+  expect(m.getAttribute("aria-label")!.startsWith(badge)).toBe(true); // 접근성 이름이 보이는 글자를 포함(WCAG 2.5.3)
   expect(m.nextElementSibling!.getAttribute("data-block-id")).toBe("d:p4:b0"); // 문단 바로 앞 형제
   const svg = m.querySelector("svg")!;
   expect(svg.getAttribute("aria-hidden")).toBe("true");

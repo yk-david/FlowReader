@@ -12,6 +12,8 @@
   /* DR-03 1단계(T22) 신규 토큰 */
   --accent-ink: #1d4885; --glass: rgba(255, 255, 255, 0.94);
   --shadow-sm: 0 2px 8px rgba(20, 22, 26, 0.08); --shadow-lg: 0 8px 24px rgba(20, 22, 26, 0.14);
+  /* DR-03 2단계(T23) 신규 토큰(DEC-140) */
+  --pill-glass: rgba(27, 29, 33, 0.82); --pill-fg: #ffffff; --dock-h: 54px;
 }
 :root[data-theme="dark"] {
   --bg: #121315; --surface: #1c1e21; --fg: #e6e7e9; --muted: #a0a6ae;
@@ -22,6 +24,7 @@
   --art-page: #26292d; --art-line: #e6e7e9; --art-accent: #7fa9e8; --art-bg: #26292d;
   --accent-ink: #a8c7f5; --glass: rgba(28, 30, 33, 0.94);
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4); --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.55);
+  --pill-glass: rgba(38, 41, 45, 0.92); --pill-fg: #e6e7e9; --dock-h: 54px;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -100,19 +103,22 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 .reader { font-family: var(--reader-font, system-ui, sans-serif); font-size: var(--reader-size, 18px); line-height: var(--reader-lh, 1.6); }
 .reader h3 { font-size: 1.25em; font-weight: 700; letter-spacing: -0.01em; margin: 1.1em 0 0.4em; }
 .reader p { margin: 0.6em 0; }
-.page { border-top: 1px solid var(--border); margin-top: 12px; }
+.page { margin-top: 12px; }
 .page-mark, .notext { color: var(--muted); font-size: 14px; margin: 6px 0; }
-.page-head { padding-top: 1px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 8px; }
-.page-head .page-mark { margin: 6px 0; }
+/* 쪽 구분선 헤더(DR-03 §4): [N쪽] 배지(--tint) + 1px 가로선 + "원본 N쪽 보기 ↗" 글자 버튼 */
+.page-head { display: flex; align-items: center; column-gap: 8px; }
+.page-head .page-mark { flex: none; margin: 0; padding: 2px 10px; border-radius: 999px; background: var(--tint); font-size: 13px; line-height: 1.4; }
+.page-rule { flex: 1 1 auto; min-width: 8px; height: 1px; background: var(--border); }
 .notext { border: 1px dashed var(--border-strong); border-radius: 8px; padding: 6px 8px; }
-.fig { margin: 1em 0; padding: 0; }
+/* 그림 카드(DR-03 §4): --bg 면, 모서리 14px. 출처 칩은 카드 바로 아래 형제(블록 구조 불변, DEC-065) */
+.fig { margin: 1em 0 0; padding: 10px; border-radius: 14px; background: var(--bg); }
 .fig img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
 .fig figcaption, .reader .caption { font-size: 0.9em; margin-top: 4px; color: var(--muted); }
 .reader [data-block-id], .reader .page { scroll-margin-top: 8px; }
 .orig-btn { display: block; margin: 2px 0 8px; min-height: 44px; font-size: 13px; color: var(--accent); background: transparent; border-radius: 8px; }
-.orig-btn[data-entry-kind="page"] { margin: 0 0 0 auto; min-width: 44px; padding: 0 10px; background: transparent; border-color: var(--border-strong); }
-/* 그림 출처는 전폭 대신 글자 폭만 차지하는 강조 칩(DEC-110). 채움 3:1 이상 */
-.orig-btn[data-entry-kind="figure"] { width: auto; font-size: 14px; font-weight: 600; background: var(--brand-bg); color: var(--brand-fg); border-color: var(--brand-bg); border-radius: 999px; padding: 0 16px; }
+.orig-btn[data-entry-kind="page"] { flex: none; display: inline-flex; align-items: center; gap: 2px; margin: 0; min-width: 44px; min-height: 44px; padding: 0 8px; background: transparent; border-color: transparent; }
+/* 그림 출처 칩(DR-03 §4): 틴트 면 + 1.5px 강조 테두리 + 진한 강조 글자 */
+.orig-btn[data-entry-kind="figure"] { width: auto; min-height: 44px; margin: 8px 0 1em; padding: 0 14px; font-size: 14px; font-weight: 600; background: var(--sel-bg); color: var(--accent-ink); border: 1.5px solid var(--accent); border-radius: 999px; }
 .original { margin-top: 0; }
 .orig-bar, .orig-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
 .pg-btn { min-width: 44px; font-size: 18px; font-weight: 700; }
@@ -126,15 +132,19 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 .seg-move { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 [data-testid="segment-more-error"] { border: 2px solid var(--accent); border-radius: 8px; padding: 8px; margin: 6px 0; background: var(--sel-bg); }
 #root .segment-panel button { max-width: 100%; }
-.bm-mark { float: right; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--accent); user-select: none; -webkit-user-select: none; }
-.bm-mark .icon { width: 20px; height: 20px; }
-.bm-mark + p { min-height: 44px; }
-.selection-bar { position: fixed; left: 8px; right: 8px; bottom: 64px; z-index: 19; max-width: 624px; margin: 0 auto; min-height: 56px; display: flex; align-items: center; gap: 8px; padding: 5px 8px; background: var(--surface); color: var(--fg); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 2px 12px var(--shadow); font-size: 14px; user-select: none; -webkit-user-select: none; }
+/* 북마크 문단(DR-03 §4): 위쪽 1줄 배지(누르면 해제) + 문단까지 이어지는 왼쪽 3px 강조선. float 없음 */
+.bm-mark { display: flex; align-items: center; width: fit-content; max-width: 100%; min-height: 44px; margin: 0.6em 0 0; padding: 0 0 0 12px; border: 0; border-left: 3px solid var(--accent); border-radius: 0; background: transparent; color: var(--accent-ink); font-family: var(--ui); text-align: left; user-select: none; -webkit-user-select: none; }
+.bm-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 6px; border-radius: 999px; background: var(--sel-bg); color: var(--accent-ink); font-size: 13px; font-weight: 600; line-height: 1.4; }
+.bm-badge .icon { width: 16px; height: 16px; color: var(--accent-ink); }
+.reader .bm-mark + p { margin-top: 0; padding: 0.2em 0 0.2em 12px; border-left: 3px solid var(--accent); }
+/* 선택 북마크 막대(DR-03 §4): 하단 독 자리에 1:1 교체(독은 그리지 않음). 선택과 겹치면 상단 바 아래로 뒤집는다(DEC-098) */
+.selection-bar { position: fixed; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 26; max-width: 620px; margin: 0 auto; min-height: var(--dock-h); display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: var(--surface); color: var(--fg); border: 2px solid var(--accent); border-radius: 16px; box-shadow: var(--shadow-lg); font-size: 14px; user-select: none; -webkit-user-select: none; }
 .selection-target { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .selection-hint { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.3; }
 .selection-action { flex: none; display: flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; max-width: 55%; font-size: 14px; }
 .selection-action .icon { width: 16px; height: 16px; }
-.bookmark-panel { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 8px; font-size: 14px; }
+.bookmark-panel { font-size: 14px; }
+.bm-guide { margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--tint); color: var(--muted); font-size: 13px; line-height: 1.45; }
 .bookmark-panel ul { list-style: none; margin: 6px 0; padding: 0; }
 .bookmark-panel li { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .bookmark-panel .bm-go { flex: 1 1 12em; min-width: 0; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
@@ -150,6 +160,64 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 }
 @keyframes preparing-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .seg-value { display: inline-flex; align-items: center; min-width: 4em; justify-content: center; font-size: 14px; }
-.reading-toggle { position: fixed; right: 12px; bottom: 12px; z-index: 20; min-width: 44px; max-width: calc(100vw - 24px); box-shadow: 0 2px 8px var(--shadow); border-radius: 999px; padding: 0 16px; }
-.reading-panel { position: fixed; left: 8px; right: 8px; bottom: 64px; z-index: 20; max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--surface); color: var(--fg); border: 2px solid var(--accent); border-radius: 12px; font-size: 14px; box-shadow: 0 2px 12px var(--shadow); }
-[data-testid="reader-pane"] { padding-bottom: 136px; }
+/* 읽기 설정 시트 내용(DR-03 §4 ③): 가시 라벨 + 버튼 줄 + 통합 초기화/완료 */
+.reading-panel { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.reading-panel .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rs-label { margin: 6px 0 0; color: var(--fg); font-size: 13px; font-weight: 700; }
+.rs-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+/* ---- 한 열 읽기: 안 C 몰입형 크롬·하단 독·바텀시트·토스트(DR-03 2단계, T23) ---- */
+/* 본문 여백: 위 66px(상단 바 52px 아래), 좌우 18px(360px 이하 14px), 아래 독 자리(96px + safe-area) */
+.app[data-chrome] { padding: 0 0 calc(96px + env(safe-area-inset-bottom)); }
+.app[data-chrome] .app-header { padding-top: 0; }
+.app[data-chrome] main[data-testid="screen-reader"] { padding: 66px 18px 0; border-radius: 0; }
+@media (max-width: 360px) {
+  .app[data-chrome] main[data-testid="screen-reader"] { padding-left: 14px; padding-right: 14px; }
+}
+/* 상단 읽기 바: ← 파일 이름(한 줄, 넘치면 말줄임) + 테마·언어 메뉴 */
+.reader-back { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; max-width: 100%; padding: 0 6px 0 2px; border: 0; background: transparent; font-size: 14px; font-weight: 600; }
+.reader-back .icon { color: var(--accent); }
+.reader-back-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.app[data-chrome] .app-top > .reader-back { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
+/* 숨김 전환(안 C): 상단 바 위로, 독 아래로 이동. 독은 bottom 12px 자리까지 화면 밖으로 내보낸다 */
+.app[data-chrome] .app-top { transition: transform 180ms ease-out; }
+.app[data-chrome="hidden"] .app-top { transform: translateY(-105%); }
+.reader-dock { position: fixed; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 25; max-width: 620px; height: var(--dock-h); margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 4px 3px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; box-shadow: var(--shadow-lg); transition: transform 180ms ease-out, box-shadow 180ms ease-out; }
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .reader-dock { background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+}
+.reader-dock[data-hidden="true"] { transform: translateY(calc(120% + 12px + env(safe-area-inset-bottom))); box-shadow: none; }
+.dock-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 44px; height: 100%; padding: 0 1px; border: 0; border-radius: 12px; background: transparent; line-height: 1.2; text-align: center; }
+.dock-slot[aria-expanded="true"] { background: var(--sel-bg); }
+.dock-main { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 700; color: var(--fg); white-space: nowrap; }
+.dock-glyph { font-size: 15px; }
+.dock-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--muted); white-space: nowrap; }
+/* 상단 2.5px 진행선(상시, 장식) */
+.read-progress { position: fixed; top: 0; left: 0; height: 2.5px; z-index: 30; background: var(--accent); pointer-events: none; }
+/* 숨김 시 우하단 미니 배지 */
+.dock-mini { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 25; min-height: 44px; min-width: 44px; max-width: calc(100vw - 24px); padding: 0 14px; border: 0; border-radius: 999px; background: var(--pill-glass); color: var(--pill-fg); font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-lg); }
+/* 바텀시트(DR-03 §4): 백드롭 35, 시트 40, 열림 180ms 슬라이드 업 */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 35; background: rgba(20, 22, 26, 0.32); }
+:root[data-theme="dark"] .sheet-backdrop { background: rgba(0, 0, 0, 0.5); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-width: 640px; max-height: 70dvh; margin: 0 auto; overflow-y: auto; padding: 12px 16px calc(18px + env(safe-area-inset-bottom)); background: var(--surface); color: var(--fg); border-radius: 20px 20px 0 0; box-shadow: var(--shadow-lg); animation: sheet-up 180ms ease-out; }
+.sheet:focus { outline: none; }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-handle { width: 36px; height: 4px; margin: 0 auto 6px; border-radius: 2px; background: var(--border-strong); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sheet-title { margin: 0; font-size: 15px; font-weight: 700; }
+.sheet-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0; border-color: transparent; background: transparent; }
+.sheet-body { padding-top: 4px; }
+.sheet-note { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+/* 구간 시트: 3열 칩 + 다음 구간 */
+.seg-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.seg-chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 52px; padding: 4px 6px; border-radius: 12px; background: var(--surface); font-size: 14px; font-weight: 600; line-height: 1.25; }
+.seg-chip[data-state="ready"] { background: var(--sel-bg); border-color: var(--accent); color: var(--accent-ink); }
+.seg-chip-state { font-size: 12px; font-weight: 400; color: var(--muted); }
+.seg-chip[data-state="ready"] .seg-chip-state { color: var(--accent-ink); }
+/* 시각 토스트(DR-03 §4·§5): 독 위, 클릭을 막지 않음. 글자는 live-region이 보조기기에 알린다 */
+.toast { position: fixed; left: 14px; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 45; max-width: 612px; margin: 0 auto; padding: 10px 14px; border-radius: 12px; background: var(--pill-glass); color: var(--pill-fg); font-size: 14px; line-height: 1.4; box-shadow: var(--shadow-lg); pointer-events: none; transition: opacity 180ms ease-out; }
+.toast[data-state="out"] { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .app[data-chrome] .app-top, .reader-dock, .toast { transition: none; }
+  .sheet { animation: none; }
+}

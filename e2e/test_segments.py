@@ -6,7 +6,7 @@ R = 실제 샘플 PDF + 실제 서버(Docling) + 실제 브라우저. 서버는 
 import json
 import re
 from pathlib import Path
-from conftest import open_menu
+from conftest import move_segment, open_menu
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -108,8 +108,7 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
 
     # 첫 구간 복귀(구간 이동): 서버 조회로 cache_hit만 늘고 parse 증가 0
     snap = len(log_events(page, doc_id))
-    page.get_by_test_id("segment-select").select_option("1")
-    page.get_by_test_id("segment-go").click()
+    move_segment(page, 1)  # T23(DEC-140): 구 segment-select("1") + segment-go → 구간 시트의 [1–5] 칩
     page.wait_for_function("document.querySelector('[data-testid=live-region]')?.textContent === '1–5쪽 준비 완료'")
     ev2 = log_events(page, doc_id)[snap:]
     assert [e["event"] for e in ev2 if e["event"] in ("parse", "open")] == []
@@ -120,8 +119,7 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
 
     # 마지막 구간 명시 요청: 11쪽만 처리
     snap = len(log_events(page, doc_id))
-    page.get_by_test_id("segment-select").select_option("11")
-    page.get_by_test_id("segment-go").click()
+    move_segment(page, 11)  # T23: 구 segment-select("11") + segment-go → [11] 칩
     page.wait_for_function("document.querySelector('[data-testid=segment-status]')?.textContent === '1–11쪽 준비 완료'", timeout=SLOW_MS)
     ev3 = log_events(page, doc_id)[snap:]
     parses = [e for e in ev3 if e["event"] == "parse"]
