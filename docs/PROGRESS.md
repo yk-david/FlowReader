@@ -1006,6 +1006,38 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 **판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
 
+### T23 · 라운드 1 · 전체: PARTIAL (FAIL 0, K21 디자인 검토만 남음, 누적 FAIL 0, 2026-12-12)
+
+수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD fb996f0). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T23/{static,unit,e2e}/`, 스크린샷·contrast.json·measure.json은 `docs/evidence/T23/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 토큰 | Static·E2E R | PASS | 값 일치, 기존 토큰 변경 0, 계산값 8조합 일치 |
+| K2 안 C 단위 | Unit | PASS (M, 기준이 단위 테스트) | `useImmersiveChrome.test.ts` 18개, 23/24·40/74/75·y 12/13·끝 24/25·179/181ms·잠금 4종(299/301ms) 각각 단언 |
+| K3 안 C 실제 | E2E R | PASS | 8환경 휠·빈 곳 클릭·선택 중 클릭·미니 배지·최상단/최하단 + 독립 프로브 |
+| K4 면적 | E2E R | PASS | 숨김 시 보이는 고정 요소 `read-progress`·`dock-mini`뿐, 0.997(390)·0.9969(360), 미니 배지 rect 기록 |
+| K5 독·시트 | Unit·E2E R | PASS | 44px 이상, 시트 3종 1클릭·`role=dialog`·`aria-modal=false`·언어별 aria-label, ESC·백드롭·닫기 뒤 초점 복귀, 열림 중 잠금, dialog ≤ 1 |
+| K6 선택 막대 ↔ 독 | E2E R | PASS | 하단 오차 ≤ 2px, 전환 전부터 동시 존재·교차 0, 시트 중 막대 0, 상단 플립, Q-UI-SELBM-1 회귀 |
+| K7 구간 | E2E R | PASS | 칩 3개 상태 글자, 준비 칩 parse 0·cache_hit 1, 다음 구간 6–10만 1회, 11 parse 0, 칩 11 → 11만 |
+| K8 북마크 | E2E R | PASS | 안내 배너, 착지 ≥ 바 하단, 3px 선·배지, 새로고침 뒤 같은 문단, 해제 |
+| K9 읽기 설정 | E2E R | PASS | 가시 라벨 ko·en, 경계 비활성, 통합 초기화(테마·언어 불변), 5종 앵커 ≤ 2px·변환 0 |
+| K10 토스트·알림 | Unit·E2E R | PASS | 2410.7–2417.1ms, 추가·이동·해제·구간 완료·실패 모두 독 위·`aria-hidden`, `[aria-live]`·`role=status` 1·1 유지 |
+| K11 reduced-motion | E2E R | PASS | 바·독·토스트 transition 0s, 시트 animation none |
+| K12 넘침·겹침 | E2E R | PASS | 넘침 0, 40조합 × 390·360 × 2환경 위반 0, 마지막 블록 < 독, 본문 폭 354·332, 북마크 11개 독 글자 잘림 0 |
+| K13 착지·앵커 | E2E R | PASS | 바 52px, 칩·북마크·원본 복귀 착지 ≥ 바 하단, 앵커 ≤ 2px |
+| K14 대비 | E2E R | PASS | 4환경 × 43항목 실패 0, 글자 최저 5.92·비글자 최저 3.55 |
+| K15 i18n | Static·Unit | PASS | 새 키 15개 DR-03 §7·DEC-151 글자 일치, 기존 키 변경 0 |
+| K16 회귀 | Static·Unit·E2E | PASS | build·init_check FAIL 0, Vitest 175, pytest not real 80, e2e 178 passed(583초), 단언 약화·삭제·skip 0 |
+| K17 범위 | Static | PASS | 변경 43개 범위 안, 금지 경로·보호 대상 변경 0, 표 밖 테스트 2개는 DEC-192 |
+| K18 DEMO | Static | PASS | §1 표 4행·메모 1문단, 3b 절 diff 0 |
+| K19 스크린샷 | E2E R | PASS | 64장 재생성 |
+| K20 의사결정 기록 | Static | PASS | DEC-188~192 형식 완비. 권고(경미): 시트 보이는 제목이 기존 aria 키 재사용 → DEC-189에 보충함 |
+| K21 디자인 검토 | 사람 | NOT TESTED (사람 확인: PO) | PR 미리보기로 검토 예정 |
+
+**관찰**: ① 숨김 상태의 미니 배지(390: x 266–378, y 788–832)가 본문 글자 일부를 가림(PO 판단, 지시서 위험 절) ② 구간 시트에서 다음 구간을 눌러도 시트가 열린 채(DEC-188 D-4) ③ 구현 보고의 "새 sleep 0"과 달리 고정 대기 추가: e2e `test_dr03_immersive.py:788`(route 안 느린 서버 흉내 1.5초, t12와 같은 패턴)·`test_t16_selection_bookmark.py:277`(막대 부재 확인 0.4초, 같은 파일 기존 패턴), Vitest `Bookmarks.test.tsx`·`reading.test.tsx` `setTimeout(200)` 3곳(기존 선택 대기 패턴). 세 평가자 모두 실패를 덮는 대기가 아니라고 봄 → 약화 아님으로 기록, 보고 문구만 부정확 ④ 토스트가 열린 시트를 최대 2.4초 덮음, 영어 독 칸 폭(DEC-189·191, PO 확인) ⑤ 쓰이지 않게 된 토큰·키는 삭제하지 않음(지시서대로 보고만) ⑥ 린트는 구성 없음(NOT TESTED, 범위 밖).
+
+**판정**: 전체 PARTIAL(FAIL 0, 누적 0). 남은 것: K21 PO 디자인 검토(PR 미리보기). T24 선행이 T23이라 DEC-116 전환으로 넘어갈 독립 작업이 없어 `in_progress` 유지.
+
 ### T25 · 라운드 1 · 전체: PARTIAL (FAIL 0, 로컬 R 전부 PASS, 배포본 항목 NOT TESTED, 2026-12-11)
 
 수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD c19cfa3). 평가 전후 공용 기록 해시 불변. **사용자가 e2e 판정 전에 PR #11을 병합(07:05)** — 남은 판정은 `main`(05efa06) 운영 배포로 이어 한다.
@@ -1180,6 +1212,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-11: T25 라운드 6 PASS(K9(a) PR #16 미리보기 비밀번호 화면) → `done`. SPEC §6·§12 갱신. 진행 중 작업 없음, 다음 후보 T23.
 - 2026-12-11: PR #16 병합(사용자). T23 착수(수동 위임), QUALITY Q-UI-STICKY-1·Q-UI-SELBM-1 해석 주석, 기준점 기록.
 - 2026-12-12: T23 구현 라운드 1(generator-frontend) 보고 기록, DEC-188~192 추가. 최초 평가 대기.
+- 2026-12-12: T23 라운드 1 PARTIAL(FAIL 0, K21 디자인 검토만 남음). DEC-189 보충(시트 제목 글자 출처). PR 미리보기로 PO 검토 요청.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).

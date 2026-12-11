@@ -1896,7 +1896,7 @@
 - **Related Requirement**: DR-03 §3·§4·§5, DEC-182(T22 같은 유형)
 - **Issue**: 구현에 필요한 값 일부가 DR-03에 없었고, DR-03의 독 숨김 이동량 `translateY(calc(120% + safe-area))`로는 독이 아래 12px 여백 때문에 1.2px 화면 안에 남는다.
 - **Options**: ① 기존 토큰·단계에서 골라 기록 ② 디자이너 회신 대기
-- **Decision**: ①. 바·독·토스트 전환 180ms ease-out, 토스트는 사라진 뒤 200ms에 DOM 제거. 독: 면 `--glass`(미지원 시 `--surface`) + 1px `--border-strong`, 칸 패딩 4px 3px, 주 글자 12px/700·보조 11px `--muted`·`가` 15px, 넘치면 말줄임, 열린 칸 바탕 `--sel-bg`, **숨김 이동 `translateY(calc(120% + 12px + env(safe-area-inset-bottom)))`, 숨김 중 그림자 없음**. 미니 배지: 오른쪽·아래 12px(+safe), 높이 44px, 패딩 0 14px, 13px/600, 모서리 999px, z-index 25, `--shadow-lg`. 백드롭 라이트 `rgba(20,22,26,.32)`·다크 `rgba(0,0,0,.5)`. 시트 제목 15px/700, 닫기 44px, 핸들 `--border-strong`, 열릴 때 초점을 시트로(스크롤 없음). 칩 3열·간격 8px·높이 ≥ 52px·모서리 12px, 준비된 칩 `--sel-bg` + `--accent` 테두리 + `--accent-ink`, 상태 글자 12px. 토스트 `--pill-glass`/`--pill-fg`, 패딩 10px 14px, 모서리 12px, 14px, `pointer-events: none`. 쪽 배지 `--tint` 13px 패딩 2px 10px, 선 `--border`, 쪽 원본 버튼 테두리 없음·패딩 0 8px. 북마크 배지 `--sel-bg` 알약·`--accent-ink` 13px/600·리본 16px, 왼쪽 3px 선을 배지 줄과 문단에 이어 그림. 그림 카드 모서리 14px·패딩 10px, 칩 여백 8px 0 1em. 360px 구간 `@media (max-width: 360px)`. 안내 배너 `--tint` 13px. 설정 라벨 13px/700, 초기화·완료 2열, 크기 버튼 글자 `dock.settingsGlyph` + −/+.
+- **Decision**: ①. 바·독·토스트 전환 180ms ease-out, 토스트는 사라진 뒤 200ms에 DOM 제거. 독: 면 `--glass`(미지원 시 `--surface`) + 1px `--border-strong`, 칸 패딩 4px 3px, 주 글자 12px/700·보조 11px `--muted`·`가` 15px, 넘치면 말줄임, 열린 칸 바탕 `--sel-bg`, **숨김 이동 `translateY(calc(120% + 12px + env(safe-area-inset-bottom)))`, 숨김 중 그림자 없음**. 미니 배지: 오른쪽·아래 12px(+safe), 높이 44px, 패딩 0 14px, 13px/600, 모서리 999px, z-index 25, `--shadow-lg`. 백드롭 라이트 `rgba(20,22,26,.32)`·다크 `rgba(0,0,0,.5)`. 시트 제목 15px/700(보이는 글자는 새 키 없이 기존 키 `segment.move.aria`·`bookmark.panel.aria`·`reading.panel.aria`를 재사용, 시트 aria-label과 같은 글자), 닫기 44px, 핸들 `--border-strong`, 열릴 때 초점을 시트로(스크롤 없음). 칩 3열·간격 8px·높이 ≥ 52px·모서리 12px, 준비된 칩 `--sel-bg` + `--accent` 테두리 + `--accent-ink`, 상태 글자 12px. 토스트 `--pill-glass`/`--pill-fg`, 패딩 10px 14px, 모서리 12px, 14px, `pointer-events: none`. 쪽 배지 `--tint` 13px 패딩 2px 10px, 선 `--border`, 쪽 원본 버튼 테두리 없음·패딩 0 8px. 북마크 배지 `--sel-bg` 알약·`--accent-ink` 13px/600·리본 16px, 왼쪽 3px 선을 배지 줄과 문단에 이어 그림. 그림 카드 모서리 14px·패딩 10px, 칩 여백 8px 0 1em. 360px 구간 `@media (max-width: 360px)`. 안내 배너 `--tint` 13px. 설정 라벨 13px/700, 초기화·완료 2열, 크기 버튼 글자 `dock.settingsGlyph` + −/+.
 - **Reason**: 새 토큰 없이 기존 토큰만 쓴다. K3·K4(숨김 상태에서 바가 뷰포트 밖)를 충족하려면 이동량 보정이 필요하다.
 - **Impact**: PO 디자인 검토(K21) 대상. DR-03 독 이동량 값을 라운드 파일에서 개정할지 디자이너 확인 필요.
 - **Status**: 확인 대기 (사용자)
@@ -2110,6 +2110,7 @@
 
 ## 변경 로그
 
+- 2026-12-12: DEC-189 보충(시트 제목 글자 출처, T23 라운드 1 static 권고).
 - 2026-12-12: DEC-188~192 추가(T23 구현 세부, 확인 대기).
 - 2026-12-11: DEC-187 추가(T25 K2 이미지 크기 미표시, 사용자 결정, T25 라운드 4 K12 대응).
 - 2026-12-11: DEC-186 추가(세션 인수인계, 사용자 승인).
