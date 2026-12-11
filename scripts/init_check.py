@@ -122,8 +122,7 @@ def check_git():
 
 # ---------------------------------------------------------------- 3. 파일·문서
 REQUIRED = ["CLAUDE.md", "docs/PRD.pdf", "flow_reader.pdf", "docs/ARCHITECTURE.md", "docs/PLAN.md", "docs/QUALITY.md",
-            "docs/PROGRESS.md", "docs/DECISION.md", "docs/COMPOUND.md", ".claude/agents/planner.md", ".claude/agents/generator.md",
-            ".claude/agents/evaluator.md", "samples/sample-11p.pdf", "samples/sample-11p.answer.json", "samples/source/manuscript.json",
+            "docs/PROGRESS.md", "docs/DECISION.md", "docs/COMPOUND.md", "samples/sample-11p.pdf", "samples/sample-11p.answer.json", "samples/source/manuscript.json",
             "samples/README.md", "spike/s1_docling.py", "spike/out/compare_1_5.json", "spike/out/compare_6_10.json",
             "spike/out/compare_11_11.json", "scripts/init_check.py", "scripts/parser_repro.py"]
 MUSTS = ["FR-001", "FR-002", "FR-003", "FR-004", "UI-001", "UI-002", "UI-003", "UI-004", "UI-005"]
@@ -183,13 +182,6 @@ def check_docs():
     need = {"Planner → Generator → Evaluator": "워크플로우 순서", "WIP=1": "WIP=1", "3회 FAIL": "3회 FAIL 규칙", "PASS 이후에만": "PASS 이후에만 done"}
     miss = [v for k, v in need.items() if k not in claude]
     say("FAIL" if miss else "OK", f"CLAUDE.md 워크플로우 규칙 {'누락: ' + str(miss) if miss else '4종 모두 명시'}")
-    for a, must in (("planner", ["in_progress", "구현 코드"]), ("generator", ["재작업", "Docling", "COMPOUND"]), ("evaluator", ["NOT TESTED", "라운드"])):
-        t = read(f".claude/agents/{a}.md")
-        fm = re.match(r"---\n(.*?)\n---", t, re.S)
-        ok = bool(fm) and f"name: {a}" in fm.group(1) and "tools:" in fm.group(1) and all(m in t for m in must)
-        say("OK" if ok else "FAIL", f"subagent {a}: frontmatter(name·tools) 및 핵심 규칙 {must}")
-    tools = {a: re.search(r"tools: (.*)", read(f".claude/agents/{a}.md")).group(1) for a in ("planner", "generator", "evaluator")}
-    say("OK" if "Bash" not in tools["planner"] and "Bash" in tools["evaluator"] else "WARN", f"도구 권한 planner[{tools['planner']}] evaluator[{tools['evaluator']}]")
     if not (ROOT / "docs/tasks").exists():
         say("WARN", "docs/tasks/ 폴더 없음")
     else:
@@ -231,6 +223,151 @@ def check_decisions(dec):
     unexpected = [g for g in gaps if g != 12]
     if unexpected:
         say("WARN", f"예상 밖의 결번: {['DEC-%03d' % g for g in unexpected]}")
+
+
+# ---------------------------------------------------------------- 3b. 개발 하네스 (T20, DEC-118~121)
+# 표식·목록은 이 상수만 고치면 된다. 공유 구간 표식은 docs/tasks/T20.md 정의를 따른다.
+ROLES = ("planner", "generator-frontend", "generator-backend", "evaluator-static", "evaluator-unit", "evaluator-e2e")
+RETIRED_ROLE_FILES = ("orchestrator", "generator", "evaluator")
+SIBLINGS = {"generator": ("generator-frontend", "generator-backend"),
+            "evaluator": ("evaluator-static", "evaluator-unit", "evaluator-e2e")}
+SHARED_OPEN, SHARED_CLOSE = "<!-- shared:{group} -->", "<!-- /shared:{group} -->"
+ROLE_RULES = {"planner": ["in_progress", "구현 코드"], "generator": ["재작업", "Docling", "COMPOUND"],
+              "evaluator": ["NOT TESTED", "라운드"]}
+FORBIDDEN_TOOLS = ("Agent", "Task")  # Task는 Agent 도구의 옛 이름
+# 역할 본문에 남으면 안 되는 지시(T20 ①): 강제 설정·고정 시작·공통 본문 Read 지시
+FORBIDDEN_BODY = (r"(?<![A-Za-z])hooks?(?![A-Za-z])", r"settings\.json", r"--agent(?![A-Za-z-])", r"docs/harness/(planner|generator|evaluator)\.md")
+HARNESS_DIR_FILES = ("orchestrator.md",)
+WORKFLOW = ".claude/workflows/task-pipeline.js"
+FORBIDDEN_PROJECT_PATHS = (".claude/settings.json", ".claude/hooks")
+# 퇴역한 이전 실행기. 검사 코드 자신이 검출되지 않도록 이름을 나눠 둔다.
+RETIRED_RUNNER = "open" + "code"
+RETIRED_RUNNER_CONFIG = RETIRED_RUNNER + ".jsonc"
+RETIRED_RUNNER_COMMIT = "8ab19f3"
+# 퇴역 기록으로 허용하는 문구: "<이름> 퇴역"(조사 허용)과 보존 커밋을 적은 줄
+RETIRED_ALLOWED = re.compile(RETIRED_RUNNER + r"\s*(실행기)?\s*(은|는|을|를|의)?\s*퇴역", re.I)
+ACTIVE_DOCS = ("CLAUDE.md", "README.md", "docs/harness", ".claude/agents", ".claude/workflows",
+               "scripts/init_check.py", "scripts/init.ps1")
+
+
+def _frontmatter(text):
+    m = re.match(r"---\r?\n(.*?)\r?\n---\r?\n", text, re.S)
+    return m.group(1) if m else None
+
+
+def _fm_tools(fm):
+    """tools: 한 줄(쉼표 구분)과 YAML 목록 형식을 모두 읽는다."""
+    m = re.search(r"^tools:[ \t]*(.*)$", fm, re.M)
+    if not m:
+        return []
+    if m.group(1).strip():
+        return [t.strip().strip("'\"") for t in m.group(1).strip().strip("[]").split(",") if t.strip()]
+    rest = fm[m.end():].splitlines()
+    out = []
+    for line in rest[1:] if rest and not rest[0].strip() else rest:
+        lm = re.match(r"^\s+-\s*(.+)$", line)
+        if not lm:
+            break
+        out.append(lm.group(1).strip().strip("'\""))
+    return out
+
+
+def _shared(text, group):
+    o, c = SHARED_OPEN.format(group=group), SHARED_CLOSE.format(group=group)
+    if text.count(o) != 1 or text.count(c) != 1 or text.index(o) > text.index(c):
+        return None
+    return text[text.index(o) + len(o):text.index(c)]
+
+
+def _active_files():
+    out = []
+    for p in ACTIVE_DOCS:
+        q = ROOT / p
+        if q.is_file():
+            out.append(q)
+        elif q.is_dir():
+            out += sorted(x for x in q.rglob("*") if x.is_file())
+    return out
+
+
+def check_harness():
+    head("3b. 개발 하네스 (메인 세션 Orchestrator · 전문 6역할 · task-pipeline)")
+    agents = ROOT / ".claude/agents"
+    present = sorted(p.stem for p in agents.glob("*.md")) if agents.is_dir() else []
+    extra, missing = sorted(set(present) - set(ROLES)), sorted(set(ROLES) - set(present))
+    say("FAIL" if extra or missing else "OK",
+        f".claude/agents 역할 {len(present)}개: 6역할만 (누락 {missing or '없음'}, 목록 밖 {extra or '없음'})")
+    old = [n for n in RETIRED_ROLE_FILES if (agents / f"{n}.md").exists()]
+    say("FAIL" if old else "OK", f"옛 역할 파일 {[f'{n}.md' for n in RETIRED_ROLE_FILES]} 부재: " + (f"남아 있음 {old}" if old else "없음"))
+    texts, tools = {}, {}
+    for a in ROLES:
+        f = agents / f"{a}.md"
+        if not f.exists():
+            continue
+        t = texts[a] = f.read_text(encoding="utf-8")
+        fm = _frontmatter(t)
+        if fm is None:
+            say("FAIL", f"agent {a}: frontmatter 없음")
+            continue
+        tools[a] = _fm_tools(fm)
+        keys = re.findall(r"^([A-Za-z_-]+):", fm, re.M)
+        body = t[t.index("---", 3) + 3:]
+        kind = a.split("-")[0]
+        probs = []
+        if f"name: {a}" not in fm.splitlines():
+            probs.append("name 불일치")
+        if "description" not in keys:
+            probs.append("description 없음")
+        if not tools[a]:
+            probs.append("tools 없음")
+        if "model" in keys:
+            probs.append("model 지정")
+        bad_tools = [x for x in tools[a] if x.split("(")[0].strip() in FORBIDDEN_TOOLS]
+        if bad_tools:
+            probs.append(f"재위임 도구 {bad_tools}")
+        miss_rules = [m for m in ROLE_RULES[kind] if m not in body]
+        if miss_rules:
+            probs.append(f"핵심 규칙 누락 {miss_rules}")
+        bad_body = [pat for pat in FORBIDDEN_BODY if re.search(pat, body, re.I)]
+        if bad_body:
+            probs.append(f"금지 문구 {bad_body}")
+        say("FAIL" if probs else "OK", f"agent {a}: frontmatter(name·description·tools, model 0, Agent 0), 핵심 규칙 {ROLE_RULES[kind]}, 금지 문구 0"
+            + (f" — {'; '.join(probs)}" if probs else ""))
+    if "planner" in tools and all(a in tools for a in SIBLINGS["evaluator"]):
+        ok = "Bash" not in tools["planner"] and all("Bash" in tools[a] for a in SIBLINGS["evaluator"])
+        say("OK" if ok else "FAIL", f"도구: planner Bash 제외 [{', '.join(tools['planner'])}], evaluator 3종 Bash 포함")
+    else:
+        say("FAIL", "도구 노출 비교 불가 (planner 또는 evaluator 3종의 tools를 읽지 못함)")
+    for group, members in SIBLINGS.items():
+        parts = {a: _shared(texts[a], group) if a in texts else None for a in members}
+        bad = [a for a, v in parts.items() if not v or not v.strip()]
+        if bad:
+            say("FAIL", f"공유 구간 {SHARED_OPEN.format(group=group)}: 없음·중복·빈 구간 {bad}")
+            continue
+        same = len(set(parts.values())) == 1
+        say("OK" if same else "FAIL", f"공유 구간 {group} ({len(members)}개 파일) 글자 단위 동일: " + ("예" if same else "아니오 — 형제 본문이 어긋남"))
+    hd = ROOT / "docs/harness"
+    hfiles = sorted(p.name for p in hd.iterdir()) if hd.is_dir() else []
+    say("OK" if hfiles == sorted(HARNESS_DIR_FILES) else "FAIL", f"docs/harness 파일 {hfiles or '없음'} (기대 {list(HARNESS_DIR_FILES)})")
+    say("OK" if (ROOT / WORKFLOW).is_file() else "FAIL", f"workflow {WORKFLOW} " + ("있음" if (ROOT / WORKFLOW).is_file() else "없음"))
+    made = [p for p in FORBIDDEN_PROJECT_PATHS if (ROOT / p).exists()]
+    say("FAIL" if made else "OK", f"프로젝트 강제 설정 {list(FORBIDDEN_PROJECT_PATHS)} 부재: " + (f"있음 {made}" if made else "없음"))
+    cfg = ROOT / RETIRED_RUNNER_CONFIG
+    say("FAIL" if cfg.exists() else "OK", "이전 실행기 설정 파일 부재: " + ("남아 있음" if cfg.exists() else "없음"))
+    rc, _ = run(["git", "cat-file", "-e", f"{RETIRED_RUNNER_COMMIT}:{RETIRED_RUNNER_CONFIG}"])
+    say("OK" if rc == 0 else "WARN", f"이전 실행기 마지막 구성이 커밋 {RETIRED_RUNNER_COMMIT}에 보존: " + ("확인" if rc == 0 else "확인 못 함"))
+    hits = []
+    for f in _active_files():
+        try:
+            lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for n, line in enumerate(lines, 1):
+            if RETIRED_RUNNER_COMMIT in line:
+                continue
+            if RETIRED_RUNNER in RETIRED_ALLOWED.sub("", line).lower():
+                hits.append(f"{f.relative_to(ROOT).as_posix()}:{n}")
+    say("FAIL" if hits else "OK", f"활성 실행 안내 {len(_active_files())}개 파일의 이전 실행기 참조(퇴역 기록 제외): " + (", ".join(hits[:10]) if hits else "0"))
 
 
 # ---------------------------------------------------------------- 4. 기준점
@@ -321,6 +458,7 @@ def main():
     check_env()
     check_git()
     check_docs()
+    check_harness()
     check_baseline(write="--write-baseline" in args)
     check_t01_t02()
     check_parser("--parser" in args)
