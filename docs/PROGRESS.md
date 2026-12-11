@@ -1006,6 +1006,32 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 **판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
 
+### T25 · 라운드 1 · 전체: PARTIAL (FAIL 0, 로컬 R 전부 PASS, 배포본 항목 NOT TESTED, 2026-12-11)
+
+수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD c19cfa3). 평가 전후 공용 기록 해시 불변. **사용자가 e2e 판정 전에 PR #11을 병합(07:05)** — 남은 판정은 `main`(05efa06) 운영 배포로 이어 한다.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 로컬 불변 | Static·Unit·E2E R | PASS | build OK, init_check FAIL 0, pytest not real 80(기준 45 + 새 35), real 10, Vitest 148(기준 125 + 새 23), `pytest e2e` 148 passed·1 failed — 실패는 `test_t15_page_entry` 높이 비교가 Git 제외 `docs/evidence/T15/before-height.json`을 찾지 못한 것(C-13, T25 무관). 기존 단언 변경 3건(라우트 집합 +2, 문구 상수 2곳) 약화 0. 환경 변수 없이 HARNESS §8 명령으로 기동 확인 |
+| K2 이미지 | Static·E2E | NOT TESTED | 이 PC에 Docker 없음. 정적 확인(버전·`+cpu` 단언, 비루트, 오프라인 모델, 허용 목록 컨텍스트로 프런트 빌드)만. Railway 빌드 로그로 판정 |
+| K3 파서 불변 | Static R / E2E | PASS(S) · NOT TESTED(배포본) | 파서·버전·로그·업로드 상한·vite 설정 diff 0. 로컬 실제 Docling [1–5] 39/39 정답표 일치(배포본 증거 아님) |
+| K4 비밀번호(서버) | Unit R | PASS | test_auth 18, 우회 경로 7종 401, 큰 업로드 본문 0바이트 읽고 401, 지연 1.01초, 비밀 값 노출 0 |
+| K5 비밀번호 화면 | E2E R | PASS | ko·en 흐름, 390·360 × 테마 × 언어 8조합, 44px, 대비 글자 최소 5.93·테두리 3.39, 미설정이면 화면 없음, 독립 API 확인 |
+| K6 30분 보관 | Unit R(가짜 시계) · E2E R | PASS | 경계 −1초 유지·+1초 삭제, 진행 중 비삭제, 브라우저 만료 20.5초 → segments·POST documents·segments 순서, 6–10만 parse, 1–5 되읽기 요청 0 |
+| K7 보관 안내 문구 | Static·E2E R | PASS | DEC-156 문구 글자 일치, 16조합 넘침 0·대비 최소 6.36 |
+| K8 배포본 R | E2E | NOT TESTED | 배포 주소·비밀번호 환경 변수 없음, `e2e_deployed` 9개 skip |
+| K9 Railway 기능 | E2E | NOT TESTED | 사용자 단계 진행 중 |
+| K10 DEPLOY.md | Static | PASS | 사용자 단계 1~6, 공식 문서 19개 링크, 확인 필요 절 |
+| K11 범위·비밀 | Static | PASS | 보호 대상 16/16, 의존성 diff 0, 비밀 값 0, LLM 호출 0 |
+| K12 의사결정 기록 | Static | PASS | DEC-164~176 형식·목록·부록 B, 코드 결정 모두 대응 |
+| K13 화면 확인 | 사람 | NOT TESTED (사람 확인: PO) | 배포 주소에서 390px 확인 |
+
+**관찰(FAIL 아님)**: ① PLAN·T25.md K8의 "37블록·그림 2"는 정답표 기준 39블록(텍스트 37·그림 2) — 문구 수정함 ② Linux에서 e2e 하네스가 vite를 남김(`conftest._kill_tree`, T25 이전부터) ③ 전체 e2e가 다른 작업의 Git 제외 증거 파일을 덮어씀 ④ `test_retention.py` 247행 고정 `sleep(0.3)`(부정 단언용) ⑤ Railway가 GitHub 연결 즉시 저장소를 자동 분석해 서비스 2개(`flowreader-api`·`flowreader-web`)를 비밀번호 없이 배포 → 사용자가 삭제, 빈 서비스 + `main` 연결로 다시 진행. 원인 후보였던 옛 Render 설정 `render.yaml`은 삭제.
+
+**증거**: `docs/evidence/T25/{apply,static,unit,e2e}/`.
+
+**판정**: 전체 PARTIAL(FAIL 0, 누적 FAIL 0). 남은 것: Railway 빌드 로그(K2), 운영 주소 `e2e_deployed`(K3·K8, Q-R2-DEPLOY-1), Railway 기능 관찰(K9: 자동 배포·잠들기·사용량 한도, PR 미리보기는 #11이 이미 병합돼 다음 PR에서), PO 화면 확인(K13).
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
