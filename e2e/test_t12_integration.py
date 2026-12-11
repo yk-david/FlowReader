@@ -574,7 +574,7 @@ def test_q_nf_a11y_1_real_preparing_done_failed_are_text_and_live_region_in_sele
     pg.wait_for_function("(t) => document.querySelector('[data-testid=live-region]')?.textContent === t", arg=done)
     # 실패(텍스트층 없는 PDF)도 글자로, 선택 언어로
     pg.unroute("**/segments")
-    pg.get_by_role("button", name="문서 열기" if lang == "ko" else "Open document").click()
+    pg.get_by_role("button", name="문서 열기" if lang == "ko" else "Open", exact=True).click()
     pg.set_input_files('[data-testid="file-input"]', str(SAMPLES / "invalid" / "no-text-layer.pdf"))
     err = pg.get_by_test_id("open-error")
     err.wait_for(timeout=SLOW_MS)

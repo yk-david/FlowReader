@@ -159,6 +159,35 @@ def check_popover(pg, group, current, scene):
     return p
 
 
+# K5 재작업 2(PO 디자인 검토 4): 세그먼트 3칸 라벨은 한 줄. 접근성 이름 = 보이는 라벨(WCAG 2.5.3, aria-label 없음).
+NAV_LABELS = {"ko": ("문서 열기", "한 열 읽기", "원본 보기"), "en": ("Open", "1-column", "Original")}
+NAV_LINES_JS = """() => [...document.querySelectorAll('.nav button')].map(b => {
+  const r = document.createRange(); r.selectNodeContents(b);
+  const tops = new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top)));
+  const br = b.getBoundingClientRect(); const tr = r.getBoundingClientRect();
+  return { s: b.dataset.screen, text: b.innerText, aria: b.getAttribute('aria-label'), lines: tops.size,
+           sw: b.scrollWidth, cw: b.clientWidth, sh: b.scrollHeight, ch: b.clientHeight,
+           inside: tr.left >= br.left - 0.5 && tr.right <= br.right + 0.5 && tr.top >= br.top - 0.5 && tr.bottom <= br.bottom + 0.5,
+           to: getComputedStyle(b).textOverflow, w: br.width, h: br.height };
+})"""
+
+
+def check_nav_one_line(pg, lang, ctx):
+    nav = pg.evaluate(NAV_LINES_JS)
+    assert [n["s"] for n in nav] == ["open", "reader", "original"], (ctx, nav)
+    assert tuple(n["text"] for n in nav) == NAV_LABELS[lang], (ctx, nav)  # 말줄임·생략 없이 전체 라벨
+    for n in nav:
+        assert n["lines"] == 1, (ctx, n)  # 줄바꿈 0
+        assert n["sw"] <= n["cw"] and n["sh"] <= n["ch"] and n["inside"], (ctx, n)  # 잘림 0
+        assert n["to"] != "ellipsis", (ctx, n)
+        assert n["h"] >= 44, (ctx, n)
+        assert n["aria"] is None, (ctx, n)  # 접근성 이름 = 보이는 라벨
+    assert max(n["w"] for n in nav) - min(n["w"] for n in nav) <= 1, (ctx, nav)
+    for name in NAV_LABELS[lang]:
+        assert pg.get_by_role("button", name=name, exact=True).count() == 1, (ctx, name)
+    return nav
+
+
 # ------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("width", [390, 360])
 @pytest.mark.parametrize("theme,lang", ENVS)
@@ -177,12 +206,14 @@ def test_dr03_t22_k1_k2_k3_k5_k8_k9_k12_real_header_popover_open_screen(browser,
     # K2: 세 화면 머리글
     check_header(pg, lang, "open")
     no_overflow(pg)
+    check_nav_one_line(pg, lang, (theme, lang, width, "open"))
     for s in ("reader", "original"):
         pg.locator(f'.nav button[data-screen="{s}"]').click()
         pg.get_by_test_id(f"screen-{s}").wait_for()
         settle(pg, 150)
         check_header(pg, lang, s)
         no_overflow(pg)
+        check_nav_one_line(pg, lang, (theme, lang, width, s))
         shot(pg, theme, lang, width, f"screen-{s}")
     pg.locator('.nav button[data-screen="open"]').click()
     pg.get_by_test_id("screen-open").wait_for()

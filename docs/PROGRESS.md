@@ -1085,13 +1085,13 @@ evaluator-e2e만 재검증(라운드 1 NOT TESTED 항목). 운영 `https://flowr
 | K11 범위 | Static | **FAIL** | 보호 대상·백엔드·설정 변경 0. 그러나 지시서 목록 밖 Vitest 5개(`Auth`·`Bookmarks`·`Preparing`·`Roundtrip`·`Segments.test.tsx`) 수정이 DEC에 없음(DEC-184는 e2e만) |
 | K12 스크린샷 | E2E R | PASS | 42장 |
 | K13 의사결정 기록 | Static | PASS | DEC-177~184 형식 완비. 경미: `position-try-fallbacks: flip-inline`, 카드 안 상태·오류 배치 미기재 |
-| K14 디자인 검토 | 사람 | NOT TESTED (PO 검토 진행 중) | PR 미리보기에서 사용자 확인 중(머리글·메뉴 캡처 받음) |
+| K14 디자인 검토 | 사람 | **디자인 검토: FAIL (사용자/PO, 2026-12-11, iPhone 18 Pro Max Safari, PR 미리보기 pr-13)** | DR-03 §10 1 머리글·2 메뉴·3 문서 열기는 PASS(제목–카드 빈 공간, 안내 박스 일부가 Safari 하단 바에 걸리는 것 포함해 수용). 고칠 점: English 세그먼트 탭 `Single-column reading` 두 줄 줄바꿈 → **한 줄로** |
 
 **관찰**: ① 390×844 열기 화면에서 보관 안내 박스가 첫 화면 아래로 일부 밀림(PO 판단) ② English에서 세그먼트 `Single-column reading` 두 줄 줄바꿈(PO 판단) ③ `BookArt` 미사용 export 잔존 ④ Linux e2e 뒤 vite 잔존(기존) ⑤ 변경 전 Vitest 목록 기준점 미보관(Orchestrator 누락, 평가자가 diff로 대신 확인).
 
 **재작업 요청(evaluator-static 원문)**: "메인 세션 기록 필요: DEC-184(또는 새 DEC)에 Vitest 지시서 목록 밖 5개 파일 수정(getByRole→menuItem, 단언 변경 0)을 추가. 코드 수정 불필요"
 
-**판정**: 전체 FAIL(누적 1). 기록만 보완하면 되는 FAIL.
+**판정**: 전체 FAIL(누적 1). K11은 기록 보완(재작업 1), K14 고칠 점은 코드 재작업 2(generator-frontend: 세그먼트 탭 한 줄).
 
 ## 블로커·열린 항목
 

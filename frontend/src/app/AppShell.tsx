@@ -265,8 +265,9 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
         {!locked && (
           <nav aria-label={t("nav.aria")} className="nav">
             {SCREENS.map((s) => (
+              // 세그먼트 칸 전용 짧은 라벨(영어 한 줄 표시). 접근성 이름 = 보이는 라벨(WCAG 2.5.3). 화면 제목·알림은 screen.* 그대로.
               <button key={s} type="button" data-screen={s} aria-current={screen === s ? "page" : undefined} onClick={() => navTo(s)}>
-                {t(`screen.${s}`)}
+                {t(`nav.label.${s}` as DictKey)}
               </button>
             ))}
           </nav>

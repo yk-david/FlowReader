@@ -92,10 +92,10 @@ def test_q_ui002_1_real_default_ko_en_switch_labels_live_region_and_restore(page
     assert live.get_attribute("aria-label") == "Status announcements"
 
     # 화면 3개 전환과 알림 문구(글자). 영어 선택 상태의 live 영역은 영어
-    pg.get_by_role("button", name="Single-column reading").click()
+    pg.get_by_role("button", name="1-column", exact=True).click()
     assert pg.get_by_test_id("screen-reader").is_visible()
     assert live.inner_text() == "Single-column reading screen"
-    pg.get_by_role("button", name="Original view").click()
+    pg.get_by_role("button", name="Original", exact=True).click()
     assert live.inner_text() == "Original view screen"
     no_overflow(pg)
 

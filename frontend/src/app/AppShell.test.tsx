@@ -38,7 +38,7 @@ test("q_ui002_1 mock: default ko, switch to en changes labels and live region at
   fireEvent.click(menuItem("English"));
   expect(document.documentElement.lang).toBe("en");
   expect(screen.getByRole("navigation", { name: "Switch screen" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Original view" }));
+  fireEvent.click(screen.getByRole("button", { name: "Original" }));
   expect(screen.getByTestId("live-region").textContent).toBe("Original view screen");
   expect(localStorage.getItem("flowreader.lang")).toBe("en");
 });
@@ -59,4 +59,21 @@ test("q_ui_indep_1 mock: blocked storage still applies the change to the screen"
   expect(document.documentElement.dataset.theme).toBe("dark");
   fireEvent.click(menuItem("English"));
   expect(document.documentElement.lang).toBe("en");
+});
+
+test("dr03_t22_k5 mock: en segment shows short labels Open/1-column/Original as accessible names; headings and announcements keep full names; ko unchanged", () => {
+  render(<App />);
+  const nav = () => [...document.querySelectorAll<HTMLButtonElement>(".nav button")];
+  expect(nav().map((b) => b.textContent)).toEqual(["문서 열기", "한 열 읽기", "원본 보기"]);
+  fireEvent.click(menuItem("English"));
+  expect(nav().map((b) => b.textContent)).toEqual(["Open", "1-column", "Original"]);
+  expect(nav().every((b) => b.getAttribute("aria-label") === null)).toBe(true);
+  const en = screen.getByRole("button", { name: "1-column" });
+  expect(en.dataset.screen).toBe("reader");
+  expect(screen.getByRole("button", { name: "Open" }).dataset.screen).toBe("open");
+  expect(screen.getByRole("button", { name: "Original" }).dataset.screen).toBe("original");
+  // 화면 제목(h2)과 알림은 기존 전체 이름 그대로
+  fireEvent.click(en);
+  expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Single-column reading");
+  expect(screen.getByTestId("live-region").textContent).toBe("Single-column reading screen");
 });
