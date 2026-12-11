@@ -2,7 +2,7 @@
 
 쪽수·열기 판정은 pypdfium2만 쓴다(DEC-040). 본문 추출·렌더링·변환은 하지 않고 Docling은 import하지 않는다.
 저장소는 서버 프로세스마다 하나의 임시 세션 폴더이며 종료 시 통째로 삭제한다(DEC-041, DEC-028 임시안 ①).
-후속 정책(업로드 크기 상한, 보관 기간, 동시 업로드 제한)은 DEC-028 확정 후에 정한다. 지금은 구현하지 않는다.
+문서별 보관 기간(마지막 접근 후 30분)은 retention.py가 맡는다(T25, DEC-147·156).
 """
 
 import hashlib
@@ -21,7 +21,7 @@ from fastapi.responses import JSONResponse
 from pypdfium2._helpers.misc import PdfiumError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import convert_log
+from . import convert_log, retention
 from .parser_version import parser_version
 from .upload_limit import MAX_UPLOAD_BYTES, TOO_LARGE_CODE, TOO_LARGE_MESSAGE
 
@@ -85,6 +85,10 @@ async def session_lifespan(_: FastAPI):
         shutil.rmtree(session, ignore_errors=True)
 
 
+def current_session_dir() -> Path | None:
+    return _session_dir
+
+
 def _require_session() -> Path:
     if _session_dir is None:
         raise ApiError(500, "internal_error", "Storage is not available.")
@@ -136,11 +140,12 @@ def open_document(file: UploadFile | None = File(None)) -> dict:
     total_pages = _count_pages(data)
     document_id = hashlib.sha256(data).hexdigest()[:16]
     session = _require_session()
-    with _store_lock:
+    with retention.using(document_id), _store_lock:
         doc_dir = session / document_id
         doc_dir.mkdir(exist_ok=True)
         _save_atomic(doc_dir / SOURCE_NAME, data)
         convert_log.log_open(document_id, total_pages)
+        retention.touch(document_id)
     return {
         "documentId": document_id,
         "fileName": _safe_file_name(file.filename),
@@ -151,10 +156,9 @@ def open_document(file: UploadFile | None = File(None)) -> dict:
 
 @router.get("/api/documents/{documentId}/log")
 def get_log(documentId: str) -> dict:  # noqa: N803  (경로 이름을 API 계약과 맞춘다)
-    session = _require_session()
-    if not ID_RE.fullmatch(documentId) or not (session / documentId / SOURCE_NAME).is_file():
-        raise ApiError(404, "document_not_found", "Document not found.")
-    return {"events": convert_log.read_events(documentId)}
+    with retention.using(documentId):
+        document_dir(documentId)
+        return {"events": convert_log.read_events(documentId)}
 
 
 def document_dir(document_id: str) -> Path:
@@ -162,6 +166,7 @@ def document_dir(document_id: str) -> Path:
     session = _require_session()
     if not ID_RE.fullmatch(document_id) or not (session / document_id / SOURCE_NAME).is_file():
         raise ApiError(404, "document_not_found", "Document not found.")
+    retention.touch(document_id)
     return session / document_id
 
 

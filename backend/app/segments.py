@@ -15,7 +15,7 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
-from . import convert_log, documents
+from . import convert_log, documents, retention
 from .documents import ApiError
 from .parser.base import NoTextLayer, ParsedSegment, ParseFailed
 from .parser.docling_adapter import get_adapter
@@ -23,6 +23,7 @@ from .parser_version import parser_version
 
 ASSET_RE = re.compile(r"^p[0-9]+f[0-9]+$")
 ASSETS_DIR = "assets"
+ASSET_CACHE_CONTROL = "private, max-age=86400"  # DEC-154 (6): 만료 뒤에도 이미 본 그림이 깨지지 않게
 
 _FAIL_STATUS = {"parse_failed": 500, "no_text_layer": 422}
 _FAIL_MESSAGE = {
@@ -53,6 +54,21 @@ def reset() -> None:
     with _state_lock:
         _cache.clear()
         _inflight.clear()
+
+
+def has_inflight(document_id: str) -> bool:
+    """그 문서의 구간 변환이 진행 중인가(T25 보관 청소가 건너뛸 문서)."""
+    with _state_lock:
+        return any(k[0] == document_id for k in _inflight)
+
+
+def forget_document(document_id: str) -> None:
+    """그 문서의 캐시·진행 중 항목을 지운다(T25 보관 청소). 다른 문서와 캐시 키는 그대로다."""
+    with _state_lock:
+        for key in [k for k in _cache if k[0] == document_id]:
+            del _cache[key]
+        for key in [k for k in _inflight if k[0] == document_id]:
+            del _inflight[key]
 
 
 def _build_blocks(document_id: str, parsed: ParsedSegment) -> list[dict]:
@@ -190,17 +206,18 @@ router = APIRouter()
 
 @router.post("/api/documents/{documentId}/segments")
 async def post_segment(documentId: str, request: Request):  # noqa: N803
-    doc_dir = documents.document_dir(documentId)
-    try:
-        payload = json.loads((await request.body()).decode("utf-8"))
-    except (ValueError, UnicodeDecodeError):
-        raise _range_invalid()
-    if not isinstance(payload, dict):
-        raise _range_invalid()
-    req_start, req_end = payload.get("startPage"), payload.get("endPage")
-    if not _is_int(req_start) or not _is_int(req_end):
-        raise _range_invalid()
-    return await run_in_threadpool(_handle, documentId, doc_dir, req_start, req_end)
+    with retention.using(documentId):  # 처리·변환 중에는 보관 청소가 이 문서를 지우지 않는다(T25)
+        doc_dir = documents.document_dir(documentId)
+        try:
+            payload = json.loads((await request.body()).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            raise _range_invalid()
+        if not isinstance(payload, dict):
+            raise _range_invalid()
+        req_start, req_end = payload.get("startPage"), payload.get("endPage")
+        if not _is_int(req_start) or not _is_int(req_end):
+            raise _range_invalid()
+        return await run_in_threadpool(_handle, documentId, doc_dir, req_start, req_end)
 
 
 def _handle(document_id: str, doc_dir, req_start: int, req_end: int):
@@ -221,10 +238,15 @@ def _handle(document_id: str, doc_dir, req_start: int, req_end: int):
 
 @router.get("/api/documents/{documentId}/assets/{assetId}")
 def get_asset(documentId: str, assetId: str):  # noqa: N803
-    doc_dir = documents.document_dir(documentId)
-    if not ASSET_RE.fullmatch(assetId):
-        raise ApiError(404, "asset_not_found", "Asset not found.")
-    path = doc_dir / ASSETS_DIR / f"{assetId}.png"
-    if not path.is_file():
-        raise ApiError(404, "asset_not_found", "Asset not found.")
-    return Response(content=path.read_bytes(), media_type="image/png")
+    with retention.using(documentId):
+        doc_dir = documents.document_dir(documentId)
+        if not ASSET_RE.fullmatch(assetId):
+            raise ApiError(404, "asset_not_found", "Asset not found.")
+        path = doc_dir / ASSETS_DIR / f"{assetId}.png"
+        if not path.is_file():
+            raise ApiError(404, "asset_not_found", "Asset not found.")
+        return Response(
+            content=path.read_bytes(),
+            media_type="image/png",
+            headers={"Cache-Control": ASSET_CACHE_CONTROL},
+        )

@@ -38,7 +38,7 @@ export const ko = {
   "open.chooseOther": "다른 파일 선택",
   "open.uploading": "파일을 여는 중",
   "open.total": "총 {n}쪽",
-  "open.notice.retention": "올린 PDF는 서버가 정상 종료될 때 삭제됩니다. 서버가 강제 종료되면 파일이 남을 수 있으니, 삭제가 필요하면 관리자에게 문의하세요.",
+  "open.notice.retention": "올린 PDF와 변환 결과는 읽는 동안에만 서버에 임시로 보관됩니다. 마지막으로 사용한 뒤 30분이 지나거나 서버가 쉬는 상태가 되면 삭제됩니다.",
   "segment.preparing": "{range} 준비 중",
   "segment.done": "{range} 준비 완료",
   "segment.failed": "{range} 준비 실패.",
@@ -102,6 +102,12 @@ export const ko = {
   "error.no_text_layer": "텍스트층이 없는 PDF(스캔 문서 등)라 읽을 수 없습니다. 원본에서 확인하거나 다른 파일을 선택해 주세요.",
   "error.network": "서버에 연결하지 못했습니다. 연결을 확인한 뒤 파일을 다시 선택해 주세요.",
   "error.storage": "설정을 저장하지 못했습니다. 이 화면에는 적용됩니다.",
+  "auth.title": "비밀번호 입력",
+  "auth.required": "이 FlowReader를 쓰려면 공유 비밀번호를 입력해야 합니다.",
+  "auth.label": "비밀번호",
+  "auth.submit": "확인",
+  "auth.failed": "비밀번호가 맞지 않습니다. 다시 입력해 주세요.",
+  "error.auth_required": "비밀번호 확인이 필요합니다. 비밀번호를 입력한 뒤 다시 시도해 주세요.",
 } as const;
 
 export type DictKey = keyof typeof ko;
