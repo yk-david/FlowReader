@@ -98,8 +98,47 @@ def check_env():
     pw = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".cache"))) / "ms-playwright"
     chromium = list(pw.glob("chromium*")) if pw.exists() else []
     say("OK" if chromium else "NOT BUILT", "Playwright Chromium 브라우저 바이너리" + ("" if chromium else " (패키지만 있음. 설치 또는 시스템 Chrome/Edge 사용 여부는 T03에서 결정)"))
-    say("OK" if (ROOT / "CLAUDE.md").exists() and "미정" not in _section(read("CLAUDE.md"), "# Run commands") else "NOT BUILT",
-        "CLAUDE.md Run commands 확정 여부 (미정이면 T03에서 채움)")
+    check_run_commands()
+
+
+# 실행 명령 절(T21, DEC-133): CLAUDE.md의 "# Run commands" 절 또는 HARNESS 문서의 제목에 "Run commands"가 든 절
+RUN_CMDS_TITLE = "Run " + "commands"
+
+
+def _heading_sections(text, needle):
+    """코드 블록 밖 Markdown 제목 중 `needle`이 든 절의 본문 목록(다음 같은·상위 수준 제목 전까지)."""
+    lines, out, fence = text.splitlines(), [], None
+    heads = []
+    for i, line in enumerate(lines):
+        m = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if m:
+            fence = m.group(1)[0] if fence is None else (None if m.group(1)[0] == fence else fence)
+            continue
+        h = re.match(r"^(#{1,6}) (.*)$", line) if fence is None else None
+        if h:
+            heads.append((i, len(h.group(1)), h.group(2)))
+    for k, (i, lvl, title) in enumerate(heads):
+        if needle not in title:
+            continue
+        end = next((j for j, l2, _ in heads[k + 1:] if l2 <= lvl), len(lines))
+        out.append("\n".join(lines[i + 1:end]))
+    return out
+
+
+def check_run_commands():
+    found = []
+    if (ROOT / "CLAUDE.md").is_file():
+        found += [("CLAUDE.md", b) for b in _heading_sections(read("CLAUDE.md"), RUN_CMDS_TITLE)]
+    if (ROOT / HARNESS_DOC).is_file():
+        found += [(HARNESS_DOC, b) for b in _heading_sections(read(HARNESS_DOC), RUN_CMDS_TITLE)]
+    found = [(f, b) for f, b in found if b.strip()]
+    where = ", ".join(sorted({f for f, _ in found}))
+    if not found:
+        say("FAIL", f"실행 명령 절({RUN_CMDS_TITLE}) 없음: CLAUDE.md와 {HARNESS_DOC} 어디에도 비어 있지 않은 절이 없음")
+    elif any("미정" in b for _, b in found):
+        say("NOT BUILT", f"실행 명령 절({RUN_CMDS_TITLE}, {where})에 '미정'이 남아 있음 (T03에서 채움)")
+    else:
+        say("OK", f"실행 명령 절({RUN_CMDS_TITLE}) 확정: {where}")
 
 
 def _section(text, title):
@@ -417,6 +456,29 @@ def check_harness():
             if RETIRED_RUNNER in RETIRED_ALLOWED.sub("", line).lower():
                 hits.append(f"{f.relative_to(ROOT).as_posix()}:{n}")
     say("FAIL" if hits else "OK", f"활성 실행 안내 {len(_active_files())}개 파일의 이전 실행기 참조(퇴역 기록 제외): " + (", ".join(hits[:10]) if hits else "0"))
+    check_taskmap()
+
+
+# 작업 지도(T21, DEC-134): 낡음은 WARN만 (다른 작업의 평가를 막지 않는다)
+TASKMAP_SCRIPT = "scripts/build_taskmap.py"
+
+
+def check_taskmap():
+    script = ROOT / TASKMAP_SCRIPT
+    if not script.is_file():
+        say("NOT BUILT", f"작업 지도 생성기 {TASKMAP_SCRIPT} 없음")
+        return
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("flowreader_build_taskmap", script)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        code, msg = mod.check(ROOT / "docs/PLAN.md", ROOT / "docs/PROGRESS.md", ROOT / "docs/taskmap.html")
+    except Exception as e:  # 해석 오류(TaskmapError)·읽기 오류 모두 WARN
+        say("WARN", f"작업 지도 docs/taskmap.html 확인 불가 — 해석 오류: {e}")
+        return
+    say("OK" if code == 0 else "WARN", "작업 지도 docs/taskmap.html: " + ("PLAN·PROGRESS와 일치" if code == 0
+        else f"낡음 또는 없음 — {TASKMAP_SCRIPT}로 다시 생성 ({msg})"))
 
 
 # ---------------------------------------------------------------- 4. 기준점

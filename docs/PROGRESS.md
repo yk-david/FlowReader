@@ -8,9 +8,9 @@
 
 ## 현재 작업 (WIP)
 
-없음 — `in_progress` 없음(2026-12-11 T20 `done`). 다음(사용자 결정 2026-12-11, T17보다 먼저): **디자인 구조 묶음** — 외부 디자이너 문서 구조 명세 적용(`docs/design/`, DEC-115 예정; OpenCode 단계는 빼고 6역할 공유 구간으로, 기존 `docs/DESIGN.md`는 `docs/design/`으로 합치고 DES-001은 새 DESIGN.md §0 열린 질문 1, SPEC 링크 한 줄만 수정, PR #5(DEC-113·114)는 열어 둔 채 c81dfa4 기준 값), CLAUDE.md thin layer 개편(세부는 정본 문서로, CLAUDE.md는 개요·원칙·문서 지도·import), `docs/taskmap.html`(CSS·JS·데이터 한 파일, 외부 의존 없음) + PLAN·PROGRESS를 읽는 생성 스크립트. Planner가 작업을 정의한다. 명세 원본은 사용자 PC `Downloads/새 폴더 (2)/design-structure-spec.md`, 적용 때 리포로 옮긴다.
+없음 — `in_progress` 없음(2026-12-11 T21 `done`: 외부 디자이너 협업 구조 `docs/design/`, CLAUDE.md 얇은 층 53줄, 작업 지도 `docs/taskmap.html`). 다음 후보: T17 재개(Chrome 설치 완료), R2 요구사항 초안(R2-001 본문 검색·R2-002 이전 PDF 다시 열기·R2-003 상시 앱, lazy loading 순서 무관 요청)을 `docs/SPEC-R2.md`에 반영, 외부 디자이너 가이드(구 DES-001) 원문을 받으면 DR-03 초안으로 저장.
 
-그 뒤 T17 재개: 이 PC(WSL2)에 Google Chrome 설치(사용자가 `sudo` 실행) → T17 라운드 4 자동 검증을 다시 돌려 대체 증거 생성 → **Q-NF-HANDOFF-1의 T17 증거 대조**(DEC-132, T20에서 이동) 판정. 사람 확인 2건은 별도.
+T17 재개: 이 PC(WSL2)에 Google Chrome 설치 완료(2026-12-11, 159.0.8154.58) → T17 라운드 4 자동 검증을 다시 돌려 대체 증거 생성 → **Q-NF-HANDOFF-1의 T17 증거 대조**(DEC-132, T20에서 이동) 판정. 사람 확인 2건은 별도.
 
 DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 `blocked`, 아래 **T17 라운드 4**의 증거 경로와 판정 `PARTIAL`을 유지한다(필수 자동 검증 PASS, 누적 전체 FAIL 2회, 미해결 FAIL 없음). 사용자의 휴대폰 외부 터널 접속과 PRD 작성자의 DEC-105 영어 안내문 검토가 남았다. T20 중에는 새 증거만 수집하고, WIP가 비면 T17로 재개해 기존 PASS의 적용 범위와 대조한다. T18은 T17 `done` 뒤에만 착수한다.
 
@@ -55,7 +55,7 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T17 | 체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차) | blocked | Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀) | 사람 확인 2건 대기. 재개 때 증거 재생성과 Q-NF-HANDOFF-1 T17 대조(DEC-132). 현재 작업 절 및 라운드 4 참조. |
 | T18 | 시작 점검과 작업 인계 정리 | todo | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 | T17 `done` 후 착수. `docs/tasks/T18.md`, DEC-111. 실제 macOS·WSL2 검증 필요. |
 | T20 | Claude Code 개발 하네스 변환 | done | 작업 지시서의 역할·위임·workflow·기록 검증 | 라운드 9 PASS(누적 FAIL 5). DEC-118~132. Q-NF-HANDOFF-1 T17 대조는 T17 재개로 이동(DEC-132). |
-| T21 | 디자인 문서 구조·CLAUDE.md 얇은 층·작업 지도 | todo | T21 전용 검사(A1~A7·B1~B5·C1~C6·R1~R5), Q-NF-HANDOFF-1·Q-NF-HUMAN-WAIT-1 회귀 | 사용자 결정으로 T17보다 먼저(DEC-135). `docs/tasks/T21.md`, DEC-115·133·134. 착수 전 승인 대기: Chrome 설치, T20 커밋, DEC 확인, task-pipeline 동의. |
+| T21 | 디자인 문서 구조·CLAUDE.md 얇은 층·작업 지도 | done | 지시서 전용 검사(A·B·C) + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀 | 라운드 1 PASS. DEC-115·133~136. `docs/tasks/T21.md` |
 
 ## Must 요구사항 상태
 
@@ -974,6 +974,29 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 **판정**: 재검증 범위 PASS. 누적 전체 FAIL 5회 유지. 단 `done` 전 점검에서 **Q-NF-HANDOFF-1(회귀, R)이 라운드 2 이후 NOT TESTED로 남아 있음**(T20 쪽 인계는 일치, T17 라운드 4 증거가 이 PC에 없음). 사용자 결정(2026-12-11): T17 대조 부분은 T17 재개 때 검증(DEC-132) → T20 `done`.
 
+### T21 · 라운드 1 · 전체: PASS (2026-12-11)
+
+수동 위임. 구현 라운드 1(B Orchestrator, A generator-frontend, C generator-backend) 뒤 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가). 평가 전후 공용 기록 해시 불변. Chrome 159.0.8154.58(사용자 설치)로 C4 실행.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| A1~A6 디자인 구조·병합·값 기준·역할 지침·HARNESS 문장·handoff 해시 | Static R | PASS | 명세 S 블록 diff는 허용 조정과 A-2 충족용 기존 DESIGN L7·L24 원문뿐, `docs/DESIGN.md` 부재·병합 대조 누락 0, SPEC 1줄, `frontend/src`=c81dfa4, 링크·색 스크립트 OK, 공유 구간 동일·frontmatter 불변, handoff sha256 원본 일치 |
+| A7 처음 보는 독자 시험 | E2E R | PASS | `docs/design/` 밖을 읽지 않고 답한 결과가 DESIGN §0(진행 중 DR-02, 다음 DR-03)·rounds/README와 일치 |
+| B1~B3·B5 CLAUDE.md 53줄·대조 표·HARNESS 추가만·옛 참조 0 | Static R | PASS | 대조 표 72줄 누락 0, 핵심 구절·블록 위치 존재, §1~§7 삭제 0, 새 절 제목 정확 |
+| B4 실행 명령 검사 | Unit R | PASS | 현재 OK, §8 제목 제거 → FAIL, "미정" → NOT BUILT |
+| C1·C3·C5·C6 생성기·독립 대조·낡음 WARN·테스트 | Unit R | PASS | stdlib 5개, 바이트 결정적, `--check` 0/1, 독립 파서 불일치 0(작업 24·검증 38·연결선 97), 낡음 WARN, pytest 46 |
+| C2 외부 참조 0 | Static R | PASS | 외부 참조·`innerHTML` 0, `textContent`만 |
+| C4 실제 Chrome | E2E R | PASS | 1280×800·390×844 `file://`, 다른 요청 0, 콘솔 오류 0, 노드 24/38·연결선 97 일치, 상세 패널·Enter·확대·이동 유지, 포트 사용 0 |
+| R1~R3 범위·init_check·DEC | Static R | PASS | 범위 밖 변경 0, 보호 대상 16/16, init_check OK 71·WARN 1(결번 113·114)·FAIL 0, DEC-115·133~136 형식 OK |
+| R4 빠른 회귀 | Unit R | PASS | pytest 45, Vitest 125 |
+| R5 인계·사람 확인 규칙 회귀 | E2E R | PASS | HARNESS 삭제 줄 0, DEC-116·단일 기록 문장 유지, 디자인 검토가 같은 규칙(NOT TESTED → PASS 기록 전 `done` 아님) |
+
+**관찰(FAIL 아님)**: ① 390×844 '맞춤' 화면에 작업 10/24·검증 0/38만 보임(지도 폭 5650px, 최소 배율 0.15). 끌기로 모두 닿음 — 사용성 후속 후보. ② 배율 한계 0.15–3·확대 단계 1.2/1.1배는 DEC-136 (6)에 보충 기록. ③ 기존 DESIGN L32 마지막 문장은 원문 그대로 옮기지 않았고 design/README §3 흐름에 같은 뜻이 있음. ④ `docs/PRD-R2.md` 공백 변경은 T21 이전부터 있던 것(범위 밖).
+
+**증거**: `docs/evidence/T21/{apply,static,unit,e2e}/`.
+
+**판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -984,6 +1007,7 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 ## 변경 기록
 
+- 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
 - 2026-12-09: T07 done. Generator 1회 → Evaluator 라운드 1(FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-062~064 확인 대기. Evaluator의 경미한 관찰(새 파일 선택 시 이전 상태 폐기가 DEC에 없음)은 규칙상 기록 누락이므로 코드 변경 없이 DEC-064에 보충. 이 작업부터 `docs/COMPOUND.md` 규칙이 적용(T07 Generator는 파일 생성 전에 끝나 해당 줄 없음). 테스트 재실행은 하지 않음(규칙).

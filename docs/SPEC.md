@@ -2,7 +2,7 @@
 
 > **이 문서의 성격(2026-12-10).** [FlowReader PRD v1.2](../PRD.md)의 요구사항을 사용자 흐름에 맞춰 정리하고, 실제 구현과 검증 상태를 대조한 명세다. **[구현 결정]**은 PRD에 없는 세부 동작이나 변경을 뜻한다. 결정의 근거와 승인 상태는 [DECISION.md](DECISION.md), 검증 기준은 [QUALITY.md](QUALITY.md), 작업 상태와 실행 결과는 [PROGRESS.md](PROGRESS.md)가 정본이다. 문서 구조는 [Manito SPEC](https://github.com/yk-david/manito/blob/main/doc/SPEC.md)을 참고했다.
 
-디자인 기준 요약과 외부 디자이너의 변경 제안은 [DESIGN.md](DESIGN.md)를 사용한다. 검토 후 채택한 지침은 이 명세의 해당 화면 절에 반영한다.
+디자인 기준 요약과 외부 디자이너의 변경 제안은 [design/DESIGN.md](design/DESIGN.md)를 사용한다. 검토 후 채택한 지침은 이 명세의 해당 화면 절에 반영한다.
 
 ## 0. 구현·인수 상태
 
