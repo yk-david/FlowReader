@@ -178,10 +178,11 @@ def check_docs():
     if "T01" in done and "samples/sample-11p.pdf" in plan and re.search(r"11쪽 2단 예제 PDF[^\n]*\*\*없음\*\*", plan): stale.append("PLAN.md: 샘플 없음으로 표시됨")
     say("WARN" if stale else "OK", "낡은 서술: " + ("; ".join(stale) if stale else "없음"))
 
-    # CLAUDE.md ↔ 워크플로우
+    # CLAUDE.md ∪ docs/HARNESS.md(CLAUDE.md가 @ import로 함께 로드) ↔ 워크플로우
+    harness_doc = read(HARNESS_DOC) if (ROOT / HARNESS_DOC).is_file() else ""
     need = {"Planner → Generator → Evaluator": "워크플로우 순서", "WIP=1": "WIP=1", "3회 FAIL": "3회 FAIL 규칙", "PASS 이후에만": "PASS 이후에만 done"}
-    miss = [v for k, v in need.items() if k not in claude]
-    say("FAIL" if miss else "OK", f"CLAUDE.md 워크플로우 규칙 {'누락: ' + str(miss) if miss else '4종 모두 명시'}")
+    miss = [v for k, v in need.items() if k not in claude and k not in harness_doc]
+    say("FAIL" if miss else "OK", f"CLAUDE.md ∪ {HARNESS_DOC} 워크플로우 규칙 {'누락: ' + str(miss) if miss else '4종 모두 명시'}")
     if not (ROOT / "docs/tasks").exists():
         say("WARN", "docs/tasks/ 폴더 없음")
     else:
@@ -236,8 +237,16 @@ ROLE_RULES = {"planner": ["in_progress", "구현 코드"], "generator": ["재작
               "evaluator": ["NOT TESTED", "라운드"]}
 FORBIDDEN_TOOLS = ("Agent", "Task")  # Task는 Agent 도구의 옛 이름
 # 역할 본문에 남으면 안 되는 지시(T20 ①): 강제 설정·고정 시작·공통 본문 Read 지시
-FORBIDDEN_BODY = (r"(?<![A-Za-z])hooks?(?![A-Za-z])", r"settings\.json", r"--agent(?![A-Za-z-])", r"docs/harness/(planner|generator|evaluator)\.md")
-HARNESS_DIR_FILES = ("orchestrator.md",)
+# 폐지한 하네스 폴더(DEC-124). 검사 코드 자신이 검출되지 않도록 이름을 나눠 둔다.
+RETIRED_HARNESS_DIR = "docs/" + "harness"
+FORBIDDEN_BODY = (r"(?<![A-Za-z])hooks?(?![A-Za-z])", r"settings\.json", r"--agent(?![A-Za-z-])", re.escape(RETIRED_HARNESS_DIR + "/"))
+# 메인 세션 절차 문서(DEC-125): CLAUDE.md가 단독 줄 @import로 불러온다
+HARNESS_DOC = "docs/HARNESS.md"
+HARNESS_IMPORT_LINE = "@" + HARNESS_DOC
+CLAUDE_MAX_LINES = 100
+RETURN_STATUSES = ("PASS", "FAIL", "PARTIAL", "CONFLICT", "STOPPED_FAIL_LIMIT", "STOPPED_APPROVAL",
+                   "STOPPED_PLANNER", "STOPPED_ROUTING", "INVALID_ARGS")
+HARNESS_DOC_PHRASES = ("resume_hint", "해시 대조")
 WORKFLOW = ".claude/workflows/task-pipeline.js"
 FORBIDDEN_PROJECT_PATHS = (".claude/settings.json", ".claude/hooks")
 # 퇴역한 이전 실행기. 검사 코드 자신이 검출되지 않도록 이름을 나눠 둔다.
@@ -246,7 +255,7 @@ RETIRED_RUNNER_CONFIG = RETIRED_RUNNER + ".jsonc"
 RETIRED_RUNNER_COMMIT = "8ab19f3"
 # 퇴역 기록으로 허용하는 문구: "<이름> 퇴역"(조사 허용)과 보존 커밋을 적은 줄
 RETIRED_ALLOWED = re.compile(RETIRED_RUNNER + r"\s*(실행기)?\s*(은|는|을|를|의)?\s*퇴역", re.I)
-ACTIVE_DOCS = ("CLAUDE.md", "README.md", "docs/harness", ".claude/agents", ".claude/workflows",
+ACTIVE_DOCS = ("CLAUDE.md", "README.md", HARNESS_DOC, ".claude/agents", ".claude/workflows",
                "scripts/init_check.py", "scripts/init.ps1")
 
 
@@ -277,6 +286,23 @@ def _shared(text, group):
     if text.count(o) != 1 or text.count(c) != 1 or text.index(o) > text.index(c):
         return None
     return text[text.index(o) + len(o):text.index(c)]
+
+
+def _import_lines(text):
+    """코드 블록(``` · ~~~ 펜스, 4칸 들여쓰기) 밖에서 import 줄과 정확히 같은 단독 줄의 줄 번호."""
+    out, fence = [], None
+    for n, line in enumerate(text.splitlines(), 1):
+        st = line.strip()
+        m = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if m:
+            if fence is None:
+                fence = m.group(1)[0]
+            elif m.group(1)[0] == fence:
+                fence = None
+            continue
+        if fence is None and st == HARNESS_IMPORT_LINE and not re.match(r"^( {4}|\t)", line):
+            out.append(n)
+    return out
 
 
 def _active_files():
@@ -346,9 +372,32 @@ def check_harness():
             continue
         same = len(set(parts.values())) == 1
         say("OK" if same else "FAIL", f"공유 구간 {group} ({len(members)}개 파일) 글자 단위 동일: " + ("예" if same else "아니오 — 형제 본문이 어긋남"))
-    hd = ROOT / "docs/harness"
-    hfiles = sorted(p.name for p in hd.iterdir()) if hd.is_dir() else []
-    say("OK" if hfiles == sorted(HARNESS_DIR_FILES) else "FAIL", f"docs/harness 파일 {hfiles or '없음'} (기대 {list(HARNESS_DIR_FILES)})")
+    hd = ROOT / RETIRED_HARNESS_DIR
+    say("FAIL" if hd.exists() else "OK", f"폐지한 {RETIRED_HARNESS_DIR}/ 부재(DEC-124): " + ("남아 있음" if hd.exists() else "없음"))
+    hdoc = ROOT / HARNESS_DOC
+    say("OK" if hdoc.is_file() else "FAIL", f"{HARNESS_DOC} " + ("있음" if hdoc.is_file() else "없음"))
+    claude_text = read("CLAUDE.md") if (ROOT / "CLAUDE.md").is_file() else ""
+    n_lines = len(claude_text.splitlines())
+    say("FAIL" if n_lines > CLAUDE_MAX_LINES else "OK", f"CLAUDE.md 줄 수 {n_lines} (상한 {CLAUDE_MAX_LINES})")
+    imp = _import_lines(claude_text)
+    say("OK" if imp else "FAIL", f"CLAUDE.md 코드 블록·백틱 밖 단독 줄 {HARNESS_IMPORT_LINE}: " + (f"{imp}행" if imp else "없음"))
+    htext = hdoc.read_text(encoding="utf-8") if hdoc.is_file() else ""
+    miss_st = [s for s in RETURN_STATUSES if not ("`" + s + "`") in htext]
+    say("FAIL" if miss_st else "OK", f"{HARNESS_DOC} 반환 상태 {len(RETURN_STATUSES)}종(백틱 표기): " + (f"누락 {miss_st}" if miss_st else "모두 있음"))
+    miss_ph = [s for s in HARNESS_DOC_PHRASES if s not in htext]
+    say("FAIL" if miss_ph else "OK", f"{HARNESS_DOC} 재개·실행 전후 확인 문구 {list(HARNESS_DOC_PHRASES)}: " + (f"누락 {miss_ph}" if miss_ph else "모두 있음"))
+    self_path = ROOT / "scripts/init_check.py"
+    refs = []
+    for f in _active_files():
+        if f.resolve() == self_path.resolve():
+            continue
+        try:
+            for n, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                if RETIRED_HARNESS_DIR + "/" in line:
+                    refs.append(f"{f.relative_to(ROOT).as_posix()}:{n}")
+        except OSError:
+            continue
+    say("FAIL" if refs else "OK", f"활성 문서의 {RETIRED_HARNESS_DIR}/ 참조: " + (", ".join(refs[:10]) if refs else "0"))
     say("OK" if (ROOT / WORKFLOW).is_file() else "FAIL", f"workflow {WORKFLOW} " + ("있음" if (ROOT / WORKFLOW).is_file() else "없음"))
     made = [p for p in FORBIDDEN_PROJECT_PATHS if (ROOT / p).exists()]
     say("FAIL" if made else "OK", f"프로젝트 강제 설정 {list(FORBIDDEN_PROJECT_PATHS)} 부재: " + (f"있음 {made}" if made else "없음"))
