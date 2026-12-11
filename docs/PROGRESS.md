@@ -1066,6 +1066,36 @@ evaluator-e2e만 재검증(라운드 1 NOT TESTED 항목). 운영 `https://flowr
 
 **판정**: 전체 PARTIAL(FAIL 0, 누적 FAIL 1 유지). 남은 것: K2(사용자에게 Deploy Logs·이미지 크기 요청), K9(a) PR 미리보기(PR #12·T22 PR), K9(b) `main` 자동 배포 기록(사용자 확인).
 
+### T25 · 라운드 4 · 전체: FAIL (K12 기록 누락 1건, 누적 FAIL 2, 2026-12-11)
+
+T22 `done` 뒤 재개. evaluator-static만 재검증(HEAD 6074418, 제품 코드는 `main` 84a6e22와 같음). 사용자가 운영 서비스를 깨워 PDF를 열고 Railway Deploy Logs를 전달(`docs/evidence/T25/apply/railway-deploy-log-2026-12-11.txt`). 증거 `docs/evidence/T25/static/r4/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K2 이미지 | Static R | PASS | (a) `.dockerignore` 허용 목록 + 실행 단계 COPY 3개, 금지 이름 0(정적, Docker 없음) (b) Deploy Logs: 기동 13:58:02 → 업로드 13:59:09 → `Loading weights 770/770`(로컬, 약 1초) → 첫 구간 200 13:59:32, 다운로드·fetching·huggingface·error 0건, `HF_HUB_OFFLINE=1` (c) 이미지 크기 미표시(사용자 결정), 빌드 약 2분. 빌드 성공·docling 2.157.0·비루트는 라운드 2·3 판정 이어받음(Dockerfile c19cfa3 이후 불변) |
+| K9(a) PR 미리보기 | Static R | NOT TESTED | pr-13 생성·PO 접속 기록만 있고 비밀번호 화면(`authRequired:true`) 관찰 기록 없음(DEC-157 위험) |
+| K9(b) `main` 자동 배포 | 사람 | NOT TESTED | 사용자 확인 대기 |
+| K12 의사결정 기록 | Static R | **FAIL** | K2 이미지 크기 "미표시" 사용자 결정이 PROGRESS에만 있고 DEC 없음 |
+
+**재작업 요청(evaluator-static 원문)**: "메인 세션 기록 필요: K2 '이미지 크기 기록'을 Railway 미표시로 '미표시' 처리한 사용자 결정을 새 DEC(7개 필드, Status 승인(사용자, 2026-12-11), 목록 표·부록 B)로 기록. 코드 수정 불필요"
+
+**판정**: 전체 FAIL(누적 2). 재작업 2(기록만): DEC-187 추가(목록·본문·부록 B·변경 로그), COMPOUND C-06 재발 기록. 남은 것: K12 재검증, K9(a) 비밀번호 화면 확인, K9(b) 사용자 확인.
+
+### T25 · 라운드 5 · 전체: PARTIAL (FAIL 0, K9(a) 남음, 누적 FAIL 2, 2026-12-11)
+
+재작업 2(DEC-187 기록) 뒤 evaluator-static K12 재검증 + 사용자 확인. 증거 `docs/evidence/T25/static/r5/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K12 의사결정 기록 | Static R | PASS | DEC-187 목록·본문 7필드·부록 B·변경 로그 일치, Status 승인(사용자, 2026-12-11), init_check DECISION 184항목 OK, 변경은 docs 4개뿐(제품 코드 0) |
+| K9(b) `main` 자동 배포 | 사람 | PASS | 사용자 확인(2026-12-11, iPhone, 운영 주소): PR #13·#15 병합 뒤 운영본에 T22 화면 반영 — 1줄 머리글 `화면 모드`·`언어`(en `Appearance`·`Language`), 세그먼트 트랙, en 탭 `Open`·`1-column`·`Original`, 79쪽 PDF 한 열 읽기. 스크린샷은 대화로 전달(저장소 미보관) |
+| K9(a) PR 미리보기 | 사람·E2E | NOT TESTED | 비밀번호 화면 관찰 근거 필요(라운드 4 참조). 이 기록 PR의 미리보기에서 `/api/session` `authRequired:true`·비밀번호 화면 확인 예정 |
+| K2 | Static R | PASS(유지) | 라운드 4 |
+
+**관찰**: 운영 화면에서 기존 하단 고정 `읽기 설정` 버튼이 `원본 4쪽 보기` 버튼과 겹쳐 보임(T22 이전부터 있던 버튼, T23 하단 독 전환에서 확인).
+
+**판정**: 전체 PARTIAL(FAIL 0, 누적 2). 남은 것: K9(a).
+
 ### T22 · 라운드 1 · 전체: FAIL (K11 기록 누락 1건, 누적 1, 2026-12-11)
 
 수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 3960a05). 평가 전후 공용 기록 해시 불변. Railway PR 미리보기 `https://flowreader-flowreader-pr-13.up.railway.app` 생성(PR 환경 켜기·Base Environment production, PR 재열기로 생성).
@@ -1133,6 +1163,8 @@ evaluator-e2e만 재검증(라운드 1 NOT TESTED 항목). 운영 `https://flowr
 - 2026-12-11: PR #12(T25 러너)·#13(T22 + T25 기록) `main` 병합, #14(인수인계)는 #13 브랜치로 병합되어 후속 PR로 `main`에 반영. T22 PO 디자인 검토 재확인 PASS, 라운드 2 자동 재검증만 남음.
 - 2026-12-11: 세션 종료. T25 배포 운영 중(라운드 3 PARTIAL, `blocked`), T22 `in_progress`(라운드 1 FAIL → 재작업 1·2 반영, 라운드 2 대기). 다른 기기 이어 하기용 `docs/HANDOFF.md` 자동 로드(DEC-186). 열린 PR #12·#13·인수인계 PR.
 - 2026-12-11: T22 라운드 2 재검증 전체 PASS → `done`. DESIGN.md·DR-03 상태·SPEC 갱신. T25 `in_progress` 재개, K2 이미지 크기 "미표시" 확정(사용자).
+- 2026-12-11: T25 라운드 4 FAIL(K12 DEC 누락, 누적 2) → 재작업 2 DEC-187 기록. K2 PASS.
+- 2026-12-11: T25 라운드 5 PARTIAL(K12 PASS, K9(b) 사용자 확인 PASS, K9(a) 남음).
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
