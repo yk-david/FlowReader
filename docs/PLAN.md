@@ -19,6 +19,7 @@ PRD 7쪽의 튜링 테스트 슬라이드, 11쪽의 "강변의 아침"은 **화�
 ## 2. 작업 순서
 
 각 작업의 "연결"은 `QUALITY.md`의 검증 ID다. Must 9개는 모두 최소 한 작업과 한 검증에 연결된다.
+선택 줄 `- 선행: T.., T..`(또는 `없음`)는 작업 지도(`docs/taskmap.html`)의 선행 연결선 근거다. 이 줄이 없는 작업은 이 절의 순서상 바로 앞 작업을 선행으로 그린다(DEC-134). 상태와 착수 조건의 정본은 여전히 각 작업의 "순서" 문장과 `PROGRESS.md`다.
 
 ### T01 · 예제 PDF와 독립 정답표 확보 — 완료 (2026-12-09)
 - 내용: 텍스트층이 있는 11쪽 2단 PDF(자체 제작 또는 사용 권한 있는 파일)를 `samples/sample-11p.pdf`로 둔다. 파서를 **한 번도 실행하기 전에** 정답표 `samples/sample-11p.answer.json`을 사람이 작성한다.
@@ -133,11 +134,19 @@ PRD 7쪽의 튜링 테스트 슬라이드, 11쪽의 "강변의 아침"은 **화�
 - 연결: Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 (개발 운영)
 
 ### T20 · Claude Code 단일 실행기 하네스: 전문 6역할·task-pipeline workflow (제품과 독립인 개발 운영)
-- 내용: 평범한 Claude Code 메인 세션이 Orchestrator다(별도 orchestrator 에이전트·`--agent` 고정 시작 없음). `.claude/agents/`에 전문 역할 6개(본문 직접 포함, 모델 지정·재위임 없음), `.claude/workflows/task-pipeline.js`가 Generator → Evaluator 3종 병렬 → 취합 → FAIL 재작업 루프(전체 FAIL 3회 중단)를 고정하고 결과만 반환한다. 공용 기록은 메인 세션만 쓴다. 역할별 경로 경계는 지시문 수준(hook·프로젝트 설정 강제 없음). 이전 실행기는 퇴역하고 설정 파일은 삭제한다(마지막 구성은 커밋 `8ab19f3`). Product Designer 추가 없음. 파일별 담당과 사용자 적용 절차는 [T20 지시서](tasks/T20.md). 근거 DEC-118~121.
+- 내용: 평범한 Claude Code 메인 세션이 Orchestrator다(별도 orchestrator 에이전트·`--agent` 고정 시작 없음). `.claude/agents/`에 전문 역할 6개(본문 직접 포함, 모델 지정·재위임 없음), `.claude/workflows/task-pipeline.js`가 Generator → Evaluator 3종 병렬 → 취합 → FAIL 재작업 루프(전체 FAIL 3회 중단)를 고정하고 결과만 반환한다. 공용 기록은 메인 세션만 쓴다. 역할별 경로 경계는 지시문 수준(hook·프로젝트 설정 강제 없음). 이전 실행기는 퇴역하고 설정 파일은 삭제한다(마지막 구성은 커밋 `8ab19f3`). Product Designer 추가 없음. 메인 세션 절차는 별도 Read 문서(`docs/harness/orchestrator.md`, 폐지)가 아니라 CLAUDE.md와 그 `@` import 파일 `docs/HARNESS.md`로 세션 시작 시 자동 로드하고, CLAUDE.md는 100줄 이내로 관리한다(DEC-124·125). 파일별 담당과 사용자 적용 절차는 [T20 지시서](tasks/T20.md). 근거 DEC-118~127.
 - 순서: 사용자가 DEC-116에 따라 T20 우선 착수를 별도로 명시 승인했다. `PROGRESS.md` 기준 T17은 `blocked`이고 T20만 `in_progress`다. T18은 T17 `done` 후에만 착수한다.
-- 완료 조건: ① `.claude/agents/` 6역할만, 모델 지정·`Agent` 도구 0, 형제 공유 본문 동일, 실제 새 세션에서 역할 본문 로딩 ② 기존 로컬 수정 보존 및 사용자 패치의 격리 적용·복구 재현, 의도하지 않은 차이 0 ③ 실제 일반 `claude` 메인 세션에서 6종 호출·응답, 자식 재위임 불가(도구 미노출), 사용자 실행 지시 후 task-pipeline 실행 성공, 역할별 도구 노출 실측과 강제되지 않는 경계의 명시 ④ 실제 task-pipeline 실행에서 병렬 시작·합류, 최초 평가는 작업 ID만, 자식·스크립트의 공용 기록 쓰기 0과 메인 세션 1회 기록, 재개 실행 1회 이상 + 판정 분기(FAIL 우선·누락 NOT TESTED/PARTIAL·충돌·누적 3회 중단·승인/Planner 멈춤) 검증 ⑤ 이전 실행기 설정 부재와 커밋 보존, 활성 실행 안내 문서의 이전 실행기 참조 0, 빠른 회귀 통과. 미적용·미실행은 PASS가 아니다.
+- 완료 조건: ① `.claude/agents/` 6역할만, 모델 지정·`Agent` 도구 0, 형제 공유 본문 동일, 실제 새 세션에서 역할 본문 로딩 ② 기존 로컬 수정 보존 및 사용자 패치의 격리 적용·복구 재현, 의도하지 않은 차이 0 ③ 실제 일반 `claude` 메인 세션에서 6종 호출·응답, 자식 재위임 불가(도구 미노출), 메인 세션이 별도 Read 없이 CLAUDE.md(import 포함) 절차를 따름(자동 로드·반환 상태별 처리·1회 기록 실측), 사용자 실행 지시 후 task-pipeline 실행 성공, 역할별 도구 노출 실측과 강제되지 않는 경계의 명시 ④ 실제 task-pipeline 실행에서 병렬 시작·합류, 최초 평가는 작업 ID만, 자식·스크립트의 공용 기록 쓰기 0과 메인 세션 1회 기록, 재개 실행 1회 이상 + 판정 분기(FAIL 우선·누락 NOT TESTED/PARTIAL·충돌·누적 3회 중단·승인/Planner 멈춤) 검증 ⑤ 이전 실행기 설정 부재와 커밋 보존, 활성 실행 안내 문서의 이전 실행기 참조 0, 빠른 회귀 통과. 미적용·미실행은 PASS가 아니다.
 - ②·③ 적용 순서(DEC-117 중 격리·승인 부분, DEC-118): 실제 저장소 적용 전, 별도 실행 승인을 받아 격리 사본에서 검증한다. hook 기반 집행 게이트는 DEC-118로 대체됐다. 미지원·미검증·미승인 구간에서는 중지한다.
 - 연결: Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1(기존 운영 규칙 회귀). 실행기 자체는 지시서의 T20 전용 검사로 판정하며 제품 인수 결과를 바꾸지 않는다.
+- 선행: 없음 (DEC-116 전환으로 T17 `blocked` 중 진행한 독립 작업)
+
+### T21 · 디자인 문서 구조·CLAUDE.md 얇은 층·작업 지도 (제품과 독립인 개발 운영, 사용자 지시 2026-12-11)
+- 내용: [A] 외부 디자이너 명세(2026-12-11, 기준 `c81dfa4`)대로 `docs/design/`(README·DESIGN·rounds 양식·DR-01·DR-02)을 만들되 OpenCode 단계는 빼고 명세의 역할 지침은 6역할 공유 구간·`planner.md`·`docs/HARNESS.md`로 옮긴다. 기존 `docs/DESIGN.md`는 `docs/design/`으로 합치고 삭제한다(DES-001 → 새 DESIGN.md §0 열린 질문 1, `docs/SPEC.md`는 링크 한 줄만). PR #5(DEC-113·114)는 열어 둔 채 `c81dfa4` 값으로 적용한다. 명세 원본 두 파일은 `docs/design/handoff/`에 바이트 그대로 보관한다(DEC-115). [B] `CLAUDE.md`를 개요·핵심 규칙·문서 지도·`@docs/HARNESS.md` import만 남는 얇은 층(목표 50–60줄, 상한 100)으로 줄이고 세부는 정본 문서로 옮기며 내용 손실이 없음을 대조 표로 증명한다(DEC-133). `CLAUDE.md`·`docs/HARNESS.md`는 Orchestrator가 쓰고 Evaluator가 검증한다. [C] `docs/PLAN.md`·`docs/PROGRESS.md`를 읽어 작업·상태·선행 관계·연결 검증 ID를 노드·연결선으로 보여 주는 단일 HTML `docs/taskmap.html`(인라인 CSS·JS·데이터, 외부 의존·네트워크 0)과 이를 다시 만드는 표준 라이브러리 전용 생성 스크립트, "작업 상태가 바뀌면 다시 생성" 규칙(DEC-134). 제품 코드·테스트·PRD·보호 대상 변경 0. 상세와 파일별 담당은 [T21 지시서](tasks/T21.md).
+- 순서: 사용자 결정(2026-12-11)으로 T17(`blocked`)보다 먼저 진행한다(DEC-135). T17 재개 조건·T18 선행 조건은 그대로다.
+- 완료 조건: ① [A] `docs/design/` 6개 문서가 명세 본문과 같고 차이는 지시서의 허용 조정뿐, 링크·색 값 대조 스크립트 `OK`, 기존 `docs/DESIGN.md` 부재와 병합 대조 표 누락 0, SPEC 변경 1줄, 명세 원본 2개 해시 일치, 6역할 공유 구간 바이트 동일·디자인 지침 포함·OpenCode 참조 0, 처음 보는 독자 시험 일치 ② [B] `CLAUDE.md` 줄 수 ≤ 60(61–70은 대조 표에 사유, 70 초과 FAIL), 단독 줄 `@docs/HARNESS.md` 유지, 변경 전 `CLAUDE.md`의 비어 있지 않은 모든 줄이 대조 표에 있고 각 행의 핵심 구절이 옮긴 곳에 실제로 있음(손실 0), 역할 파일의 옛 `CLAUDE.md` 절 참조 0, `scripts/init_check.py` 3b 전 항목 OK이며 실행 명령 검사는 약화 없이 `CLAUDE.md`∪`docs/HARNESS.md`에서 찾음(음성 검사 포함) ③ [C] 생성 스크립트가 표준 라이브러리만 쓰고 같은 입력에 바이트 동일 출력, `--check`가 현재 PLAN·PROGRESS와 일치(0)·불일치(1)를 구분, 독립 대조로 작업 집합·상태·선행 연결선·검증 연결선이 PLAN·PROGRESS와 모두 일치, 외부 참조 0, 실제 시스템 Chrome에서 `file://`로 열어 네트워크 요청 0·콘솔 오류 0·노드 수 일치·노드 선택 시 상세 표시, HARNESS의 재생성 규칙 한 줄과 init_check 낡음 WARN(음성 검사 포함) ④ DEC-115·133·134·135 형식(7항목·목록·부록 B·변경 로그), 변경 경로가 지시서 허용 목록 안, 보호 대상 해시 불변, `init_check` 빠른 회귀에서 새 FAIL 0. 미적용·미실행은 PASS가 아니다.
+- 연결: 지시서의 T21 전용 검사(A·B·C)로 판정한다. 회귀 Q-NF-HANDOFF-1(인계·단일 기록 책임), Q-NF-HUMAN-WAIT-1(디자인 검토를 사람 확인으로 남기는 규칙과의 정합). 제품 인수 결과를 바꾸지 않는다.
+- 선행: T20
 
 ### 조건부 (T13 이후, 시간이 남을 때만)
 - C1 TXT, C2 Markdown (PRD §9.2): PDF·북마크 검증 완료 + 17:00 기능 동결 전 필수 QA 시간이 남을 때만, TXT → Markdown 순서. 착수 시 `DECISION`에 기록하고 PLAN에 작업을 추가한다.
@@ -163,6 +172,7 @@ PRD 7쪽의 튜링 테스트 슬라이드, 11쪽의 "강변의 아침"은 **화�
 | FR-001 원본 확대 / FR-004 선택 막대와 읽기 설정 (R3 회귀 보완) | T17 | Q-FR001-2, Q-FR002-4, Q-UI-CACHE-1, Q-UI-SELBM-1, Q-FR004-1~3, Q-UI005-2, Q-UI-STICKY-1, Q-NF-A11Y-1 회귀 |
 | 비기능 | T04~T17 | Q-NF-* |
 | 비기능 (개발 운영: 시작 점검·대기·인계, PRD 외) | T18 | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 |
+| 개발 운영 (디자인 문서 구조·CLAUDE.md 얇은 층·작업 지도, PRD 외) | T21 | 지시서 전용 검사 + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀 |
 
 ## 4. 위험 순서 (먼저 검증할 것)
 

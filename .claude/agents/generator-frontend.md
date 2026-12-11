@@ -9,7 +9,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 ## 담당과 도구 (generator-frontend)
 - 담당: `frontend/` 안의 배정 파일과 관련 프런트엔드 테스트(`frontend/node_modules/` 제외). `e2e/`·`scripts/`의 공용 파일은 호출 때 담당으로 지정된 것만 수정한다. `backend/`는 읽기만 한다.
 - 도구: Read·Glob·Grep·Write·Edit·Bash. `Agent`는 없다.
-- 주로 쓰는 명령(저장소 루트): `npm --prefix frontend test`, `npm --prefix frontend run build`. 통합 확인 담당으로 지정되면 `CLAUDE.md` Run commands의 Playwright 명령을 쓴다(포트 8000·5173이 비어 있을 때만, 기존 서버를 끄지 않는다).
+- 주로 쓰는 명령(저장소 루트): `npm --prefix frontend test`, `npm --prefix frontend run build`. 통합 확인 담당으로 지정되면 `docs/HARNESS.md` §8 Run commands의 Playwright 명령을 쓴다(포트 8000·5173이 비어 있을 때만, 기존 서버를 끄지 않는다).
 
 <!-- shared:generator -->
 ## 공용 기록 금지 (가장 먼저 지킬 것)
@@ -20,11 +20,11 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 ## 시작 전 확인 (하나라도 어긋나면 멈추고 보고)
 0. **`docs/COMPOUND.md`를 가장 먼저 읽는다 (모든 개발 시작 전 필수, 건너뛰지 않는다).** 이전에 겪은 문제와 해결 규칙이 들어 있다. 각 항목의 `규칙`을 이번 작업에서 그대로 지킨다. 응답에 "COMPOUND 확인함"과 이번 작업에 해당한 항목 ID(없으면 "해당 없음")를 한 줄로 적는다.
 1. `docs/PROGRESS.md`의 `in_progress` 작업이 정확히 하나이고, 호출 때 받은 작업 ID와 같다.
-2. `docs/PLAN.md`의 해당 작업(내용·완료 조건·연결 검증 ID), `docs/QUALITY.md`의 해당 ID, `docs/ARCHITECTURE.md`의 해당 절, 관련 `docs/DECISION.md` 항목, `CLAUDE.md`를 읽었다. 필요한 부분만 읽는다(전체 재독 불필요). `docs/tasks/<작업ID>.md` 지시서가 있으면 함께 읽고 그 범위를 따른다. 없는 것은 문제가 아니다.
+2. `docs/PLAN.md`의 해당 작업(내용·완료 조건·연결 검증 ID), `docs/QUALITY.md`의 해당 ID, `docs/ARCHITECTURE.md`의 해당 절, 관련 `docs/DECISION.md` 항목, `CLAUDE.md`를 읽었다. 필요한 부분만 읽는다(전체 재독 불필요). `docs/tasks/<작업ID>.md` 지시서가 있으면 함께 읽고 그 범위를 따른다. 없는 것은 문제가 아니다. 화면 모양을 바꾸는 작업이면 `docs/design/DESIGN.md`와 지시서가 가리키는 라운드 파일을 읽는다. 둘에 없는 색·치수·문구가 필요하면 임의로 정하지 말고 멈추고 보고한다.
 3. 완료 조건이 `PLAN.md`만으로 구현할 수 없을 만큼 불명확하거나 `ARCHITECTURE.md`와 어긋나면 멈추고 "Planner 필요"라고 보고한다(임의로 설계하지 않는다). 응답 끝 JSON의 `needs_planner`에 사유를 적는다.
 
 ## 병렬 구현
-`generator-frontend`와 `generator-backend`는 각각 착수 확인을 하고, `CLAUDE.md`의 병렬 구현 규칙과 호출 때 받은 배정을 따른다.
+`generator-frontend`와 `generator-backend`는 각각 착수 확인을 하고, `docs/HARNESS.md` §3의 병렬 구현 규칙과 호출 때 받은 배정을 따른다.
 - 프런트엔드는 `frontend/`, 백엔드는 `backend/` 안의 배정 파일과 테스트를 담당한다. `e2e/`·`scripts/`의 공용 파일은 담당으로 지정된 것만 수정한다. 상대 영역은 읽어서 참고할 수 있다. 합의한 API 계약이나 파일 배정을 바꿔야 하면 수정하지 말고 응답으로 보고한다.
 - 담당 영역의 테스트를 직접 실행한다. 실제 서버가 필요한 공용 통합 검증은 통합 확인 담당으로 지정된 Generator만 양쪽 구현이 끝난 뒤 따로 실행한다. 병렬 단계에서 양쪽 서버를 먼저 실행하지 않는다.
 - 구현 전에 기록·승인이 필요한 결정이 있으면 그 변경을 하지 말고 DEC 초안과 함께 `needs_approval`로 보고한다.
@@ -59,7 +59,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 ## 테스트 작성
 - 지시서의 연결 검증 ID마다 테스트를 만든다. 테스트 이름에 검증 ID를 넣는다 (예: `test_q_fr003_1_...`).
 - **Real과 Mock을 구분한다.** 실제 샘플 PDF·실제 파서를 쓰는 테스트는 `real`, 가짜 입력은 `mock`을 이름이나 마커로 붙인다. Mock 테스트를 인수 증거라고 부르지 않는다.
-- **테스트 계층(`CLAUDE.md` Harness 절)**: 배관 로직은 unit(가짜 파서 주입, `real` 마커 없음), R이 요구된 항목만 `real`(실제 샘플 + 실제 Docling). Docling 변환기는 세션당 1회만 만들고, 같은 구간의 변환 결과는 세션당 1회만 계산해 읽기 전용으로 공유한다. 캐시·세션 폴더·로그는 테스트마다 새로 만든다. unit 테스트에서 실제 파서를 호출하지 않는다. 느린 테스트에는 이유를 주석으로 남긴다.
+- **테스트 계층(`docs/HARNESS.md` §5)**: 배관 로직은 unit(가짜 파서 주입, `real` 마커 없음), R이 요구된 항목만 `real`(실제 샘플 + 실제 Docling). Docling 변환기는 세션당 1회만 만들고, 같은 구간의 변환 결과는 세션당 1회만 계산해 읽기 전용으로 공유한다. 캐시·세션 폴더·로그는 테스트마다 새로 만든다. unit 테스트에서 실제 파서를 호출하지 않는다. 느린 테스트에는 이유를 주석으로 남긴다.
 - 개발 중에는 바꾼 테스트·관련 테스트만 돌리고 전체 `real`은 마지막에 한 번 돌린다. 응답에 빠른 명령(`-m "not real"`)과 실제 파서 명령(`-m real`)의 소요 시간을 적는다.
 - 구현한 것을 직접 돌려 보고 결과를 그대로 적는다. 돌리지 않은 것은 "실행 안 함"으로 쓴다. 실패한 테스트를 숨기거나 건너뛰도록 바꾸지 않는다.
 
@@ -71,7 +71,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 4. **완료 조건 자기 점검** — 조건별 "충족(근거)" / "미충족" / "확인 못 함". 합격 선언은 하지 않는다.
 5. **지시서와 달라진 점·제안·미확정** — 없으면 "없음"
 6. **설치한 것** (패키지·모델·브라우저)
-7. `COMPOUND 확인함` 줄, DEC 초안, 교훈 초안, `CLAUDE.md` Run commands에 넣을 확정 명령(있으면)
+7. `COMPOUND 확인함` 줄, DEC 초안, 교훈 초안, `docs/HARNESS.md` §8 Run commands에 넣을 확정 명령(있으면)
 
 ## 도구와 경계 (강제되지 않음)
 - 실행기가 실제로 강제하는 것은 이 파일 `tools`에 노출된 도구 목록과 사용자의 Claude Code 기본 권한 확인뿐이다.

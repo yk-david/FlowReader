@@ -1,7 +1,7 @@
 export const meta = {
   name: 'task-pipeline',
   description: 'FlowReader 작업 하나를 Generator(frontend·backend) → Evaluator 3종 병렬 → 취합 판정 → FAIL 재작업 루프로 진행한다. 공용 기록은 쓰지 않고 구조화된 결과만 반환한다. 승인 필요·Planner 필요·누적 전체 FAIL 3회면 멈춰 반환한다.',
-  whenToUse: '사용자가 해당 작업 ID의 task-pipeline 실행 또는 재개를 명시 지시했거나 확인 질문에 동의했을 때만(DEC-119). args: {task_id: "T20", generators?: [{role: "generator-frontend"|"generator-backend", scope: "담당 파일·완료 조건", contract?: "공유 API·오류 계약"}], parallel?: true, integration_owner?: "generator-frontend"|"generator-backend", rework?: {"generator-frontend"?: [{id, fix_request, evidence?}] 또는 "Evaluator 원문"}, prior_fail_rounds?: 0, verify_only?: false, recheck?: {"evaluator-static"?: {fail_items?: [], regression?: [], changed_files?: []}, ...}}',
+  whenToUse: '사용자가 해당 작업 ID의 task-pipeline 실행 또는 재개를 명시 지시했거나 확인 질문에 동의했을 때만(DEC-119). 호출 전에 공용 기록 해시를 남기고, 반환 뒤에는 CLAUDE.md가 불러오는 docs/HARNESS.md의 반환 상태별 처리와 1회 기록을 따른다. args: {task_id: "T20", generators?: [{role: "generator-frontend"|"generator-backend", scope: "담당 파일·완료 조건", contract?: "공유 API·오류 계약"}], parallel?: true, integration_owner?: "generator-frontend"|"generator-backend", rework?: {"generator-frontend"?: [{id, fix_request, evidence?}] 또는 "Evaluator 원문"} (평가 FAIL 이력이 있을 때만: prior_fail_rounds ≥ 1과 recheck 필수, 없으면 INVALID_ARGS), prior_fail_rounds?: 0, verify_only?: false, recheck?: {"evaluator-static"?: {fail_items?: [], owned_fail_items?: [], regression?: [], changed_files?: []}, ...}} (owned_fail_items: 그 역할이 직전 라운드에 FAIL·NOT TESTED·CONFLICT로 남겨 다시 판정해야 하는 ID. 없으면 fail_items 전체를 그 역할 몫으로 본다)',
   phases: [
     { title: 'Generate', detail: 'generator-frontend · generator-backend 구현 또는 재작업' },
     { title: 'Integrate', detail: 'integration_owner 하나가 양쪽 구현 뒤 통합 확인' },
@@ -125,6 +125,13 @@ if (recheckArg !== null) {
   else for (const k of Object.keys(recheckArg)) if (!EVALUATORS.includes(k)) argErrors.push(`recheck 키 ${k}는 허용 역할이 아님`)
 }
 if (verifyOnly && reworkArg) argErrors.push('verify_only와 rework를 함께 쓸 수 없다')
+// 평가 이력 없는 rework 금지(DEC-129 초안): rework는 기록된 FAIL 평가 라운드 뒤에만 온다.
+// 그 신호는 prior_fail_rounds ≥ 1과 비어 있지 않은 recheck 둘 다다. 하나라도 없으면 최초 평가가
+// 재검증 프롬프트로 바뀌지 않도록 에이전트 호출 없이 INVALID_ARGS로 멈춘다(generators 동반 여부와 무관).
+if (reworkArg !== null) {
+  if (!(Number.isInteger(priorFail) && priorFail >= 1)) argErrors.push('rework는 평가 FAIL 이력이 있을 때만 쓴다: prior_fail_rounds ≥ 1이 필요하다(평가 이력 없는 작업은 generators로 최초 실행)')
+  if (!(isObj(recheckArg) && Object.keys(recheckArg).length > 0)) argErrors.push('rework는 이전 FAIL 라운드의 resume_hint.recheck와 함께만 쓴다(평가 이력 없는 작업은 generators로 최초 실행)')
+}
 if (!verifyOnly && !reworkArg && genSpecs.length === 0) argErrors.push('verify_only가 아니면 generators 또는 rework가 필요하다')
 
 const TASK = A.task_id
@@ -242,6 +249,11 @@ function approvalsOf(results) {
   return out
 }
 
+// needs_planner가 문자열인 응답. 어느 역할(label)이 무슨 사유로 요청했는지 남긴다.
+function plannersOf(results) {
+  return results.filter((r) => r && r.valid && r.json.needs_planner).map((r) => ({ role: r.role, label: r.label, reason: r.json.needs_planner }))
+}
+
 async function runGenerators(round, mode, failByRole) {
   phase('Generate')
   let roles
@@ -296,6 +308,9 @@ async function runEvaluators(round, recheck) {
   round.evaluators.push(...EVALUATORS.map((r) => byRole[r]))
   const appr = approvalsOf(EVALUATORS.map((r) => byRole[r]))
   if (appr.length) return { stop: 'STOPPED_APPROVAL', approvals: appr, byRole }
+  // Planner 필요: 승인 필요 다음 우선순위. 단독 재호출·판정 없이 멈춘다(DEC-122 (5)).
+  const pl = plannersOf(EVALUATORS.map((r) => byRole[r]))
+  if (pl.length) return { stop: 'STOPPED_PLANNER', planner: pl, byRole }
 
   // 단독 실행 보류: 병렬 단계 뒤 그 역할만 한 번 단독으로 다시 부른다(순차).
   for (const role of EVALUATORS) {
@@ -312,8 +327,12 @@ async function runEvaluators(round, recheck) {
     }
     const a2 = approvalsOf([solo])
     if (a2.length) return { stop: 'STOPPED_APPROVAL', approvals: a2, byRole }
+    const pl2 = plannersOf([solo])
+    if (pl2.length) return { stop: 'STOPPED_PLANNER', planner: pl2, byRole }
     r.soloItems = solo.json.items
-    r.stillHeld = heldIds(solo.json.held)
+    // 원래 보류 ID 중 단독 items로 판정되지 않은 것은 held에 남았든 조용히 빠졌든 모두 NOT TESTED로 남긴다.
+    const judged = new Set(solo.json.items.map((it) => it.id))
+    r.stillHeld = [...new Set([...ids.filter((id) => !judged.has(id)), ...heldIds(solo.json.held)])]
   }
   return { stop: null, byRole }
 }
@@ -394,12 +413,29 @@ function changedFiles(round) {
   return out
 }
 
+// fail_items는 모든 역할 프롬프트에 보이는 FAIL 목록, owned_fail_items는 그 FAIL을 낸 역할의 몫(다시 판정 필수).
 function buildRecheck(judged, byRole, files) {
   const prevPass = idsByRole(byRole, (it) => it.verdict === 'PASS')
-  const failIds = judged.fails.map((f) => f.id).filter((v, i, a) => a.indexOf(v) === i)
+  const uniq = (a) => a.filter((v, i) => a.indexOf(v) === i)
+  const failIds = uniq(judged.fails.map((f) => f.id))
   const rc = {}
-  for (const role of EVALUATORS) rc[role] = { fail_items: failIds, regression: prevPass[role] || [], changed_files: files }
+  for (const role of EVALUATORS) rc[role] = { fail_items: failIds, owned_fail_items: uniq(judged.fails.filter((f) => f.role === role).map((f) => f.id)), regression: prevPass[role] || [], changed_files: files }
   return rc
+}
+
+// 재검증 라운드에서 역할별로 응답에 반드시 있어야 하는 ID(C-15: 최초 뒤 모든 진입 경로 — 루프·재개 — 에 같은 기준).
+// = 회귀 대상 ∪ 그 역할 몫의 FAIL·보완 항목. owned_fail_items가 없는 recheck(수동 작성 등)는 fail_items 전체를 그 역할 몫으로 본다(엄격 해석).
+// '<evaluator>:응답' 같은 응답 누락 표시 ID는 항목이 아니므로 뺀다(그 역할의 응답 유효성은 judge가 따로 본다).
+function expectedFrom(rc) {
+  if (!isObj(rc)) return null
+  const out = {}
+  for (const role of EVALUATORS) {
+    const r = isObj(rc[role]) ? rc[role] : {}
+    const owned = Array.isArray(r.owned_fail_items) ? r.owned_fail_items : Array.isArray(r.fail_items) ? r.fail_items : []
+    const reg = Array.isArray(r.regression) ? r.regression : []
+    out[role] = reg.concat(owned).map(asText).filter((id, i, a) => id && !EVALUATORS.some((e) => id === `${e}:응답`) && a.indexOf(id) === i)
+  }
+  return out
 }
 
 // ---------------------------------------------------------------- 루프
@@ -407,12 +443,9 @@ let n = 0
 let mode = verifyOnly ? 'verify_only' : reworkArg ? 'rework' : 'initial'
 let failByRole = reworkArg
 let recheck = verifyOnly ? recheckArg : reworkArg ? recheckArg || null : null
-let expected = null
+// 재개 경로: args.recheck에서 기대 ID를 만든다(루프 경로와 같은 expectedFrom 기준).
+let expected = recheckArg ? expectedFrom(recheckArg) : null
 let lastRanRoles = genSpecs.map((g) => g.role)
-if (recheckArg) {
-  expected = {}
-  for (const role of EVALUATORS) expected[role] = (recheckArg[role] && recheckArg[role].regression) || []
-}
 
 while (true) {
   n += 1
@@ -426,8 +459,9 @@ while (true) {
       pendingApprovals.push(...g.approvals)
       return finish('STOPPED_APPROVAL', {
         task_id: TASK, generators: genSpecs, parallel: parallelGen, integration_owner: integrationOwner,
-        rework: mode === 'rework' ? failByRole : undefined, prior_fail_rounds: priorFail + failRoundsThisRun, verify_only: false,
-        note: '승인 결과를 반영해 같은 Generator 단계부터 다시 실행',
+        rework: mode === 'rework' ? failByRole : undefined, recheck: mode === 'rework' ? recheck || undefined : undefined,
+        prior_fail_rounds: priorFail + failRoundsThisRun, verify_only: false,
+        note: mode === 'rework' ? 'FAIL 평가 뒤 재작업 단계에서 멈춤: 승인 결과를 반영해 같은 rework·recheck로 다시 실행' : '평가 이력 없음: 승인 결과를 반영해 generators로만 다시 실행(rework·recheck 쓰지 않음)',
       })
     }
     if (g.stop === 'STOPPED_PLANNER') {
@@ -435,7 +469,8 @@ while (true) {
       remarks.push(...g.planner.map((p) => `Planner 필요(${p.role}): ${p.reason}`))
       return finish('STOPPED_PLANNER', {
         task_id: TASK, generators: genSpecs, parallel: parallelGen, integration_owner: integrationOwner,
-        rework: mode === 'rework' ? failByRole : undefined, prior_fail_rounds: priorFail + failRoundsThisRun, verify_only: false,
+        rework: mode === 'rework' ? failByRole : undefined, recheck: mode === 'rework' ? recheck || undefined : undefined,
+        prior_fail_rounds: priorFail + failRoundsThisRun, verify_only: false,
         note: 'Planner 지시서 갱신 뒤 generators.scope를 새로 채워 실행',
       })
     }
@@ -451,7 +486,9 @@ while (true) {
       for (const role of EVALUATORS) {
         const prev = recheck[role] || {}
         const fi = prev.fail_items && prev.fail_items.length ? prev.fail_items : reworkIds
-        recheck[role] = { fail_items: fi, regression: prev.regression || [], changed_files: files.length ? files : prev.changed_files || [] }
+        // 프롬프트용 fail_items는 채워도 소유 정보(owned_fail_items)는 그대로 넘겨 재개 hint에서 맡지 않은 역할에 기대 ID가 생기지 않게 한다.
+        const owned = Array.isArray(prev.owned_fail_items) ? prev.owned_fail_items : Array.isArray(prev.fail_items) ? prev.fail_items : []
+        recheck[role] = { fail_items: fi, owned_fail_items: owned, regression: prev.regression || [], changed_files: files.length ? files : prev.changed_files || [] }
       }
     }
   }
@@ -465,19 +502,32 @@ while (true) {
       recheck: recheck || undefined, note: '승인 결과를 반영해 평가 단계부터 다시 실행',
     })
   }
+  if (e.stop === 'STOPPED_PLANNER') {
+    round.verdict = 'STOPPED_PLANNER'
+    remarks.push(...e.planner.map((p) => `Planner 필요(${p.label}): ${p.reason}`))
+    return finish('STOPPED_PLANNER', {
+      task_id: TASK, generators: genSpecs, prior_fail_rounds: priorFail + failRoundsThisRun, verify_only: true,
+      recheck: recheck || undefined,
+      note: 'Evaluator가 Planner를 요청함. Planner 결과가 구현을 바꾸면 generators.scope 또는 rework를 새로 채워 실행, 아니면 평가 단계부터 다시 실행',
+    })
+  }
 
   phase('Verdict')
   const j = judge(e.byRole, expected, n)
   round.verdict = j.verdict
   round.summary = { fails: j.fails.map((f) => ({ id: f.id, role: f.role })), conflicts: j.conflicts, not_tested: j.notTested, missing_roles: j.missingRoles }
-  for (const r of EVALUATORS.map((x) => e.byRole[x])) if (r && r.valid && r.json.needs_planner) remarks.push(`#${n} ${r.role} needs_planner: ${r.json.needs_planner}`)
   log(`#${n} ${mode}: ${j.verdict} (FAIL ${j.fails.length} · CONFLICT ${j.conflicts.length} · NOT TESTED ${j.notTested.length})`)
 
   if (j.verdict === 'PASS') return finish('PASS', null)
   if (j.verdict === 'PARTIAL' || j.verdict === 'CONFLICT') {
     const rc = buildRecheck(j, e.byRole, changedFiles(round))
-    const retry = j.notTested.map((x) => x.id).concat(j.conflicts.map((c) => c.id)).filter((v, i, a) => a.indexOf(v) === i)
-    for (const role of EVALUATORS) rc[role].fail_items = retry
+    // 보완 대상은 그 항목을 NOT TESTED로 남긴 역할, 또는 판정이 갈린 항목을 판정한 역할에만 넣는다.
+    for (const role of EVALUATORS) {
+      const mine = j.notTested.filter((x) => x.role === role).map((x) => x.id)
+        .concat(j.conflicts.filter((c) => c.verdicts.some((v) => v.role === role)).map((c) => c.id))
+      rc[role].fail_items = mine.filter((v, i, a) => a.indexOf(v) === i)
+      rc[role].owned_fail_items = rc[role].fail_items
+    }
     return finish(j.verdict, {
       task_id: TASK, generators: genSpecs, prior_fail_rounds: priorFail + failRoundsThisRun, verify_only: true, recheck: rc,
       note: j.verdict === 'CONFLICT' ? '판정이 다른 항목을 해당 역할에 재확인' : 'NOT TESTED·누락·보류 항목 보완 뒤 재검증',
@@ -504,7 +554,6 @@ while (true) {
   }
   failByRole = routed.byRole
   recheck = nextRecheck
-  expected = {}
-  for (const role of EVALUATORS) expected[role] = nextRecheck[role].regression.concat(j.fails.filter((f) => f.role === role).map((f) => f.id))
+  expected = expectedFrom(nextRecheck)
   mode = 'rework'
 }

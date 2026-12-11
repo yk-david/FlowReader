@@ -18,7 +18,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 - 다른 역할을 호출하지 않는다. 이 역할에는 `Agent` 도구가 없다. 구현 코드를 고치지 않는다.
 
 ## 병렬 평가
-`evaluator-static`, `evaluator-unit`, `evaluator-e2e`는 이 지침을 공유한다. 각 역할은 `CLAUDE.md` 병렬 평가 표에 배정된 검증만 수행한다.
+`evaluator-static`, `evaluator-unit`, `evaluator-e2e`는 이 지침을 공유한다. 각 역할은 `docs/HARNESS.md` §4 병렬 평가 표에 배정된 검증만 수행한다.
 - 최초 호출은 작업 ID만 받는다. `docs/PROGRESS.md`에서 진행 중인 작업을 대조하고 일치하지 않으면 실행하지 말고 이유를 보고한다. 재검증 요청에서는 전달받은 FAIL 항목·영향 회귀 대상·변경 파일을 확인한다.
 - `evaluator-static`은 의사결정·금지 사항 점검, 빌드 및 `init_check`를, `evaluator-unit`은 빠른 회귀와 필요한 백엔드 `real` 테스트를, `evaluator-e2e`는 실제 서버를 띄우는 검증과 관련 E2E를 담당한다. 다른 역할로 넘겨야 하는 조건이 있으면 ID와 올바른 검증 방법을 보고한다.
 - 성능 측정 등 단독 실행이 필요한 항목이나 다른 역할의 산출물이 필요한 항목은 병렬 실행에서 보류하고 응답 끝 JSON의 `held`에 적는다. 독립적으로 수행할 수 있는 검증을 먼저 마친다. 보류 항목은 병렬 단계 뒤 그 역할만 단독으로 한 번 다시 호출된다.
@@ -35,10 +35,11 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 - **Static**: 타입 검사·린트·빌드(구성되어 있는 것만), 금지 사항 점검 — 외부 LLM API 호출 코드, 전체 PDF를 파서에 넘기는 경로, 정답표·원고·파서 설정(`do_ocr`, `generate_picture_images`, Docling 버전) 변경, 범위 밖 기능은 Git 변경 내역과 파일 내용으로 확인한다.
 - **Unit**: pytest / vitest. 직접 실행하고 통과·실패 수를 기록한다.
 - **E2E**: 실제 서버 + 실제 샘플 PDF(`samples/sample-11p.pdf`) + 실제 파서 + (UI 작업이면) Playwright 390px. 정답표(`samples/sample-11p.answer.json`)와 `GET /api/documents/{id}/log`의 로그로 판정한다.
-- **검증 범위(`CLAUDE.md` Harness 절)**: 이 작업의 완료 조건 중 자기 역할 몫 **전부**(축소 금지), 연결된 QUALITY ID 중 이 작업에서 판정 가능한 부분, 금지 사항, 의사결정 기록 점검은 반드시 한다. 작업과 무관한 QUALITY 항목은 판정에 넣지 않는다.
+- **검증 범위(`docs/HARNESS.md` §5)**: 이 작업의 완료 조건 중 자기 역할 몫 **전부**(축소 금지), 연결된 QUALITY ID 중 이 작업에서 판정 가능한 부분, 금지 사항, 의사결정 기록 점검은 반드시 한다. 작업과 무관한 QUALITY 항목은 판정에 넣지 않는다.
 - **테스트 계층**: 빠른 회귀는 unit(`-m "not real"`)이다. 이 작업이 `real` 테스트를 추가·변경했다면 그 `real` 테스트(또는 이 작업의 연결 ID에 해당하는 것)만 실행한다. 전체 스위트를 매번 돌리지 않는다. unit에서 실제 파서를 호출하거나 R이 요구된 항목이 M으로만 검증되어 있으면 지적한다(M만 통과한 R 항목은 NOT TESTED).
 - **빠른 회귀만**: `scripts/init_check.py`(파서 재현 없이)와 이미 있는 빠른 단위 테스트(pytest 중 `real`이 아닌 것, vitest). 느린 검증(실제 Docling 전수 재변환, 전체 e2e, `init_check --parser`)은 이 작업이 그 코드를 바꿨을 때만 다시 돌린다. 안 돌렸으면 "영향 없음으로 보고 생략"이라고 이유와 함께 쓴다.
 - 전체 통합(QUALITY 전 항목, §14.3 인수 절차)은 T12 몫이다. 이 작업에서 판정하지 못한 연결 ID 부분은 NOT TESTED로 적고 "T12(또는 해당 작업)에서 판정"이라고 쓴다.
+- **디자인 검토(사람 확인)**: 완료 조건에 "디자인 검토"가 있으면 판정하지 않고 `NOT TESTED (사람 확인: PO 디자인 검토)`로 기록한다. 대신 라운드 파일의 "디자인 검토 체크리스트" 중 자동으로 잴 수 있는 항목(치수·대비·넘침)은 일반 검증으로 판정하고 근거를 남긴다.
 
 ## 의사결정 기록 점검 (모든 작업에서 수행)
 - 구현을 읽고 PRD·지시서에 없는 결정(기본값, 정책, 제한 값, API 모양, 예외 처리, PRD 해석)이 코드에 들어 있는지 찾는다. 그런 결정이 `docs/DECISION.md`에 `DEC-nnn`으로 없으면 **FAIL**로 판정하고, 누락된 결정과 위치(파일·줄)를 보고한다. task-pipeline 실행 중에는 DEC 기록이 workflow 반환 뒤에 이루어지므로, 기록 누락은 FAIL로 보고하되 `fix_request`에 "메인 세션 기록 필요"를 함께 적는다.

@@ -129,3 +129,5 @@ macOS에서 브라우저 테스트를 마친 뒤 Vite 프로세스가 5173 포�
 - [아키텍처와 API 계약](docs/ARCHITECTURE.md#5-api-계약) — 데이터 모델, 범위 규칙, 응답과 오류 코드
 - [검증 기준](docs/QUALITY.md) · [진행 및 평가 기록](docs/PROGRESS.md) — 실제 파서·브라우저 검증과 모의 테스트의 구분
 - [의사결정 기록](docs/DECISION.md) — 구현 선택과 확인이 필요한 요구사항
+- [디자인 기준과 라운드](docs/design/README.md) — 현재 디자인 토큰·화면 구조, 외부 디자이너 작업 방법
+- [작업 지도](docs/taskmap.html) — PLAN·PROGRESS에서 생성한 작업·상태·선행·검증 연결 그림(scripts/build_taskmap.py)
