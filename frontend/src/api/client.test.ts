@@ -21,6 +21,12 @@ describe("errorKey", () => {
   });
 });
 
+test("q_r2_auth_1 mock: auth codes map to their own ko/en text", () => {
+  expect(errorKey("auth_required")).toBe("error.auth_required");
+  expect(errorKey("auth_failed")).toBe("auth.failed");
+  for (const k of [errorKey("auth_required"), errorKey("auth_failed")]) expect(DICTS.en[k]).not.toBe(DICTS.ko[k]);
+});
+
 describe("api", () => {
   test("q_fr001_1 mock: upload posts multipart file to /api/documents and returns the Document", async () => {
     let seen: { url: string; init?: RequestInit } | null = null;
@@ -67,6 +73,33 @@ describe("api", () => {
     expect(await failWith(new TypeError("Failed to fetch"))).toBe("network");
     expect(await failWith(new Response("<html>", { status: 502 }))).toBe("http_502");
     expect(await failWith(json(200, { status: "failed" }))).toBe("parse_failed");
+  });
+  test("q_r2_auth_1 mock: GET /api/session returns {authRequired, authenticated}", async () => {
+    let seen: { url: string; init?: RequestInit } | null = null;
+    const api = createApi((async (url: string, init?: RequestInit) => {
+      seen = { url, init };
+      return json(200, { authRequired: true, authenticated: false });
+    }) as unknown as typeof fetch);
+    expect(await api.getSession!()).toEqual({ authRequired: true, authenticated: false });
+    expect(seen!.url).toBe("/api/session");
+    expect(seen!.init?.method ?? "GET").toBe("GET");
+  });
+  test("q_r2_auth_1 mock: POST /api/session sends {password}; 204 resolves, 401 auth_failed rejects", async () => {
+    let seen: { url: string; init?: RequestInit } | null = null;
+    let status = 204;
+    const api = createApi((async (url: string, init?: RequestInit) => {
+      seen = { url, init };
+      return status === 204 ? new Response(null, { status: 204 }) : json(401, { error: { code: "auth_failed", message: "m" } });
+    }) as unknown as typeof fetch);
+    await expect(api.login!("pw-test")).resolves.toBeUndefined();
+    expect(seen!.url).toBe("/api/session");
+    expect(seen!.init?.method).toBe("POST");
+    expect(JSON.parse(seen!.init!.body as string)).toEqual({ password: "pw-test" });
+    status = 401;
+    await expect(api.login!("x")).rejects.toMatchObject({ code: "auth_failed" });
+  });
+  test("q_r2_auth_1 mock: 401 auth_required on protected calls becomes ApiError(auth_required)", async () => {
+    expect(await failWith(json(401, { error: { code: "auth_required", message: "m" } }))).toBe("auth_required");
   });
   test("q_fr002_3 mock: asset url", () => {
     expect(assetUrl("abc", "p2f0")).toBe("/api/documents/abc/assets/p2f0");

@@ -20,7 +20,7 @@
 - 파서는 **요청 구간만** 받는다. 전체 PDF를 파서에 넘기는 경로를 코드에 두지 않는다.
 - 외부 LLM API 호출 없음. 파서 설치·모델 다운로드 네트워크만 예외.
 - 원본 쪽 보기는 브라우저가 보유한 `File`을 PDF.js로 그린다. 서버에서 원본을 다시 내려받지 않는다 (D-006).
-- 과도한 계층 금지: DB·큐·인증·배포 구성 없음. 캐시는 프로세스 내 dict + 디스크 임시 폴더.
+- 과도한 계층 금지: DB·큐·계정 없음. 캐시는 프로세스 내 dict + 디스크 임시 폴더. **R2 예외(DEC-145·146, T25)**: Railway 서비스 1개 배포(Dockerfile 하나, FastAPI가 프런트 정적 파일과 `/api`를 함께 서빙)와 공유 비밀번호 1개(계정 없음)만 허용한다. 영구 볼륨·서버 여러 개·사용자별 저장은 두지 않는다.
 
 ## 2. 구간(Segment) 규칙
 
@@ -99,7 +99,11 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | `POST /api/documents/{id}/segments` | `{startPage, endPage}` | `200 Segment` | 멱등. 캐시 적중 시 `cacheHit:true`, 파서 미호출. 범위가 총 쪽수를 넘으면 잘라서 처리, 시작이 총 쪽수를 넘으면 `400` |
 | `GET /api/documents/{id}/assets/{assetId}` | – | 이미지 바이너리 | 그림 자산 |
 | `GET /api/documents/{id}/log` | – | `{events: [...]}` | 검증 하네스용. 문서별 ConvertLog |
-| `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인 |
+| `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인. 인증 없이 공개 |
+| `GET /api/session` | – | `200 {authRequired, authenticated}` | 공개(T25, DEC-146·155) |
+| `POST /api/session` | `{password}` | `204` + `flowreader_session` 쿠키(HttpOnly·SameSite=Lax·7일, https면 Secure) | 불일치 1초 뒤 `401 auth_failed`. 비밀번호 미설정이면 `204`·쿠키 없음 |
+
+**접근 제한(T25)**: 환경 변수 `FLOWREADER_PASSWORD`가 있으면 `/api/health`·`/api/session` 밖의 모든 `/api/*`는 유효한 쿠키 없이 `401 auth_required`. 인증 검사는 업로드 크기 검사보다 먼저 한다. 정적 파일은 공개. 비밀번호·쿠키 값은 로그·응답 본문에 남기지 않는다. 미설정이면 1차와 같다(로컬 개발·e2e).
 
 오류 코드: `unsupported_file`(PDF 아님), `file_too_large`(업로드 크기 상한 초과, DEC-104), `encrypted_pdf`, `corrupt_pdf`, `no_text_layer`(구간 전체에 텍스트층 없음 → 원본 확인 안내), `range_invalid`, `parse_failed`, `document_not_found`(알 수 없거나 형식이 틀린 문서 ID, DEC-039), `internal_error`(저장소 미초기화 방어 분기, DEC-046), `not_found`·`http_<상태>`(라우트 밖 요청, DEC-045).
 HTTP 상태(T04 구현, DEC-039): `unsupported_file` 415(PDF 아님·0바이트·`file` 필드 누락) · `file_too_large` 413(업로드가 30 MiB = 31,457,280 B 초과, 크기 → 시그니처 → 쪽수 순으로 검사, DEC-104) · `corrupt_pdf` 422 · `encrypted_pdf` 422 · `document_not_found` 404 · `internal_error` 500. 구간 API(T05, DEC-048): `range_invalid` 400(정수가 아니거나 범위 밖. 끝이 총 쪽수를 넘는 것은 오류가 아니라 잘라서 처리) · `no_text_layer` 422 · `parse_failed` 500 · `asset_not_found` 404. 구간 변환 실패(`parse_failed`·`no_text_layer`)는 오류 본문이 아니라 `status:"failed"`와 `error`를 담은 Segment 본문으로 응답한다. 그 밖의 모든 오류 본문은 `{"error":{"code","message"}}`다.
@@ -118,7 +122,7 @@ frontend/src/
   i18n/         # ko, en 사전 (UI 문구·상태·오류·aria-label)
   app/          # 화면 전환: 문서 열기 / 한 열 읽기 / 원본 보기
 ```
-- 화면 3개(PRD §8): 문서 열기, 한 열 읽기, 원본 보기. 이 밖의 화면 없음.
+- 화면 3개(PRD §8): 문서 열기, 한 열 읽기, 원본 보기. **R2 예외(T25, DEC-155·160)**: 비밀번호가 설정된 배포본에서만 앞에 비밀번호 화면 1개를 둔다. 구간 요청이 `document_not_found`면 들고 있는 파일로 1회 재업로드 후 같은 구간을 1회 재시도한다.
 - 테마·글꼴·크기·줄 간격은 `<html>` 속성/CSS 변수로 적용한다. 한 열 본문·캡션에만 적용하고 원본 지면·앱 메뉴 크기는 유지.
 - 캡션 크기 = 본문 크기에 비례(D-009), 줄 높이 = 각자 글자 크기 × 배수.
 - 원본 왕복: 이동 전 `{blockId, page}` 저장 → 복귀 시 해당 블록으로 스크롤. 구간 상태는 메모리에 유지.
@@ -137,7 +141,7 @@ backend/
   app/convert_log.py # JSONL 기록
   tests/
 ```
-- 저장 위치: OS 임시 폴더 아래 세션 폴더. 크기·보관시간 정책(20 MiB, 30분, 7일)은 PRD상 후속이므로 구현하지 않는다.
+- 저장 위치: OS 임시 폴더 아래 세션 폴더. **R2(T25, DEC-147·156)**: 문서별 마지막 접근 후 `FLOWREADER_RETENTION_SECONDS`(기본 1800초=30분) 동안 쓰지 않으면 원본·그림·로그·캐시를 지운다(`FLOWREADER_SWEEP_SECONDS` 간격 청소, 변환 중인 문서는 지우지 않음). 서버가 잠들거나 종료될 때도 지운다. 지운 문서 ID의 API는 `404 document_not_found`. 업로드 상한은 30 MiB(DEC-104) 그대로. 기기 사본 7일은 R2-002(브라우저 저장, T26)에서 다룬다.
 
 ## 8. 개발·실행 환경 (확인된 값)
 

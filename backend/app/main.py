@@ -1,26 +1,68 @@
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from starlette.responses import FileResponse
 
-from . import segments
+from . import auth, retention, segments
 from .documents import register_error_handlers, router as documents_router, session_lifespan
 from .parser_version import parser_version
 from .upload_limit import UploadSizeLimitMiddleware
 
+STATIC_DIR_ENV = "FLOWREADER_STATIC_DIR"
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    auth.require_password_on_railway()  # T25: Railway에서 비밀번호 없이 공개 기동하지 않는다
     async with session_lifespan(app):
         segments.reset()  # 세션 캐시는 서버 프로세스(세션)와 함께 시작·종료한다
         try:
-            yield
+            async with retention.retention_lifespan():  # T25: 마지막 접근 후 보관 시간 청소
+                yield
         finally:
             segments.reset()
+
+
+class SpaStaticMiddleware:
+    """`FLOWREADER_STATIC_DIR`이 있을 때만 프런트 빌드 결과를 서빙한다(T25, DEC-154 (1)).
+
+    `/api`로 시작하는 경로와 GET·HEAD 밖의 요청은 그대로 앱에 넘긴다(API 동작 불변).
+    나머지는 파일이 있으면 그 파일, 없으면 `index.html`(SPA 폴백). 미설정이면 아무것도 하지 않는다.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        static_dir = os.environ.get(STATIC_DIR_ENV, "").strip()
+        if (
+            not static_dir
+            or scope["type"] != "http"
+            or scope["method"] not in ("GET", "HEAD")
+            or scope["path"] == "/api"
+            or scope["path"].startswith("/api/")
+        ):
+            await self.app(scope, receive, send)
+            return
+        root = Path(static_dir).resolve()
+        index = root / "index.html"
+        target = (root / scope["path"].lstrip("/")).resolve()
+        if not (target.is_relative_to(root) and target.is_file()):
+            target = index  # 알 수 없는 경로·폴더·루트 밖 경로는 index.html
+        if not target.is_file():
+            await self.app(scope, receive, send)  # 빌드 결과가 없으면 기존 404 처리
+            return
+        await FileResponse(target)(scope, receive, send)
 
 
 app = FastAPI(title="FlowReader", lifespan=lifespan)
 register_error_handlers(app)
 app.add_middleware(UploadSizeLimitMiddleware)  # DEC-104: POST /api/documents 한정
+app.add_middleware(auth.AuthMiddleware)  # T25: 크기 검사보다 먼저(바깥) 인증을 본다
+app.add_middleware(SpaStaticMiddleware)  # T25: 정적 화면은 인증 없이 공개
+app.include_router(auth.router)
 app.include_router(documents_router)
 app.include_router(segments.router)
 

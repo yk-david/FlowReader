@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import type { Api } from "../api/client";
-import { errorKey } from "../api/client";
+import { ApiError, defaultApi, errorKey } from "../api/client";
 import type { Block } from "../api/types";
 import { BookmarkList } from "../bookmarks/BookmarkList";
 import { SelectionBar } from "../bookmarks/SelectionBar";
@@ -20,6 +20,7 @@ import { useOpenDocument } from "../reader/useOpenDocument";
 import { ReadingSettings } from "../settings/ReadingSettings";
 import { SettingsControls } from "../settings/SettingsControls";
 import { BookIcon } from "../ui/icons";
+import { AuthScreen } from "./AuthScreen";
 import { OpenScreen } from "./OpenScreen";
 
 export type Screen = "open" | "reader" | "original";
@@ -30,8 +31,12 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
   const t = useT();
   const [screen, setScreen] = useState<Screen>("open");
   // 알림 문구는 상태에서 매번 계산한다: 언어를 바꾸면 알림도 선택 언어로 바뀐다
-  const [source, setSource] = useState<"none" | "screen" | "session" | "bookmark">("none");
-  const { session, open, requestMore } = useOpenDocument(api);
+  const [source, setSource] = useState<"none" | "screen" | "session" | "bookmark" | "auth">("none");
+  const client = api ?? defaultApi;
+  const { session, open, requestMore } = useOpenDocument(client);
+  // T25(DEC-155): 비밀번호 화면. 확인 전("unknown")과 인증 불필요("ok")는 지금 화면 그대로 보인다(비밀번호 미설정 = 1차와 같음).
+  const [auth, setAuth] = useState<"unknown" | "required" | "ok">(client.getSession ? "unknown" : "ok");
+  const [authError, setAuthError] = useState<string | null>(null); // 비밀번호 화면의 글자 안내(auth_failed·auth_required·network 등)
   const [readPage, setReadPage] = useState(1); // 읽은 위치: 뷰포트 상단 블록의 쪽
   const [scrollTo, setScrollTo] = useState<number | null>(null); // 구간 이동 뒤 스크롤할 쪽
   const documentId = session.document?.documentId ?? null;
@@ -58,6 +63,48 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
       const top = screen === "reader" ? topBlock(document) : null; // 메뉴로 들어가면 뷰포트 상단 블록의 쪽을 연다
       openOriginal(top ? { page: top.page, blockId: top.blockId } : { page: 1, blockId: null });
     } else go(s);
+  };
+
+  // 시작 때 한 번 `GET /api/session`. 실패(네트워크·구버전 서버)는 제한 없음으로 보고, 이후 401이 오면 그때 비밀번호 화면으로 간다.
+  useEffect(() => {
+    if (!client.getSession) return;
+    let alive = true;
+    client.getSession().then(
+      (s) => {
+        if (!alive) return;
+        if (s.authRequired && !s.authenticated) {
+          setAuth("required");
+          setSource("auth");
+        } else setAuth("ok");
+      },
+      () => alive && setAuth("ok"),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [client]);
+
+  // 어떤 요청이든 auth_required(쿠키 만료·삭제)면 비밀번호 화면으로 돌아간다. 읽던 세션 상태는 메모리에 그대로 둔다.
+  const authLost = session.errorCode === "auth_required" || (session.more?.state === "failed" && session.more.errorCode === "auth_required");
+  const authLostKey = authLost ? `${session.phase}-${session.more?.start ?? 0}-${session.more?.state ?? ""}` : "";
+  useEffect(() => {
+    if (!authLostKey) return;
+    setAuth("required");
+    setAuthError("auth_required");
+    setSource("auth");
+  }, [authLostKey]);
+
+  const login = async (password: string) => {
+    if (!client.login) return;
+    try {
+      await client.login(password);
+      setAuth("ok");
+      setAuthError(null);
+      setSource("screen"); // 돌아간 화면 이름을 알린다
+    } catch (e) {
+      setAuthError(e instanceof ApiError ? e.code : "network");
+      setSource("auth");
+    }
   };
 
   useEffect(() => {
@@ -185,8 +232,10 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
   const seg = session.segment;
   const total = session.document?.totalPages;
   const preparingEnd = total ? Math.min(5, total) : 5;
+  const locked = auth === "required";
   let announce = "";
-  if (source === "bookmark" && bmNote) announce = t(`bookmark.${bmNote.kind}` as DictKey, { page: String(bmNote.page) });
+  if (locked) announce = authError ? t(errorKey(authError)) : t("auth.required");
+  else if (source === "bookmark" && bmNote) announce = t(`bookmark.${bmNote.kind}` as DictKey, { page: String(bmNote.page) });
   else if (source === "screen") announce = t("announce.screen", { name: t(`screen.${screen}` as DictKey) });
   else if (source === "session") {
     if (session.phase === "uploading") announce = t("open.uploading");
@@ -213,15 +262,23 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
           </h1>
           <SettingsControls />
         </div>
-        <nav aria-label={t("nav.aria")} className="nav">
-          {SCREENS.map((s) => (
-            <button key={s} type="button" data-screen={s} aria-current={screen === s ? "page" : undefined} onClick={() => navTo(s)}>
-              {t(`screen.${s}`)}
-            </button>
-          ))}
-        </nav>
+        {!locked && (
+          <nav aria-label={t("nav.aria")} className="nav">
+            {SCREENS.map((s) => (
+              <button key={s} type="button" data-screen={s} aria-current={screen === s ? "page" : undefined} onClick={() => navTo(s)}>
+                {t(`screen.${s}`)}
+              </button>
+            ))}
+          </nav>
+        )}
       </header>
-      <main data-testid={`screen-${screen}`}>
+      {locked && (
+        <main data-testid="screen-auth">
+          <h2>{t("auth.title")}</h2>
+          <AuthScreen onSubmit={login} errorCode={authError} />
+        </main>
+      )}
+      <main data-testid={`screen-${screen}`} hidden={locked}>
         <h2>{t(`screen.${screen}`)}</h2>
         {screen === "open" && <OpenScreen session={session} onPick={open} />}
         {(screen === "reader" || (screen === "original" && trip && session.phase === "ready")) && (
@@ -262,7 +319,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
           <OriginalView file={session.document ? session.file : null} page={trip?.page ?? 1} total={session.document?.totalPages ?? 0} engine={pdf} onBack={() => go("reader")} />
         )}
       </main>
-      {screen === "reader" && (
+      {screen === "reader" && !locked && (
         <SelectionBar
           target={selTarget}
           marked={!!selTarget?.blockId && bookmarks.items.some((x) => x.blockId === selTarget.blockId)}

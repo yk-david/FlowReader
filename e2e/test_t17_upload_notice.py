@@ -31,8 +31,8 @@ FRONT = "http://127.0.0.1:5173"
 BACK = "http://127.0.0.1:8000"
 CHUNK = (b"%" + b"x" * 1022 + b"\n") * 1024
 NOTICE = {
-    "ko": "올린 PDF는 서버가 정상 종료될 때 삭제됩니다. 서버가 강제 종료되면 파일이 남을 수 있으니, 삭제가 필요하면 관리자에게 문의하세요.",
-    "en": "Uploaded PDFs are deleted when the server shuts down normally. If the server is force-stopped, files may remain, so please contact the administrator if you need them deleted.",
+    "ko": "올린 PDF와 변환 결과는 읽는 동안에만 서버에 임시로 보관됩니다. 마지막으로 사용한 뒤 30분이 지나거나 서버가 쉬는 상태가 되면 삭제됩니다.",
+    "en": "Uploaded PDFs and converted text are kept on the server only while you read. They are deleted 30 minutes after last use, or when the server goes to sleep.",
 }
 TOO_LARGE = {"ko": "PDF가 30MB를 넘어 열 수 없습니다. 30MB 이하 파일을 선택해 주세요.", "en": "This PDF is larger than 30 MB, so it cannot be opened. Choose a file of 30 MB or less."}
 CONTRAST = {}

@@ -133,9 +133,9 @@ test("q_fr001_1 mock: reader screen without a document tells the user to open on
   expect(screen.getByTestId("reader-empty")).toBeTruthy();
 });
 
-// Q-UI-NOTICE-1 (M, 인수 증거 아님; R은 e2e/test_t17_upload_notice.py)
-const NOTICE_KO = "올린 PDF는 서버가 정상 종료될 때 삭제됩니다. 서버가 강제 종료되면 파일이 남을 수 있으니, 삭제가 필요하면 관리자에게 문의하세요.";
-const NOTICE_EN = "Uploaded PDFs are deleted when the server shuts down normally. If the server is force-stopped, files may remain, so please contact the administrator if you need them deleted.";
+// Q-UI-NOTICE-1 (M, 인수 증거 아님; R은 e2e/test_t17_upload_notice.py·test_t25_auth_retention.py). 문구 기준 DEC-156(T25, DEC-105 대체)
+const NOTICE_KO = "올린 PDF와 변환 결과는 읽는 동안에만 서버에 임시로 보관됩니다. 마지막으로 사용한 뒤 30분이 지나거나 서버가 쉬는 상태가 되면 삭제됩니다.";
+const NOTICE_EN = "Uploaded PDFs and converted text are kept on the server only while you read. They are deleted 30 minutes after last use, or when the server goes to sleep.";
 
 test("q_ui_notice_1 mock: retention notice shows exact ko/en text with no live-region role, stays on error, absent on reading screen", async () => {
   const { up, seg, pick } = setup();

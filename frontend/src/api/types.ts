@@ -30,3 +30,9 @@ export interface Segment {
   blocks: Block[];
   error?: { code: string; message: string };
 }
+
+// T25(DEC-155): GET /api/session
+export interface SessionInfo {
+  authRequired: boolean;
+  authenticated: boolean;
+}
