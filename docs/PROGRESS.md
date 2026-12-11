@@ -1006,6 +1006,34 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 **판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
 
+### T24 · 라운드 1 · 전체: PARTIAL (FAIL 0, K15 디자인 검토만 남음, 누적 FAIL 0, 2026-12-12)
+
+수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 34edf3b). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T24/{static,unit,e2e}/`, 스크린샷·contrast.json·measure.json은 `docs/evidence/T24/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 상단 1줄 | E2E R | PASS | 8조합 높이 52px·한 줄·잘림 0·44px, 메뉴 4종 0, `원본 4/11쪽`·`Original p.4/11`·`맞춤`·`Fit`(접근성 이름 `화면에 맞춤`·`Fit to width`), 넘침 0 |
+| K2 플로팅 필 | E2E R | PASS | 높이 52px·모서리 999px·버튼 ≥ 44×44·`4/11`(aria-hidden)·`100%`·뷰포트 안·Tab으로 6개 도달 |
+| K3 지면 | E2E R | PASS | 캔버스 모서리 흰색(라이트·다크), 스테이지 `--panel`. 스테이지 가시 높이 488.5 → 792px(390, +303.5)·446.1 → 748px(360, +301.9). PDF 캔버스 자체는 486.5 → 551.6px(+65.1, 맞춤 배율에서 쪽 비율이 높이를 정함, DR-03 추정 +120은 기록 기준) |
+| K4 탭 토글 | Unit·E2E R | PASS | Vitest 7개 추가(읽기 화면 단언 불변), 캔버스 클릭 숨김·복귀, 버튼·30px 끌기 토글 0, 숨김 중 Shift+Tab → 표시 |
+| K5 기존 동작 | E2E R | PASS | test_original(150% 비백색)·t08a·t15·t12 통과, 원본 조작 중 로그 4종 증가 0 |
+| K6 테마·언어(DEC-152) | E2E R | PASS | 복귀 위치 오차 0, 원본 dark/en 반영, 메뉴 0, 1–5 유지, 로그 0, 새로고침 복원, 바꾼 e2e 파일 assert 수 감소 0 |
+| K7 reduced-motion | E2E R | PASS | reduce 0s·기본 0.18s, 즉시 전환 |
+| K8 대비 | E2E R | PASS | 8환경 × 13항목 실패 0, 글자 최저 13.43·비글자 최저 3.22 |
+| K9 DR-03 §9 전수 | E2E R | PASS | `test_dr03_immersive.py` 단독 41 passed·전체 안에서도 41 |
+| K10 회귀 | Static·Unit·E2E | PASS | build·init_check FAIL 0, Vitest 182, pytest not real 80, e2e 190 passed, 단언 삭제·skip·sleep 0, 대상 변경 1건(T14 fill → 아이콘 3:1, DEC-196) |
+| K11 범위 | Static | PASS | 변경 24개 범위 안, 금지 경로·토큰·보호 대상 변경 0, 새 키 2개만 |
+| K12 DEMO | Static | PASS | §1 원본 보기 문장 2곳, 3b 절 diff 0 |
+| K13 스크린샷 | E2E R | PASS | 16장 재생성 + 독립 13장 |
+| K14 의사결정 기록 | Static·Unit | PASS | DEC-151·152대로 구현, DEC-193~196 형식 완비, 코드에만 있는 결정 0 |
+| K15 디자인 검토 | 사람 | NOT TESTED (사람 확인: PO) | PR 미리보기로 검토 예정 |
+
+QUALITY 회귀(e2e): Q-FR001-2·Q-FR002-4·Q-UI-PAGEENTRY-1·Q-UI-CACHE-1·Q-UI001-2·Q-UI002-2(DEC-152 해석)·Q-UI-CONTRAST-1(원본 몫) PASS.
+
+**관찰**: ① 파일 없는 원본 화면은 쪽 표시가 빈 글자로 바뀌어 "page 1 of 0" 해소. 다만 `+`(확대)·`100%`가 활성으로 보임 ② 숨김 상태에서도 스테이지 위 52px가 빈 `--panel`로 남음(캔버스가 올라오지 않음) ③ 캔버스 실제 증가는 +65px(나머지는 빈 패널) ④ `original.pageOf` 키는 이제 사전에만 남음(DEC-151 기존 키 유지) ⑤ macOS e2e 뒤 vite 잔존(평가자가 자기 것 종료) ⑥ static이 diff를 보다 구현 보고를 함께 읽음(판정은 실행·diff 근거). PO 검토 참고: ①②③.
+
+**판정**: 전체 PARTIAL(FAIL 0, 누적 0). 남은 것: K15 PO 디자인 검토(PR 미리보기). T26 선행이 T24라 DEC-116 전환으로 넘어갈 독립 작업이 없어 `in_progress` 유지.
+
 ### T23 · 라운드 1 · 전체: PARTIAL (FAIL 0, K21 디자인 검토만 남음, 누적 FAIL 0, 2026-12-12)
 
 수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD fb996f0). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T23/{static,unit,e2e}/`, 스크린샷·contrast.json·measure.json은 `docs/evidence/T23/`.
@@ -1220,6 +1248,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-12: T23 PO 디자인 검토 PASS(pr-17) → `done`. DESIGN.md·DR-03 상태·SPEC 갱신. 다음 후보 T24.
 - 2026-12-12: PR #17 병합(사용자). T24 착수(수동 위임), QUALITY Q-UI001-2·Q-UI002-2 해석 주석, 기준점 기록.
 - 2026-12-12: T24 구현 라운드 1(generator-frontend) 보고 기록, DEC-193~196 추가. 최초 평가 대기.
+- 2026-12-12: T24 라운드 1 PARTIAL(FAIL 0, K15 디자인 검토만 남음). PR 미리보기로 PO 검토 요청.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
