@@ -136,6 +136,12 @@
 | DEC-110 | 디자인 시스템을 "포커스 잉크"(흰 바탕·흑연색·파란 강조 하나, IBM Plex Sans KR)로 교체. 1단계: 색 토큰·글꼴·버튼 모양 | UI-001, UI-003, FR-002, DEC-086·089 | 승인 (사용자, 2026-12-10, 시안 B 선택) |
 | DEC-111 | 읽기 전용 시작 점검·같은 WIP에서 사람 확인 대기·현재 인계 도입 | 개발 운영(제품 PRD 외), DEC-022·023·036 | 승인 (사용자, 2026-12-10) |
 | DEC-112 | 원본 v1.2의 Markdown 전사본을 요구사항 기준 문서로 사용 | 문서 운영(제품 PRD 외), DEC-037 | 승인 (사용자, 2026-12-10) |
+| DEC-116 | 사람 확인 대기 작업의 조건부 `blocked` 전환 | 개발 운영, WIP=1 | 승인 (사용자, 2026-12-11) |
+| DEC-117 | T20 Claude 역할 권한을 원본 적용 전 격리 검증 | 개발 운영, T20 | 승인 (사용자, 2026-12-11) |
+| DEC-118 | 메인 세션 Orchestrator + task-pipeline workflow 채택, hook·설정 기반 경로 강제 포기(DEC-117 집행 게이트 대체) | 개발 운영, T20, DEC-117 | 승인 (사용자, 2026-12-11) |
+| DEC-119 | task-pipeline Workflow 실행 동의: 작업별 사용자 명시 지시만 인정 | 개발 운영, T20, DEC-118 | 확인 대기 (사용자) |
+| DEC-120 | task-pipeline 세부 계약과 역할 본문 직접 포함 | 개발 운영, T20, DEC-118 | 확인 대기 (사용자) |
+| DEC-121 | OpenCode 실행기 퇴역과 `opencode.jsonc` 삭제(커밋 `8ab19f3` 보존) | 개발 운영, T20 | 승인 (사용자, 2026-12-11) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -1146,6 +1152,60 @@
 
 ---
 
+### DEC-116 · 사람 확인 대기 작업의 조건부 `blocked` 전환
+- **Related Requirement**: 제품 PRD 외 개발 운영, WIP=1, DEC-111 후속.
+- **Issue**: 자동 검증이 끝난 뒤 지정된 사람 확인만 기다리는 동안에도 독립 작업의 착수가 제한된다.
+- **Options**: ① 명시 승인 시 기존 `blocked`로 전환하고 독립 작업 하나만 진행 ② 같은 WIP에서 사람 확인까지 대기.
+- **Decision**: ①. 자동 검증 전부 PASS, 지정된 사람 확인만 미수행, 미해결 FAIL 없음, 해당 전환에 대한 사용자 명시 승인이 모두 필요하다. Orchestrator는 평가 증거·누적 전체 FAIL·남은 항목·확인 주체·재개 조건을 기록한 뒤 전환한다.
+- **Reason**: 사람 확인을 PASS로 간주하거나 두 작업을 동시에 진행하지 않고 독립 작업을 시작할 수 있다.
+- **Impact**: 활성 작업 종료 전 대기 작업은 증거만 수집한다. WIP가 비면 같은 ID로 재개해 변경 영향과 기존 PASS 적용 범위를 검토한다. 누적 FAIL·3회 중단 규칙과 전체 PASS 후 `done` 기준, T18의 T17 완료 선행 조건은 그대로다.
+- **Status**: 승인 (사용자, 2026-12-11)
+
+### DEC-117 · T20 Claude 역할 권한의 적용 전 검증
+- **Related Requirement**: PRD 외 개발 운영, T20 완료 조건 ②·③. DEC-116의 WIP·인계 조건은 불변.
+- **Issue**: Claude 도구 목록만으로는 역할별 편집 경로, 민감 읽기, Bash를 통한 접근을 분리할 수 없다. 등록 성공은 정책 집행 증거가 아니다.
+- **Options**: ① 프로젝트 한정 제한을 설계하고 격리 사본에서 세 경계를 각각 실측한 뒤에만 실제 적용을 검토 ② 제한을 입증할 수 없으면 적용 보류.
+- **Decision**: 사용자는 ①을 승인했다. 신뢰할 역할·경로를 확인하지 못하면 거절하고 미지원 모드·역할에서는 작업을 중지한다. 지침 준수나 전역 설정 변경으로 대체하지 않는다.
+- **Reason**: 사용자 작업 트리와 보호 파일을 노출하지 않고도 실행기의 실제 허용·거절을 독립적으로 확인할 수 있다.
+- **Impact**: `docs/tasks/T20.md`의 프로젝트 한정 패치 설계와 격리 검증 계획만 승인 범위다. 실제 CLI 실행·비용·원본 적용, 예외 경로나 명령 추가는 별도 사용자 결정이다. 검증 불가능한 구간은 승인된 것으로 처리하지 않는다.
+- **Status**: 승인 (사용자, 2026-12-11)
+
+### DEC-118 · 메인 세션 Orchestrator와 task-pipeline workflow, hook 기반 강제 포기
+- **Related Requirement**: PRD 외 개발 운영, T20 전체. DEC-117(hook 집행 게이트)을 대체한다. DEC-116·WIP=1·단일 기록·3회 FAIL 중단 규칙은 불변.
+- **Issue**: `claude --agent orchestrator`로 메인 에이전트를 고정하면 작업 절차 밖의 일을 하기 어렵다(이전 실행기에서 겪은 불편). 또한 hook·프로젝트 설정으로 역할별 경로를 강제하는 설계는 역할 식별·경로 정규화·실행 전 거절 보장의 검증 부담이 크다.
+- **Options**: ① 기존 설계 유지(orchestrator 에이전트 고정 + settings/hook 강제) ② 평범한 메인 세션이 Orchestrator, 전문 6역할만 등록, 작업 루프는 `.claude/workflows/task-pipeline.js`로 코드 고정, 경로 경계는 지시문 수준 ③ workflow 없이 메인 세션이 매번 손으로 위임.
+- **Decision**: ②(사용자 지시, 2026-12-11). `.claude/agents/orchestrator.md`·`.claude/settings.json`·`.claude/hooks/`를 만들지 않는다. 자식 역할에는 `Agent` 도구를 주지 않는다. workflow 안의 에이전트와 스크립트는 공용 기록을 쓰지 않고 구조화된 결과만 반환하며, 승인 필요 시 멈춘다. 메인 세션이 사용자 질문·Planner 호출·기록을 맡는다. 역할별 쓰기 경로·민감 읽기·Bash 범위는 **강제되지 않는 경계**로 명시한다. T20 ③ "도구와 경계"는 허용/거절 실측 대신 `tools` 노출 실측과 강제 범위의 사실 기록으로 바뀐다(지시상 금지 쓰기의 실제 성공은 기록하되 FAIL로 보지 않음).
+- **Reason**: 메인 세션의 자유도를 되찾으면서 Generator→Evaluator→재작업 순서·FAIL 우선·3회 중단은 코드로 고정해 사람의 실수를 줄인다. 강제 장치를 검증하는 비용을 없앤다.
+- **Impact**: 보안 경계가 약해진다 — 자식이 지시를 어기고 보호 파일·공용 기록을 쓰거나 민감 파일을 읽어도 실행기가 막지 않는다. 방어는 `tools` 노출 제한, 사용자의 Claude Code 기본 권한 확인, workflow 실행 전후 공용 기록 해시 대조, Evaluator의 변경 범위 점검뿐이다. DEC-117 중 격리 사본 검증·실행 비용 승인·원본 적용 별도 승인 부분은 유지되고, hook 집행 게이트 부분은 적용하지 않는다(DEC-117 Status 변경은 사용자·Orchestrator 결정 사항).
+- **Status**: 승인 (사용자, 2026-12-11)
+
+### DEC-119 · task-pipeline Workflow 실행 동의 방식
+- **Related Requirement**: PRD 외 개발 운영, T20, DEC-118. Workflow 도구는 사용자의 명시적 opt-in이 필요한 도구다.
+- **Issue**: 메인 세션이 task-pipeline을 실행할 때 무엇을 사용자 동의로 볼지 정해져 있지 않다.
+- **Options**: ① 작업별 명시 지시: 사용자가 그 세션에서 해당 작업 ID의 task-pipeline 실행(또는 재개)을 직접 지시하거나, 메인 세션의 한 줄 확인 질문("T__를 task-pipeline으로 실행할까요?")에 동의한 경우만 ② CLAUDE.md에 "작업 진행 지시 = task-pipeline 실행 동의"를 상시 문구로 둔다.
+- **Decision**: 임시안 ①. "계속해" 같은 일반 지시만으로는 실행하지 않고 한 줄로 확인한다. 승인 대기·PARTIAL·CONFLICT·FAIL 상한 등으로 반환된 뒤의 재개도 새 사용자 지시가 있어야 한다. 한 번의 실행 안에서 코드가 도는 재작업 루프(FAIL 3회 상한 이내)는 같은 동의에 포함된다.
+- **Reason**: 저장소 문서의 문구는 사용자의 그 시점 의사 표시가 아니므로 도구의 opt-in 요건을 대신한다고 보기 어렵다. 실행마다 여러 에이전트 호출 비용이 들어 사용자가 시점을 통제하는 편이 안전하다.
+- **Impact**: 작업 시작·재개마다 사용자 확인이 한 번 더 필요하다. ②를 택하면 확인이 줄지만 동의 범위가 넓어진다. CLAUDE.md Harness 절과 `docs/harness/orchestrator.md`에 같은 규칙을 적는다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-120 · task-pipeline 세부 계약과 역할 본문 직접 포함
+- **Related Requirement**: PRD 외 개발 운영, T20, DEC-118·121.
+- **Issue**: 사용자 지시는 구조만 정했고 workflow 입출력·판정 세부, 기록 시점, 본문 관리 위치는 Planner가 정해야 했다.
+- **Options**: (본문) ① `docs/harness/` 공통 본문 4종 유지 ② 역할 본문을 `.claude/agents/*.md`에 직접 넣고 메인 세션용 `docs/harness/orchestrator.md`만 유지 ③ ②에 더해 Orchestrator 절차도 CLAUDE.md로 합쳐 `docs/harness/` 제거. (기록 시점) Generator 뒤 workflow를 멈추고 구현 보고를 먼저 쓰기 / workflow 반환 뒤 구현 보고와 평가를 함께 쓰기.
+- **Decision**: 임시안. 본문 ② — 실행기가 하나뿐이라 공통 본문의 이유가 없고, 에이전트 파일 본문은 실행기가 자동으로 싣기 때문에 "먼저 Read" 단계와 그 검증이 필요 없다. 형제(generator 2, evaluator 3)의 공유 구간은 표시를 두고 init_check가 동일성을 검사한다. `orchestrator.md`는 사용자 지시대로 메인 세션이 작업 전 읽는 정본으로 남긴다. 기록 시점은 workflow 반환 뒤 한 번(구현 보고 1건 + 라운드별 평가 기록). workflow 세부: 입력 args(`task_id`, `generators`, `parallel`, `integration_owner`, `rework`, `prior_fail_rounds`, `verify_only`, `recheck`), 응답 끝 고정 JSON 스키마, 파싱 실패·누락은 NOT TESTED, 역할 간 판정 충돌은 CONFLICT, PARTIAL·CONFLICT는 자동 반복 없이 반환, 재검증 라운드는 세 Evaluator를 모두 다시 부름, 보류 항목은 단독 재호출 1회, `COMPOUND 확인함` 누락은 판정 대신 `remarks`로 표시, Planner는 workflow 밖(`needs_planner`로 반환). 판정 분기는 Evaluator의 독립 하니스(M)로, 실제 실행·재개는 R로 검증한다.
+- **Reason**: 판정을 낮은 쪽으로 기울이는 기존 규칙(누락=NOT TESTED, FAIL 우선, 이전 PASS는 근거가 있을 때만 유지)을 코드에서 그대로 지킨다. 최초 평가 호출에 작업 ID만 넣어 Evaluator가 Generator 보고에 쏠리지 않게 한다.
+- **Impact**: Evaluator가 구현 보고를 읽는 대신 workflow가 COMPOUND 줄을 기계적으로 확인한다. 재검증 비용이 늘 수 있다(세 역할 재호출). 형제 본문 복제가 어긋나면 init_check가 FAIL을 낸다. ③을 택하면 `docs/harness/`가 사라지고 CLAUDE.md가 길어진다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-121 · OpenCode 실행기 퇴역과 설정 파일 삭제
+- **Related Requirement**: PRD 외 개발 운영, T20. 이전 T20 완료 조건 ⑤(OpenCode 회귀 없음)를 대체한다.
+- **Issue**: 사용자가 앞으로 Claude Code로만 작업하기로 했다. `opencode.jsonc`에는 커밋하지 않은 552줄 변경이 있었고, 처리 방법(삭제·보관 위치로 이동·유지하되 미사용 표시)을 정해야 했다.
+- **Options**: ① 현재 변경까지 커밋한 뒤 삭제 ② `docs/archive/`로 이동 ③ 루트에 두고 미사용 표시.
+- **Decision**: ①(사용자 결정, 2026-12-11). 마지막 구성은 브랜치 `chore/t20-claude-code-only`의 커밋 `8ab19f3`에 보존됐다. 파일 삭제는 T20 진행 중 Orchestrator가 한다. 공통 본문·init_check·CLAUDE.md·PROGRESS·COMPOUND 규칙 절에서 OpenCode를 실행기로 가리키는 참조를 없앤다. 과거 기록(DEC 항목, 평가 이력, 지난 지시서·패치)은 이력으로 남긴다. `scripts/T20-common.patch`에서 `opencode.jsonc` 부분을 뺀다.
+- **Reason**: 실행기가 하나면 이중 설정·이중 본문을 유지할 이유가 없고, 루트에 남은 설정은 실수로 다른 실행기를 열 여지를 남긴다. 커밋으로 원래 구성을 되찾을 수 있다.
+- **Impact**: OpenCode로는 이 저장소의 하네스를 더 이상 쓸 수 없다. 되살리려면 `git show 8ab19f3:opencode.jsonc`에서 복원하고 역할 본문 참조를 다시 맞춰야 한다. T20 ⑤는 "설정 부재·커밋 보존·활성 문서 참조 0·빠른 회귀"로 판정한다.
+- **Status**: 승인 (사용자, 2026-12-11)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -1246,10 +1306,17 @@
 | DEC-109 | 30MB 초과 파일을 선택 직후 프런트에서 거절(서버 검사는 유지)하는 방식이 맞는가? | 사용자 결정 임시안 | |
 | DEC-111 | PRD 작성자 확인 대상 아님(개발 운영) | T17 완료 후 시작 점검·사람 확인 대기·현재 인계 도입 | 사용자 승인(2026-12-10) |
 | DEC-112 | PRD 작성자 확인 대상 아님(문서 운영) | v1.2 Markdown 전사본을 기준으로 읽고 원본 PDF는 대조용으로 보관 | 사용자 승인(2026-12-10) |
+| DEC-116 | PRD 작성자 확인 대상 아님(개발 운영) | 사람 확인 대기 조건부 `blocked`. 인수·선행 조건 불변 | 사용자 승인(2026-12-11) |
+| DEC-117 | PRD 작성자 확인 대상 아님(개발 운영) | Claude 역할별 편집·민감 읽기·Bash를 원본 적용 전 검증. 실행·비용·원본 적용은 별도 | 사용자 승인(2026-12-11) |
+| DEC-118 | PRD 작성자 확인 대상 아님(개발 운영) | 메인 세션 Orchestrator + task-pipeline, 경로 경계는 지시문 수준(DEC-117 집행 게이트 대체) | 사용자 승인(2026-12-11) |
+| DEC-119 | PRD 작성자 확인 대상 아님(개발 운영) | task-pipeline 실행은 작업별 사용자 명시 지시·확인만 동의로 인정 | 임시안 (사용자 확인 대기) |
+| DEC-120 | PRD 작성자 확인 대상 아님(개발 운영) | workflow 입출력·판정 세부, 반환 후 1회 기록, 역할 본문 직접 포함 | 임시안 (사용자 확인 대기) |
+| DEC-121 | PRD 작성자 확인 대상 아님(개발 운영) | OpenCode 퇴역, `opencode.jsonc` 커밋(`8ab19f3`) 후 삭제 | 사용자 승인(2026-12-11) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-11: T20 재설계 중 DEC-118~121 추가(메인 세션 Orchestrator + task-pipeline, workflow 실행 동의, 파이프라인 세부·본문 직접 포함, OpenCode 퇴역). DEC-117의 hook 집행 게이트는 DEC-118로 대체(DEC-117 Status는 미변경).
 - 2026-12-10: DEC-112 추가(PRD.md를 요구사항 기준 문서로 사용).
 - 2026-12-10: DEC-111 추가(macOS·WSL2 시작 점검, 사람 확인 대기·재개, 현재 인계의 T18 도입 승인).
 - 2026-12-10: 인수 후 DEC-110 추가(디자인 시스템 "포커스 잉크" 1단계, 사용자 선택).
