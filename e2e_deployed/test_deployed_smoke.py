@@ -84,7 +84,7 @@ def assert_error(r, status, code):
 def api(base_url, password, awake):
     """로그인한 HTTP 클라이언트(쿠키 보관)."""
     with httpx.Client(base_url=base_url, timeout=REQUEST_TIMEOUT_S) as c:
-        r = c.post("/api/session", json={"password": password})
+        r = c.post("/api/session", json={"password": password.reveal()})
         assert r.status_code == 204, r.status_code
         yield c
 
@@ -123,13 +123,12 @@ def test_deployed_auth_required_and_failed(base_url, password, awake):
         assert r.status_code == 200 and r.json() == {"authRequired": True, "authenticated": False}
         r = c.post("/api/documents", files={"file": ("a.pdf", SAMPLE.read_bytes(), "application/pdf")})
         assert_error(r, 401, "auth_required")
-        wrong = password + "-wrong-" + secrets.token_hex(4)
         t0 = time.perf_counter()
-        r = c.post("/api/session", json={"password": wrong})
+        r = c.post("/api/session", json={"password": password.reveal() + "-wrong-" + secrets.token_hex(4)})
         assert_error(r, 401, "auth_failed")
         assert time.perf_counter() - t0 >= 1.0
         assert "set-cookie" not in r.headers
-        r = c.post("/api/session", json={"password": password})
+        r = c.post("/api/session", json={"password": password.reveal()})
         assert r.status_code == 204
         cookie = [p.strip() for p in r.headers["set-cookie"].split(";")]
         assert cookie[0].startswith("flowreader_session=")
@@ -138,7 +137,8 @@ def test_deployed_auth_required_and_failed(base_url, password, awake):
             assert "Secure" in cookie[1:]
         assert c.get("/api/session").json() == {"authRequired": True, "authenticated": True}
         for text in (r.text, c.get("/api/session").text):
-            assert password not in text
+            if password.found_in(text):  # assert 식에 넣으면 실패 설명에 값이 찍히므로 메시지만 낸다
+                pytest.fail("password value found in a response body", pytrace=False)
 
 
 # ---------- 3. 업로드·첫 구간·재요청 ----------
@@ -262,9 +262,12 @@ def test_deployed_browser_password_then_first_segment(base_url, password, awake)
             pw_input = page.locator('form input[type="password"]')
             pw_input.wait_for()  # 첫 화면은 비밀번호 화면
             assert not page.locator('main:has([data-testid="file-input"])').is_visible()  # 문서 열기 화면은 가려져 있다
-            pw_input.fill(password)
+            pw_input.fill(password.reveal())
             page.locator('form button[type="submit"]').click()
-            page.locator('[data-testid="file-input"]').wait_for(state="attached")
+            # 로그인 완료를 기다린다: 파일 입력은 비밀번호 화면 뒤 숨은 열기 화면 DOM에 이미 있어 attached로는 알 수 없다(T25 라운드 2 K8)
+            page.locator('[data-testid="screen-auth"]').wait_for(state="detached")
+            page.locator('[data-testid="screen-open"]').wait_for(state="visible")
+            assert page.locator('form input[type="password"]').count() == 0
             t0 = time.perf_counter()
             page.set_input_files('[data-testid="file-input"]', str(SAMPLE))
             page.wait_for_function(
