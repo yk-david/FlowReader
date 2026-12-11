@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import bar_toggle
+from conftest import bar_toggle, pick_menu
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,12 +69,12 @@ def live(page):
 
 
 def set_theme(page, value):
-    page.locator(f'[data-testid="theme-group"] button[data-value="{value}"]').click()
+    pick_menu(page, "theme-group", value)  # T22: 머리글 팝오버를 열고 고른다
     page.wait_for_function(f"document.documentElement.dataset.theme === '{value}'")
 
 
 def set_lang(page, value):
-    page.locator(f'[data-testid="lang-group"] button[data-value="{value}"]').click()
+    pick_menu(page, "lang-group", value)  # T22: 머리글 팝오버를 열고 고른다
 
 
 def chunk_info(page):

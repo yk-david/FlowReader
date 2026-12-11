@@ -308,7 +308,12 @@ def test_q_ui_notice_1_real_t25_text_layout_contrast(servers, browser, theme, la
     assert notice.evaluate("e => e.tagName") == "P"
     assert notice.evaluate("e => e.closest('[role=status],[aria-live],[role=alert]') === null && !e.hasAttribute('role') && !e.hasAttribute('aria-live')")
     # 위치 불변: 파일 선택 버튼 아래, 문서 열기 화면 안 마지막 요소
-    assert notice.evaluate("e => e.parentElement.dataset.testid === 'screen-open' && e === e.parentElement.lastElementChild")
+    # T22(DR-03 §4): 안내는 열기 화면 맨 아래 보관 안내 박스 안에 있다 -> 박스가 화면의 마지막 요소이고 안내가 박스의 마지막 요소(DEC-095 같은 의미)
+    assert notice.evaluate(
+        "e => { const box = e.parentElement, scr = e.closest('[data-testid=screen-open]'); if (!scr || !box.classList.contains('open-notice-box') || e !== box.lastElementChild) return false;"
+        " let n = box; while (n.parentElement !== scr) { if (n !== n.parentElement.lastElementChild) return false; n = n.parentElement; } return n === scr.lastElementChild; }"
+    )
+    assert notice.evaluate("e => !!(document.querySelector('[data-testid=choose-file]').compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)")
     problems = pg.evaluate(LAYOUT_JS, ["choose-file", "open-retention-notice"])
     assert problems == []
     res = pg.evaluate(CONTRAST_JS, [{"name": "retention notice", "sel": '[data-testid="open-retention-notice"]', "kind": "text"}])

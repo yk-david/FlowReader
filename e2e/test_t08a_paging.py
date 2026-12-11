@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_original import (  # noqa: E402
     KEY, PAIR, SAMPLES, SLOW_MS, count, entry_button, in_viewport, log_events, ns, open_app, pick, wait_rendered, watch,
 )
+from conftest import open_menu  # noqa: E402
 
 
 def canvas_sig(page, w=48, h=64):
@@ -155,7 +156,9 @@ def test_q_nf_a11y_1_q_ui_cache_1_real_paging_names_follow_language_and_390_no_o
     before = log_events(page, doc_id)
     page.get_by_test_id("page-next").click()
     wait_rendered(page, 5)
+    open_menu(page, "theme-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="어둡게").dispatch_event("click")
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").dispatch_event("click")
     page.wait_for_function("document.documentElement.lang === 'en'")
     assert page.get_by_role("button", name="Previous page").count() == 1 and page.get_by_role("button", name="Next page").count() == 1

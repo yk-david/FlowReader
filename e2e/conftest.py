@@ -114,3 +114,37 @@ def bar_toggle(page, block_id):
 def clear_selection(page):
     page.evaluate("getSelection().removeAllRanges()")
     page.get_by_test_id("bookmark-selection-bar").wait_for(state="detached")
+
+
+# --- T22(DR-03 1단계): 테마·언어 버튼은 머리글 팝오버(popover="auto") 안에 있다. 트리거를 눌러 연 뒤 [data-value]를 누른다. ---
+MENU_TRIGGER = {"theme-group": "theme-menu-trigger", "lang-group": "lang-menu-trigger"}
+
+
+def open_menu(page, group):
+    """group("theme-group"|"lang-group")의 팝오버가 닫혀 있으면 트리거를 눌러 열고, 패널이 보일 때까지 기다린다."""
+    panel = page.get_by_test_id(group)
+    if not panel.is_visible():
+        page.get_by_test_id(MENU_TRIGGER[group]).click()
+    panel.wait_for(state="visible")
+    return panel
+
+
+def close_menu(page, group):
+    """열린 팝오버를 ESC로 닫는다(이미 닫혀 있으면 아무것도 하지 않는다)."""
+    if page.get_by_test_id(group).is_visible():
+        page.keyboard.press("Escape")
+        page.get_by_test_id(group).wait_for(state="hidden")
+
+
+def pick_menu(page, group, value):
+    """팝오버를 열고 항목을 누른다. 고르면 팝오버가 닫힌다(T22 D-1)."""
+    open_menu(page, group).locator(f'[data-value="{value}"]').click()
+    page.get_by_test_id(group).wait_for(state="hidden")
+
+
+def set_theme(page, value):
+    pick_menu(page, "theme-group", value)
+
+
+def set_lang(page, value):
+    pick_menu(page, "lang-group", value)

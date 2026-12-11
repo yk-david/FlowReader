@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 import pytest
+from conftest import open_menu
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "samples"
@@ -120,7 +121,9 @@ def test_q_fr001_1_q_fr002_2_3_real_open_sample_reads_first_segment_in_one_colum
     # 읽던 자리(캡션이 화면 안)에서 바꾸는 상황을 만들려고 스크롤하지 않는 click 이벤트를 쓴다
     # (Playwright의 click()은 버튼을 보이려고 맨 위로 스크롤한다. 머리글 스크롤 보정은 T11 앵커 범위)
     cap_y_before = cap.bounding_box()["y"]
+    open_menu(page, "theme-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="어둡게").dispatch_event("click")
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").dispatch_event("click")
     page.wait_for_function("document.documentElement.lang === 'en'")
     assert page.evaluate("document.documentElement.dataset.theme") == "dark"
@@ -133,7 +136,9 @@ def test_q_fr001_1_q_fr002_2_3_real_open_sample_reads_first_segment_in_one_colum
     cb2 = cap.bounding_box()
     assert 0 <= cb2["y"] and cb2["y"] + cb2["height"] <= vh  # 같은 자리에서 같은 그림 쌍이 화면 안에 있다
     assert abs(cb2["y"] - cap_y_before) <= 2  # 읽던 자리가 화면에서 움직이지 않는다(브라우저 스크롤 고정)
+    open_menu(page, "theme-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="Light").dispatch_event("click")
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="한국어").dispatch_event("click")
     page.wait_for_function("document.documentElement.lang === 'ko'")
     assert page.get_by_test_id("segment-status").inner_text() == "1–5쪽 준비 완료"
@@ -188,6 +193,7 @@ def test_q_fr001_3_real_invalid_input_shows_reason_and_reselect_path(page, name,
 
 def test_q_fr001_3_real_english_ui_error_text(page):
     open_app(page)
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").click()
     pick(page, SAMPLES / "invalid" / "encrypted.pdf")
     err = page.get_by_test_id("open-error")
@@ -248,9 +254,11 @@ def test_q_nf_a11y_1_mock_preparing_then_done_text_and_no_text_notice(page):
     assert live(page) == "1–5쪽 준비 중"
     assert page.get_by_test_id("total-pages").inner_text() == "총 11쪽"
     assert page.get_by_test_id("choose-file").is_disabled()
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").click()
     assert page.get_by_test_id("open-status").inner_text() == "Pages 1–5 preparing"
     assert live(page) == "Pages 1–5 preparing"
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="한국어").click()
     wait_held(page, held)
     assert len(held) == 1
@@ -282,6 +290,7 @@ def test_q_fr001_3_mock_segment_failure_shows_failed_text_and_reselect(page):
     assert_error_screen(page, "본문을 변환하지 못했습니다")
     assert "Conversion failed." not in page.get_by_test_id("open-error").inner_text()  # 서버 message가 아니라 코드로 찾은 문구
     assert page.get_by_test_id("total-pages").inner_text() == "총 11쪽"
+    open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").click()
     assert "Could not convert the text" in page.get_by_test_id("open-error").inner_text()
     assert "failed" in live(page)

@@ -1,5 +1,6 @@
 """T06 설정(테마·언어) e2e. 실제 서버 + 시스템 Chrome 390px (R). 서버는 세션당 1회(conftest)."""
 import pytest
+from conftest import close_menu, open_menu
 
 URL = "http://127.0.0.1:5173/"
 KEYS = ["flowreader.theme", "flowreader.lang", "flowreader.font", "flowreader.fontSizePx", "flowreader.lineHeight"]
@@ -40,16 +41,18 @@ def test_q_ui001_1_real_follows_device_theme_then_manual_choice_restores(page):
 
     # 기기가 밝아도 수동 어둡게가 우선, 즉시 반영
     before = bg(light)
+    open_menu(light, "theme-group")  # T22: 테마 버튼은 머리글 팝오버 안
     light.get_by_role("button", name="어둡게").click()
     assert theme(light) == "dark" and bg(light) != before
     assert stored(light) == {"flowreader.theme": "dark"}
     light.reload()
     light.get_by_test_id("app-root").wait_for()
     assert theme(light) == "dark"  # 새로고침 복원
+    open_menu(light, "theme-group")
     assert light.get_by_role("button", name="어둡게").get_attribute("aria-pressed") == "true"
 
     # 기기 따르기로 되돌리면 다시 기기(밝음)를 따른다
-    light.get_by_role("button", name="기기 따르기").click()
+    light.get_by_role("button", name="기기 따르기").click()  # 위에서 연 팝오버 안
     assert theme(light) == "light"
     light.reload()
     light.get_by_test_id("app-root").wait_for()
@@ -67,16 +70,23 @@ def test_q_ui002_1_real_default_ko_en_switch_labels_live_region_and_restore(page
     assert pg.evaluate("document.documentElement.lang") == "ko"
     assert pg.get_by_role("heading", name="문서 열기").is_visible()
     assert pg.get_by_role("navigation", name="화면 이동").is_visible()
+    open_menu(pg, "theme-group")  # T22: 그룹은 팝오버 안
     assert pg.get_by_role("group", name="테마").is_visible()
+    close_menu(pg, "theme-group")
     assert stored(pg) == {}
 
+    open_menu(pg, "lang-group")
     pg.get_by_role("button", name="English").click()
     assert pg.evaluate("document.documentElement.lang") == "en"
     assert pg.get_by_role("heading", name="Open document").is_visible()
     assert pg.get_by_role("navigation", name="Switch screen").is_visible()
+    open_menu(pg, "theme-group")
     assert pg.get_by_role("group", name="Theme").is_visible()
-    assert pg.get_by_role("group", name="Language").is_visible()
     assert pg.get_by_role("button", name="Follow device").is_visible()
+    close_menu(pg, "theme-group")
+    open_menu(pg, "lang-group")
+    assert pg.get_by_role("group", name="Language").is_visible()
+    close_menu(pg, "lang-group")
     live = pg.get_by_test_id("live-region")
     assert live.get_attribute("aria-live") == "polite"
     assert live.get_attribute("aria-label") == "Status announcements"
@@ -95,6 +105,7 @@ def test_q_ui002_1_real_default_ko_en_switch_labels_live_region_and_restore(page
     assert pg.get_by_role("navigation", name="Switch screen").is_visible()
     assert stored(pg) == {"flowreader.lang": "en"}
 
+    open_menu(pg, "lang-group")
     pg.get_by_role("button", name="한국어").click()
     pg.get_by_role("button", name="한 열 읽기").click()
     assert pg.get_by_test_id("live-region").inner_text() == "한 열 읽기 화면"
@@ -103,8 +114,10 @@ def test_q_ui002_1_real_default_ko_en_switch_labels_live_region_and_restore(page
 
 def test_q_ui_indep_1_real_settings_stored_independently(page):
     pg = new_page(page)
+    open_menu(pg, "theme-group")
     pg.get_by_role("button", name="밝게").click()
     assert stored(pg) == {"flowreader.theme": "light"}  # 언어 등 다른 키는 생기지 않는다
+    open_menu(pg, "lang-group")
     pg.get_by_role("button", name="English").click()
     assert stored(pg) == {"flowreader.theme": "light", "flowreader.lang": "en"}
     assert set(stored(pg)) <= set(KEYS)
@@ -130,8 +143,10 @@ def test_q_ui_indep_1_real_blocked_storage_still_applies_on_screen(page, mode):
     pg.goto(URL)
     pg.get_by_test_id("app-root").wait_for()
     assert theme(pg) == "light"
+    open_menu(pg, "theme-group")
     pg.get_by_role("button", name="어둡게").click()
     assert theme(pg) == "dark"
+    open_menu(pg, "lang-group")
     pg.get_by_role("button", name="English").click()
     assert pg.evaluate("document.documentElement.lang") == "en"
     assert pg.get_by_role("navigation", name="Switch screen").is_visible()

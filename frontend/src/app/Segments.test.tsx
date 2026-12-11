@@ -1,5 +1,6 @@
 // M: 가짜 api로 다음 구간·구간 이동·실패·재시도·알림을 확인한다(인수 증거 아님, 인수는 e2e R).
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { menuItem } from "../settings/menuTestUtils";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ApiError, type Api } from "../api/client";
 import type { Block, Segment } from "../api/types";
@@ -119,7 +120,7 @@ test("q_fr003_1 mock: double click on next sends one request; busy state shows t
 
 test("q_ui002_1 mock: English panel text and live region", async () => {
   await setup();
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "English" })));
+  await act(async () => fireEvent.click(menuItem("English")));
   expect(text("segment-status")).toBe("Pages 1–5 ready");
   expect(text("reading-position")).toBe("Reading position: page 1");
   expect(text("segment-pending")).toBe("Waiting for request: Pages 6–10, Page 11");

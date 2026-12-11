@@ -1,6 +1,7 @@
 // M(T11a): 지연 응답 mock으로 대기 표시(PreparingIndicator)의 표시·소멸·위치·알림 중복 없음을 확인한다. 인수 증거 아님.
 // jsdom은 CSS 애니메이션·matchMedia를 평가하지 못하므로 움직임·reduced-motion·레이아웃은 e2e(R, e2e/test_t11a_preparing.py)에서 판정한다.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { menuItem } from "../settings/menuTestUtils";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ApiError, type Api } from "../api/client";
 import type { Block, Segment } from "../api/types";
@@ -217,7 +218,7 @@ test("q_ui002_1 mock: English announce text during a request is the selected-lan
   renderApp(api);
   await pickFile();
   await settle();
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "English" })));
+  await act(async () => fireEvent.click(menuItem("English")));
   await click("next-segment");
   expect(screen.getByTestId("segment-more-status").textContent).toBe("Pages 6–10 preparing");
   expect(live()).toBe("Pages 6–10 preparing");

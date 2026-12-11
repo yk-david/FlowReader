@@ -47,3 +47,35 @@ export function BookArt() {
     </svg>
   );
 }
+
+/** 팝오버 트리거 셰브론(장식, DR-03 §8). */
+export function ChevronIcon({ className = "icon icon-sm" }: { className?: string }) {
+  return (
+    <svg className={className} {...deco}>
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+/** 팝오버 선택 항목 체크(장식, DR-03 §5·§10). 선택 상태는 aria-pressed가 전달한다. */
+export function CheckIcon({ className = "icon icon-sm" }: { className?: string }) {
+  return (
+    <svg className={className} {...deco}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+/** 열기 화면 삽화: 2단 지면이 한 열로 다시 흐른다(장식, DR-03 §2 범위 2). */
+export function ReflowArt() {
+  return (
+    <svg className="art" aria-hidden="true" focusable="false" viewBox="0 0 200 96" fill="none">
+      <rect x="8" y="8" width="72" height="80" rx="6" fill="var(--art-page)" stroke="var(--art-line)" strokeWidth="2.5" />
+      <path d="M18 24h22M18 34h22M18 44h22M18 54h22M18 64h16M48 24h22M48 34h22M48 44h22M48 54h22M48 64h16" stroke="var(--art-line)" strokeWidth="2" strokeLinecap="round" />
+      <path d="M92 48h18M104 40l8 8-8 8" stroke="var(--art-accent)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="124" y="8" width="68" height="80" rx="6" fill="var(--art-page)" stroke="var(--art-line)" strokeWidth="2.5" />
+      <path d="M134 24h48M134 34h48M134 44h48M134 54h48M134 64h34" stroke="var(--art-line)" strokeWidth="2" strokeLinecap="round" />
+      <path d="M134 74h24" stroke="var(--art-accent)" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}

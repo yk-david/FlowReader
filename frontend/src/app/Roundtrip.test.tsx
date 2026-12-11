@@ -1,5 +1,6 @@
 // M: 가짜 api·가짜 PDF 엔진. 왕복 중 구간 상태가 유지되고 서버 요청이 늘지 않는지(인수 증거 아님, 인수는 e2e R).
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { menuItem } from "../settings/menuTestUtils";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { Api } from "../api/client";
 import { DOC, segmentFixture } from "../fixtures";
@@ -90,7 +91,7 @@ test("q_ui_cache_1 mock: changing language while in the original view keeps the 
   const calls = await openReader();
   fireEvent.click(screen.getByRole("button", { name: "그림 출처 · 원본 2쪽 보기" }));
   await flush();
-  fireEvent.click(screen.getByRole("button", { name: "English" }));
+  fireEvent.click(menuItem("English"));
   await flush();
   expect(screen.getByTestId("original-page").textContent).toBe("Original page 2 of 11");
   expect(screen.getByTestId("back-to-reader").textContent).toBe("Back to reading");
@@ -138,7 +139,7 @@ test("q_fr001_2 mock: paging in the original with > > then back returns to the e
   await flush();
   expect(screen.getByTestId("original-page").textContent).toBe("원본 6쪽 (총 11쪽)");
   expect(screen.getByRole("button", { name: "이전 쪽" })).toBe(screen.getByTestId("page-prev"));
-  fireEvent.click(screen.getByRole("button", { name: "English" }));
+  fireEvent.click(menuItem("English"));
   await flush();
   expect(screen.getByRole("button", { name: "Previous page" })).toBe(screen.getByTestId("page-prev"));
   expect(screen.getByRole("button", { name: "Next page" })).toBe(screen.getByTestId("page-next"));

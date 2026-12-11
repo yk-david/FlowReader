@@ -1,5 +1,6 @@
 // 컴포넌트 단위 테스트(가짜 저장소·가짜 matchMedia = M). 인수 증거 아님.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { menuItem } from "../settings/menuTestUtils";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import App from "../App";
 import { SettingsProvider } from "../settings/SettingsContext";
@@ -24,7 +25,7 @@ test("q_ui001_1 mock: no stored value follows device dark, manual choice applies
   setMedia(true);
   render(<App />);
   expect(document.documentElement.dataset.theme).toBe("dark");
-  fireEvent.click(screen.getByRole("button", { name: "밝게" }));
+  fireEvent.click(menuItem("밝게"));
   expect(document.documentElement.dataset.theme).toBe("light");
   expect(localStorage.getItem("flowreader.theme")).toBe("light");
   expect(localStorage.length).toBe(1);
@@ -34,7 +35,7 @@ test("q_ui002_1 mock: default ko, switch to en changes labels and live region at
   render(<App />);
   expect(document.documentElement.lang).toBe("ko");
   expect(screen.getByRole("navigation", { name: "화면 이동" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "English" }));
+  fireEvent.click(menuItem("English"));
   expect(document.documentElement.lang).toBe("en");
   expect(screen.getByRole("navigation", { name: "Switch screen" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Original view" }));
@@ -54,8 +55,8 @@ test("q_ui_indep_1 mock: blocked storage still applies the change to the screen"
       <AppShell />
     </SettingsProvider>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "어둡게" }));
+  fireEvent.click(menuItem("어둡게"));
   expect(document.documentElement.dataset.theme).toBe("dark");
-  fireEvent.click(screen.getByRole("button", { name: "English" }));
+  fireEvent.click(menuItem("English"));
   expect(document.documentElement.lang).toBe("en");
 });

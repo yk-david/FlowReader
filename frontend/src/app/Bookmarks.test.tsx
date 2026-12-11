@@ -1,5 +1,6 @@
 // M: 가짜 api로 북마크 추가·해제·목록·이동·미준비 구간 요청을 확인한다(인수 증거 아님, 인수는 e2e R).
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { menuItem } from "../settings/menuTestUtils";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ApiError, type Api } from "../api/client";
 import type { Block, Segment } from "../api/types";
@@ -200,7 +201,7 @@ test("q_fr004_1 mock: unsaveable storage keeps in-memory bookmark and says so in
 
 test("q_ui002_1 mock: English bookmark texts and live region", async () => {
   await setup();
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "English" })));
+  await act(async () => fireEvent.click(menuItem("English")));
   await selectP(4);
   expect(action().textContent).toBe("Add bookmark");
   await click(action());
