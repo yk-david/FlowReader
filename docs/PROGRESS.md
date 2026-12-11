@@ -1093,6 +1093,8 @@ evaluator-e2e만 재검증(라운드 1 NOT TESTED 항목). 운영 `https://flowr
 
 **판정**: 전체 FAIL(누적 1). K11은 기록 보완(재작업 1), K14 고칠 점은 코드 재작업 2(generator-frontend: 세그먼트 탭 한 줄).
 
+**디자인 검토 재확인(재작업 2 뒤)**: 디자인 검토: PASS (사용자/PO, 2026-12-11, iPhone Safari, PR 미리보기 pr-13 — 영어 세그먼트 `Open`·`1-column`·`Original` 한 줄 확인). 남은 것: 재작업 1·2에 대한 라운드 2 자동 재검증(static K11·K13, e2e 세그먼트·회귀). 사용자가 PR #12·#13·#14를 순서대로 `main`에 병합(#14는 #13 브랜치로 병합되어 `main` 반영은 후속 PR).
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1103,6 +1105,7 @@ evaluator-e2e만 재검증(라운드 1 NOT TESTED 항목). 운영 `https://flowr
 
 ## 변경 기록
 
+- 2026-12-11: PR #12(T25 러너)·#13(T22 + T25 기록) `main` 병합, #14(인수인계)는 #13 브랜치로 병합되어 후속 PR로 `main`에 반영. T22 PO 디자인 검토 재확인 PASS, 라운드 2 자동 재검증만 남음.
 - 2026-12-11: 세션 종료. T25 배포 운영 중(라운드 3 PARTIAL, `blocked`), T22 `in_progress`(라운드 1 FAIL → 재작업 1·2 반영, 라운드 2 대기). 다른 기기 이어 하기용 `docs/HANDOFF.md` 자동 로드(DEC-186). 열린 PR #12·#13·인수인계 PR.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
