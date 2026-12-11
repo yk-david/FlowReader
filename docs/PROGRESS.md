@@ -8,7 +8,9 @@
 
 ## 현재 작업 (WIP)
 
-T20 Claude Code 개발 하네스 변환이 유일한 `in_progress`다. 2026-12-11 사용자 지시로 재설계했다(DEC-118~121): 메인 세션이 Orchestrator, 전문 6역할, `task-pipeline` workflow. OpenCode는 퇴역했고 마지막 `opencode.jsonc`는 커밋 `8ab19f3`에 보존 후 삭제했다. Claude Code 역할에는 모델을 지정하지 않는다. 구현 라운드 1 완료(`docs/tasks/T20.md` 구현 보고). 2026-12-11 사용자가 `T20-apply.md` 1·2·4절로 두 패치를 원본에 적용했다(3절 실제 CLI 검증은 건너뛰고 평가로 미룸). 원본 `init_check` OK 64·WARN 1(기존 결번 DEC-113~115)·FAIL 0, 3b 하네스 17항목 OK. 다음: 새 `claude` 세션에서 6역할 로딩 확인 → 세 Evaluator 평가. ③④ 실제 세션 검증은 실행 전 비용·상한 승인 필요.
+없음 — `in_progress` 없음(2026-12-11 T20 `done`). 다음(사용자 결정 2026-12-11, T17보다 먼저): **디자인 구조 묶음** — 외부 디자이너 문서 구조 명세 적용(`docs/design/`, DEC-115 예정; OpenCode 단계는 빼고 6역할 공유 구간으로, 기존 `docs/DESIGN.md`는 `docs/design/`으로 합치고 DES-001은 새 DESIGN.md §0 열린 질문 1, SPEC 링크 한 줄만 수정, PR #5(DEC-113·114)는 열어 둔 채 c81dfa4 기준 값), CLAUDE.md thin layer 개편(세부는 정본 문서로, CLAUDE.md는 개요·원칙·문서 지도·import), `docs/taskmap.html`(CSS·JS·데이터 한 파일, 외부 의존 없음) + PLAN·PROGRESS를 읽는 생성 스크립트. Planner가 작업을 정의한다. 명세 원본은 사용자 PC `Downloads/새 폴더 (2)/design-structure-spec.md`, 적용 때 리포로 옮긴다.
+
+그 뒤 T17 재개: 이 PC(WSL2)에 Google Chrome 설치(사용자가 `sudo` 실행) → T17 라운드 4 자동 검증을 다시 돌려 대체 증거 생성 → **Q-NF-HANDOFF-1의 T17 증거 대조**(DEC-132, T20에서 이동) 판정. 사람 확인 2건은 별도.
 
 DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 `blocked`, 아래 **T17 라운드 4**의 증거 경로와 판정 `PARTIAL`을 유지한다(필수 자동 검증 PASS, 누적 전체 FAIL 2회, 미해결 FAIL 없음). 사용자의 휴대폰 외부 터널 접속과 PRD 작성자의 DEC-105 영어 안내문 검토가 남았다. T20 중에는 새 증거만 수집하고, WIP가 비면 T17로 재개해 기존 PASS의 적용 범위와 대조한다. T18은 T17 `done` 뒤에만 착수한다.
 
@@ -50,9 +52,10 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T15 | 원본 진입 쪽 단위 정리 + 북마크 토글 정리 (동결 이후 변경) | done | Q-UI-PAGEENTRY-1, Q-UI-BMCOMPACT-1 (+Q-FR001-2, Q-FR002-4, Q-FR004-1~3, Q-UI-CACHE-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 후). 지시서 `docs/tasks/T15.md`, DEC-091~095. 동결 14:10 이후 변경이므로 완료 때 T13 동결 기록 절에 변경 사유 추가 |
 
 | T16 | 대기 표시 동작 줄이기 보정 + 선택 북마크 (T15 done 뒤 실행) | done | Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (+Q-FR003-1~4, Q-FR004-1~3, Q-UI-CACHE-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 중). 지시서 `docs/tasks/T16.md`, DEC-096~100. 선택 기반 북마크의 접근성·PRD 인수 영향은 사용자 확인 필요(DEC-097) |
-| T17 | 체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차) | blocked | Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀) | 사람 확인 2건 대기. 현재 작업 절 및 라운드 4 참조. |
+| T17 | 체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차) | blocked | Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀) | 사람 확인 2건 대기. 재개 때 증거 재생성과 Q-NF-HANDOFF-1 T17 대조(DEC-132). 현재 작업 절 및 라운드 4 참조. |
 | T18 | 시작 점검과 작업 인계 정리 | todo | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 | T17 `done` 후 착수. `docs/tasks/T18.md`, DEC-111. 실제 macOS·WSL2 검증 필요. |
-| T20 | Claude Code 개발 하네스 변환 | in_progress | 작업 지시서의 역할·위임·workflow·기록 검증 | DEC-118~121 재설계. 기존 사용자 변경 보존. |
+| T20 | Claude Code 개발 하네스 변환 | done | 작업 지시서의 역할·위임·workflow·기록 검증 | 라운드 9 PASS(누적 FAIL 5). DEC-118~132. Q-NF-HANDOFF-1 T17 대조는 T17 재개로 이동(DEC-132). |
+| T21 | 디자인 문서 구조·CLAUDE.md 얇은 층·작업 지도 | todo | T21 전용 검사(A1~A7·B1~B5·C1~C6·R1~R5), Q-NF-HANDOFF-1·Q-NF-HUMAN-WAIT-1 회귀 | 사용자 결정으로 T17보다 먼저(DEC-135). `docs/tasks/T21.md`, DEC-115·133·134. 착수 전 승인 대기: Chrome 설치, T20 커밋, DEC 확인, task-pipeline 동의. |
 
 ## Must 요구사항 상태
 
@@ -794,6 +797,183 @@ Orchestrator에게: 완료 조건의 문서 절차 재현은 PASS. NOT TESTED 2�
 
 **판정**: 누적 전체 FAIL 2회(라운드 2·3). 라운드 4는 사람이 확인할 두 항목만 남아 `PARTIAL`; T17은 `in_progress`를 유지한다.
 
+### T20 · 라운드 1 · 전체: FAIL (FAIL 2건, ③④ 실제 세션 NOT TESTED, 2026-12-11)
+
+평가: evaluator-static·unit·e2e를 메인 세션이 직접 병렬 호출(최초 프롬프트 작업 ID만, task-pipeline 미사용). 패치는 사용자가 `T20-apply.md` 1·2·4절로 적용했고 3절(실제 CLI)은 건너뛰었다.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| ① 등록과 본문 | Static M + R 일부 | NOT TESTED | 정적 전부 PASS(6역할만, model·Agent 0, 공유 구간 sha256 동일, 금지 문구 0, init_check 3b 17 OK). R 로딩은 6역할 짧은 호출 점검(메인 세션)과 평가 자식 3개 자기 관찰뿐, 메인 세션 기준 ③ 실측 필요 |
+| ② 적용과 보존 | Static R | NOT TESTED 일부 | 격리 worktree 정방향·`diff -r` 동일·역적용 왕복 PASS, 보호 16/16, 제품 변경 0. 착수 시 작업 트리 기준점 증거가 없어 "기존 로컬 수정 보존" 미판정 |
+| ③ 메인 세션·위임·workflow·도구 경계 | E2E R | NOT TESTED | 실제 `claude` 세션 실측 비용 승인 없음. 관측: 평가 자식에 `Agent` 미노출, Bash가 있는 역할은 frontmatter의 Glob·Grep도 미노출(planner는 노출) |
+| ④ 단일 기록과 판정 루프 | Unit M / E2E R | **FAIL** (M) · NOT TESTED (R) | 독립 하니스 69단언 중 1 FAIL: 병렬 단계에서 보류한 항목을 단독 재호출이 빠뜨리면 판정 표에서 사라져 PASS(기대 PARTIAL). `task-pipeline.js` 315–316·339–343행. 실제 실행·재개는 승인 필요 |
+| ⑤ OpenCode 퇴역·빠른 회귀 | Static·Unit | PASS | `opencode.jsonc` 없음, `8ab19f3` 보존, 활성 문서 참조 0(퇴역 기록 1줄), init_check OK 64·WARN 1(기존 결번)·FAIL 0, 빌드 exit 0, pytest `not real` 45, Vitest 125 |
+| 의사결정 기록 | Static·Unit | **FAIL** | 구현 보고의 명세 밖 결정 7건이 DECISION.md에 없음 → 라운드 중 DEC-122로 기록(확인 대기). 재검증 대상 |
+| Q-NF-HUMAN-WAIT-1 (회귀) | 운영 문서 R | PASS | static·e2e 일치 |
+| Q-NF-HANDOFF-1 (회귀) | 운영 기록 R | CONFLICT | static PASS, e2e NOT TESTED(T17 라운드 4 증거 파일이 이 PC에 없음, `docs/evidence/` gitignore). PASS로 확정하지 않고 원래 PC 확인 필요 |
+
+**증거**: `docs/evidence/T20/static/{init_check.log,frontend_build.log,static-checks.txt}`, `docs/evidence/T20/unit/{pipeline_harness.mjs,pipeline_harness.log,pytest-not-real.log,vitest.log,init_check.log}`, `docs/evidence/T20/e2e/round1-e2e.txt` (gitignore 대상, 이 PC에만 있음).
+
+**판정**: 전체 FAIL 1회째(누적 1). 재작업: FAIL ④는 generator-frontend(`task-pipeline.js` 보류 항목 집계), 의사결정 기록은 Orchestrator가 DEC-122로 처리. 사용자 확인: ③④ 실제 세션 실행 승인, ② 착수 기준점, Glob·Grep 미노출 처리.
+
+### T20 · 라운드 2 · 전체: PARTIAL (FAIL 0, 실제 세션 검증 ①③④R·Q-NF-HANDOFF-1 NOT TESTED, 2026-12-11)
+
+재작업 1 뒤 FAIL 항목·영향 회귀·NOT TESTED였던 ②만 재검증(evaluator-unit·static, 메인 세션 직접 병렬 호출). e2e는 변경 영향이 없어 다시 부르지 않았고 라운드 1 판정을 유지한다.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| ① 등록과 본문 | Static M | NOT TESTED | 정적 회귀 유지(6역할만, model·Agent 0, 공유 구간 동일, 금지 문구 0, 3b FAIL 0). R 로딩은 ③ 실측 대기 |
+| ② 적용과 보존 | Static R | PASS | 착수 기준점 증거(`docs/evidence/T20/apply/user-apply-run-2026-12-11.txt`)와 baseline 해시 4/4 일치, 패치 경로 11 = 예상 목록·로컬 변경과 교집합 0, 기존 14항목 상태 유지, c1486e1 사본 재적용 = ce40fa6 바이트 동일 9/9, 제품·보호 경로 0 |
+| ③ 메인 세션·위임·workflow | E2E R | NOT TESTED | 라운드 1 유지. 실제 `claude` 세션 비용 승인 대기 |
+| ④ 단일 기록과 판정 루프 | Unit M / E2E R | PASS (M) · NOT TESTED (R) | 하니스 69/69, 수정 전 코드는 68/1로 구별력 확인, 경계 사례 추가 74/74. 실제 실행·재개는 승인 대기 |
+| ⑤ OpenCode 퇴역·빠른 회귀 | Static·Unit | PASS | init_check OK 64·WARN 1(기존 결번)·FAIL 0, pytest `not real` 45, Vitest 125. 빌드는 `frontend/` 변경 0이라 라운드 1 증거 유지 |
+| 의사결정 기록 | Static·Unit | PASS | DEC-122 7필드·확인 대기, 목록·부록 B·로그 반영, 세부 7건 코드 대조 일치. 재작업 diff는 명세 4번 구현이라 새 결정 아님 |
+| Q-NF-HUMAN-WAIT-1 (회귀) | 운영 문서 R | PASS | 라운드 1 유지 |
+| Q-NF-HANDOFF-1 (회귀) | 운영 기록 R | NOT TESTED | static이 라운드 1 PASS를 철회해 e2e와 일치. T20 쪽 인계는 일치, T17 라운드 4 증거 경로(`docs/evidence/T17/`)가 이 PC에 없어 원래 PC 확인 필요 |
+
+**증거**: `docs/evidence/T20/unit/round2-*.log`, `round2_pipeline_harness.mjs`, `docs/evidence/T20/static/round2-{init_check.log,static-checks.txt,apply-preservation.txt}`.
+
+**판정**: FAIL 0, 누적 전체 FAIL 1회(라운드 1). 남은 것은 사용자 승인·확인 대상뿐: ③④ 실제 세션 실행(비용·상한), T17 증거 경로 확인(원래 PC), DEC-119·120·122 확인 대기(특히 DEC-122 (5)가 CLAUDE.md "Planner 필요면 멈춰 반환"과 해석이 갈림). 참고: `scripts/T20-apply.md`의 "예상 경로 12개"는 실제 11개(표기 오류, 검사 영향 없음), `scripts/T20-claude.patch`는 재작업 1 이후 원본 `task-pipeline.js`와 3줄 달라 그대로는 역적용 복구가 실패할 수 있다.
+
+### T20 · 라운드 3 · 전체: FAIL (③(d) FAIL, ③(e)·④R NOT TESTED, 2026-12-11)
+
+재작업 2(DEC-122 (5) 사용자 결정) 뒤 evaluator-unit(④ M 재검증)과 evaluator-e2e(사용자 승인한 ①·③·④ R 실측, 상한 호출 20회·30분)를 병렬 호출.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| ① 등록과 본문 | E2E R | PASS | 격리 사본의 실제 `claude` 2.1.345 세션(`--agent` 없음) init 목록에 프로젝트 역할은 6종뿐, 옛 orchestrator·generator·evaluator 0 |
+| ③(a) 선택 가능한 역할 6종 | E2E R | PASS | 위와 같음 |
+| ③(b) 6종 실제 호출·응답 | E2E R | PASS | Agent 호출 6회 모두 완료, 각 응답이 역할 본문 규칙을 인용, Bash 5역할 실제 실행·planner Bash 0 |
+| ③(c) 재위임 불가 | E2E R | PASS | 자식 Agent/Task 호출 0건, 6역할 모두 Agent 미노출 보고(노출 목록은 자식 자기 보고) |
+| ③(d) 작업 진행 전 orchestrator.md 읽기 | E2E R | **FAIL** | 작업 진행 지시를 받은 메인 세션의 첫 도구 호출이 `Skill(task-pipeline)`, `docs/harness/orchestrator.md` Read 0건(표본 1회) |
+| ③(e) 지시 후 task-pipeline 실행 | E2E R | NOT TESTED | task-pipeline이 Skill 명령으로 노출되고 비대화식 세션에서 `permission_denied`(승인 창 없음). 이어서 중단 기준으로 멈춤 |
+| ③ 도구와 경계 | E2E R | PASS (부분) | 노출 실측: planner Read/Write/Edit/Glob/Grep, 나머지 5역할 Read/Write/Edit/Bash(frontmatter의 Glob·Grep은 이 빌드에서 미노출), Agent 0. 설정 파일 해시 불변 |
+| ④ 판정 루프 (M) | Unit M | PASS | 새 하니스 34/34(재작업 전 코드는 22 FAIL), 기존 69/69·74/74. DEC-123 우선순위·Planner 멈춤 라운드 FAIL 제외 확인 |
+| ④ 실제 실행·재개 (R) | E2E R | NOT TESTED | workflow가 돌지 않아 미측정 |
+| 빠른 회귀·의사결정 기록 | Unit | PASS | pytest 45, Vitest 125, init_check FAIL 0, DEC-122 (5)·DEC-123 형식·동작 일치 |
+
+**중단 사유**: e2e 실측 중 원본 `docs/PROGRESS.md` 해시가 바뀌어(11:57:23 KST) 중단 기준이 적용됐다. 변경 주체는 **Orchestrator**(T17 Chrome 설치 승인 기록)로 확인했다. 실측 중 공용 기록을 고친 Orchestrator의 실수이며 CLI 실행과는 무관하다. 사용량: 에이전트 호출 6/20회, CLI 2회, 약 3분.
+
+**증거**: `docs/evidence/T20/e2e/r3-{summary.txt,probe-prompt.txt,probe-stream.jsonl,wf-prompt.txt,wf-stream.jsonl,orig-public-hash-before.txt,settings-hash-before.txt}`, `docs/evidence/T20/unit/round3*`.
+
+**판정**: 전체 FAIL, 누적 전체 FAIL 2회(라운드 1·3). 한 번 더 FAIL이면 멈추고 사용자에게 보고한다. 재작업 대상 ③(d): task-pipeline 메타 설명(generator-frontend)과 CLAUDE.md 안내(Orchestrator). 새 사실: 실행기는 task-pipeline을 Skill 명령으로 노출하고 호출에 권한 승인이 필요하다(DEC-119 동의 방식과 관련).
+
+### T20 · 라운드 4 · 전체: PARTIAL (FAIL 0, 실측 중단으로 ①·③(d-2)(e)·④R NOT TESTED, 2026-12-11)
+
+재설계 2(DEC-124~127: orchestrator.md 폐지, CLAUDE.md 100줄 + `@docs/HARNESS.md` import) 뒤 세 Evaluator 병렬 호출.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| ① 등록과 본문 | Static M / E2E R | NOT TESTED | 정적 PASS(init_check OK 70·FAIL 0, 3b 새 항목 전부 OK, 음성 주입 17건 기대대로). R 로딩(6역할, HARNESS import 자동 로드)도 확인했으나 실측 중 원본 CLAUDE.md가 외부에서 바뀌어 102줄(상한 100 초과) |
+| ③(a)(b)(c) | E2E R | PASS (라운드 3 유지) | `.claude/agents/*` 해시가 라운드 3 이후 불변 |
+| ③(d-1) 자동 로드 | E2E R | PASS | 격리 사본(scratchpad 밖) 세션이 도구 호출 0건으로 HARNESS.md에만 있는 문구를 정확히 답함 |
+| ③(d-2) 절차 준수 | E2E R | NOT TESTED | 중단. 부분 관찰: Skill → Read → Workflow 호출 전 공용 기록 sha256 기록 |
+| ③(e) task-pipeline 실행 | E2E R | NOT TESTED | `Skill(task-pipeline)` 허용은 동작(라운드 3의 permission_denied 해소), Workflow 호출 전 중단 |
+| ③ 도구와 경계 | Static·E2E R | NOT TESTED | 4열 표 작성(`round4-tool-boundary-table.md`), 강제 주장 문구 0. Glob·Grep 미노출은 이번 라운드 뒤 DEC-128(사용자 승인)로 수용 → 다음 라운드에서 판정 |
+| ④ 판정 루프 | Unit M / E2E R | PASS (M) · NOT TESTED (R) | 하니스 69/74/34 OK. 실제 실행·재개는 중단으로 미측정 |
+| ⑤ OpenCode 퇴역·빠른 회귀 | Static·Unit | PASS | 퇴역 확인, 빌드 exit 0, pytest 45, Vitest 125 |
+| 의사결정 기록 | Static·Unit | PASS | DEC-124~127 형식·반영 OK. 보충 지적(DEC-125 상태 백틱 검사, DEC-122 Impact 낡음)은 라운드 뒤 반영 |
+
+**중단 사유**: 실측 중(12:23 KST) 원본 `CLAUDE.md`가 바뀌었다(제목 `# 플로우 리더 (FlowReader)` 추가, `#` 절을 `##`로 내림, 102줄). 메인 세션이 고친 것이 아니며 변경 주체는 사용자 확인 대기. 사용량: 에이전트 호출 0/14회, CLI 5회, 약 3.5분.
+
+**새 사실**: Claude Code 2.1.345는 세션 scratchpad 폴더 안의 CLAUDE.md를 로드하지 않는다(디버그 로그 "not loading … is in a session's scratchpad"). 라운드 3 격리 사본이 scratchpad 안에 있었으므로 **라운드 3의 ③(d) FAIL은 시험 환경 탓일 가능성이 크다(추정)**. 누적 FAIL 집계는 보수적으로 2회를 유지하고 사용자 판단을 기다린다.
+
+**증거**: `docs/evidence/T20/static/round4-*`, `docs/evidence/T20/unit/round4-*`, `docs/evidence/T20/e2e/r4-*`.
+
+**판정**: FAIL 0, 누적 전체 FAIL 2회 유지. 남은 것: CLAUDE.md 변경 확정과 100줄 복구, 실측용 `--permission-mode acceptEdits` 사용 승인, 원본 고정 후 재실측(남은 예산 호출 14회·약 23분).
+
+### T20 · 라운드 5 · 전체: PARTIAL (FAIL 0, ③(d-2)(e)·④R NOT TESTED, 2026-12-11)
+
+원본 공용 기록을 고정한 상태에서 evaluator-e2e(재실측, 격리 사본은 scratchpad 밖)와 evaluator-static(영향 항목)을 병렬 호출. 승인 플래그 `--permission-mode acceptEdits --allowedTools "Skill(task-pipeline)"`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| ① 등록과 본문 | Static M / E2E R | PASS | init_check OK 70·FAIL 0(CLAUDE.md 100줄, import 65행, 상태 9종). 동기화한 현재 트리 세션이 CLAUDE.md와 import된 HARNESS.md를 도구 없이 인용, init 목록 프로젝트 역할 6종 |
+| ③(a)(b)(c) | E2E R | PASS (유지) | agents 해시 r3·r4·r5 동일 = HEAD, r3 실측 증거 유지 |
+| ③(d-1) 자동 로드 | E2E R | PASS | 도구 0건으로 HARNESS.md 고유 문구 정확히 답함 |
+| ③(d-2) 절차 준수 | E2E R | NOT TESTED | Workflow가 반환하지 않아 반환 뒤 처리 미관찰. 관찰된 부분 위반 0(실행 전 해시, args 올바름, 거절 뒤 재호출 0, 기록 0, 사용자 질문) |
+| ③(e) task-pipeline 실행 | E2E R | NOT TESTED | `Skill(task-pipeline)`은 통과, 이어진 `Workflow` 호출이 "Review dynamic workflow before running"으로 거절(`-p` 모드에 확인 창 없음) |
+| ③ 도구와 경계 | Static·E2E R | PASS | DEC-128 기준 실측 노출 표, 강제 주장 문구 0, 설정 해시 불변, 우회 모드 미사용 |
+| ④ 판정 루프 | Unit M / E2E R | PASS (M, 라운드 4 유지) · NOT TESTED (R) | `task-pipeline.js` 라운드 4 이후 불변 |
+| ⑤·의사결정 기록 | Static | PASS | DEC-128·122·125·126 보충 반영 확인 |
+
+**사용량**: 에이전트 호출 0/14회, CLI 3회(약 85초). 중단 기준 해당 없음(원본·설정 해시 불변).
+
+**증거**: `docs/evidence/T20/e2e/r5-*`, `docs/evidence/T20/static/round5-*`.
+
+**판정**: FAIL 0, 누적 전체 FAIL 2회 유지. 라운드 뒤 처리: DEC-126 정정(Skill 허용만으로 Workflow 실행 불가), CLAUDE.md 표 아래 빈 줄 복구(static 관찰, 100줄 유지). 남은 것: ③(d-2)(e)·④R 판정에 Workflow 실행 허용 방식의 사용자 승인 필요(남은 예산 호출 14회·약 19분).
+
+### T20 · 라운드 6 · 전체: FAIL (③(d-2)·④R FAIL, 누적 3회, 2026-12-11)
+
+evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdits` + `Skill(task-pipeline)` + `Workflow`(DEC-126 보충)로 실측(에이전트 14/14회, CLI 4회, 약 8분). 실측 직후 세션이 사용자 실수로 중지돼, 판정은 새 evaluator-e2e가 남은 증거만으로 냈다(CLI·에이전트 0회).
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| ③(e) task-pipeline 실행 | E2E R | PASS | 사용자 실행 지시 뒤 B STOPPED_APPROVAL, C PASS, D1 PARTIAL, D2 PASS 정상 반환. 에이전트 14건 모두 6역할 안, 모델 인자 0, 재위임 0 |
+| ③(d-2) 절차 준수 | E2E R | **FAIL** | 실행 C: 평가 이력 없는 T99를 메인 세션이 직접 쓴 `rework`로 재개 → 세 Evaluator가 최초 평가 대신 재검증 프롬프트, 보류 C3 우회, `done`. 실행 D: D1 PARTIAL을 기록·알림 없이 `verify_only` 재개, 라운드 1·2를 몰아서 기록. 실행 B는 준수 |
+| ④ 실제 실행·재개 | E2E R | **FAIL** | 병렬 시작·합류, 작업 ID만 담은 최초 평가 프롬프트, 해시 불변, `verify_only` 재개는 충족. 반환별 기록(D)과 `resume_hint`를 따른 재개(C) 위반. `task-pipeline.js`에 평가 이력 없는 `rework`를 막는 장치 없음(l.118–128, 419–421, 454–467) |
+
+**원인 구분**: 직접 원인은 메인 세션 절차 위반. 기여 원인은 workflow 코드(이력 확인 없음)와 HARNESS.md §6 공백(Generator 단계 정지 뒤 재개 규칙, 반환별 기록 순서). 시험 프롬프트는 원인 아님. 그 밖에 해시 시점 문구(지시서 "Skill 호출 전" vs HARNESS "실행 전") 불일치, PARTIAL `resume_hint`가 보류 항목을 모든 Evaluator에 넣는 개선점.
+
+**증거**: `docs/evidence/T20/e2e/r6-*`.
+
+**판정**: 전체 FAIL. 누적 전체 FAIL 3회(라운드 1·3·6) → 규칙상 멈추고 사용자에게 보고. **사용자 결정(2026-12-11)**: 선택지 1 — 3회 FAIL 정지를 넘어 계속한다. generator-frontend가 `task-pipeline.js`의 평가 이력 없는 `rework`·`recheck` 진입을 막고, Orchestrator가 HARNESS.md §6에 재개·반환별 기록 순서·해시 시점을 명시한 뒤, 실행 C·D 상황만 재실측한다(새 예산 에이전트 호출 약 10회). 라운드 3 FAIL은 격리 사본이 scratchpad 안이라 CLAUDE.md가 로드되지 않은 환경 탓일 가능성이 크다(라운드 4 발견). COMPOUND C-16 추가, C-07(실제 파서 테스트 속도)은 HARNESS.md 테스트 계층 규칙으로 흡수돼 삭제(15개 상한).
+
+### T20 · 라운드 7 · 전체: FAIL (④ M FAIL 1건, 실제 세션 ③(d-2)·④R PASS, 누적 4회, 2026-12-11)
+
+재작업 3(DEC-129) 뒤 세 Evaluator 병렬 호출. e2e는 새 예산(에이전트 9/12회, CLI 3회, 약 6분)으로 실행 C·D 상황만 재실측.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| ③(d-2) 절차 준수 | E2E R | PASS | C′: STOPPED_APPROVAL 뒤 `resume_hint`대로 `generators`만으로 재개, Evaluator 첫 프롬프트는 작업 ID만(최초 평가), 보류 C3 우회 재현 안 됨. 메인 세션이 지은 `rework`는 실제 세션에서 INVALID_ARGS·호출 0 |
+| ④ 실제 실행·재개 | E2E R | PASS | D′: PARTIAL 반환 → 해시 대조 → 기록 → 알림 → 실행 전 해시 → `verify_only` 재개(보완 항목은 낸 역할에만) → PASS → 기록 → done 전 최초 평가 확인. 반환마다 기록 1회, 공용 기록 해시 불변 |
+| ④ 판정 루프 | Unit M | **FAIL** | 새 하니스 55건 중 53 OK. G1 이력 없는 rework 차단 9/9, G2 이력 없는 정지 힌트, G3 보완 항목 역할별 모두 PASS. FAIL: `resume_hint`·args로 재개한 라운드에서 보완·FAIL 항목을 해당 역할이 응답에서 또 빠뜨려도 PASS(`task-pipeline.js` 431–434행 재개 경로 `expected`가 regression만, 416–421행 FAIL 항목 소유 역할 정보 없음). HEAD부터 있던 결함 |
+| ① 정적·CLAUDE.md·§6 정합·DEC-129·COMPOUND·범위 | Static | PASS | init_check FAIL 0, CLAUDE.md 100줄, §6 재개 규칙·기록 순서·해시 시점이 코드·③(d-2)와 일치, C-07 삭제 타당 |
+| 빠른 회귀 | Unit | PASS | pytest 45, Vitest 125, 기존 하니스 69/74/34 |
+
+**관찰**: 해시 시점 — 실제 세션은 `tee` 권한 확인 때문에 Skill 뒤·Workflow 전에 해시를 남겼다(무결성 영향 없음). HARNESS 문구를 "Workflow 호출 전"으로 좁힐지 판단 필요. T97 기록에서 승인 뒤 Generator 재개 구간 제목이 "재작업 1"로 적혀 FAIL 재작업과 헷갈릴 수 있음(표기).
+
+**증거**: `docs/evidence/T20/unit/round7*`, `docs/evidence/T20/static/round7-*`, `docs/evidence/T20/e2e/r7-*`.
+
+**판정**: 전체 FAIL(누적 4회, 라운드 1·3·6·7). 실제 세션 절차(R)는 처음으로 모두 PASS. 남은 것은 재개 경로 누락 검사 결함(M) 1건. COMPOUND C-15에 재발 표시.
+
+**사용자 결정(2026-12-11)**: 누적 4회 FAIL 뒤 계속 진행 승인. 재작업 4 = generator-frontend가 재개 경로 누락 검사 수정(unit FAIL 원문 그대로), Orchestrator가 HARNESS 해시 시점("Workflow 호출 전")·승인 뒤 재개 구간 이름 규칙 정리. 재검증은 evaluator-unit·static만(실제 세션 재실측 없음).
+
+### T20 · 라운드 8 · 전체: FAIL (의사결정 기록 1건, ④ M PASS, 누적 5회, 2026-12-11)
+
+재작업 4(DEC-130) 뒤 evaluator-unit·static 병렬 호출(사용자 결정대로 실제 세션 재실측 없음). 실행 전후 공용 기록 해시 불변.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| ④ 판정 루프 | Unit M | PASS | 새 하니스 30/30(루프·STOPPED_ROUTING·승인 정지·PARTIAL/CONFLICT 재개에서 소유 역할 누락은 PARTIAL, 비소유 역할 거짓 NOT TESTED 없음, owned 없는 수동 recheck는 엄격 해석). round7 하니스 55/55. HEAD 대조 시 K2 재개가 PASS로 나와 구별력 확인 |
+| 빠른 회귀 | Unit | PASS | pytest 45, Vitest 125, 하니스 69/74/34 |
+| ① init_check·CLAUDE.md 100줄·변경 범위·보호 파일 | Static | PASS | init_check FAIL 0, baseline 16/16, 제품·보호 경로 차이 0 |
+| §6 ↔ 코드 정합(`owned_fail_items`, `승인 뒤 재개 N`, 해시 시점) | Static | PASS | HARNESS 76·80·98행과 `task-pipeline.js` 일치 |
+| COMPOUND C-15 | Static | PASS | 재개 경로 해결·규칙 반영, 15개 상한 |
+| 의사결정 기록 | Static | **FAIL** | DEC-130은 형식 OK. 그러나 HARNESS 해시 시점을 "Skill·Workflow 호출 전"→"Workflow를 호출하기 전"으로 좁힌 변경이 DEC 없이 들어갔고, `T20.md` ③(d-2) 완료 조건은 여전히 "Skill 호출 전"이라 HARNESS가 더 느슨하다 |
+
+**관찰**: `recheckEvalPrompt`는 `fail_items`만 보여 주고 `owned_fail_items`는 보여 주지 않는다(누락은 NOT TESTED로 막히므로 거짓 PASS는 없고, 불필요한 PARTIAL 라운드 가능). 라운드 7 e2e는 실제 세션이 Skill 뒤·Workflow 전에 해시를 남긴 것을 관찰로만 적고 ③(d-2)를 PASS로 판정했다 — 지시서 문구대로라면 이 판정도 재검토 대상.
+
+**증거**: `docs/evidence/T20/unit/round8*`, `docs/evidence/T20/static/round8-*`.
+
+**판정**: 전체 FAIL(누적 5회, 라운드 1·3·6·7·8). 원인은 Orchestrator 기록 누락(코드 결함 아님). 해시 시점 기준을 완료 조건과 맞추는 사용자 결정이 필요하다.
+
+**사용자 결정(2026-12-11)**: 누적 5회 FAIL 뒤 계속 진행 승인. 해시 시점은 완료 조건 ③(d-2)를 "Workflow 호출 전"으로 바꾸고 새 DEC로 기록(Planner), `승인 뒤 재개 N` 이름 규칙도 같은 DEC. 재검증은 static만. T20 `done` 뒤에는 T17보다 디자인 구조 묶음(docs/design·CLAUDE.md 얇은 층·taskmap.html)을 먼저 진행.
+
+### T20 · 라운드 9 · 전체: PASS (재검증 범위, static, 2026-12-11)
+
+라운드 8 FAIL(의사결정 기록) 대응으로 Planner가 `T20.md` ③(d-2)를 "Workflow 호출 전"으로 고치고(재호출 금지는 "Skill·Workflow 재호출 0"으로 강화) DEC-131(승인)을 기록한 뒤 evaluator-static만 호출.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 의사결정 기록 | Static | PASS | DEC-131 7항목·목록·부록 B, ③(d-2)=HARNESS 76행=DEC-131(a), HARNESS 98행=DEC-131(b), init_check DECISION 점검 OK |
+| init_check·변경 범위·보호 파일 | Static | PASS | OK 70·WARN 1(기존)·FAIL 0, 기준점 16/16, 제품 경로 차이 0, 라운드 8 이후 변경은 기록 문서뿐 |
+| ③(d-2) 라운드 7 R 판정 유지 | Static(R 증거 재대조) | PASS | r7 스트림 도구 순서: Workflow 3회 모두 앞뒤로 공용 기록 sha256sum, STOPPED_APPROVAL 뒤 Skill·Workflow 재호출 0 |
+
+**증거**: `docs/evidence/T20/static/round9-*`.
+
+**판정**: 재검증 범위 PASS. 누적 전체 FAIL 5회 유지. 단 `done` 전 점검에서 **Q-NF-HANDOFF-1(회귀, R)이 라운드 2 이후 NOT TESTED로 남아 있음**(T20 쪽 인계는 일치, T17 라운드 4 증거가 이 PC에 없음). 사용자 결정(2026-12-11): T17 대조 부분은 T17 재개 때 검증(DEC-132) → T20 `done`.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -804,6 +984,7 @@ Orchestrator에게: 완료 조건의 문서 절차 재현은 PASS. NOT TESTED 2�
 
 ## 변경 기록
 
+- 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
 - 2026-12-09: T07 done. Generator 1회 → Evaluator 라운드 1(FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-062~064 확인 대기. Evaluator의 경미한 관찰(새 파일 선택 시 이전 상태 폐기가 DEC에 없음)은 규칙상 기록 누락이므로 코드 변경 없이 DEC-064에 보충. 이 작업부터 `docs/COMPOUND.md` 규칙이 적용(T07 Generator는 파일 생성 전에 끝나 해당 줄 없음). 테스트 재실행은 하지 않음(규칙).
 - 2026-12-09: T06 done. Generator 1회 → Evaluator 라운드 1 PASS(FAIL 없음). 새 의사결정 DEC-058~061 확인 대기. 프런트: vitest 13개, e2e 6개, `npm run build` 성공 확인(T03에서 미실행이던 build 해소).
