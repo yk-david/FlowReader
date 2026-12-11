@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 import pytest
-from conftest import MENU_TRIGGER, pick_menu
+from conftest import MENU_TRIGGER, close_sheet, open_sheet, pick_menu, show_chrome
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,8 +45,9 @@ def open_sample(page):
 
 
 def panel(page):
+    # T23: 읽기 설정 패널 = 하단 독 `가 설정` 칸(`reading-settings-toggle`)으로 여는 바텀시트 안 내용
     if page.get_by_test_id("reading-settings-panel").count() == 0:
-        page.get_by_test_id("reading-settings-toggle").click()
+        open_sheet(page, "settings")
     page.get_by_test_id("reading-settings-panel").wait_for()
 
 
@@ -199,10 +200,13 @@ def test_q_ui005_2_real_all_40_combos_no_overflow_clip_or_overlap(page, lang, th
                 n += 1
     assert n == 40
     # 맨 아래까지 가도 고정 버튼이 마지막 내용을 가리지 않는다(읽기 화면 아래 여백)
-    page.get_by_test_id("reading-settings-toggle").click()  # 패널 닫기
+    # T23: 고정 버튼 = 하단 독 전체(설정 칸 포함). 패널(시트)은 닫기 버튼으로 닫는다. 최하단에서는 안 C가 독을 자동 복귀시킨다
+    close_sheet(page)  # 패널 닫기
     page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     page.wait_for_timeout(100)
-    tg = page.get_by_test_id("reading-settings-toggle").bounding_box()
+    show_chrome(page)
+    page.wait_for_function("document.querySelector('[data-testid=reader-dock]').getBoundingClientRect().bottom <= innerHeight")
+    tg = page.get_by_test_id("reader-dock").bounding_box()
     last = page.evaluate(
         """() => { const bs = [...document.querySelectorAll('[data-testid="reader-pane"] button')].filter(b => b.offsetParent);
             const r = bs[bs.length - 1].getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }"""
@@ -221,8 +225,11 @@ def test_q_ui004_2_real_anchor_kept_while_changing_settings_and_panel_reachable_
     assert page.evaluate("document.querySelector('.app-header').getBoundingClientRect().bottom") < 0
     top0 = anchor_top(page)
     assert 0 <= top0 <= 3  # 앵커 = 뷰포트 상단에 걸친 읽던 블록
-    # 스크롤된 상태에서 설정 버튼에 바로 접근할 수 있다
+    # 스크롤된 상태에서 설정 버튼에 바로 접근할 수 있다(T23: 안 C로 숨었으면 미니 배지 1탭으로 복귀한 독의 설정 칸)
+    show_chrome(page)
     assert page.get_by_test_id("reading-settings-toggle").is_visible()
+    page.wait_for_function("(() => { const r = document.querySelector('[data-testid=reading-settings-toggle]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()")
+    assert abs(anchor_top(page) - top0) <= 2  # 복귀(미니 배지)는 본문 위치를 바꾸지 않는다
     panel(page)
     steps = [("font-group", "serif"), ("lh-group", "2"), ("lh-group", "1.4"), ("lh-group", "1.8"), ("font-group", "sans")]
     for g, v in steps:
@@ -296,9 +303,16 @@ def test_q_ui003_1_real_language_switch_changes_only_ui_text(page):
     pn = lambda: re.sub(r"\s+", " ", page.evaluate("[...document.querySelectorAll('[data-testid=\"reader-body\"] p[data-kind=\"paragraph\"], [data-testid=\"reader-body\"] h3')].map(e => e.textContent).join('|')"))
     before = pn()
     panel(page)
-    assert page.get_by_test_id("reading-settings-toggle").inner_text() == "읽기 설정"
+    # T23: 설정 칸의 보이는 이름은 `가`(장식) + `dock.settings`, 접근성 이름은 `dock.settings`(DEC-151). 시트 이름은 기존 `reading.panel.aria`
+    assert page.get_by_test_id("reading-settings-toggle").locator(".dock-sub").inner_text() == "설정"
+    assert page.get_by_role("button", name="설정", exact=True).get_attribute("data-testid") == "reading-settings-toggle"
+    assert page.get_by_test_id("sheet-settings").get_attribute("aria-label") == "읽기 설정"
+    close_sheet(page)  # 시트가 열린 동안 백드롭이 머리글을 덮으므로 닫고 언어를 바꾼다
     pick(page, "lang-group", "en")
-    assert page.get_by_test_id("reading-settings-toggle").inner_text() == "Reading settings"
+    panel(page)
+    assert page.get_by_test_id("reading-settings-toggle").locator(".dock-sub").inner_text() == "Display"
+    assert page.get_by_role("button", name="Display", exact=True).get_attribute("data-testid") == "reading-settings-toggle"
+    assert page.get_by_test_id("sheet-settings").get_attribute("aria-label") == "Reading settings"
     assert page.get_by_test_id("size-reset").inner_text() == "Default (18px)"
     assert page.get_by_test_id("size-smaller").get_attribute("aria-label") == "Smaller text"
     assert pn() == before  # PDF 본문은 원문 그대로

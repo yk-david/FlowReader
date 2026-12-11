@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import sync_playwright
-from conftest import MENU_TRIGGER, bar_toggle, pick_menu
+from conftest import MENU_TRIGGER, bar_toggle, close_sheet, move_segment, open_sheet, pick_menu, show_chrome
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -96,8 +96,9 @@ def pick(page, group, value):
 
 
 def panel(page):
+    # T23: 읽기 설정 패널 = 하단 독 `가 설정` 칸으로 여는 바텀시트 안 내용
     if page.get_by_test_id("reading-settings-panel").count() == 0:
-        page.get_by_test_id("reading-settings-toggle").click()
+        open_sheet(page, "settings")
     page.get_by_test_id("reading-settings-panel").wait_for()
 
 
@@ -241,8 +242,7 @@ def test_q_fr003_3_real_fresh_server_first_open_next_reread_and_perf_record(brow
 
     # 첫 구간 복귀: cache_hit +1, parse +0
     snap = len(ev)
-    pg.get_by_test_id("segment-select").select_option("1")
-    pg.get_by_test_id("segment-go").click()
+    move_segment(pg, 1)  # T23: 구 segment-select("1") + segment-go → 구간 시트의 [1–5] 칩
     pg.wait_for_function("document.querySelector('[data-testid=live-region]')?.textContent === '1–5쪽 준비 완료'")
     ev2 = log_events(pg, doc)[snap:]
     assert [e["event"] for e in ev2 if e["event"] in ("parse", "open")] == []
@@ -341,7 +341,7 @@ def test_q_ui001_2_q_ui002_2_q_fr001_2_real_acceptance_steps_2_to_5_theme_lang_r
     pick(pg, "lh-group", "1.8")
     assert abs(top_of(pg, bid) - top0) <= 2
     assert applied(pg) == {"theme": "light", "lang": "ko", "font": "serif", "size": 22, "lh": 1.8}
-    pg.get_by_test_id("reading-settings-toggle").click()  # 패널 닫기
+    close_sheet(pg)  # 패널 닫기(T23: 시트 닫기)
     scroll_to(pg, bid)  # T15: 읽던 블록 = bid
     top1 = top_of(pg, bid)
     enter_original(pg, bid)
@@ -428,7 +428,7 @@ def test_q_ui_cache_1_real_each_of_five_settings_keeps_same_block_and_zero_parse
         assert err <= 2, (name, err)
         assert counts(pg, doc) == base, name
         per[name] = round(err, 2)
-    pg.get_by_test_id("reading-settings-toggle").click()
+    close_sheet(pg)  # 패널 닫기(T23: 시트 닫기)
     to_original_and_back(pg, bid)
     back(pg)
     assert 0 <= top_of(pg, bid) < 844
@@ -521,11 +521,11 @@ def test_q_nf_compat_1_q_fr002_2_q_ui005_2_real_360px_all_40_combos_next_to_10_p
                 assert bad == [], f"360/{lang}/{theme}/{font}/{px}/{v}: {bad[:5]}"
                 n += 1
     assert n == 40
-    pg.get_by_test_id("reading-settings-toggle").click()
+    close_sheet(pg)  # 패널 닫기(T23: 시트 닫기)
     # 원본 보기(캔버스)와 북마크 목록도 넘침 없음
     bid = find_target(pg)
     bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼
-    pg.get_by_test_id("bookmark-toggle").click()
+    open_sheet(pg, "bookmarks")  # T23: 목록 = 독 북마크 칸 → 시트
     pg.get_by_test_id("bookmark-list").wait_for()
     assert overflow(pg)["doc"] <= 360
     pg.evaluate("document.querySelector('[data-testid=bookmark-panel]').scrollWidth - document.querySelector('[data-testid=bookmark-panel]').clientWidth") <= 0
@@ -574,7 +574,11 @@ def test_q_nf_a11y_1_real_preparing_done_failed_are_text_and_live_region_in_sele
     pg.wait_for_function("(t) => document.querySelector('[data-testid=live-region]')?.textContent === t", arg=done)
     # 실패(텍스트층 없는 PDF)도 글자로, 선택 언어로
     pg.unroute("**/segments")
-    pg.get_by_role("button", name="문서 열기" if lang == "ko" else "Open", exact=True).click()
+    # T23(D-1): 읽기 화면의 문서 열기 이동은 상단 읽기 바의 ← 버튼(접근성 이름 "{screen.open} · {파일 이름}")
+    show_chrome(pg)
+    back_btn = pg.get_by_test_id("reader-back")
+    assert back_btn.get_attribute("aria-label").startswith("문서 열기 · " if lang == "ko" else "Open document · ")
+    back_btn.click()
     pg.set_input_files('[data-testid="file-input"]', str(SAMPLES / "invalid" / "no-text-layer.pdf"))
     err = pg.get_by_test_id("open-error")
     err.wait_for(timeout=SLOW_MS)
@@ -595,7 +599,7 @@ def test_q_fr004_real_bookmark_survives_setting_changes_and_reload_same_paragrap
     bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼(추가)
     bar_toggle(pg, bid)  # 해제
     bar_toggle(pg, bid)  # 다시 추가: 목록 1건
-    pg.get_by_test_id("bookmark-toggle").click()
+    open_sheet(pg, "bookmarks")  # T23: 목록 = 독 북마크 칸 → 시트(시트는 한 번에 하나)
     pg.get_by_test_id("bookmark-list").wait_for()
     assert pg.get_by_test_id("bookmark-item").count() == 1
     base = counts(pg, doc)
@@ -603,8 +607,9 @@ def test_q_fr004_real_bookmark_survives_setting_changes_and_reload_same_paragrap
     pick(pg, "font-group", "serif")
     set_size(pg, 24)
     pick(pg, "lh-group", "2")
-    pg.get_by_test_id("reading-settings-toggle").click()
+    close_sheet(pg)  # 패널 닫기
     pg.evaluate("window.scrollTo(0, 0)")
+    open_sheet(pg, "bookmarks")
     pg.get_by_test_id("bookmark-go").click()
     pg.wait_for_function("(id) => { const e=[...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].find(x=>x.dataset.blockId===id); const r=e.getBoundingClientRect(); return r.top>=0 && r.top<innerHeight; }", arg=bid)
     assert ns(pg.evaluate("(id) => [...document.querySelectorAll('[data-block-id]')].find(x=>x.dataset.blockId===id).textContent", bid)) == TARGET_TEXT
@@ -614,7 +619,7 @@ def test_q_fr004_real_bookmark_survives_setting_changes_and_reload_same_paragrap
     pg.get_by_test_id("app-root").wait_for()
     doc2, _ = open_sample(pg)
     assert doc2 == doc and applied(pg)["size"] == 24
-    pg.get_by_test_id("bookmark-toggle").click()
+    open_sheet(pg, "bookmarks")
     pg.get_by_test_id("bookmark-list").wait_for()
     pg.evaluate("window.scrollTo(0, 0)")
     pg.get_by_test_id("bookmark-go").click()

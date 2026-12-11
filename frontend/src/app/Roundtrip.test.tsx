@@ -104,8 +104,10 @@ test("q_ui_cache_1 mock: changing language while in the original view keeps the 
 
 test("q_fr001_2 mock: the nav 'Original view' button opens the page of the block at the viewport top and back restores it", async () => {
   await openReader();
+  // T23(DEC-140, D-2): 읽기 화면의 메뉴 진입은 세그먼트 트랙 대신 하단 독 `원본` 칸(같은 navTo("original"))
+  expect(screen.queryByRole("navigation", { name: "화면 이동" })).toBeNull();
   // jsdom은 레이아웃이 없어 모든 rect.bottom이 0이다 → 상단 블록 없음 → 1쪽으로 연다
-  fireEvent.click(screen.getByRole("button", { name: "원본 보기" }));
+  fireEvent.click(screen.getByRole("button", { name: "원본 현재 쪽" }));
   await flush();
   expect(screen.getByTestId("original-page").textContent).toBe("원본 1쪽 (총 11쪽)");
   fireEvent.click(screen.getByRole("button", { name: "한 열 읽기" })); // 메뉴로 돌아와도 복귀 처리

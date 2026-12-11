@@ -124,6 +124,7 @@ def open_menu(page, group):
     """group("theme-group"|"lang-group")의 팝오버가 닫혀 있으면 트리거를 눌러 열고, 패널이 보일 때까지 기다린다."""
     panel = page.get_by_test_id(group)
     if not panel.is_visible():
+        show_chrome(page)  # T23: 읽기 화면에서 상단 바가 안 C로 숨어 있으면 먼저 복귀(미니 배지 탭)
         page.get_by_test_id(MENU_TRIGGER[group]).click()
     panel.wait_for(state="visible")
     return panel
@@ -148,3 +149,62 @@ def set_theme(page, value):
 
 def set_lang(page, value):
     pick_menu(page, "lang-group", value)
+
+
+# --- T23(DR-03 2단계): 읽기 화면은 안 C로 상단 바·하단 독을 숨긴다. 조작부를 누르기 전에 복귀시키고, 구간·북마크·읽기 설정은 독 칸 → 바텀시트다. ---
+SHEET_SLOT = {"segments": "dock-segments", "bookmarks": "bookmark-toggle", "settings": "reading-settings-toggle"}
+CHROME_JS = "document.querySelector('[data-testid=app-root]') ? document.querySelector('[data-testid=app-root]').dataset.chrome : undefined"
+
+
+def settle_frames(page, n=2):
+    """스크롤 이벤트·상태 반영이 끝나도록 애니메이션 프레임 n개를 기다린다(sleep 아님)."""
+    page.evaluate("(n) => new Promise(r => { const f = (k) => k ? requestAnimationFrame(() => f(k - 1)) : r(); f(n); })", n)
+
+
+def chrome_state(page):
+    """읽기 화면의 안 C 상태: "shown" | "hidden" | None(읽기 화면·문서 아님)."""
+    settle_frames(page)
+    return page.evaluate(CHROME_JS)
+
+
+def show_chrome(page):
+    """안 C로 숨은 상단 바·독을 미니 배지 탭(1탭 복귀)으로 되돌린다. 이미 보이거나 읽기 화면이 아니면 아무것도 하지 않는다.
+    복귀 전환(180ms)이 끝나 상단 바가 제자리(top 0)에 올 때까지 기다린다(위치를 재는 단언이 전환 중 값을 읽지 않게)."""
+    state = chrome_state(page)
+    if state == "hidden":
+        page.get_by_test_id("dock-mini").click()
+        page.wait_for_function(f"({CHROME_JS}) !== 'hidden'")
+    if state is not None:
+        page.wait_for_function("Math.abs(document.querySelector('.app-top').getBoundingClientRect().top) < 0.5")
+
+
+def open_sheet(page, kind):
+    """kind("segments"|"bookmarks"|"settings")의 독 칸을 눌러 바텀시트를 연다(이미 열려 있으면 그대로)."""
+    sheet = page.get_by_test_id(f"sheet-{kind}")
+    if not sheet.is_visible():
+        close_sheet(page)
+        show_chrome(page)
+        page.get_by_test_id(SHEET_SLOT[kind]).click()
+    sheet.wait_for(state="visible")
+    # 열림 슬라이드(180ms)가 끝난 뒤 돌려준다(시트 안 요소의 위치를 재는 단언이 전환 중 값을 읽지 않게)
+    page.wait_for_function("(t) => { const e = document.querySelector(`[data-testid=\"${t}\"]`); return !!e && e.getAnimations().every(a => a.playState !== 'running'); }", arg=f"sheet-{kind}")
+    return sheet
+
+
+def close_sheet(page):
+    """열린 바텀시트를 닫기 버튼으로 닫는다(없으면 아무것도 하지 않는다)."""
+    if page.locator('[role="dialog"]').count():
+        page.get_by_test_id("sheet-close").click()
+        page.locator('[role="dialog"]').wait_for(state="detached")
+
+
+def move_segment(page, start):
+    """구간 이동(구 segment-select + segment-go): 구간 시트를 열고 그 구간 칩을 1회 누른다(시트는 닫힌다)."""
+    open_sheet(page, "segments")
+    page.locator(f'[data-testid="segment-chip"][data-start="{start}"]').click()
+    page.get_by_test_id("sheet-segments").wait_for(state="detached")
+
+
+def dock_bookmark_count(page):
+    """독 북마크 칸의 개수 글자(구 `bookmark-toggle`의 "북마크 목록 (n)")."""
+    return page.get_by_test_id("dock-bookmarks-count").inner_text()

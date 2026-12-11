@@ -45,6 +45,13 @@ async function setup(failFirst = false) {
 }
 const text = (id: string) => screen.getByTestId(id).textContent;
 const click = async (id: string) => act(async () => fireEvent.click(screen.getByTestId(id)));
+// T23(DEC-140): 구간 선택+이동(segment-select·segment-go)은 하단 독 구간 칸 → 시트의 구간 칩 1회 클릭으로 바뀌었다(같은 요청·스크롤, D-5)
+const moveTo = async (start: number) => {
+  await click("dock-segments");
+  expect(screen.getByTestId("sheet-segments")).toBeTruthy();
+  await act(async () => fireEvent.click(document.querySelector<HTMLElement>(`[data-testid="segment-chip"][data-start="${start}"]`)!));
+  expect(screen.queryByTestId("sheet-segments")).toBeNull(); // 칩을 누르면 시트는 닫힌다
+};
 
 test("q_fr003_1 mock: first segment shows ready range, reading position and pending ranges separately", async () => {
   await setup();
@@ -68,13 +75,11 @@ test("q_fr003_1 mock: next twice requests 6-10 then 11 only, then no next button
 
 test("q_fr003_3_q_fr003_4 mock (DEC-029·030): move to [11] requests only 11; moving back to a ready segment asks the server again; [6-10] stays pending", async () => {
   const { calls } = await setup();
-  fireEvent.change(screen.getByTestId("segment-select"), { target: { value: "11" } });
-  await click("segment-go");
+  await moveTo(11);
   expect(calls).toEqual(["1-5", "11-11"]);
   expect(text("segment-pending")).toBe("요청 대기: 6–10쪽");
   expect(screen.queryByTestId("next-segment")).toBeNull(); // 다음 = 준비된 마지막 쪽 + 1 = 12 > 11
-  fireEvent.change(screen.getByTestId("segment-select"), { target: { value: "1" } });
-  await click("segment-go");
+  await moveTo(1);
   expect(calls).toEqual(["1-5", "11-11", "1-5"]); // 되읽기도 서버 조회(캐시 적중 기록용)
   expect(document.querySelectorAll('[data-testid="reader-body"] section.page[data-page="1"]').length).toBe(1); // 중복 없음
   expect(document.querySelectorAll('[data-block-id="d:p11:b0"]').length).toBe(1);

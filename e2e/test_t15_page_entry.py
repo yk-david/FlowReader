@@ -8,7 +8,7 @@ import json
 
 import pytest
 from playwright.sync_api import sync_playwright
-from conftest import bar_toggle, select_paragraph
+from conftest import bar_toggle, close_sheet, open_sheet, select_paragraph
 
 from test_t14_design import (  # 헬퍼만 가져온다(테스트 함수는 가져오지 않는다)
     BODY_MIN, KEY, ROOT, URL, counts, find_target, header_bottom, new_page, open_sample, pick, scroll_block_to, settle, tid, top_of,
@@ -127,7 +127,8 @@ def test_q_ui_pageentry_1_real_return_to_reading_block_after_paging_and_top_of_d
     # (d) 상단 메뉴 진입 -> 읽던 블록 복귀
     scroll_block_to(pg, f'[data-block-id="{bid}"]', 0)
     r = reading_block(pg)
-    pg.get_by_role("button", name="원본 보기", exact=True).dispatch_event("click")  # 메뉴는 화면 밖(고정하지 않음)이라 dispatch
+    # T23(DEC-140, D-2): 읽기 화면의 메뉴 진입은 세그먼트 트랙 대신 하단 독 `원본` 칸(같은 navTo). 안 C로 숨었을 수 있어 dispatch
+    tid(pg, "dock-original").dispatch_event("click")
     tid(pg, "screen-original").wait_for()
     tid(pg, "back-to-reader").click()
     tid(pg, "reader-body").wait_for()
@@ -161,12 +162,13 @@ def test_q_ui_bmcompact_1_real_toggle_geometry_state_text_and_roundtrip_logs(bro
         const rg = document.createRange(); rg.selectNodeContents(pe);
         let textInter = 0;
         for (const q of rg.getClientRects()) { const w = Math.min(b.right, q.right) - Math.max(b.left, q.left), h = Math.min(b.bottom, q.bottom) - Math.max(b.top, q.top); if (w > 1 && h > 1) textInter++; }
-        return { h: b.height, w: b.width, rightGap: r.right - b.right, nextInter: n ? Math.min(b.bottom, n.bottom) - Math.max(b.top, n.top) : -1, textInter, pw: pr.width,
+        return { h: b.height, w: b.width, rightGap: r.right - b.right, leftGap: b.left - r.left, nextInter: n ? Math.min(b.bottom, n.bottom) - Math.max(b.top, n.top) : -1, textInter, pw: pr.width,
                  filled: t.querySelector('svg').dataset.filled, decor: t.querySelector('svg').getAttribute('aria-hidden'), visibleText: t.textContent }; }"""
     g = pg.evaluate(geo, [mark, para])
-    assert g["h"] >= 44 and g["w"] >= 44 and g["rightGap"] <= 2 and g["rightGap"] >= -0.5, g
+    # T23(DR-03 §4, DEC-141): 표식은 오른쪽 float 대신 문단 위 1줄 배지(본문 왼쪽 끝에 붙음, 왼쪽 3px 선과 함께). 보이는 글자 `북마크됨`
+    assert g["h"] >= 44 and g["w"] >= 44 and g["leftGap"] <= 2 and g["leftGap"] >= -0.5 and g["rightGap"] >= -0.5, g
     assert g["nextInter"] <= 0 and g["textInter"] == 0, g  # 바로 다음 블록·문단 글자와 교차 0
-    assert g["decor"] == "true" and g["filled"] == "true" and g["visibleText"] == "" and g["pw"] == w0
+    assert g["decor"] == "true" and g["filled"] == "true" and g["visibleText"] == "북마크됨" and g["pw"] == w0
     assert "북마크됨" in pg.locator(mark).get_attribute("aria-label")
     select_paragraph(pg, bid)
     assert act.get_attribute("aria-pressed") == "true" and act.inner_text() == "북마크 해제"
@@ -236,12 +238,12 @@ def test_q_ui_design_1_real_t15_screenshots(browser, theme, lang, width):
     sh("original-from-page")
     tid(pg, "back-to-reader").click()
     tid(pg, "reader-body").wait_for()
-    tid(pg, "reading-settings-toggle").click()
+    open_sheet(pg, "settings")  # T23: 읽기 설정 = 독 `가 설정` 칸 → 시트
     pick(pg, "font-group", "serif")
     while tid(pg, "size-larger").is_enabled():
         tid(pg, "size-larger").click()
     pick(pg, "lh-group", "2")
-    tid(pg, "reading-settings-toggle").click()
+    close_sheet(pg)
     scroll_block_to(pg, f'[data-block-id="{bid}"]', 130)
     sh("reader-24-20")
     # 24px·2.0 세리프에서도 가로 넘침·쪽 버튼 겹침 0

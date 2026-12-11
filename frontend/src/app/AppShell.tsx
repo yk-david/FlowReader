@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Api } from "../api/client";
 import { ApiError, defaultApi, errorKey } from "../api/client";
 import type { Block } from "../api/types";
@@ -12,19 +12,27 @@ import type { PdfEngine } from "../original/engine";
 import { OriginalView } from "../original/OriginalView";
 import { pdfjsEngine } from "../original/pdfjsEngine";
 import { findReturnTarget, makeTrip, topBlock, type Entry, type Trip } from "../original/roundtrip";
+import { ReaderDock, type SheetKind } from "../reader/ReaderDock";
 import { ReaderView } from "../reader/ReaderView";
 import { rangeLabel } from "../reader/labels";
-import { SegmentPanel } from "../reader/SegmentPanel";
+import { SegmentChips, SegmentPanel } from "../reader/SegmentPanel";
 import { mergeSegments, slots } from "../reader/session";
 import { useOpenDocument } from "../reader/useOpenDocument";
 import { ReadingSettings } from "../settings/ReadingSettings";
 import { SettingsControls } from "../settings/SettingsControls";
-import { BookIcon } from "../ui/icons";
+import { BottomSheet } from "../ui/BottomSheet";
+import { BackIcon, BookIcon } from "../ui/icons";
+import { useImmersiveChrome } from "../ui/useImmersiveChrome";
 import { AuthScreen } from "./AuthScreen";
 import { OpenScreen } from "./OpenScreen";
 
 export type Screen = "open" | "reader" | "original";
 const SCREENS: Screen[] = ["open", "reader", "original"];
+/** 시트를 연 독 칸(닫힌 뒤 초점 복귀, DR-03 §5). */
+const SHEET_OPENER: Record<SheetKind, string> = { segments: "dock-segments", bookmarks: "bookmark-toggle", settings: "reading-settings-toggle" };
+const SHEET_TESTID: Record<SheetKind, string> = { segments: "sheet-segments", bookmarks: "sheet-bookmarks", settings: "sheet-settings" };
+export const TOAST_MS = 2400; // 시각 토스트 표시 시간(DR-03 §5)
+const TOAST_FADE_MS = 200; // 사라짐 전환 뒤 DOM에서 뺀다(T23)
 
 // 화면 전환은 라우터 없이 메모리 상태로 한다(DEC-060). 원본 왕복 상태(trip)도 메모리에만 둔다(DEC-065).
 export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngine } = {}) {
@@ -45,9 +53,15 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
   const [moved, setMoved] = useState<{ page: number } | null>(null); // 북마크 이동이 끝남(알림용)
   const [jump, setJump] = useState<{ blockId: string; page: number } | null>(null); // 북마크 이동 뒤 스크롤할 블록
   const [bmWaiting, setBmWaiting] = useState(false); // 북마크 선택으로 미준비 구간을 요청 중(목록 안 대기 표시, DEC-080)
-  const [panelOpen, setPanelOpen] = useState(false); // 읽기 설정 패널이 열리면 선택 막대를 숨긴다(DEC-098)
+  // 바텀시트(한 번에 하나). 시트가 열리면 선택 막대를 숨긴다(DEC-098의 패널 규칙을 세 시트로, T23 D-7)
+  const [sheet, setSheet] = useState<SheetKind | null>(null);
+  const opener = useRef<SheetKind | null>(null);
   const { target: selTarget, clear: clearSelection } = useSelectionTarget(screen === "reader");
   const [trip, setTrip] = useState<Trip | null>(null); // 원본으로 나가기 전 읽던 블록·원본 쪽
+  // 안 C 몰입형 크롬(DR-03 §5): 문서가 준비된 읽기 화면에서만. 잠금 = 시트 열림·선택 막대 활성(+ 훅 안의 키보드 초점·프로그램 스크롤)
+  const readerReady = screen === "reader" && auth !== "required" && session.phase === "ready" && !!session.segment && !!session.document;
+  const selectionActive = selTarget !== null && sheet === null;
+  const chrome = useImmersiveChrome({ enabled: readerReady, sheet: sheet !== null, selection: selectionActive, tapRoot: 'main[data-testid="screen-reader"]' });
 
   const go = (s: Screen) => {
     setScreen(s);
@@ -64,6 +78,21 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
       openOriginal(top ? { page: top.page, blockId: top.blockId } : { page: 1, blockId: null });
     } else go(s);
   };
+  const openSheet = (k: SheetKind) => {
+    opener.current = k;
+    setSheet((cur) => (cur === k ? null : k)); // 같은 칸을 다시 누르면 닫힘
+  };
+  const closeSheet = () => setSheet(null);
+  // 시트가 닫히면 연 독 칸으로 초점을 돌린다(스크롤 없음)
+  useEffect(() => {
+    if (sheet !== null || !opener.current) return;
+    const id = SHEET_OPENER[opener.current];
+    opener.current = null;
+    document.querySelector<HTMLElement>(`[data-testid="${id}"]`)?.focus({ preventScroll: true });
+  }, [sheet]);
+  useEffect(() => {
+    if (screen !== "reader") setSheet(null);
+  }, [screen]);
 
   // 시작 때 한 번 `GET /api/session`. 실패(네트워크·구버전 서버)는 제한 없음으로 보고, 이후 401이 오면 그때 비밀번호 화면으로 간다.
   useEffect(() => {
@@ -157,6 +186,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
     if (scrollTo == null || screen !== "reader") return;
     const el = document.querySelector<HTMLElement>(`[data-testid="reader-body"] section.page[data-page="${scrollTo}"]`);
     if (!el) return;
+    chrome.markProgramScroll(); // 구간 이동: 착지 뒤 300ms 숨김 잠금
     el.scrollIntoView({ block: "start" });
     setScrollTo(null);
   }, [scrollTo, segCount, screen]);
@@ -169,7 +199,11 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
       Array.from(body?.querySelectorAll<HTMLElement>("[data-block-id]") ?? []).find((e) => e.dataset.blockId === jump.blockId) ??
       body?.querySelector<HTMLElement>(`section.page[data-page="${jump.page}"]`);
     if (!el) return;
+    chrome.markProgramScroll(); // 북마크 이동
     el.scrollIntoView({ block: "start" });
+    // 이동 알림을 스크롤과 같은 커밋에 넣는다(T23: 시트 닫힘·초점 복귀로 한 프레임 늦어지지 않게). 구간 요청 알림보다 뒤에 오도록 아래 moved effect도 그대로 둔다
+    setBmNote({ kind: "moved", page: jump.page });
+    setSource("bookmark");
     setMoved({ page: jump.page });
     setJump(null);
   }, [jump, segCount, screen]);
@@ -211,8 +245,9 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
       } finally {
         setBmWaiting(false);
       }
-      if (!ok) return;
+      if (!ok) return; // 실패: 시트(목록)는 열린 채 실패 문구를 본다
     }
+    closeSheet(); // 이동하면 시트를 닫고 그 문단으로(미준비 구간은 준비가 끝난 뒤, 목록 안 대기 표시 DEC-080 유지)
     setJump({ blockId: b.blockId, page: b.page });
   };
 
@@ -225,6 +260,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
     if (screen !== "reader" || !trip) return;
     const el = findReturnTarget(document, trip);
     if (!el) return;
+    chrome.markProgramScroll(); // 원본 복귀
     el.scrollIntoView({ block: "start" });
     setTrip(null);
   }, [screen, trip]);
@@ -252,17 +288,58 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
       announce = `${t("segment.failed", { range: rangeLabel(t, 1, preparingEnd) })} ${t(errorKey(session.errorCode))}`;
   }
 
+  // 시각 토스트(DR-03 §5, T23 D-6): 읽기 화면에서 알림 문구가 비어 있지 않은 값으로 바뀔 때마다 하단 독 위에 2400ms 보인다.
+  // 같은 문구가 다시 알림되면(북마크 알림 객체가 새로 생김) 시간만 다시 센다. role=status 글자는 live-region에 그대로 있고
+  // 토스트는 aria-hidden 시각 미러다(알림 영역 1곳 원칙, Q-NF-A11Y-1).
+  const [toast, setToast] = useState<{ text: string; n: number; out: boolean } | null>(null);
+  const toastOn = readerReady; // 독이 있는 읽기 화면에서만(토스트는 독 위 자리)
+  useEffect(() => {
+    if (!toastOn) {
+      setToast(null);
+      return;
+    }
+    if (announce) setToast((cur) => ({ text: announce, n: (cur?.n ?? 0) + 1, out: false }));
+  }, [announce, bmNote, toastOn]);
+  const toastN = toast?.n ?? 0;
+  const toastOut = toast?.out ?? false;
+  useEffect(() => {
+    if (!toastN || toastOut) return;
+    const id = setTimeout(() => setToast((cur) => (cur && cur.n === toastN ? { ...cur, out: true } : cur)), TOAST_MS);
+    return () => clearTimeout(id);
+  }, [toastN, toastOut]);
+  useEffect(() => {
+    if (!toastOut) return;
+    const id = setTimeout(() => setToast((cur) => (cur && cur.n === toastN && cur.out ? null : cur)), TOAST_FADE_MS);
+    return () => clearTimeout(id);
+  }, [toastN, toastOut]);
+
+  const doc = session.document;
+  const ready = readerReady && seg && doc;
+  // 읽기 바·독은 문서가 준비된 읽기 화면에서만. 문서가 없는 읽기 화면(안내 글)은 독이 없으므로 기존 머리글·세그먼트 트랙을 둔다(T23)
+  const readerBar = !!ready;
+
   return (
-    <div className="app" data-testid="app-root">
+    <div className="app" data-testid="app-root" data-view={screen} data-chrome={ready ? (chrome.hidden ? "hidden" : "shown") : undefined}>
       <header className="app-header">
-        <div className="app-top">
-          <h1>
-            <BookIcon />
-            {t("app.name")}
-          </h1>
+        <div className="app-top" data-chrome-bar="top">
+          {readerBar ? (
+            <>
+              {/* 한 열 읽기 상단 읽기 바(DR-03 §4): ← {파일 이름}(문서 열기로, T23 D-1) + 테마·언어 메뉴. 브랜드 h1은 화면에서 감추고 문서 구조에만 남긴다 */}
+              <h1 className="sr-only">{t("app.name")}</h1>
+              <button type="button" className="reader-back" data-testid="reader-back" aria-label={doc ? `${t("screen.open")} · ${doc.fileName}` : t("screen.open")} onClick={() => navTo("open")}>
+                <BackIcon />
+                <span className="reader-back-name">{doc ? doc.fileName : t("screen.open")}</span>
+              </button>
+            </>
+          ) : (
+            <h1>
+              <BookIcon />
+              {t("app.name")}
+            </h1>
+          )}
           <SettingsControls />
         </div>
-        {!locked && (
+        {!locked && !readerBar && (
           <nav aria-label={t("nav.aria")} className="nav">
             {SCREENS.map((s) => (
               // 세그먼트 칸 전용 짧은 라벨(영어 한 줄 표시). 접근성 이름 = 보이는 라벨(WCAG 2.5.3). 화면 제목·알림은 screen.* 그대로.
@@ -280,7 +357,8 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
         </main>
       )}
       <main data-testid={`screen-${screen}`} hidden={locked}>
-        <h2>{t(`screen.${screen}`)}</h2>
+        {/* 읽기 화면의 화면 제목은 보조기기용으로만 남긴다(DR-03 §6) */}
+        <h2 className={readerBar ? "sr-only" : undefined}>{t(`screen.${screen}`)}</h2>
         {screen === "open" && <OpenScreen session={session} onPick={open} />}
         {(screen === "reader" || (screen === "original" && trip && session.phase === "ready")) && (
           <div hidden={screen !== "reader"} data-testid="reader-pane">
@@ -297,19 +375,6 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
                   onToggleBookmark={onToggleBookmark}
                 />
                 <SegmentPanel session={session} readPage={readPage} onRequest={onRequest} />
-                <BookmarkList
-                  items={bookmarks.items}
-                  saveFailed={bookmarks.saveFailed}
-                  busy={session.more?.state === "loading"}
-                  waiting={bmWaiting && session.more?.state === "loading"}
-                  waitRange={session.more ? rangeLabel(t, session.more.start, session.more.end) : ""}
-                  onSelect={onSelectBookmark}
-                  onRemove={(b) => {
-                    bookmarks.remove(b.blockId);
-                    note("removed", b.page);
-                  }}
-                />
-                <ReadingSettings onOpenChange={setPanelOpen} />
               </>
             ) : (
               <p data-testid="reader-empty">{t("reader.empty")}</p>
@@ -320,17 +385,68 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
           <OriginalView file={session.document ? session.file : null} page={trip?.page ?? 1} total={session.document?.totalPages ?? 0} engine={pdf} onBack={() => go("reader")} />
         )}
       </main>
+      {ready && (
+        <ReaderDock
+          page={readPage}
+          total={doc.totalPages}
+          bookmarks={bookmarks.items.length}
+          hidden={chrome.hidden}
+          replaced={selectionActive}
+          sheet={sheet}
+          onSheet={openSheet}
+          onOriginal={() => navTo("original")}
+          onReveal={chrome.reveal}
+        />
+      )}
+      {ready && sheet === "segments" && (
+        <BottomSheet testId={SHEET_TESTID.segments} label={t("segment.move.aria")} onClose={closeSheet}>
+          <SegmentChips
+            session={session}
+            onMove={(start, end) => {
+              closeSheet(); // 칩 = 기존 "구간 선택 → 이동"과 같은 요청·스크롤, 시트는 닫는다(T23 D-5)
+              void onRequest(start, end, true);
+            }}
+            onNext={(start, end) => void onRequest(start, end, false)}
+          />
+        </BottomSheet>
+      )}
+      {ready && sheet === "bookmarks" && (
+        <BottomSheet testId={SHEET_TESTID.bookmarks} label={t("bookmark.panel.aria")} onClose={closeSheet}>
+          <BookmarkList
+            items={bookmarks.items}
+            saveFailed={bookmarks.saveFailed}
+            busy={session.more?.state === "loading"}
+            waiting={bmWaiting && session.more?.state === "loading"}
+            waitRange={session.more ? rangeLabel(t, session.more.start, session.more.end) : ""}
+            onSelect={onSelectBookmark}
+            onRemove={(b) => {
+              bookmarks.remove(b.blockId);
+              note("removed", b.page);
+            }}
+          />
+        </BottomSheet>
+      )}
+      {ready && sheet === "settings" && (
+        <BottomSheet testId={SHEET_TESTID.settings} label={t("reading.panel.aria")} onClose={closeSheet}>
+          <ReadingSettings onDone={closeSheet} />
+        </BottomSheet>
+      )}
       {screen === "reader" && !locked && (
         <SelectionBar
           target={selTarget}
           marked={!!selTarget?.blockId && bookmarks.items.some((x) => x.blockId === selTarget.blockId)}
-          hidden={panelOpen}
+          hidden={sheet !== null}
           onToggle={() => {
             if (!selTarget?.blockId) return;
             onToggleBookmark({ blockId: selTarget.blockId, page: selTarget.page, text: selTarget.text }); // selectionchange 시점에 저장한 대상(다시 읽지 않음)
             clearSelection();
           }}
         />
+      )}
+      {toast && (
+        <div className="toast" data-testid="toast" data-state={toast.out ? "out" : "in"} aria-hidden="true">
+          {toast.text}
+        </div>
       )}
       {/* 상태 문구는 색이 아니라 글자로, 선택 언어로 보조기기에 알린다 */}
       <div role="status" aria-live="polite" aria-label={t("status.aria")} data-testid="live-region" className="live">

@@ -22,6 +22,29 @@ describe("dictionary", () => {
     expect(DICTS.ko["open.notice.retention"]).toBe("올린 PDF와 변환 결과는 읽는 동안에만 서버에 임시로 보관됩니다. 마지막으로 사용한 뒤 30분이 지나거나 서버가 쉬는 상태가 되면 삭제됩니다.");
     expect(DICTS.en["open.notice.retention"]).toBe("Uploaded PDFs and converted text are kept on the server only while you read. They are deleted 30 minutes after last use, or when the server goes to sleep.");
   });
+  test("dr03_t23_k15 unit: T23 keys are the DR-03 §7 text (+ DEC-151 Q-A) in ko and en", () => {
+    const want: Record<string, [string, string]> = {
+      "dock.segments": ["구간·이동", "Segments"],
+      "dock.bookmarks": ["북마크 {n}", "Bookmarks {n}"],
+      "dock.bookmarksSub": ["목록", "List"],
+      "dock.original": ["원본", "Original"],
+      "dock.originalSub": ["현재 쪽", "Current page"],
+      "dock.settings": ["설정", "Display"],
+      "dock.miniMenu": ["{page} / {total}쪽 · 메뉴", "p.{page}/{total} · Menu"],
+      "dock.miniMenuAria": ["현재 {page}쪽, 메뉴 열기", "Page {page}, open menu"],
+      "sheet.close": ["닫기", "Close"],
+      "sheet.done": ["완료", "Done"],
+      "sheet.reset": ["초기화", "Reset"],
+      "bookmark.guide": ["본문 문단의 글자를 선택하면 하단 막대에서 북마크를 추가할 수 있어요.", "Select any paragraph text to add a bookmark from the bottom bar."],
+      "bookmark.markedBadge": ["북마크됨", "Bookmarked"],
+      "dock.pageOf": ["{page}/{total}쪽", "p.{page}/{total}"],
+      "dock.settingsGlyph": ["가", "Aa"],
+    };
+    for (const [k, [ko, en]] of Object.entries(want)) {
+      expect(DICTS.ko[k as keyof typeof DICTS.ko], k).toBe(ko);
+      expect(DICTS.en[k as keyof typeof DICTS.en], k).toBe(en);
+    }
+  });
   test("q_ui002_1 unit: translate substitutes variables", () => {
     expect(translate("en", "announce.screen", { name: "X" })).toBe("X screen");
   });

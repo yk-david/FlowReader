@@ -3,16 +3,16 @@
 - 이 문서는 `main`에 **구현된** 디자인만 적는다. 제안과 검토 중인 변경은 [rounds/](rounds/)에 있다.
 - 값의 정본은 코드다: `frontend/src/styles.css`(색·치수·레이아웃), `frontend/src/settings/readingStyle.ts`(읽기 글꼴·크기·줄 간격), `frontend/src/ui/icons.tsx`(아이콘). 이 문서와 코드가 다르면 코드가 맞고, 이 문서를 고친다.
 - 갱신 주체: 디자인 라운드 작업이 `done`이 된 직후 Orchestrator. 디자이너는 갱신할 내용을 라운드 파일로 넘긴다.
-- 기준 커밋: 84a6e22 (갱신할 때마다 바꾼다)
+- 기준 커밋: fb996f0 (T23, 갱신할 때마다 바꾼다)
 
 ## 0. 현재 상태와 인계
 
 | 항목 | 내용 |
 |---|---|
-| 마지막 갱신 | 2026-12-11 · DR-03 1단계 적용(T22, DEC-139~142·185) |
+| 마지막 갱신 | 2026-12-12 · DR-03 2단계 적용(T23, DEC-140~142·188~192) |
 | 디자인 시스템 | 포커스 잉크(DEC-110): 흰 바탕·흑연색 글자·파란 강조 하나, IBM Plex Sans KR |
-| 적용된 라운드 | [DR-01](rounds/DR-01-focus-ink-tokens.md) 색 토큰·글꼴·버튼 · [DR-03](rounds/DR-03-immersive-reader-shell.md) 1단계(52px 머리글·팝오버 메뉴·세그먼트·문서 열기 카드, T22) |
-| 진행 중 라운드 | [DR-03](rounds/DR-03-immersive-reader-shell.md) 52px 슬림 머리글·안 C 몰입형 읽기·하단 독·바텀시트 — 승인(DEC-137). 1단계 적용(T22), 2단계 몰입형 읽기·독·시트(T23)·3단계 원본 보기(T24) 예정. [DR-02](rounds/DR-02-bottom-toolbar-autohide.md)는 DR-03으로 대체(DEC-138, PR #5 닫음) |
+| 적용된 라운드 | [DR-01](rounds/DR-01-focus-ink-tokens.md) 색 토큰·글꼴·버튼 · [DR-03](rounds/DR-03-immersive-reader-shell.md) 1단계(52px 머리글·팝오버 메뉴·세그먼트·문서 열기 카드, T22) · 2단계(안 C 몰입형 읽기·하단 독·바텀시트·토스트, T23) |
+| 진행 중 라운드 | [DR-03](rounds/DR-03-immersive-reader-shell.md) 52px 슬림 머리글·안 C 몰입형 읽기·하단 독·바텀시트 — 승인(DEC-137). 1단계(T22)·2단계(T23) 적용, 3단계 원본 보기(T24) 예정. [DR-02](rounds/DR-02-bottom-toolbar-autohide.md)는 DR-03으로 대체(DEC-138, PR #5 닫음) |
 | 다음 라운드 번호 | DR-04 |
 
 **열린 디자인 질문**
@@ -23,7 +23,7 @@
 | 2 | **해소(2026-12-11)**: DR-03 1단계로 팝오버 메뉴 2개 채택(DEC-137). 원래 질문: 머리글의 테마·언어 세그먼트 버튼을 각각 하나의 메뉴로 줄일지 | [PRD-R2](../PRD-R2.md) "모바일 화면 정리 제안"(범위 미확정) | PO·의뢰자 |
 | 3 | **해소(2026-12-11)**: DR-03 1단계 수직 균형 카드 채택(DEC-137). 원래 질문: 문서 열기 카드의 세로 위치·정렬(긴 화면에서 아래 빈 공간) | PRD-R2 같은 절 | PO·의뢰자 |
 | 4 | `QUALITY.md` Q-UI-DESIGN-1의 설명이 DEC-110 이전 팔레트(크림·청록·테라코타)를 적고 있다. 현재 디자인 기준으로 문구를 고칠지 | QUALITY.md, DEC-110 | PO |
-| 5 | `styles.css`에 정의만 있고 쓰이지 않는 토큰 `--brand`, `--serif`를 정리할지(읽기 세리프는 `readingStyle.ts`의 스택을 쓴다) | styles.css | 다음 라운드 디자이너 |
+| 5 | `styles.css`에 정의만 있고 쓰이지 않는 토큰 `--brand`, `--serif`, `--brand-bg`/`--brand-fg`(T23 이후)와 쓰이지 않는 키 `segment.move.label`·`segment.move.go`·`bookmark.list`·`reading.toggle`, CSS `.segment-panel select`·`.seg-move`를 정리할지(읽기 세리프는 `readingStyle.ts`의 스택을 쓴다) | styles.css | 다음 라운드 디자이너 |
 | 6 | 대비 e2e(Q-UI-CONTRAST-1)를 실제 Docling PC에서 다시 돌려야 한다 | DEC-110 Impact | PO(개발 PC) |
 | 7 | 디자인 검토 기준 기기: 390px 브라우저만인지, 360px·iPhone Safari 실기기까지인지 | DEC-038 | PO |
 
@@ -57,13 +57,14 @@
 | `--sel-bg` | 선택된 버튼·팝오버 선택 항목·오류 상자 바탕 | `#eaf1fb` | `#1d2c42` |
 | `--accent-ink` | 강조 위 진한 글자(T22에서 정의) | `#1d4885` | `#a8c7f5` |
 | `--primary-bg` / `--primary-fg` | 주 버튼(파일 선택 등) | `#1b1d21` / `#ffffff` | `#e6e7e9` / `#121315` |
-| `--brand-bg` / `--brand-fg` | 그림 출처 칩 | `#2b5fa6` / `#ffffff` | `#7fa9e8` / `#121315` |
+| `--brand-bg` / `--brand-fg` | T23부터 쓰이지 않음(그림 출처 칩은 `--sel-bg`·`--accent`·`--accent-ink`로 바뀜, §0 질문 5) | `#2b5fa6` / `#ffffff` | `#7fa9e8` / `#121315` |
+| `--pill-glass` / `--pill-fg` | 미니 배지·토스트 | `rgba(27, 29, 33, 0.82)` / `#ffffff` | `rgba(38, 41, 45, 0.92)` / `#e6e7e9` |
 | `--focus` | 초점 윤곽선 | `#2b5fa6` | `#7fa9e8` |
 | `--panel` | 원본 보기 캔버스 패널 | `#eceef2` | `#23262b` |
 | `--shadow` | 떠 있는 요소 그림자 | `rgba(20, 22, 26, 0.12)` | `rgba(0, 0, 0, 0.5)` |
 | `--shadow-sm` | 문서 열기 카드 | `0 2px 8px rgba(20, 22, 26, 0.08)` | `0 2px 10px rgba(0, 0, 0, 0.4)` |
 | `--shadow-lg` | 팝오버 메뉴 | `0 8px 24px rgba(20, 22, 26, 0.14)` | `0 8px 28px rgba(0, 0, 0, 0.55)` |
-| `--glass` | 반투명 면(T22에서 정의, T23·T24에서 사용 예정) | `rgba(255, 255, 255, 0.94)` | `rgba(28, 30, 33, 0.94)` |
+| `--glass` | 하단 독 면(미지원 시 `--surface`), T24 원본 보기에서도 사용 예정 | `rgba(255, 255, 255, 0.94)` | `rgba(28, 30, 33, 0.94)` |
 | `--art-page` / `--art-line` / `--art-accent` / `--art-bg` | 열기 화면 장식 삽화 | `#ffffff` / `#1b1d21` / `#2b5fa6` / `#eef0f3` | `#26292d` / `#e6e7e9` / `#7fa9e8` / `#26292d` |
 | `--tint` | 세그먼트 트랙·칩·보관 안내 박스 바탕 | `#eef0f3` | `#26292d` |
 | `--brand` | 정의만 있고 쓰이지 않음(§0 질문 5) | `#2b5fa6` | `#7fa9e8` |
@@ -117,7 +118,12 @@
 | 아이콘 | 20px(선택 막대 안 16px) |
 | 간격 단계 | 정해진 단계 없음 → **TBD** (4·6·8·10·12·14·16px가 섞여 있다) |
 | 그림자·높이 단계 | 정해진 단계 없음 → **TBD** |
-| 쌓임 순서(z-index) | 팝오버(최상위 레이어) · 머리글 `.app-top` 25 · 읽기 설정 버튼·패널 20 · 선택 막대 19 |
+| 하단 독 `--dock-h` | 54px, `left/right 10px`, `bottom calc(12px + safe-area)`, 최대 폭 620px, 모서리 16px, 4칸(주 글자 12px/700, 보조 11px `--muted`), 면 `--glass` + 1px `--border-strong`, 열린 칸 `--sel-bg`. 숨김 `translateY(calc(120% + 12px + safe-area))`(DR-03 값 + 12px, DEC-189) |
+| 진행선·미니 배지 | 진행선 상단 2.5px `--accent`(상시). 미니 배지 오른쪽·아래 12px, 높이 44px, 알약, 13px/600, `--pill-glass`/`--pill-fg`, `--shadow-lg` |
+| 바텀시트 | 최대 높이 70dvh, 모서리 20px 20px 0 0, 안쪽 12px 16px calc(18px + safe-area), 핸들 36×4px `--border-strong`, 제목 15px/700, 백드롭 라이트 `rgba(20,22,26,.32)`·다크 `rgba(0,0,0,.5)`. 구간 칩 3열·간격 8px·높이 ≥ 52px·모서리 12px |
+| 토스트 | 독 위(`bottom calc(74px + safe-area)`), 좌우 14px, 최대 612px, 안쪽 10px 14px, 모서리 12px, 14px, `--pill-glass`/`--pill-fg`, 2.4초, `aria-hidden`(알림은 `role=status` 한 곳) |
+| 읽기 본문 | 좌우 18px(360px 이하 14px), 아래 `calc(96px + safe-area)`. 쪽 배지 `--tint` 13px + 1px `--border` 선, 북마크 문단 왼쪽 3px `--accent` 선 + `--sel-bg` 배지(`--accent-ink` 13px/600), 그림 카드 `--bg` 모서리 14px, 출처 칩 `--sel-bg`·1.5px `--accent`·`--accent-ink`·높이 44px |
+| 쌓임 순서(z-index) | 팝오버(최상위 레이어) · 토스트 45 · 시트 40 · 백드롭 35 · 진행선 30 · 선택 막대 26 · 읽기 바 `.app-top`·독·미니 배지 25 |
 | 화면 폭 구간(breakpoint) | 없음. 390px 기준, 360px는 별도 기록(DEC-038) |
 
 - 선택 상태는 색뿐 아니라 굵기와 테두리로 구분하고 키보드 초점은 외곽선으로 표시한다.
@@ -125,7 +131,8 @@
 ### 2.6 움직임
 
 - 대기 막대: 1.4초 주기로 가로 이동. `prefers-reduced-motion: reduce`에서는 이동 없이 2초 주기 불투명도 변화(DEC-096).
-- 그 밖의 전환 애니메이션: 없음.
+- 읽기 바·독 숨김/복귀·토스트: 180ms ease-out, 시트 열림 180ms 슬라이드 업. `prefers-reduced-motion: reduce`에서는 `transition: none`·`animation: none`(DEC-189).
+- 안 C 임계값(DR-03 §5): 아래 24px 숨김, 위 75px 복귀(40px 무시), 최상단 `y ≤ 12px`·최하단 24px 복귀, 선택 해제 뒤 180ms 탭 무시, 프로그램 스크롤 뒤 300ms 잠금.
 
 ## 3. 화면 구조
 
@@ -143,7 +150,7 @@
 | 화면 | 구성 (위에서 아래) | 관련 DEC |
 |---|---|---|
 | 1. 문서 열기 | 세로 가운데 카드: 2단→1단 리플로우 삽화 · 제목(22px) · 설명 · 사전 안내 칩 2개(`PDF 전용 · 최대 30MB`, `5쪽씩 빠른 변환`) · 문서 정보·준비·오류 표시 · 52px 파일 선택 주 버튼. 카드 아래 보관 안내 박스. 드래그&드롭 없음 | DEC-064·088·089·105·108·137·182 |
-| 2. 한 열 읽기 | 문서 머리줄(책 아이콘·파일 이름·총 쪽수) · 쪽마다 쪽 머리줄(쪽 표시 + "원본 N쪽 보기") · 제목·문단·그림(+출처 칩)·캡션 · 구간 패널(준비 범위·읽은 위치·다음 구간·구간 이동·대기 표시 자리 48px) · 북마크 목록 · 하단 고정 "읽기 설정" 버튼(오른쪽 아래)과 패널 · 본문 선택 시 하단 선택 막대 | DEC-062·070·077~085·091·092·097~102 |
+| 2. 한 열 읽기 | (문서가 있을 때) 52px 읽기 바(`← 파일 이름` · 화면 모드·언어 메뉴, 세그먼트 없음) · 문서 머리줄 · 쪽마다 `N쪽` 배지·구분선·`원본 N쪽 ↗` · 제목·문단·그림 카드(+출처 칩)·캡션 · 본문 끝 구간 패널(다음 구간·대기 표시) · 하단 독 4칸(구간·이동 / 북마크 n / 원본 / 가 설정) → 바텀시트 3종 · 본문 선택 시 독 자리에 선택 막대 · 숨김 상태 진행선·미니 배지 · 토스트. 문서가 없으면 공통 머리글·세그먼트 | DEC-062·070·077~085·091·092·097~102·137·140·141·188~191 |
 | 3. 원본 보기 | 도구줄(읽기로 돌아가기 · `<` `>` 쪽 이동) · 확대 · 회색 패널 안 흰 쪽 캔버스 | DEC-065·066·068·076 |
 
 시안(PRD §8, 원본 11쪽) 대비 생략한 요소는 [SPEC.md §11.1](../SPEC.md#111-prd-시안-대비-의도적으로-생략한-요소)을 따른다.
@@ -169,13 +176,17 @@
 | 아이콘 `BookIcon` `FileIcon` `ArrowIcon` `RibbonIcon` `ReflowArt` (+ 쓰이지 않는 `BookArt`) | `frontend/src/ui/icons.tsx` | 장식은 `aria-hidden` |
 | 테마·언어 메뉴 `SettingsControls` | `frontend/src/settings/` | 트리거 + `popover="auto"` 패널, ESC·바깥 클릭 닫힘, 선택에 체크·`--sel-bg` |
 | 대기 표시 `PreparingIndicator` | `frontend/src/reader/` | 글자 + 막대(`aria-hidden`), 퍼센트 없음 |
-| 선택 북마크 막대 `SelectionBar` | `frontend/src/bookmarks/` | 하단 고정, 선택과 겹치면 위로 |
-| 읽기 설정 `ReadingSettings` | `frontend/src/settings/` | 하단 버튼 + 패널 |
+| 선택 북마크 막대 `SelectionBar` | `frontend/src/bookmarks/` | 독 자리(54px)에 독과 1:1 교체, 선택과 겹치면 상단 바 아래로, 시트 열림 중 숨김 |
+| 읽기 설정 `ReadingSettings` | `frontend/src/settings/` | 읽기 설정 시트 내용(가시 라벨·통합 초기화) |
+| 안 C 훅 `useImmersiveChrome` | `frontend/src/ui/` | 판정은 순수 함수, 임계값 단위 테스트 |
+| 바텀시트 `BottomSheet` | `frontend/src/ui/` | `role=dialog`·`aria-modal=false`, ESC·백드롭·닫기, 연 칸으로 초점 복귀 |
+| 하단 독 `ReaderDock` | `frontend/src/reader/` | 독 4칸·미니 배지·진행선 |
 
 ## 5. 변경 이력
 
 | 일자 | 라운드·DEC | 내용 |
 |---|---|---|
+| 2026-12-12 | DR-03 2단계 · T23 · DEC-140~142·188~192 | 안 C 몰입형 읽기, 52px 읽기 바, 하단 독 4칸, 바텀시트 3종, 진행선·미니 배지·토스트, 쪽 구분선·북마크 왼쪽 선/배지·그림 카드. 토큰 `--pill-glass`·`--pill-fg`·`--dock-h` 추가, `--glass` 사용 시작, `--brand-bg`/`--brand-fg` 미사용. 독 숨김 이동 DR-03 값 + 12px. 디자인 검토 PASS(PO, PR 미리보기 pr-17) |
 | 2026-12-11 | DR-03 1단계 · T22 · DEC-139~142·182·185 | 52px 1줄 머리글, `화면 모드`·`언어` 팝오버, 3등분 세그먼트(en 짧은 라벨 `nav.label.*`), 문서 열기 카드·칩·보관 안내 박스. 토큰 `--muted`·`--border-strong`·`--sel-bg`·`--panel` 값 변경, `--accent-ink`·`--glass`·`--shadow-sm`·`--shadow-lg` 추가, `--top-h` 92→52px. 디자인 검토 PASS(PO, iPhone Safari) |
 | 2026-12-11 | DEC-115 · T21 | 기존 docs/DESIGN.md(현행 요약·DES-001)를 이 문서와 README로 병합 |
 | 2026-12-11 | DEC-115 | 이 문서 신설. c81dfa4 기준 값 기록 |
