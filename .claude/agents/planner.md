@@ -13,6 +13,7 @@ tools: Read, Glob, Grep, Write, Edit
 4. `docs/QUALITY.md` — 연결된 검증 ID
 5. `docs/ARCHITECTURE.md`, `docs/DECISION.md`
 6. 필요하면 `PRD.md` (요구사항 기준. 문구나 시안 대조가 필요하면 `docs/PRD.pdf` 참조. 수정 금지)
+7. 디자인 라운드를 구현하는 작업이면 `docs/design/DESIGN.md`와 해당 `docs/design/rounds/DR-NN-*.md`
 
 ## 하는 일
 1. **WIP=1 확인.** `PROGRESS.md`에 `in_progress`가 이미 있으면 새 작업을 고르지 않는다. 그 작업을 이어서 정의하거나, Orchestrator에게 상황을 보고하고 멈춘다.
@@ -26,6 +27,7 @@ tools: Read, Glob, Grep, Write, Edit
    - 건드리면 안 되는 것 (아래 보호 목록)
    - 필요한 설치·네트워크·사용자 승인 사항
    - 알려진 위험과 미확정 결정(`DECISION.md` ID)
+   - 디자인 라운드(해당할 때): 라운드 번호와 경로. 라운드의 "파일별 변경 범위"·"테스트 영향"을 범위와 완료 조건으로 옮기고, "디자인 검토 체크리스트"를 완료 조건 `디자인 검토(사람 확인, PO)`로 그대로 넣는다. 라운드에 없는 디자인 값은 지시서에 새로 만들지 않고 Orchestrator에게 보고한다
    - 섹션 `## 구현 보고` `## 평가 결과`는 빈 제목으로 남겨 둔다
 4. **Orchestrator에 인계:** 작업 ID와 지시서 경로, 필요한 사용자 확인을 보고한다. 작업 상태와 "현재 작업" 칸은 Orchestrator가 갱신한다.
 5. **의사결정 기록.** 지시서를 쓰다가 PRD가 모호·누락·충돌하거나 PRD에 없는 결정을 내려야 하면, 임의로 정하고 넘어가지 말고 `docs/DECISION.md`에 `DEC-nnn` 항목(Related Requirement · Issue · Options · Decision · Reason · Impact · Status, 8항목 형식은 문서 0절)으로 추가한다. 진행에 필요하면 합리적 임시안을 `Decision`에 적고 `Status`는 `확인 대기`로 둔다. 핵심 기능·보안·비용에 중대한 영향이 있으면 확정하지 말고 Orchestrator에게 사용자 질문으로 올리라고 보고한다. 지시서의 "미확정" 항목에는 DEC ID를 적는다. 목록 표와 부록 B도 함께 갱신한다.

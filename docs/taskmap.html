@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowReader 작업 지도</title>
+<style>
+:root { --bg:#f6f7f9; --grid:#e2e5ea; --ink:#1d2330; --muted:#5a6270; --card:#ffffff; --line:#8a93a3;
+  --accent:#1f5fbf; --done:#2e7d32; --ip:#b45309; --blocked:#b3261e; --todo:#5a6270; }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+body { display:flex; flex-direction:column; }
+header { padding:8px 12px; border-bottom:1px solid var(--grid); background:#fff; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+header h1 { font-size:16px; margin:0; }
+header fieldset { border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:13px; }
+header legend { float:left; margin-right:6px; font-weight:600; }
+header button { min-width:36px; min-height:32px; font-size:14px; }
+#main { flex:1; display:flex; min-height:0; position:relative; }
+#viewport { flex:1; position:relative; overflow:hidden; cursor:grab; touch-action:none;
+  background-color:var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px; }
+#viewport.dragging { cursor:grabbing; }
+#world { position:absolute; left:0; top:0; transform-origin:0 0; }
+#edges { position:absolute; left:0; top:0; overflow:visible; pointer-events:none; }
+#edges path { fill:none; stroke:var(--line); stroke-width:1.6; }
+#edges path.dep-explicit { stroke:#3b4252; stroke-width:2; }
+#edges path.dep-order { stroke:#3b4252; stroke-width:1.6; stroke-dasharray:6 5; }
+#edges path.verify { stroke:#9aa3b2; stroke-width:0.9; }
+#edges path.hl { stroke:var(--accent); stroke-width:3; }
+#edges path.dim { opacity:0.15; }
+#edges polygon.arrowhead { fill:#3b4252; } #edges polygon.arrowhead.hl { fill:var(--accent); } #edges polygon.arrowhead.dim { opacity:0.15; }
+.node { position:absolute; background:var(--card); border:1px solid #c5cad3; border-radius:8px; cursor:pointer; user-select:none; }
+.node:focus { outline:3px solid var(--accent); outline-offset:2px; }
+.node.task { width:200px; height:74px; padding:6px 8px; font-size:12px; overflow:hidden; }
+.node.task .tid { font-weight:700; font-size:13px; }
+.node.task .ttl { display:block; margin-top:2px; line-height:1.3; max-height:2.6em; overflow:hidden; }
+.badge { display:inline-block; margin-left:6px; padding:0 6px; border-radius:9px; font-size:11px; border:1px solid currentColor; }
+.badge.s-done { color:var(--done); } .badge.s-in_progress { color:var(--ip); font-weight:700; }
+.badge.s-blocked { color:var(--blocked); font-weight:700; } .badge.s-todo { color:var(--todo); }
+.node.task.s-in_progress { border:2px solid var(--ip); } .node.task.s-blocked { border:2px dashed var(--blocked); }
+.node.verify { height:24px; padding:3px 10px; border-radius:12px; font-size:11px; white-space:nowrap; background:#eef2f8; }
+.node.sel { box-shadow:0 0 0 3px var(--accent); }
+.node.hidden { display:none; }
+#detail { width:340px; max-width:90vw; border-left:1px solid var(--grid); background:#fff; overflow:auto; padding:10px 12px; font-size:13px; }
+#detail[hidden] { display:none; }
+#detail h2 { font-size:15px; margin:0 0 6px; }
+#detail dt { font-weight:600; margin-top:8px; color:var(--muted); }
+#detail dd { margin:2px 0 0; white-space:pre-wrap; word-break:break-word; }
+#legend { font-size:12px; color:var(--muted); padding:6px 12px; border-top:1px solid var(--grid); background:#fff; }
+#legend span.k { display:inline-block; width:28px; border-top:2px solid #3b4252; vertical-align:middle; margin:0 4px; }
+#legend span.k.order { border-top-style:dashed; } #legend span.k.ver { border-top:1px solid #9aa3b2; }
+details#table { padding:6px 12px; background:#fff; border-top:1px solid var(--grid); font-size:12px; max-height:40vh; overflow:auto; }
+details#table table { border-collapse:collapse; }
+details#table th, details#table td { border:1px solid var(--grid); padding:2px 6px; text-align:left; vertical-align:top; }
+@media (max-width: 600px) { #detail { position:absolute; right:0; top:0; bottom:0; width:88vw; box-shadow:-4px 0 12px rgba(0,0,0,.15); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>FlowReader 작업 지도</h1>
+  <fieldset id="filters"><legend>상태</legend></fieldset>
+  <label><input type="checkbox" id="hideVerify"> 검증 노드 숨기기</label>
+  <span>
+    <button type="button" id="zoomIn" aria-label="확대">+</button>
+    <button type="button" id="zoomOut" aria-label="축소">−</button>
+    <button type="button" id="zoomFit">맞춤</button>
+  </span>
+</header>
+<div id="main">
+  <div id="viewport" aria-label="작업 지도 캔버스">
+    <div id="world"><svg id="edges" aria-hidden="true"></svg></div>
+  </div>
+  <aside id="detail" hidden aria-live="polite"></aside>
+</div>
+<div id="legend">
+  <span>상태는 글자 배지로 표시: todo(할 일) · in_progress(진행 중) · blocked(대기) · done(완료).</span>
+  <span><span class="k"></span>선행(명시)</span>
+  <span><span class="k order"></span>선행(순서)</span>
+  <span><span class="k ver"></span>검증 ID</span>
+  <span>순서 연결선은 실제 의존이 아닐 수 있음(DEC-134).</span>
+</div>
+<details id="table"><summary>작업 목록 (글자 표)</summary>
+  <table><thead><tr><th>ID</th><th>상태</th><th>선행</th><th>검증 ID</th></tr></thead><tbody id="tableBody"></tbody></table>
+</details>
+<script type="application/json" id="taskmap-data">{"tasks":[{"id":"T00","title":"계획 문서 6종 작성","status":"done","verify_raw":"–","verify_ids":[],"note":"문서 작성만. 앱 구현 없음","plan":{"content":"","order":"","done_when":"","links":"","deps_raw":""},"deps":[]},{"id":"T01","title":"예제 PDF·독립 정답표 확보","status":"done","verify_raw":"Q-FR001-1, Q-FR002-1, Q-FR003-1","verify_ids":["Q-FR001-1","Q-FR002-1","Q-FR003-1"],"note":"가상 본문 자체 제작. 아래 선행 조건 참고","plan":{"content":"텍스트층이 있는 11쪽 2단 PDF(자체 제작 또는 사용 권한 있는 파일)를 `samples/sample-11p.pdf`로 둔다. 파서를 **한 번도 실행하기 전에** 정답표 `samples/sample-11p.answer.json`을 사람이 작성한다.","order":"","done_when":"① PDF 쪽수 11, 텍스트 선택 가능(텍스트 추출 도구로 확인) ② 정답표가 JSON 스키마를 따름 ③ 정답표 파일의 커밋/수정 시각이 첫 파서 실행 로그보다 앞섬(`PROGRESS.md`에 시각 기록) ④ 사용 권한 출처 기재.","links":"Q-FR002-1, Q-FR003-1, Q-FR001-1 (정답표 의존 전부)","deps_raw":""},"deps":[]},{"id":"T02","title":"환경 설치 + 스파이크 S1 Docling","status":"done","verify_raw":"Q-FR003-2, Q-FR002-1","verify_ids":["Q-FR002-1","Q-FR003-2"],"note":"Docling 채택 (DECISION §5). 정답표 3구간 정확 일치, 처리 쪽 통제 확인","plan":{"content":"`backend/` venv에 Docling 설치, 샘플 PDF에 대해 (a) 전체 11쪽 변환 시간·메모리 기록, (b) 임시 5쪽 PDF 입력으로 1–5쪽 변환, (c) 읽기 순서·그림·캡션·bbox 출력 확인, (d) `processedPages`가 입력과 같은지 확인. 비교용으로 PyMuPDF 텍스트·이미지 추출 가능성도 짧게 확인.","order":"","done_when":"① Docling이 5쪽 입력에서 2단 읽기 순서를 정답표와 일치하게 반환 ② 그림 자산을 파일로 얻음 ③ 실제 처리 쪽 수가 입력 쪽 수와 같음을 로그로 확인 ④ 모델 다운로드 포함 설치 소요와 1회 변환 시간 기록 ⑤ **판단**: Docling 채택 / PyMuPDF 전환을 DECISION D-001에 근거와 함께 기록.","links":"Q-FR003-2, Q-FR002-1, Q-NF-SEC-1(로그)","deps_raw":""},"deps":[{"id":"T01","source":"순서"}]},{"id":"T03","title":"스캐폴드·최소 하네스","status":"done","verify_raw":"–","verify_ids":[],"note":"Evaluator 라운드 1 전체 PASS(완료 조건 9개 직접 실행). 인프라라 QUALITY 결과표 미기재. 상세 `docs/tasks/T03.md`","plan":{"content":"`backend`(FastAPI+pytest), `frontend`(Vite+React+TS+vitest), Playwright 설치. `GET /api/health`, 빈 화면 한 개, 각 테스트 러너가 통과하는 스모크 테스트 하나씩.","order":"","done_when":"백엔드·프런트 개발 서버 기동 명령과 테스트 명령이 동작하고 `CLAUDE.md` Run commands에 기록됨.","links":"없음(인프라). Q-NF-COMPAT-1의 실행 기반.","deps_raw":""},"deps":[{"id":"T02","source":"순서"}]},{"id":"T04","title":"문서 열기 API·변환 로그","status":"done","verify_raw":"Q-FR001-1/3, Q-FR003-2","verify_ids":["Q-FR001-1","Q-FR001-3","Q-FR003-2"],"note":"Evaluator 라운드 1 전체 PASS(서버측만 R). 화면·`no_text_layer`·parse 이벤트는 T05·T07 NOT TESTED. 상세 `docs/tasks/T04.md`","plan":{"content":"`POST /api/documents`(저장·쪽수·식별자·오류 코드), `ConvertLog` `open` 이벤트, `GET /api/documents/{id}/log`.","order":"","done_when":"샘플 업로드 → `totalPages=11`, 로그에 `open`만 있고 `parse` 0건. 손상·암호화·비PDF가 각각 오류 코드로 응답.","links":"Q-FR001-1, Q-FR001-3(서버측), Q-FR003-2","deps_raw":""},"deps":[{"id":"T03","source":"순서"}]},{"id":"T04a","title":"e2e 하네스 서버 정상 종료 (T04 후속)","status":"done","verify_raw":"–","verify_ids":[],"note":"Evaluator 라운드 1 전체 PASS. 원인 확정(강제 종료로 lifespan 미실행), e2e 연속 실행에서 임시 폴더 불증가. 상세 `docs/tasks/T04a.md`","plan":{"content":"e2e 하네스가 백엔드를 정상 종료(lifespan shutdown 실행)하고, 프런트 dev 서버도 남기지 않도록 고친다. 새 기능이나 앱 코드 변경 없음. 범위는 `e2e/conftest.py`와 필요 시 e2e 문서·테스트뿐.","order":"","done_when":"① e2e 실행 전후로 `%TEMP%\\flowreader-*` 폴더 수가 늘지 않는다(이 PC의 기존 4개는 건드리지 않음) ② e2e 1개 통과 ③ 실행 후 8000·5173 LISTEN 없음 ④ 백엔드 pytest·vitest 회귀 없음 ⑤ `init_check` FAIL 0·보호 대상 해시 불변.","links":"Q-NF-OPS-1(재구동·정리)의 기반. 새 검증 ID 없음.","deps_raw":""},"deps":[{"id":"T04","source":"순서"}]},{"id":"T05","title":"구간 변환 API·세션 캐시","status":"done","verify_raw":"Q-FR002-1, Q-FR003-1~4","verify_ids":["Q-FR002-1","Q-FR003-1","Q-FR003-2","Q-FR003-3","Q-FR003-4"],"note":"Evaluator 라운드 2 전체 PASS(라운드 1 FAIL 2건: 테스트 약화·DEC 누락 → 재작업). 정답표 전수 대조 통과, 서버측만 R(화면은 T07·T09). 상세는 아래 평가 기록","plan":{"content":"파서 어댑터(§ARCHITECTURE 3), `POST .../segments`, 캐시, 동시 요청 합치기, 실패 시 비캐시, 자산 엔드포인트, `parse`·`cache_hit` 이벤트.","order":"","done_when":"① 빈 캐시 `[1–5]` → 처리 쪽 1–5만 ② `[6–10]` → 6–10만, 11쪽 `parse` 0건 ③ `[1–5]` 재요청 → `cache_hit`, 추가 `parse` 0 ④ `[6–15]` 같은 초과 범위는 11쪽에서 자름 ⑤ 실패 주입 후 재시도해도 블록 중복 없음 ⑥ 모든 블록이 정답표와 일치(Q-FR002-1).","links":"Q-FR002-1, Q-FR003-1~4","deps_raw":""},"deps":[{"id":"T04a","source":"순서"}]},{"id":"T06","title":"앱 셸·i18n·테마·설정 저장","status":"done","verify_raw":"Q-UI001, Q-UI002","verify_ids":["Q-UI001","Q-UI002"],"note":"Evaluator 라운드 1 전체 PASS(PLAN 완료 조건 4개 직접 실행). Q-UI001-2·Q-UI002-2의 읽던 위치·준비 구간 유지는 T07 이후 판정(NOT TESTED). 상세는 평가 기록","plan":{"content":"화면 3개 틀, i18n 사전 ko/en(안내·상태·오류·aria-label), 테마(`prefers-color-scheme` 추종 + 수동), 설정 저장소(5개 독립 키, 저장 불가 폴백).","order":"","done_when":"저장값 없을 때 기기 테마 추종·언어 ko, 전환 즉시 반영, 새로고침 복원, 설정끼리 저장 독립.","links":"Q-UI001-1~2, Q-UI002-1~2","deps_raw":""},"deps":[{"id":"T05","source":"순서"}]},{"id":"T07","title":"문서 열기 화면·첫 구간 읽기","status":"done","verify_raw":"Q-FR001, Q-FR002-2/3","verify_ids":["Q-FR001","Q-FR002-2","Q-FR002-3"],"note":"Evaluator 라운드 1: PLAN 완료 조건 4개 PASS(독립 스크립트로 정답표 1–5쪽 37블록 DOM 순서 일치 직접 확인), FAIL 0. 연결 ID의 T08·T09·T11·T12 몫은 NOT TESTED. 상세는 평가 기록","plan":{"content":"파일 선택→업로드→총 쪽수 표시→`[1–5]` 요청→한 열 렌더(제목·문단·그림+캡션). 준비 중·완료·실패 글자 표시. 지원하지 않는 입력 안내와 재선택 경로.","order":"","done_when":"샘플 열기 → \"총 11쪽\", 1–5쪽 표시, 390px 본문 `scrollWidth ≤ clientWidth`, 그림 비율 유지·캡션이 그림 바로 아래.","links":"Q-FR001-1, Q-FR001-3, Q-FR002-2, Q-FR002-3","deps_raw":""},"deps":[{"id":"T06","source":"순서"}]},{"id":"T08","title":"원본 쪽 보기·왕복","status":"done","verify_raw":"Q-FR001-2, Q-FR002-4","verify_ids":["Q-FR001-2","Q-FR002-4"],"note":"Evaluator 라운드 1: PLAN 완료 조건 3개 PASS, FAIL 0(독립 스크립트로 4쪽 canvas를 pypdfium2 독립 렌더와 대조: 상관 0.979 vs 다른 쪽 0.38~0.58). Q-UI-CACHE-1은 글꼴·크기·줄 간격이 T11이라 부분. 상세는 평가 기록","plan":{"content":"PDF.js로 로컬 `File`의 해당 쪽 표시, 확대 가능, \"읽기로 돌아가기\"로 같은 블록 복귀(구간 상태 유지).","order":"","done_when":"정답표의 그림 1쌍의 \"출처\" → 정답표의 원본 쪽 열림 → 복귀 시 같은 그림이 보이고 추가 `parse` 0. 텍스트층 없는 쪽은 원본 안내.","links":"Q-FR001-2, Q-FR002-4, Q-UI-CACHE-1","deps_raw":""},"deps":[{"id":"T07","source":"순서"}]},{"id":"T08a","title":"원본 보기 쪽 이동 `<` `>` (T08 후속, 문단 버튼 유지)","status":"done","verify_raw":"Q-FR001-2, Q-FR002-4, Q-UI-CACHE-1","verify_ids":["Q-FR001-2","Q-FR002-4","Q-UI-CACHE-1"],"note":"사용자 지시(2026-12-10 방향 변경: 진입 버튼 유지, 도구줄 없음). T11보다 먼저. 지시서 `docs/tasks/T08a.md`(미완 수정 정리 포함), DEC-075·076","plan":{"content":"원본 보기 \"읽기로 돌아가기\" 옆에 이전 쪽 `<`·다음 쪽 `>` 추가(첫·끝 쪽 비활성). 읽기 화면의 문단·제목·그림·쪽 안내 \"원본 N쪽 보기\" 버튼은 **현행 유지**(사용자 결정, 제거·도구줄 안 함). 상세와 미완 수정 정리는 `docs/tasks/T08a.md`.","order":"","done_when":"① 읽기 화면 진입 버튼(문단·제목·그림·쪽 안내)이 현행과 같고 모두 정답표 쪽을 연다 ② `<` `>`로 쪽 이동, 첫·끝 쪽 비활성, 이동 중 parse·cache_hit·segment_request·open 로그 증가 0 ③ 어느 쪽을 보다 와도 \"읽기로 돌아가기\"는 진입한 블록(그림이면 같은 그림)으로 복귀 ④ 한·영 문구, 390px 가로 넘침 0, 터치 44px.","links":"Q-FR001-2, Q-FR002-4, Q-UI-CACHE-1","deps_raw":""},"deps":[{"id":"T08","source":"순서"}]},{"id":"T09","title":"다음 구간·되읽기","status":"done","verify_raw":"Q-FR003-1~4","verify_ids":["Q-FR003-1","Q-FR003-2","Q-FR003-3","Q-FR003-4"],"note":"Evaluator 라운드 1: 완료 조건 전부 PASS, FAIL 0. DEC-029(③)·030(①) 임시안으로 구현, Status 확인 대기 유지. 신규 DEC-070·071. Q-FR003-3의 새 서버 프로세스 재현은 T12 NOT TESTED. 상세는 평가 기록","plan":{"content":"\"다음 구간 읽기\" 버튼, 읽은 위치와 준비된 범위를 따로 표시, 11쪽은 \"요청 대기\", 앞 구간 복귀 시 재사용.","order":"","done_when":"열기 → 버튼 1회 → 10쪽에서 멈춤, 11쪽 `parse` 0 → 첫 구간 복귀 `parse` 증가 0 → 마지막 구간 명시 요청 시 11쪽만. 실패 후 재시도 중복 없음.","links":"Q-FR003-1~4","deps_raw":""},"deps":[{"id":"T08a","source":"순서"}]},{"id":"T10","title":"문단 북마크","status":"done","verify_raw":"Q-FR004-1~3","verify_ids":["Q-FR004-1","Q-FR004-2","Q-FR004-3"],"note":"Evaluator 라운드 1: 완료 조건 전부 PASS, FAIL 0. 설정 변경 후 같은 문단은 설정 UI가 T11이라 저장 키 방식 부분 판정. 신규 DEC-072~074. 상세는 평가 기록","plan":{"content":"문단 단위 추가·해제, 현재 PDF만의 목록, 항목 선택 시 이동(캐시 우선, 없으면 해당 구간만 요청), 문서별 localStorage.","order":"","done_when":"4쪽 문단 북마크 → 목록 1회 표시 → 해제 시 사라짐 → 재열기 후 선택하면 같은 문단 → 글꼴·크기·줄 간격 변경 후에도 같은 문단 → 다른 PDF 목록에 없음 → 저장·목록 열기 동안 `parse` 0 → 미준비 구간 선택 시 그 구간만 요청.","links":"Q-FR004-1~3","deps_raw":""},"deps":[{"id":"T09","source":"순서"}]},{"id":"T11a","title":"구간 변환 대기 표시 (불확정 막대 + 글자)","status":"done","verify_raw":"Q-NF-A11Y-1, Q-UI-CACHE-1, Q-FR003-1~4(회귀)","verify_ids":["Q-FR003-1","Q-FR003-2","Q-FR003-3","Q-FR003-4","Q-NF-A11Y-1","Q-UI-CACHE-1"],"note":"사용자 지시(2026-12-10). T11 앞. 지시서 `docs/tasks/T11a.md`, DEC-077~079. 프런트만","plan":{"content":"\"N쪽 준비 중\" 글자만 있어 진행 여부를 알 수 없는 문제를 해결한다. 퍼센트 없는 움직이는 불확정 막대(장식)를 글자와 함께 보이는 컴포넌트 하나를 문서 열기(업로드·첫 구간)와 모든 구간 요청(다음 구간·구간 이동·미준비 구간 북마크 이동·재시도)에 쓴다. `prefers-reduced-motion`이면 정지 표시. 프런트만 변경(백엔드·로그·변환 동작 불변). 상세 `docs/tasks/T11a.md`.","order":"","done_when":"① 변환 중에만 막대+글자 표시, 완료·실패 즉시 소멸(실패 문구 불변) ② 퍼센트·`progressbar` 값 없음, 알림 영역은 기존 한 곳(중복 알림 없음, ko/en) ③ reduced-motion에서 애니메이션 0·글자 유지 ④ 두 테마·390px 가로 넘침 0 ⑤ 표시 중·후 `parse`·`cache_hit`·`segment_request`·`open` 로그 증가가 변경 전과 동일 ⑥ 기존 테스트 단언 약화 없음.","links":"Q-NF-A11Y-1, Q-UI-CACHE-1(회귀), Q-FR003-1~4(회귀)","deps_raw":""},"deps":[{"id":"T10","source":"순서"}]},{"id":"T11","title":"읽기 설정 3종","status":"done","verify_raw":"Q-UI003~005","verify_ids":["Q-UI003","Q-UI004","Q-UI005"],"note":"Evaluator 라운드 1: 완료 조건 전부 PASS, FAIL 0(40조합×ko/en×라이트/다크 390px 잘림·겹침 0, 앵커 오차 2px 이하). 신규 DEC-082~085. 360px·실기기는 T12 NOT TESTED. 상세는 평가 기록","plan":{"content":"글꼴(기본 산세리프/세리프), 글자 크기 16~24px 2px 단위(기본 18, 한계에서 버튼 비활성, 기본값 복원), 줄 간격 1.4·1.6·1.8·2.0(기본 1.6, 복원). 읽던 블록 앵커 유지.","order":"","done_when":"모든 조합에서 390px 가로 넘침 0px·잘림·겹침 없음(24px·2.0배 포함), 변경 중 같은 블록 유지, 새로고침 복원, 원본 왕복 후 같은 블록·`parse` 0.","links":"Q-UI003-1~2, Q-UI004-1~2, Q-UI005-1~2","deps_raw":""},"deps":[{"id":"T11a","source":"순서"}]},{"id":"T12","title":"통합 QA","status":"done","verify_raw":"전체","verify_ids":[],"note":"Evaluator 라운드 1 전체 PASS, FAIL 0. 느린 검증(real·--parser·전체 e2e 51·새 서버 재현) 직접 실행. 미수행(사유 있음): 실기기·핀치·스크린 리더·reduced-motion 사람 검토. Q-NF-OPS-1 새 터미널 재현은 T13","plan":{"content":"`QUALITY.md`의 전체 항목을 실제 샘플로 실행, 비기능 항목 점검, 새 세션에서 시나리오 한 번 더, 360px·실기기 결과는 별도 칸에 기록(미수행이면 \"미수행\" 표기).","order":"","done_when":"`QUALITY.md` 결과 표의 Must 항목이 모두 Real 판정 또는 사유가 있는 실패/미수행, 실패 항목에는 재현 절차.","links":"전체","deps_raw":""},"deps":[{"id":"T11","source":"순서"}]},{"id":"T14","title":"화면 시안 스타일 적용 (T13 앞)","status":"done","verify_raw":"Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-UI-STICKY-1 (+UI 회귀)","verify_ids":["Q-UI-CONTRAST-1","Q-UI-DESIGN-1","Q-UI-STICKY-1"],"note":"사용자 지시(2026-12-10, \"디자인은 PRD 참고\"). 시각 스타일만. 지시서 `docs/tasks/T14.md`, DEC-086~088","plan":{"content":"PRD 11쪽(세 화면)·21쪽(라이트·다크) 시안의 모양(크림 바탕, 청록·테라코타 색, 세리프 제목, 카드, 아이콘, 다크 갈색·살구색)을 `frontend/src/styles.css` 중심으로 입힌다. **시각 스타일만**: 동작·로직·API·백엔드·i18n 키 의미·`data-testid`·aria·`role=status` 구조·읽기 설정 CSS 변수(T11)·대기 표시 접근성 규칙(T11a)은 불변. 머리글의 브랜드·테마·언어 줄을 상단 고정(DEC-087). 새 기능이 필요한 시안 요소(샘플 읽기·머리글 쪽 표시 등)는 구현하지 않고 DEC-088로 기록. 상세 `docs/tasks/T14.md`.","order":"","done_when":"① 기존 회귀 통과(e2e 51개·vitest 103개·pytest `-m \"not real\"`, 단언 약화 없음) ② 라이트·다크 × ko/en × 390px(및 360px) × 화면 3종의 스크린샷을 `docs/evidence/T14/`에 저장(사용자가 눈으로 확인) ③ 본문·UI 글자 대비를 수치로 측정해 4.5:1 이상(비글자 경계 3:1) ④ 40조합 잘림·겹침 0과 390·360px 가로 넘침 0 유지 ⑤ 머리글 고정이 본문·원본 복귀·북마크 이동 착지를 가리지 않고 앵커 오차가 유지됨 ⑥ 변경 파일이 허용 범위(스타일·클래스·장식 아이콘) 안, 새 패키지·외부 자산 0.","links":"Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-UI-STICKY-1 (신규), 회귀 Q-UI001-1·Q-UI002-1·Q-UI005-2·Q-UI-CACHE-1·Q-NF-A11Y-1·Q-NF-COMPAT-1·Q-FR002-2","deps_raw":""},"deps":[{"id":"T12","source":"순서"}]},{"id":"T13","title":"기능 동결·인계","status":"done","verify_raw":"Q-NF-OPS-1","verify_ids":["Q-NF-OPS-1"],"note":"Evaluator 라운드 1 FAIL 0. NOT TESTED 2건 해소: 사용자가 직접 연 터미널에서 DEMO.md 시연 완료(막힘 없음, 2026-12-10), Orchestrator가 정상 종료 시 세션 폴더 삭제 직접 확인(CTRL_BREAK, 폴더 제거). 동결 14:10 KST. 신규 DEC-090","plan":{"content":"시연 환경 재실행 확인, 2분 시연 리허설 절차, 재현 명령·로그·커밋 목록을 `PROGRESS.md`에 기록. 순서는 T12 → **T14 → T13**(디자인이 바뀐 뒤의 화면으로 시연 인계).","order":"","done_when":"새 터미널에서 문서 절차만으로 기동·시연 재현.","links":"Q-NF-OPS-1","deps_raw":""},"deps":[{"id":"T14","source":"순서"}]},{"id":"T15","title":"원본 진입 쪽 단위 정리 + 북마크 토글 정리 (동결 이후 변경)","status":"done","verify_raw":"Q-UI-PAGEENTRY-1, Q-UI-BMCOMPACT-1 (+Q-FR001-2, Q-FR002-4, Q-FR004-1~3, Q-UI-CACHE-1 회귀)","verify_ids":["Q-FR001-2","Q-FR002-4","Q-FR004-1","Q-FR004-2","Q-FR004-3","Q-UI-BMCOMPACT-1","Q-UI-CACHE-1","Q-UI-PAGEENTRY-1"],"note":"사용자 지시(2026-12-10 실기기 테스트 후). 지시서 `docs/tasks/T15.md`, DEC-091~095. 동결 14:10 이후 변경이므로 완료 때 T13 동결 기록 절에 변경 사유 추가","plan":{"content":"한 열 읽기에서 문단·제목·짝 없는 캡션마다 붙던 \"원본 N쪽 보기\" 버튼을 없애고 쪽 머리 구분선 줄 오른쪽에 쪽당 작은 버튼 1개로 줄인다. 그림 출처 버튼·텍스트층 없는 쪽 안내 버튼·상단 메뉴 진입·원본 `<` `>`(T08a)는 유지. 복귀 앵커는 그림=그림, 쪽 버튼=진입 순간 읽던 블록(없으면 쪽 구분), 쪽 안내=쪽 구분(DEC-093). 문단 북마크 토글은 오른쪽 정렬 아이콘+짧은 글자로 줄인다(DEC-094, 기능·testid·aria 유지). 읽기 설정·버튼 크기·본문 폭은 불변. 동결 이후 변경 사유를 `PROGRESS.md` 동결 기록에 남긴다. 상세 `docs/tasks/T15.md`.","order":"","done_when":"① 문단·제목·캡션 원본 버튼 0, `open-original` = 쪽 머리(텍스트층 있는 쪽)+그림+텍스트층 없는 쪽 안내, 모두 정답표 쪽을 연다 ② 쪽 버튼·그림·쪽 안내 각각 왕복 후 정의된 복귀 앵커가 뷰포트 안, 왕복·`<` `>`·북마크·설정 변경 중 `parse`·`cache_hit`·`segment_request`·`open` 증가 0 ③ 북마크 추가·목록·이동·해제, 이동 후 같은 문단, 설정 변경 후 같은 문단, 상태 글자 유지 ④ 390·360px 가로 넘침 0, 40조합 잘림·겹침 0, 터치 ≥ 44px ⑤ 기존 회귀(e2e 전체·vitest·pytest `-m \"not real\"`·build·init_check) 통과, 수정한 기존 단언은 같은 의미 최소 수정과 전후 목록(약화 0) ⑥ 스크린샷 `docs/evidence/T15/`(라이트·다크 × ko·en × 390·360) 저장, 사람 검토 항목 분리.","links":"Q-UI-PAGEENTRY-1, Q-UI-BMCOMPACT-1 (신규), 회귀 Q-FR001-2, Q-FR002-4(T15 해석 주석), Q-FR004-1~3, Q-UI-CACHE-1, Q-UI005-2, Q-NF-A11Y-1, Q-UI-STICKY-1, Q-UI-CONTRAST-1","deps_raw":""},"deps":[{"id":"T13","source":"순서"}]},{"id":"T16","title":"대기 표시 동작 줄이기 보정 + 선택 북마크 (T15 done 뒤 실행)","status":"done","verify_raw":"Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (+Q-FR003-1~4, Q-FR004-1~3, Q-UI-CACHE-1, Q-NF-A11Y-1 회귀)","verify_ids":["Q-FR003-1","Q-FR003-2","Q-FR003-3","Q-FR003-4","Q-FR004-1","Q-FR004-2","Q-FR004-3","Q-NF-A11Y-1","Q-UI-A11Y-MOTION-1","Q-UI-CACHE-1","Q-UI-SELBM-1"],"note":"사용자 지시(2026-12-10 실기기 테스트 중). 지시서 `docs/tasks/T16.md`, DEC-096~100. 선택 기반 북마크의 접근성·PRD 인수 영향은 사용자 확인 필요(DEC-097)","plan":{"content":"[A] `prefers-reduced-motion: reduce`에서 정지 줄무늬 대신 이동 없는 느린 불투명도 깜박임(주기 2s)으로 대기 막대가 \"진행 중\"임을 알린다(글자·`role=status` 1회·퍼센트 없음 불변, DEC-096). [B] 문단마다 붙는 북마크 버튼(`bm-btn`, T15 DEC-094)을 없애고 본문 선택 시 화면 하단 고정 막대에 \"북마크 추가/해제\"(대상 = 시작 문단)를 띄운다. 북마크된 문단은 떠 있는 작은 아이콘 표식(탭하면 해제, 접근성 이름에 상태, 보이는 글자 없음)을 둔다. 선택 없는 추가 경로(\"현재 읽는 문단 북마크\" 버튼)는 사용자 결정으로 제외한다(DEC-097~099, 2026-12-10). 북마크 저장·목록·이동·알림 문구·로그·API 불변, 요구(추가·목록·이동·해제·설정 변경 후 같은 문단) 축소 금지. 새 i18n 키는 ko·en 모두. 새 패키지·백엔드 변경 0. 상세 `docs/tasks/T16.md`.","order":"","done_when":"① [A] reduce에서 막대가 transform 변화 없이 불투명도만 주기 ≥ 2s로 변하고 글자·알림 1회·aria-hidden·progressbar 없음 구조 불변, reduce 아닐 때 이동 애니메이션 유지(라이트·다크 × ko·en) ② [B] 선택 → 막대 → 추가·해제, 여러 문단 선택 = 시작 문단 1건, 제목·캡션만 선택 = 안내만, 이미 북마크 = 막대 \"북마크 해제\"·표식, 문단당 북마크 버튼 0 ③ 표식·목록 해제 동작(선택 없는 추가 경로 `bookmark-add-current`는 사용자 결정으로 제외, DEC-097) ④ 북마크 목록·이동·설정 변경·새로고침 후 같은 문단·원본 왕복 후 같은 문단·다른 PDF 목록 격리(Q-FR004-1~3, Q-UI-CACHE-1), 변환 로그 `parse`·`cache_hit`·`segment_request`·`open` 증가 0 ⑤ 390·360px 가로 넘침 0, 40조합 잘림·겹침 0, 막대·표식이 본문·고정 머리글(92px)·읽기 설정 버튼·패널·다음 블록을 가리지 않음, 터치 ≥ 44px ⑥ 기존 회귀(e2e 전체·vitest·pytest `-m \"not real\"`·build·init_check) 통과, 수정한 기존 단언은 같은 의미 최소 이동과 전후 목록(약화 0) ⑦ 스크린샷 `docs/evidence/T16/`(라이트·다크 × ko·en × 390·360), 사람 검토 항목(실기기 터치 선택·네이티브 선택 도구 겹침·TalkBack/VoiceOver·폰의 깜박임 확인) 분리.","links":"Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (신규), 회귀 Q-NF-A11Y-1, Q-FR003-1~4, Q-FR004-1~3(T16 해석 주석), Q-UI-CACHE-1, Q-UI005-2, Q-UI-STICKY-1, Q-UI-CONTRAST-1, Q-UI-DESIGN-1. Q-UI-BMCOMPACT-1(T15 문단 토글)은 T16이 대체한다.","deps_raw":""},"deps":[{"id":"T15","source":"순서"}]},{"id":"T17","title":"체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차)","status":"blocked","verify_raw":"Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀)","verify_ids":["Q-FR001-1","Q-FR001-2","Q-FR001-3","Q-NF-A11Y-1","Q-NF-EVENT-1","Q-NF-SEC-1","Q-NF-TUNNEL-1","Q-NF-UPLOAD-1","Q-UI-NOTICE-1"],"note":"사람 확인 2건 대기. 재개 때 증거 재생성과 Q-NF-HANDOFF-1 T17 대조(DEC-132). 현재 작업 절 및 라운드 4 참조.","plan":{"content":"이 PC에서 앱을 돌리고 `cloudflared` quick tunnel(계정 불필요, 이미 설치)로 임시 https 주소를 여는 행사를 준비한다. **공유 기능은 4개만**: ① 파일 선택 화면에 사용자 지정 삭제 안내 문구(ko·en, 영어는 PRD 작성자 검토 대기, DEC-105) ② 업로드 30MB(30 MiB) 상한: 초과 시 서버가 413 `file_too_large`로 거절(Content-Length 선검사 + 스트리밍 누적 검사 + 정확 검사), 화면 ko·en 문구, 거절 시 아무것도 남기지 않음(DEC-104) ③ `frontend/vite.config.ts`의 호스트 허용(`.trycloudflare.com` 한정)과 공유 방식(build+preview 채택, 개발 서버 대체)(DEC-106) ④ `docs/DEMO.md`에 \"체험 행사(터널 공유)\" 절(기동·터널·워밍·참가자 안내·종료·당일 요령·경고·개발자 메모, DEC-107). 클라우드 배포·로그인·APK/IPA·DB·서버 용량 측정은 범위 밖(DEC-103). 새 패키지 0. 상세 `docs/tasks/T17.md`.","order":"","done_when":"① [안내] 파일 선택 화면에 문구가 ko·en으로 보이고 알림 영역을 늘리지 않으며 390·360px·24px·두 테마에서 가로 넘침·잘림·겹침 0, 글자 4.5:1, 정상 종료 시 세션 폴더 삭제 사실 재확인 ② [상한] 서버는 30 MiB 이하 201, 상한+1 이상 413 `file_too_large`(경계 −1·정확히 상한·+1을 실제 PDF 바이트 크기로 pytest, 헤더 거짓·청크 전송 포함), 거절은 본문을 다 읽기 전, 세션 폴더·임시 파일·로그 증가 0(문서 ID·파일 이름 없음). 실제 브라우저에서 초과 파일 선택 시 서버 요청 0, ko·en 문구와 \"다른 파일 선택\" 복구(DEC-109). 실제 Vite 프록시 경유 HTTP 요청으로 서버 413도 별도 검증. 기존 415·422 불변 ③ [터널 허용] 선택한 서버에 `Host: *.trycloudflare.com` 200·다른 Host 403, `127.0.0.1`·`--host 0.0.0.0`·e2e 하네스·`/api` 프록시 불변, 실제 `cloudflared` 터널의 외부 주소에서 `/api/health`와 화면 응답(Evaluator가 직접 실행하고 즉시 종료, 열어 둔 채 두지 않음) ④ [절차] DEMO.md 새 절이 체크리스트 항목을 모두 갖추고 문서 명령 그대로 재현됨, 경고와 개발자 메모 명시 ⑤ 기존 회귀(e2e 전체·vitest·pytest `-m \"not real\"`·build·init_check) 통과, 수정한 기존 단언은 같은 의미 최소 수정과 전후 목록(약화 0, C-01·C-02), 변환 로그 이벤트 증가 규칙(open·segment_request·parse·cache_hit) 불변 ⑥ 사람 검토(폰에서 터널 주소 접속, 영어 번역 검토)는 분리 기록.","links":"Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (신규), 회귀 Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1, Q-UI005-2, Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-NF-OPS-1 + R3 보완 Q-FR001-2, Q-FR002-4, Q-UI-CACHE-1, Q-UI-SELBM-1, Q-FR004-1~3, Q-UI-STICKY-1","deps_raw":""},"deps":[{"id":"T16","source":"순서"}]},{"id":"T18","title":"시작 점검과 작업 인계 정리","status":"todo","verify_raw":"Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1","verify_ids":["Q-NF-HANDOFF-1","Q-NF-HUMAN-WAIT-1","Q-NF-STARTCHECK-1"],"note":"T17 `done` 후 착수. `docs/tasks/T18.md`, DEC-111. 실제 macOS·WSL2 검증 필요.","plan":{"content":"① macOS·WSL2 공통 `./init.sh --check` ② 사람 확인만 남은 작업의 대기·재개 ③ `PROGRESS.md` 현재 인계. 상세 `docs/tasks/T18.md`.","order":"","done_when":"① 실제 macOS·WSL2 각각에서 venv·Node/npm·시스템 Chrome·Docling 캐시·보호 파일·문서·포트·현재 작업을 읽기 전용으로 확인. 설치·테스트·서버 기동 없음 ② 사람 확인은 같은 WIP에서 대기하는 것이 기본이다. DEC-116 조건을 모두 충족해 기록한 경우만 `blocked`로 전환 가능하다. 재개 시 기존 PASS 적용 범위·변경 영향을 검토하고 남은 확인과 필요한 회귀를 평가해 전체 PASS 후 완료 ③ 현재 인계에 작업 ID·마지막 평가·누적 FAIL·남은 항목·확인 주체·증거·재개 조건 또는 다음 단계가 있고 이력과 기존 기록 책임 유지.","links":"Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 (개발 운영)","deps_raw":""},"deps":[{"id":"T17","source":"순서"}]},{"id":"T20","title":"Claude Code 개발 하네스 변환","status":"done","verify_raw":"작업 지시서의 역할·위임·workflow·기록 검증","verify_ids":[],"note":"라운드 9 PASS(누적 FAIL 5). DEC-118~132. Q-NF-HANDOFF-1 T17 대조는 T17 재개로 이동(DEC-132).","plan":{"content":"평범한 Claude Code 메인 세션이 Orchestrator다(별도 orchestrator 에이전트·`--agent` 고정 시작 없음). `.claude/agents/`에 전문 역할 6개(본문 직접 포함, 모델 지정·재위임 없음), `.claude/workflows/task-pipeline.js`가 Generator → Evaluator 3종 병렬 → 취합 → FAIL 재작업 루프(전체 FAIL 3회 중단)를 고정하고 결과만 반환한다. 공용 기록은 메인 세션만 쓴다. 역할별 경로 경계는 지시문 수준(hook·프로젝트 설정 강제 없음). 이전 실행기는 퇴역하고 설정 파일은 삭제한다(마지막 구성은 커밋 `8ab19f3`). Product Designer 추가 없음. 메인 세션 절차는 별도 Read 문서(`docs/harness/orchestrator.md`, 폐지)가 아니라 CLAUDE.md와 그 `@` import 파일 `docs/HARNESS.md`로 세션 시작 시 자동 로드하고, CLAUDE.md는 100줄 이내로 관리한다(DEC-124·125). 파일별 담당과 사용자 적용 절차는 [T20 지시서](tasks/T20.md). 근거 DEC-118~127.","order":"사용자가 DEC-116에 따라 T20 우선 착수를 별도로 명시 승인했다. `PROGRESS.md` 기준 T17은 `blocked`이고 T20만 `in_progress`다. T18은 T17 `done` 후에만 착수한다.","done_when":"① `.claude/agents/` 6역할만, 모델 지정·`Agent` 도구 0, 형제 공유 본문 동일, 실제 새 세션에서 역할 본문 로딩 ② 기존 로컬 수정 보존 및 사용자 패치의 격리 적용·복구 재현, 의도하지 않은 차이 0 ③ 실제 일반 `claude` 메인 세션에서 6종 호출·응답, 자식 재위임 불가(도구 미노출), 메인 세션이 별도 Read 없이 CLAUDE.md(import 포함) 절차를 따름(자동 로드·반환 상태별 처리·1회 기록 실측), 사용자 실행 지시 후 task-pipeline 실행 성공, 역할별 도구 노출 실측과 강제되지 않는 경계의 명시 ④ 실제 task-pipeline 실행에서 병렬 시작·합류, 최초 평가는 작업 ID만, 자식·스크립트의 공용 기록 쓰기 0과 메인 세션 1회 기록, 재개 실행 1회 이상 + 판정 분기(FAIL 우선·누락 NOT TESTED/PARTIAL·충돌·누적 3회 중단·승인/Planner 멈춤) 검증 ⑤ 이전 실행기 설정 부재와 커밋 보존, 활성 실행 안내 문서의 이전 실행기 참조 0, 빠른 회귀 통과. 미적용·미실행은 PASS가 아니다.","links":"Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1(기존 운영 규칙 회귀). 실행기 자체는 지시서의 T20 전용 검사로 판정하며 제품 인수 결과를 바꾸지 않는다.","deps_raw":"없음 (DEC-116 전환으로 T17 `blocked` 중 진행한 독립 작업)"},"deps":[]},{"id":"T21","title":"디자인 문서 구조·CLAUDE.md 얇은 층·작업 지도","status":"done","verify_raw":"지시서 전용 검사(A·B·C) + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀","verify_ids":["Q-NF-HANDOFF-1","Q-NF-HUMAN-WAIT-1"],"note":"라운드 1 PASS. DEC-115·133~136. `docs/tasks/T21.md`","plan":{"content":"[A] 외부 디자이너 명세(2026-12-11, 기준 `c81dfa4`)대로 `docs/design/`(README·DESIGN·rounds 양식·DR-01·DR-02)을 만들되 OpenCode 단계는 빼고 명세의 역할 지침은 6역할 공유 구간·`planner.md`·`docs/HARNESS.md`로 옮긴다. 기존 `docs/DESIGN.md`는 `docs/design/`으로 합치고 삭제한다(DES-001 → 새 DESIGN.md §0 열린 질문 1, `docs/SPEC.md`는 링크 한 줄만). PR #5(DEC-113·114)는 열어 둔 채 `c81dfa4` 값으로 적용한다. 명세 원본 두 파일은 `docs/design/handoff/`에 바이트 그대로 보관한다(DEC-115). [B] `CLAUDE.md`를 개요·핵심 규칙·문서 지도·`@docs/HARNESS.md` import만 남는 얇은 층(목표 50–60줄, 상한 100)으로 줄이고 세부는 정본 문서로 옮기며 내용 손실이 없음을 대조 표로 증명한다(DEC-133). `CLAUDE.md`·`docs/HARNESS.md`는 Orchestrator가 쓰고 Evaluator가 검증한다. [C] `docs/PLAN.md`·`docs/PROGRESS.md`를 읽어 작업·상태·선행 관계·연결 검증 ID를 노드·연결선으로 보여 주는 단일 HTML `docs/taskmap.html`(인라인 CSS·JS·데이터, 외부 의존·네트워크 0)과 이를 다시 만드는 표준 라이브러리 전용 생성 스크립트, \"작업 상태가 바뀌면 다시 생성\" 규칙(DEC-134). 제품 코드·테스트·PRD·보호 대상 변경 0. 상세와 파일별 담당은 [T21 지시서](tasks/T21.md).","order":"사용자 결정(2026-12-11)으로 T17(`blocked`)보다 먼저 진행한다(DEC-135). T17 재개 조건·T18 선행 조건은 그대로다.","done_when":"① [A] `docs/design/` 6개 문서가 명세 본문과 같고 차이는 지시서의 허용 조정뿐, 링크·색 값 대조 스크립트 `OK`, 기존 `docs/DESIGN.md` 부재와 병합 대조 표 누락 0, SPEC 변경 1줄, 명세 원본 2개 해시 일치, 6역할 공유 구간 바이트 동일·디자인 지침 포함·OpenCode 참조 0, 처음 보는 독자 시험 일치 ② [B] `CLAUDE.md` 줄 수 ≤ 60(61–70은 대조 표에 사유, 70 초과 FAIL), 단독 줄 `@docs/HARNESS.md` 유지, 변경 전 `CLAUDE.md`의 비어 있지 않은 모든 줄이 대조 표에 있고 각 행의 핵심 구절이 옮긴 곳에 실제로 있음(손실 0), 역할 파일의 옛 `CLAUDE.md` 절 참조 0, `scripts/init_check.py` 3b 전 항목 OK이며 실행 명령 검사는 약화 없이 `CLAUDE.md`∪`docs/HARNESS.md`에서 찾음(음성 검사 포함) ③ [C] 생성 스크립트가 표준 라이브러리만 쓰고 같은 입력에 바이트 동일 출력, `--check`가 현재 PLAN·PROGRESS와 일치(0)·불일치(1)를 구분, 독립 대조로 작업 집합·상태·선행 연결선·검증 연결선이 PLAN·PROGRESS와 모두 일치, 외부 참조 0, 실제 시스템 Chrome에서 `file://`로 열어 네트워크 요청 0·콘솔 오류 0·노드 수 일치·노드 선택 시 상세 표시, HARNESS의 재생성 규칙 한 줄과 init_check 낡음 WARN(음성 검사 포함) ④ DEC-115·133·134·135 형식(7항목·목록·부록 B·변경 로그), 변경 경로가 지시서 허용 목록 안, 보호 대상 해시 불변, `init_check` 빠른 회귀에서 새 FAIL 0. 미적용·미실행은 PASS가 아니다.","links":"지시서의 T21 전용 검사(A·B·C)로 판정한다. 회귀 Q-NF-HANDOFF-1(인계·단일 기록 책임), Q-NF-HUMAN-WAIT-1(디자인 검토를 사람 확인으로 남기는 규칙과의 정합). 제품 인수 결과를 바꾸지 않는다.","deps_raw":"T20"},"deps":[{"id":"T20","source":"명시"}]}],"verify_ids":["Q-FR001","Q-FR001-1","Q-FR001-2","Q-FR001-3","Q-FR002-1","Q-FR002-2","Q-FR002-3","Q-FR002-4","Q-FR003-1","Q-FR003-2","Q-FR003-3","Q-FR003-4","Q-FR004-1","Q-FR004-2","Q-FR004-3","Q-NF-A11Y-1","Q-NF-EVENT-1","Q-NF-HANDOFF-1","Q-NF-HUMAN-WAIT-1","Q-NF-OPS-1","Q-NF-SEC-1","Q-NF-STARTCHECK-1","Q-NF-TUNNEL-1","Q-NF-UPLOAD-1","Q-UI-A11Y-MOTION-1","Q-UI-BMCOMPACT-1","Q-UI-CACHE-1","Q-UI-CONTRAST-1","Q-UI-DESIGN-1","Q-UI-NOTICE-1","Q-UI-PAGEENTRY-1","Q-UI-SELBM-1","Q-UI-STICKY-1","Q-UI001","Q-UI002","Q-UI003","Q-UI004","Q-UI005"],"edges":[{"from":"T01","to":"T02","kind":"선행","source":"순서"},{"from":"T02","to":"T03","kind":"선행","source":"순서"},{"from":"T03","to":"T04","kind":"선행","source":"순서"},{"from":"T04","to":"T04a","kind":"선행","source":"순서"},{"from":"T04a","to":"T05","kind":"선행","source":"순서"},{"from":"T05","to":"T06","kind":"선행","source":"순서"},{"from":"T06","to":"T07","kind":"선행","source":"순서"},{"from":"T07","to":"T08","kind":"선행","source":"순서"},{"from":"T08","to":"T08a","kind":"선행","source":"순서"},{"from":"T08a","to":"T09","kind":"선행","source":"순서"},{"from":"T09","to":"T10","kind":"선행","source":"순서"},{"from":"T10","to":"T11a","kind":"선행","source":"순서"},{"from":"T11a","to":"T11","kind":"선행","source":"순서"},{"from":"T11","to":"T12","kind":"선행","source":"순서"},{"from":"T12","to":"T14","kind":"선행","source":"순서"},{"from":"T14","to":"T13","kind":"선행","source":"순서"},{"from":"T13","to":"T15","kind":"선행","source":"순서"},{"from":"T15","to":"T16","kind":"선행","source":"순서"},{"from":"T16","to":"T17","kind":"선행","source":"순서"},{"from":"T17","to":"T18","kind":"선행","source":"순서"},{"from":"T20","to":"T21","kind":"선행","source":"명시"},{"from":"T01","to":"Q-FR001-1","kind":"검증"},{"from":"T01","to":"Q-FR002-1","kind":"검증"},{"from":"T01","to":"Q-FR003-1","kind":"검증"},{"from":"T02","to":"Q-FR002-1","kind":"검증"},{"from":"T02","to":"Q-FR003-2","kind":"검증"},{"from":"T04","to":"Q-FR001-1","kind":"검증"},{"from":"T04","to":"Q-FR001-3","kind":"검증"},{"from":"T04","to":"Q-FR003-2","kind":"검증"},{"from":"T05","to":"Q-FR002-1","kind":"검증"},{"from":"T05","to":"Q-FR003-1","kind":"검증"},{"from":"T05","to":"Q-FR003-2","kind":"검증"},{"from":"T05","to":"Q-FR003-3","kind":"검증"},{"from":"T05","to":"Q-FR003-4","kind":"검증"},{"from":"T06","to":"Q-UI001","kind":"검증"},{"from":"T06","to":"Q-UI002","kind":"검증"},{"from":"T07","to":"Q-FR001","kind":"검증"},{"from":"T07","to":"Q-FR002-2","kind":"검증"},{"from":"T07","to":"Q-FR002-3","kind":"검증"},{"from":"T08","to":"Q-FR001-2","kind":"검증"},{"from":"T08","to":"Q-FR002-4","kind":"검증"},{"from":"T08a","to":"Q-FR001-2","kind":"검증"},{"from":"T08a","to":"Q-FR002-4","kind":"검증"},{"from":"T08a","to":"Q-UI-CACHE-1","kind":"검증"},{"from":"T09","to":"Q-FR003-1","kind":"검증"},{"from":"T09","to":"Q-FR003-2","kind":"검증"},{"from":"T09","to":"Q-FR003-3","kind":"검증"},{"from":"T09","to":"Q-FR003-4","kind":"검증"},{"from":"T10","to":"Q-FR004-1","kind":"검증"},{"from":"T10","to":"Q-FR004-2","kind":"검증"},{"from":"T10","to":"Q-FR004-3","kind":"검증"},{"from":"T11a","to":"Q-FR003-1","kind":"검증"},{"from":"T11a","to":"Q-FR003-2","kind":"검증"},{"from":"T11a","to":"Q-FR003-3","kind":"검증"},{"from":"T11a","to":"Q-FR003-4","kind":"검증"},{"from":"T11a","to":"Q-NF-A11Y-1","kind":"검증"},{"from":"T11a","to":"Q-UI-CACHE-1","kind":"검증"},{"from":"T11","to":"Q-UI003","kind":"검증"},{"from":"T11","to":"Q-UI004","kind":"검증"},{"from":"T11","to":"Q-UI005","kind":"검증"},{"from":"T14","to":"Q-UI-CONTRAST-1","kind":"검증"},{"from":"T14","to":"Q-UI-DESIGN-1","kind":"검증"},{"from":"T14","to":"Q-UI-STICKY-1","kind":"검증"},{"from":"T13","to":"Q-NF-OPS-1","kind":"검증"},{"from":"T15","to":"Q-FR001-2","kind":"검증"},{"from":"T15","to":"Q-FR002-4","kind":"검증"},{"from":"T15","to":"Q-FR004-1","kind":"검증"},{"from":"T15","to":"Q-FR004-2","kind":"검증"},{"from":"T15","to":"Q-FR004-3","kind":"검증"},{"from":"T15","to":"Q-UI-BMCOMPACT-1","kind":"검증"},{"from":"T15","to":"Q-UI-CACHE-1","kind":"검증"},{"from":"T15","to":"Q-UI-PAGEENTRY-1","kind":"검증"},{"from":"T16","to":"Q-FR003-1","kind":"검증"},{"from":"T16","to":"Q-FR003-2","kind":"검증"},{"from":"T16","to":"Q-FR003-3","kind":"검증"},{"from":"T16","to":"Q-FR003-4","kind":"검증"},{"from":"T16","to":"Q-FR004-1","kind":"검증"},{"from":"T16","to":"Q-FR004-2","kind":"검증"},{"from":"T16","to":"Q-FR004-3","kind":"검증"},{"from":"T16","to":"Q-NF-A11Y-1","kind":"검증"},{"from":"T16","to":"Q-UI-A11Y-MOTION-1","kind":"검증"},{"from":"T16","to":"Q-UI-CACHE-1","kind":"검증"},{"from":"T16","to":"Q-UI-SELBM-1","kind":"검증"},{"from":"T17","to":"Q-FR001-1","kind":"검증"},{"from":"T17","to":"Q-FR001-2","kind":"검증"},{"from":"T17","to":"Q-FR001-3","kind":"검증"},{"from":"T17","to":"Q-NF-A11Y-1","kind":"검증"},{"from":"T17","to":"Q-NF-EVENT-1","kind":"검증"},{"from":"T17","to":"Q-NF-SEC-1","kind":"검증"},{"from":"T17","to":"Q-NF-TUNNEL-1","kind":"검증"},{"from":"T17","to":"Q-NF-UPLOAD-1","kind":"검증"},{"from":"T17","to":"Q-UI-NOTICE-1","kind":"검증"},{"from":"T18","to":"Q-NF-HANDOFF-1","kind":"검증"},{"from":"T18","to":"Q-NF-HUMAN-WAIT-1","kind":"검증"},{"from":"T18","to":"Q-NF-STARTCHECK-1","kind":"검증"},{"from":"T21","to":"Q-NF-HANDOFF-1","kind":"검증"},{"from":"T21","to":"Q-NF-HUMAN-WAIT-1","kind":"검증"}]}</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("taskmap-data").textContent);
+  var STATUS_KO = { todo: "할 일", in_progress: "진행 중", blocked: "대기", done: "완료" };
+  var TW = 200, TH = 74, COLW = 250, ROWH = 100, VH = 32, PAD = 40;
+  var world = document.getElementById("world"), svg = document.getElementById("edges");
+  var SVGNS = svg.namespaceURI;
+  var viewport = document.getElementById("viewport"), detail = document.getElementById("detail");
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // ---- 결정적 배치: 작업은 선행 깊이별 열, 같은 열은 PLAN 순서별 행. 검증 ID는 오른쪽 열(문자열 정렬)
+  var byId = {}; DATA.tasks.forEach(function (t) { byId[t.id] = t; });
+  var depth = {};
+  function d(id) { if (depth[id] != null) return depth[id]; var t = byId[id], m = 0;
+    t.deps.forEach(function (x) { m = Math.max(m, d(x.id) + 1); }); depth[id] = m; return m; }
+  var colRows = {}, pos = {}, maxCol = 0;
+  DATA.tasks.forEach(function (t) { var c = d(t.id); maxCol = Math.max(maxCol, c);
+    var r = colRows[c] || 0; colRows[c] = r + 1; pos[t.id] = { x: PAD + c * COLW, y: PAD + r * ROWH, w: TW, h: TH }; });
+  var vx = PAD + (maxCol + 1) * COLW + 120;
+  DATA.verify_ids.forEach(function (v, i) { pos[v] = { x: vx, y: PAD + i * VH, w: 170, h: 24 }; });
+  var worldW = vx + 240, worldH = PAD * 2 + Math.max(Object.keys(colRows).reduce(function (a, k) { return Math.max(a, colRows[k]); }, 0) * ROWH, DATA.verify_ids.length * VH);
+  world.style.width = worldW + "px"; world.style.height = worldH + "px";
+  svg.setAttribute("width", worldW); svg.setAttribute("height", worldH);
+
+  // ---- 노드
+  var nodes = {};
+  function addNode(id, kind, build) {
+    var n = el("div", "node " + kind); n.tabIndex = 0; n.setAttribute("role", "button"); n.dataset.id = id; n.dataset.kind = kind;
+    var p = pos[id]; n.style.left = p.x + "px"; n.style.top = p.y + "px"; if (kind === "verify") n.style.minWidth = "0";
+    build(n); world.appendChild(n); nodes[id] = n;
+    n.addEventListener("click", function (ev) { ev.stopPropagation(); select(id); });
+    n.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(id); } });
+  }
+  DATA.tasks.forEach(function (t) {
+    addNode(t.id, "task", function (n) {
+      n.classList.add("s-" + t.status); n.dataset.status = t.status;
+      var top = el("div"); top.appendChild(el("span", "tid", t.id)); top.appendChild(el("span", "badge s-" + t.status, t.status));
+      n.appendChild(top); n.appendChild(el("span", "ttl", t.title));
+      n.setAttribute("aria-label", t.id + " " + t.status + " (" + STATUS_KO[t.status] + ") " + t.title);
+    });
+  });
+  DATA.verify_ids.forEach(function (v) { addNode(v, "verify", function (n) { n.textContent = v; n.setAttribute("aria-label", "검증 " + v); }); });
+
+  // ---- 연결선 (SVG 곡선)
+  var paths = [], heads = [];
+  DATA.edges.forEach(function (e, i) {
+    var a = pos[e.from], b = pos[e.to], p = document.createElementNS(SVGNS, "path");
+    var x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+    if (e.kind === "선행" && x2 <= x1) { x1 = a.x + a.w / 2; y1 = a.y + a.h; x2 = b.x + b.w / 2; y2 = b.y;
+      p.setAttribute("d", "M" + x1 + "," + y1 + " C" + x1 + "," + (y1 + 30) + " " + x2 + "," + (y2 - 30) + " " + x2 + "," + y2);
+    } else { var mx = (x1 + x2) / 2;
+      p.setAttribute("d", "M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2); }
+    var cls = e.kind === "검증" ? "verify" : (e.source === "명시" ? "dep-explicit" : "dep-order");
+    p.setAttribute("class", "edge " + cls); p.dataset.from = e.from; p.dataset.to = e.to; p.dataset.kind = e.kind; p.dataset.index = String(i);
+    svg.appendChild(p); paths.push(p);
+    if (e.kind === "선행") { // 화살촉: 끝점에서 마지막 제어점 반대 방향으로 그린 삼각형 (연결선 수에는 세지 않음)
+      var seg = p.getAttribute("d").split(" "), c2 = seg[2].split(","), ex = x2, ey = y2;
+      var dx = ex - Number(c2[0]), dy = ey - Number(c2[1]), len = Math.sqrt(dx * dx + dy * dy) || 1; dx /= len; dy /= len;
+      var ax = ex - dx * 9, ay = ey - dy * 9, px = -dy * 4.5, py = dx * 4.5, head = document.createElementNS(SVGNS, "polygon");
+      head.setAttribute("points", ex + "," + ey + " " + (ax + px) + "," + (ay + py) + " " + (ax - px) + "," + (ay - py));
+      head.setAttribute("class", "arrowhead"); head.dataset.from = e.from; head.dataset.to = e.to; svg.appendChild(head); heads.push(head);
+    }
+  });
+
+  // ---- 상세 패널
+  var selected = null;
+  function row(dl, k, v) { dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", null, v === "" || v == null ? "(없음)" : v)); }
+  function select(id) {
+    if (selected && nodes[selected]) nodes[selected].classList.remove("sel");
+    selected = id; nodes[id].classList.add("sel");
+    paths.concat(heads).forEach(function (p) { var on = p.dataset.from === id || p.dataset.to === id; p.classList.toggle("hl", on); p.classList.toggle("dim", !on); });
+    detail.replaceChildren(); detail.hidden = false;
+    var close = el("button", null, "닫기"); close.type = "button"; close.addEventListener("click", clearSel); detail.appendChild(close);
+    var t = byId[id], dl = el("dl");
+    if (t) {
+      detail.appendChild(el("h2", null, t.id + " · " + t.title));
+      row(dl, "ID", t.id); row(dl, "상태", t.status + " (" + STATUS_KO[t.status] + ")"); row(dl, "제목", t.title); row(dl, "비고", t.note);
+      if (t.id === "T00") row(dl, "PLAN", "PLAN 절 없음");
+      row(dl, "PLAN 내용", t.plan.content); row(dl, "순서", t.plan.order); row(dl, "완료 조건", t.plan.done_when);
+      row(dl, "연결(PLAN 원문)", t.plan.links); row(dl, "연결 검증(PROGRESS 원문)", t.verify_raw);
+      row(dl, "선행", t.deps.length ? t.deps.map(function (x) { return x.id + " (" + x.source + ")"; }).join(", ") : "없음");
+      row(dl, "선행 줄 원문", t.plan.deps_raw);
+      row(dl, "검증 ID", t.verify_ids.join(", "));
+    } else {
+      detail.appendChild(el("h2", null, id));
+      row(dl, "종류", "검증 ID"); row(dl, "연결된 작업", DATA.tasks.filter(function (x) { return x.verify_ids.indexOf(id) >= 0; }).map(function (x) { return x.id; }).join(", "));
+    }
+    detail.appendChild(dl);
+  }
+  function clearSel() { if (selected && nodes[selected]) nodes[selected].classList.remove("sel"); selected = null; detail.hidden = true;
+    paths.concat(heads).forEach(function (p) { p.classList.remove("hl"); p.classList.remove("dim"); }); }
+
+  // ---- 필터
+  var shown = { todo: true, in_progress: true, blocked: true, done: true };
+  var fs = document.getElementById("filters");
+  ["todo", "in_progress", "blocked", "done"].forEach(function (s) {
+    var lab = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = true; cb.dataset.status = s;
+    cb.addEventListener("change", function () { shown[s] = cb.checked; applyFilter(); });
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(" " + s + " (" + STATUS_KO[s] + ")")); fs.appendChild(lab);
+  });
+  var hideVerify = document.getElementById("hideVerify");
+  hideVerify.addEventListener("change", applyFilter);
+  function visible(id) { var t = byId[id]; return t ? shown[t.status] : !hideVerify.checked; }
+  function applyFilter() {
+    Object.keys(nodes).forEach(function (id) { nodes[id].classList.toggle("hidden", !visible(id)); });
+    paths.concat(heads).forEach(function (p) { p.style.display = visible(p.dataset.from) && visible(p.dataset.to) ? "" : "none"; });
+  }
+
+  // ---- 글자 표
+  var tb = document.getElementById("tableBody");
+  DATA.tasks.forEach(function (t) { var tr = el("tr");
+    tr.appendChild(el("td", null, t.id)); tr.appendChild(el("td", null, t.status));
+    tr.appendChild(el("td", null, t.deps.map(function (x) { return x.id + "(" + x.source + ")"; }).join(", ") || "없음"));
+    tr.appendChild(el("td", null, t.verify_ids.join(", ") || "–")); tb.appendChild(tr); });
+
+  // ---- 이동·확대
+  var view = { x: 0, y: 0, s: 1 };
+  function apply() { world.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.s + ")"; }
+  function zoomAt(f, cx, cy) { var s = Math.min(3, Math.max(0.15, view.s * f)); var k = s / view.s;
+    view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.s = s; apply(); }
+  function fit() { var r = viewport.getBoundingClientRect(); var s = Math.min(r.width / worldW, r.height / worldH, 1);
+    view.s = Math.max(0.15, s); view.x = (r.width - worldW * view.s) / 2; view.y = 8; apply(); }
+  document.getElementById("zoomIn").addEventListener("click", function () { var r = viewport.getBoundingClientRect(); zoomAt(1.2, r.width / 2, r.height / 2); });
+  document.getElementById("zoomOut").addEventListener("click", function () { var r = viewport.getBoundingClientRect(); zoomAt(1 / 1.2, r.width / 2, r.height / 2); });
+  document.getElementById("zoomFit").addEventListener("click", fit);
+  viewport.addEventListener("wheel", function (ev) { ev.preventDefault(); var r = viewport.getBoundingClientRect();
+    zoomAt(ev.deltaY < 0 ? 1.1 : 1 / 1.1, ev.clientX - r.left, ev.clientY - r.top); }, { passive: false });
+  var drag = null;
+  viewport.addEventListener("pointerdown", function (ev) { if (ev.target.closest && ev.target.closest(".node")) return;
+    drag = { x: ev.clientX, y: ev.clientY, vx: view.x, vy: view.y }; viewport.classList.add("dragging"); viewport.setPointerCapture(ev.pointerId); });
+  viewport.addEventListener("pointermove", function (ev) { if (!drag) return; view.x = drag.vx + ev.clientX - drag.x; view.y = drag.vy + ev.clientY - drag.y; apply(); });
+  function endDrag() { drag = null; viewport.classList.remove("dragging"); }
+  viewport.addEventListener("pointerup", endDrag); viewport.addEventListener("pointercancel", endDrag);
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") clearSel(); });
+  fit();
+})();
+</script>
+</body>
+</html>

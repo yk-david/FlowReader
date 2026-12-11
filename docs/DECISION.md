@@ -138,12 +138,28 @@
 | DEC-112 | 원본 v1.2의 Markdown 전사본을 요구사항 기준 문서로 사용 | 문서 운영(제품 PRD 외), DEC-037 | 승인 (사용자, 2026-12-10) |
 | DEC-113 | 디자인 시스템 "포커스 잉크" 2단계: 화면 이동 메뉴와 읽기 설정 버튼을 하단 도구막대로 고정 | UI-001, FR-002, DEC-087·110 | 승인 (사용자, 2026-12-10, "도구막대까지 적용") |
 | DEC-114 | 읽기 화면에서 아래로 스크롤하면 머리글·하단 도구막대를 숨기고 위로 올리면 다시 보임(DEC-087 ④). 두 막대에 85% 불투명 유리 효과 | UI-001, UI-002, FR-002, DEC-087·113 | 승인 (사용자, 2026-12-10, "스크롤 방향으로 숨김") |
+| DEC-115 | 디자인 문서 구조 도입: `docs/design/`(DESIGN.md·rounds·handoff), 디자인 라운드 흐름과 사람 디자인 검토 완료 조건. OpenCode 단계 제외·6역할 공유 구간·기존 DESIGN.md 병합·PR #5 미병합 값으로 조정 적용 | 문서·개발 운영(제품 PRD 외), T21 A, DEC-110·111·113·114·121 | 확인 대기 (사용자) |
 | DEC-116 | 사람 확인 대기 작업의 조건부 `blocked` 전환 | 개발 운영, WIP=1 | 승인 (사용자, 2026-12-11) |
 | DEC-117 | T20 Claude 역할 권한을 원본 적용 전 격리 검증 | 개발 운영, T20 | 승인 (사용자, 2026-12-11) |
 | DEC-118 | 메인 세션 Orchestrator + task-pipeline workflow 채택, hook·설정 기반 경로 강제 포기(DEC-117 집행 게이트 대체) | 개발 운영, T20, DEC-117 | 승인 (사용자, 2026-12-11) |
 | DEC-119 | task-pipeline Workflow 실행 동의: 작업별 사용자 명시 지시만 인정 | 개발 운영, T20, DEC-118 | 확인 대기 (사용자) |
 | DEC-120 | task-pipeline 세부 계약과 역할 본문 직접 포함 | 개발 운영, T20, DEC-118 | 확인 대기 (사용자) |
 | DEC-121 | OpenCode 실행기 퇴역과 `opencode.jsonc` 삭제(커밋 `8ab19f3` 보존) | 개발 운영, T20 | 승인 (사용자, 2026-12-11) |
+| DEC-122 | task-pipeline·init_check·Planner 역할의 명세 밖 세부 결정 7건(T20 라운드 1 구현) | 개발 운영, T20, DEC-120 | 확인 대기 (사용자) |
+| DEC-123 | 같은 평가 라운드의 승인 필요·Planner 필요·FAIL 우선순위와 FAIL 라운드 집계 | 개발 운영, T20, DEC-122 (5) | 확인 대기 (사용자) |
+| DEC-124 | `docs/harness/orchestrator.md` 폐지, 메인 세션 절차를 자동 로드 문서로 이전, CLAUDE.md 100줄 이내(DEC-120 본문 위치 결정 대체) | 개발 운영, T20 ③(d), DEC-120 | 승인 (사용자, 2026-12-11) |
+| DEC-125 | 하네스 세부 문서 `docs/HARNESS.md`(CLAUDE.md `@` import)·절 배분·init_check 검사·T20 ③(d) 기준 교체 | 개발 운영, T20 ①③(d)⑤, DEC-124 | 확인 대기 (사용자) |
+| DEC-126 | T20 라운드 4 비대화식 재실측에 한해 `--allowedTools "Skill(task-pipeline)"` 허용 | 개발 운영, T20 ③(e)·④, DEC-117·118 | 승인 (사용자, 2026-12-11) |
+| DEC-127 | DEC-119 보완: task-pipeline Skill 호출의 권한 승인 창이 작업별 실행 동의의 실제 장치 | 개발 운영, T20, DEC-119 | 확인 대기 (사용자) |
+| DEC-128 | Bash가 있는 5역할의 Glob·Grep 미노출을 수용(검색은 Bash), 역할 정의는 유지 | 개발 운영, T20 ③ 도구와 경계 | 승인 (사용자, 2026-12-11) |
+| DEC-129 | task-pipeline은 평가 FAIL 이력 없는 `rework`를 INVALID_ARGS로 막고, 보완 항목은 낸 역할에만 넣는다 | 개발 운영, T20 ③(d-2)·④, DEC-120·122 | 확인 대기 (사용자) |
+| DEC-130 | task-pipeline `recheck`에 역할별 `owned_fail_items`를 두고 모든 진입 경로의 누락 검사를 한 기준으로 계산한다 | 개발 운영, T20 ④, DEC-122·129 | 확인 대기 (사용자) |
+| DEC-131 | 실행 전 해시 시점은 "Workflow 호출 전"(T20 ③(d-2)·HARNESS 통일), 승인 대기 뒤 Generator 재개 구간 이름은 `승인 뒤 재개 N` | 개발 운영, T20 ③(d-2)·④, DEC-120·125·127 | 승인 (사용자, 2026-12-11) |
+| DEC-132 | T20의 Q-NF-HANDOFF-1(회귀) 중 T17 라운드 4 증거 대조는 T17 재개 때 검증하고 T20은 `done` | 개발 운영, T20, T17, Q-NF-HANDOFF-1 | 승인 (사용자, 2026-12-11) |
+| DEC-133 | CLAUDE.md 얇은 층: 개요·핵심 규칙·문서 지도·import만 두고 세부는 정본 문서로(실행 명령은 HARNESS.md §8), 손실 0 대조 표, init_check 실행 명령 검사 위치 확장 | 개발 운영, T21 B, DEC-124·125 | 확인 대기 (사용자) |
+| DEC-134 | 작업 지도 `docs/taskmap.html`(단일 HTML)과 표준 라이브러리 생성 스크립트, 선행 연결선 규칙(`- 선행:` 줄 또는 PLAN 순서), 낡음은 init_check WARN | 개발 운영, T21 C, PLAN·PROGRESS | 확인 대기 (사용자) |
+| DEC-135 | T17 `blocked` 유지 중 두 번째 독립 작업 T21을 먼저 진행(DEC-116 문언 "독립 작업 하나"의 재적용) | 개발 운영, WIP=1, DEC-116·132, T17·T21 | 확인 대기 (사용자) |
+| DEC-136 | 작업 지도 생성기·init_check 실행 명령 검사의 세부 해석(DEC-134 보완) | 개발 운영, T21 C-1·C-3, DEC-133·134 | 확인 대기 (사용자) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -1172,6 +1188,17 @@
 
 ---
 
+### DEC-115 · 디자인 문서 구조 도입 (`docs/design/`, 디자인 라운드, 사람 디자인 검토) — T21 조정 적용
+- **Related Requirement**: 문서·개발 운영(제품 PRD 외), T21 [A], `docs/HARNESS.md`, DEC-110(포커스 잉크 1단계)·DEC-111(사람 확인 대기)·DEC-113·114(2단계, PR #5 미병합)·DEC-116·DEC-121(OpenCode 퇴역)
+- **Issue**: 디자인 결정이 DECISION.md 본문, PR 설명, 리포 밖 문서에 흩어져 있어 새 디자이너나 새 에이전트 세션이 현재 디자인 기준을 한 곳에서 확인할 수 없다. DEC-110·113·114는 작업 루프(PLAN·PROGRESS) 밖 PR로 들어갔고 실제 파서·실기기 확인 없이 남았다. 외부 디자이너 명세(2026-12-11, 기준 `c81dfa4`)는 이를 `docs/design/`으로 정리하자고 제안하지만, OpenCode 실행기·옛 단일 `generator.md`/`evaluator.md`·`opencode.jsonc`·CLAUDE.md 직접 편집과 "PLAN·PROGRESS를 바꾸지 않는 비작업 변경"을 전제로 쓰였다. 그 뒤 T20에서 OpenCode가 퇴역하고(DEC-121) 6역할·`docs/HARNESS.md` 구조가 되었다. 기존 `docs/DESIGN.md`(현행 디자인 요약과 변경 제안 목록 DES-001)가 새 `docs/design/DESIGN.md`와 이름·역할이 겹친다. 명세는 DEC 번호를 PR #5 처리 결과에 따라 113 또는 115로 정하라고 한다.
+- **Options**: ① 현행 유지(DECISION.md와 PR 설명만) ② 명세를 글자 그대로 적용(OpenCode 단계·옛 역할 파일 수정 포함) ③ 명세의 구조(`docs/design/` README·DESIGN·rounds, 라운드 → DEC → Planner 지시서 → Generator → Evaluator, 사람 디자인 검토 완료 조건)를 현재 하네스에 맞춰 조정해 적용 ④ 리포 밖 문서 도구(Notion 등)에 디자인 기준을 둔다
+- **Decision**: ③을 적용한다(사용자 결정 2026-12-11 ①~④를 근거로 함). (a) OpenCode 관련 단계는 모두 제외한다: `opencode.jsonc` 수정 없음(파일 없음), `AGENTS.md` 만들지 않음, 라운드 양식의 "담당(OpenCode)" 열 이름은 "담당(Generator 역할)"로 쓴다. 명세의 `generator.md`·`evaluator.md` 지침은 6역할의 `<!-- shared:generator -->`·`<!-- shared:evaluator -->` 공유 구간에 넣어 형제 간 바이트 동일을 유지하고, `planner.md` 지침은 `planner.md`에, CLAUDE.md 지침(Planner 호출 조건·Generator 읽기·디자인 검토·디자인 문서 갱신·문서 규칙)은 DEC-133의 얇은 층 원칙에 따라 `docs/HARNESS.md`(§2 한 줄씩 + 새 §9)에, 문서 지도 한 줄만 CLAUDE.md에 둔다. (b) 기존 `docs/DESIGN.md`는 `docs/design/`으로 합치고 삭제한다. DES-001은 새 DESIGN.md §0 열린 질문 1에 "구 DES-001(접수·미채택)"로 옮기고, 세 화면의 "유지해야 할 경험"과 제안 접수 규칙("접수는 채택이 아니다", 채택한 동작은 SPEC 해당 화면 절로)은 새 문서에 옮긴다. `docs/SPEC.md`는 DESIGN 링크 한 줄만 고친다. (c) PR #5(DEC-113·114)는 열어 둔 채 `c81dfa4` 기준 값으로 적용한다(DR-02 상태 "승인 (DEC-113·114), PR #5 열림"). PR #5가 병합되면 명세의 "PR #5 병합 시 바꿀 부분"을 Orchestrator가 별도 기록과 함께 반영한다. (d) 명세 원본 두 파일을 `docs/design/handoff/`에 바이트 그대로 보관하고, 그 안의 지시문(OpenCode·PLAN 미변경 등)은 이 DEC로 조정되었다고 `docs/design/README.md`에 적는다. (e) 번호는 DEC-115를 쓴다. 명세와 `PROGRESS.md`가 이 결정에 미리 배정한 번호이고 다른 결정에 쓰인 적이 없으므로 0절의 "결번 재사용"이 아니다. DEC-113·114는 PR #5 몫으로 결번을 유지한다. (f) 과거 라운드 DR-01(DEC-110)·DR-02(DEC-113·114)는 리포 기록만으로 정리한다. 명세가 범위 밖으로 둔 `PLAN.md`·`SPEC.md`·`PROGRESS.md` 변경은 사용자가 이 일을 작업 T21로 정했으므로(작업 정의·상태·SPEC 링크 한 줄) 예외로 한다. `scripts/init_check.py` 필수 파일 목록에 `docs/design/`은 넣지 않는다.
+- **Reason**: 기준 문서가 리포 안 한 곳에 있어야 모든 에이전트와 디자이너가 같은 버전을 본다. 디자인 변경도 제품 작업과 같은 검증·기록 흐름을 거치게 해 루프 밖 변경을 줄인다. 퇴역한 실행기 단계를 되살리지 않고, 형제 역할이 같은 지침을 바이트 단위로 공유하는 T20 구조를 지킨다. 디자인 문서를 두 곳에 두면 기준이 갈리므로 하나로 합친다.
+- **Impact**: 문서와 역할 지침만 바뀐다. 제품 코드·테스트·PRD·보호 대상은 그대로다. 디자인 라운드를 구현하는 작업은 PO의 디자인 검토 기록 전에는 `done`이 되지 않는다(Evaluator는 사람 검토를 NOT TESTED로 남김, Q-NF-HUMAN-WAIT-1·DEC-116과 같은 사람 확인 규칙). DESIGN.md 값이 코드와 어긋날 수 있으므로 라운드 작업 `done`마다 Orchestrator가 갱신한다. `init_check`의 "예상 밖의 결번" WARN에서 DEC-115가 빠지고 DEC-113·114만 남는다(PR #5 처리 때까지). `docs/DESIGN.md`를 가리키던 링크는 SPEC 한 줄뿐이다.
+- **Status**: 확인 대기 (사용자)
+
+---
+
 ### DEC-116 · 사람 확인 대기 작업의 조건부 `blocked` 전환
 - **Related Requirement**: 제품 PRD 외 개발 운영, WIP=1, DEC-111 후속.
 - **Issue**: 자동 검증이 끝난 뒤 지정된 사람 확인만 기다리는 동안에도 독립 작업의 착수가 제한된다.
@@ -1225,6 +1252,141 @@
 - **Reason**: 실행기가 하나면 이중 설정·이중 본문을 유지할 이유가 없고, 루트에 남은 설정은 실수로 다른 실행기를 열 여지를 남긴다. 커밋으로 원래 구성을 되찾을 수 있다.
 - **Impact**: OpenCode로는 이 저장소의 하네스를 더 이상 쓸 수 없다. 되살리려면 `git show 8ab19f3:opencode.jsonc`에서 복원하고 역할 본문 참조를 다시 맞춰야 한다. T20 ⑤는 "설정 부재·커밋 보존·활성 문서 참조 0·빠른 회귀"로 판정한다.
 - **Status**: 승인 (사용자, 2026-12-11)
+
+### DEC-122 · task-pipeline·init_check·Planner 역할의 명세 밖 세부 결정
+- **Related Requirement**: PRD 외 개발 운영, T20 완료 조건 ①·④·⑤, DEC-118·120·121. T20 라운드 1 평가 FAIL(의사결정 기록 누락, evaluator-static·unit)을 해소한다.
+- **Issue**: T20 구현에서 Generator가 지시서·DEC-120에 없는 세부를 정해 코드에 넣었고 구현 보고에만 "DEC-120 세부 후보"로 적었다(C-06 재발).
+- **Options**: ① 각 세부를 지시서 명세대로 되돌린다 ② 현재 구현을 임시안으로 기록하고 사용자 확인을 받는다 ③ DEC-120 본문에 섞어 적는다.
+- **Decision**: ②. 새 DEC로 분리해 기록한다. 임시안: (1) **FAIL 담당 지정**: `fix_request` 앞 `[generator-frontend|generator-backend]` 태그 → 없으면 이번 라운드에 돈 Generator가 하나일 때 그 역할 → 그래도 정하지 못하면 `STOPPED_ROUTING`. (2) **판정 우선순위** FAIL > CONFLICT > PARTIAL > PASS, 평가 항목이 0개면 PARTIAL. (3) **args 검사**: 새 상태 `INVALID_ARGS`(에이전트 호출 0회), `task_id` 형식 `^T\d+[a-z]?$`, 모르는 키(`model` 등)는 무시하고 `remarks`에 기록, `verify_only`와 `rework` 동시 사용 거부, `prior_fail_rounds` ≥ 3이면 호출 없이 `STOPPED_FAIL_LIMIT`. (4) **Generator 응답 `changed_files`** 선택 필드를 추가해 재검증 프롬프트의 변경 파일을 채운다. (5) **Evaluator의 `needs_planner`**: 처음 구현은 멈추지 않고 `remarks`에만 남겼으나, 사용자 결정(2026-12-11)으로 Generator와 같이 추가 호출 없이 `STOPPED_PLANNER`로 멈춘다(CLAUDE.md "Planner 필요면 멈춰 반환"과 일치). (5)만 사용자 승인, 나머지 (1)~(4)·(6)·(7)은 확인 대기. (6) **Planner 쓰기 범위**: `docs/tasks/*.md`, `docs/DECISION.md` 새 항목, `docs/PLAN.md` 작업 정의 보완만 쓰고 PROGRESS·QUALITY·COMPOUND·CLAUDE.md는 쓰지 않는다. (7) **init_check 강화**: `Task` 도구도 재위임 도구로 금지, planner Bash·evaluator Bash 규칙 위반은 FAIL, `.claude/settings.json`·`.claude/hooks`가 있으면 FAIL, 활성 문서의 OpenCode 검사는 "퇴역" 문구나 `8ab19f3`이 있는 줄을 예외로 둔다.
+- **Reason**: 세부가 이미 코드와 하니스 검증(evaluator-unit M 69단언)에 묶여 있어 되돌리면 재작업 범위가 커진다. 모두 판정을 더 보수적으로(PASS를 덜 내도록) 만드는 방향이라 인수 기준을 낮추지 않는다. (5)는 Evaluator가 설계 오류를 알려도 루프가 계속되는 흐름 영향이 있어 사용자에게 올렸고, 사용자가 멈춤을 선택했다.
+- **Impact**: 반환 상태 표에는 `INVALID_ARGS`가 들어가 있다(당초 orchestrator.md에 없었으나 DEC-124로 `docs/HARNESS.md` §6 표에 반영). 나중에 `.claude/settings.json`을 두려면 (7)의 검사를 먼저 바꿔야 한다. (5) 변경으로 task-pipeline과 하니스 단언(Evaluator `needs_planner` → `STOPPED_PLANNER`)을 함께 고친다(T20 재작업 2).
+- **Status**: 확인 대기 (사용자)
+
+### DEC-123 · 같은 평가 라운드의 승인 필요·Planner 필요·FAIL 우선순위
+- **Related Requirement**: PRD 외 개발 운영, T20 ④, DEC-122 (5), CLAUDE.md Harness "승인 필요·Planner 필요·전체 FAIL 3회면 멈춰 반환"
+- **Issue**: DEC-122 (5) 변경(재작업 2)으로 Evaluator의 `needs_planner`도 멈추게 되면서, 같은 평가 라운드에 `needs_approval`·`needs_planner`·FAIL이 함께 나올 때 어느 상태로 멈출지와 그 FAIL을 FAIL 라운드 수에 넣을지가 정해지지 않았다.
+- **Options**: ① 승인 필요 > Planner 필요 > 판정. Planner로 멈추면 판정하지 않고 FAIL 라운드 수에 넣지 않는다 ② 판정을 먼저 하고 FAIL이면 FAIL 라운드로 센 뒤 Planner로 멈춘다 ③ FAIL이 있으면 Planner 요청을 무시하고 재작업한다
+- **Decision**: ①(임시 구현, generator-frontend 재작업 2). 함께 나온 FAIL 원문은 반환값 `rounds[n].evaluators`에 남는다.
+- **Reason**: Generator 경로(승인 필요 > Planner 필요)와 평가 단계 승인 필요(판정 전에 멈춤)의 기존 구조를 따른다. 설계가 틀렸을 수 있는 라운드를 FAIL 라운드로 세면 3회 상한이 Planner 개입 전에 소진될 수 있다.
+- **Impact**: Planner 요청이 있는 라운드는 `fail_rounds_total`이 늘지 않는다. 메인 세션은 Planner 결과가 구현을 바꾸면 `generators`·`rework`를 새로 채워, 아니면 `resume_hint`(verify_only+recheck)로 다시 실행한다. ②를 택하면 누적 FAIL 집계가 달라진다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-124 · `docs/harness/orchestrator.md` 폐지와 CLAUDE.md 100줄 관리
+- **Related Requirement**: PRD 외 개발 운영, T20 완료 조건 ③(d). DEC-120 Decision 중 "`orchestrator.md`는 메인 세션이 작업 전 읽는 정본으로 남긴다"(본문 위치 결정)를 대체한다. DEC-120의 workflow 세부 계약·역할 본문 직접 포함은 유지한다.
+- **Issue**: T20 라운드 3 실측에서 작업 진행 지시를 받은 메인 세션이 `docs/harness/orchestrator.md`를 읽지 않고 곧바로 `Skill(task-pipeline)`을 호출했다(③(d) FAIL). "작업 전에 별도 문서를 Read"하는 절차는 세션이 지키지 않으면 무력하다. 한편 CLAUDE.md는 170줄(Harness 절 77줄)로 길다.
+- **Options**: ① orchestrator.md 유지, CLAUDE.md와 task-pipeline 설명에서 Read를 더 강하게 요구 ② orchestrator.md를 없애고 필요한 절차를 세션 시작 시 자동으로 로드되는 문서로 옮기며 CLAUDE.md는 100줄 이내로 관리 ③ 모든 절차를 CLAUDE.md 본문에 합침(DEC-120 ③).
+- **Decision**: ②(사용자 지시, 2026-12-11). `docs/harness/` 디렉터리를 없앤다. orchestrator.md에만 있던 내용(반환 상태별 처리 표, `resume_hint` 재개, 실행 전후 공용 기록 해시 대조)은 자동 로드 문서로 옮기고 중복은 버린다. CLAUDE.md는 100줄 이내로 유지한다. 세부(파일명·import 방식·검사)는 DEC-125.
+- **Reason**: 자동 로드되는 문서는 세션이 읽기를 "선택"하지 않아도 맥락에 들어가므로 Read 누락으로 절차가 빠지는 실패 유형을 없앤다. ③은 100줄 지시와 충돌한다.
+- **Impact**: T20 ③(d) 판정 기준이 "Read 호출 기록"에서 "자동 로드·절차 준수 실측"으로 바뀐다(DEC-125). `scripts/init_check.py`의 `docs/harness` 기대값, 활성 문서 목록이 바뀐다. 과거 기록(PROGRESS 평가 이력, 지난 DEC, `scripts/T20-*`)의 orchestrator.md 언급은 이력으로 남긴다.
+- **Status**: 승인 (사용자, 2026-12-11)
+
+### DEC-125 · 하네스 세부 문서 `docs/HARNESS.md`와 검사·판정 기준
+- **Related Requirement**: PRD 외 개발 운영, T20 완료 조건 ①·③(d)·⑤, DEC-124.
+- **Issue**: DEC-124를 실행하려면 자동 로드 방식, 파일명, CLAUDE.md와 세부 문서의 절 배분, init_check 검사, ③(d)의 대체 기준을 정해야 한다.
+- **Options**: (로드 방식) ⓐ CLAUDE.md의 Claude Code `@경로` import ⓑ `.claude/rules/` 등 다른 자동 로드 위치 ⓒ 세션 시작 hook(DEC-118로 배제). (파일명) `docs/HARNESS.md` / `docs/WORKFLOW.md`(`.claude/workflows/`와 혼동) / `docs/ORCHESTRATION.md`(옛 orchestrator.md와 혼동). (줄 수 검사) FAIL / WARN / 검사 없음.
+- **Decision**: 임시안. ⓐ CLAUDE.md에 코드 블록·백틱 밖 단독 줄 `@docs/HARNESS.md`로 불러온다. 파일명은 `docs/HARNESS.md`(다른 `docs/` 정본 문서와 같은 대문자 규칙, `docs/harness/`는 삭제되어 공존하지 않으며 init_check가 공존 시 FAIL). CLAUDE.md에는 개요·범위·기술 스택·문서 표·실행 명령·하네스 요약(역할 표, 흐름 한 줄, WIP=1, 3회 FAIL, PASS 이후에만, 실행 동의 한 줄, Planner 호출 조건 한 줄)·핵심 규칙(개발·의사결정 기록·변환·검증·보호 대상)을 둔다. `docs/HARNESS.md`로 옮기는 것: 착수 0~6단계 세부, 사람 확인 대기 전환(DEC-116), Planner 호출 조건 전체, 검증 범위, 테스트 계층, 병렬 구현·병렬 평가, 문서 규칙, task-pipeline 실행 동의 세부(DEC-119·127), args 작성, 반환 상태 9종 처리 표(`PASS`·`FAIL`·`PARTIAL`·`CONFLICT`·`STOPPED_FAIL_LIMIT`·`STOPPED_APPROVAL`·`STOPPED_PLANNER`(Generator·Evaluator 모두, DEC-123)·`STOPPED_ROUTING`·`INVALID_ARGS`), `resume_hint` 재개, 실행 전후 공용 기록 해시 대조, 단일 기록, 판정 규칙, 경계(DEC-118). HARNESS.md는 다른 파일을 import하지 않고 "먼저 Read하라" 지시를 두지 않는다. init_check: CLAUDE.md 줄 수 > 100이면 FAIL, import 줄 존재, `docs/HARNESS.md` 존재·`docs/harness/` 부재, 워크플로우 4종 문자열은 CLAUDE.md ∪ HARNESS.md에서 찾음, HARNESS.md에 반환 상태 9종·`resume_hint`·해시 대조 문구 존재, 활성 문서 목록에서 `docs/harness`를 `docs/HARNESS.md`로 교체. T20 ③(d)는 "별도 Read 없이 CLAUDE.md(import 포함)의 절차를 따르는지" 실측(자동 로드 확인 + 반환 상태별 처리·1회 기록·실행 전후 해시 확인)으로 바꾼다. (보충 2026-12-11, T20 라운드 4 static 지적) init_check는 반환 상태 9종을 HARNESS.md의 백틱 표기(예: `` `PASS` ``)로 찾는다. 맨 단어로 찾으면 처리 표의 행이 빠져도 본문 다른 곳의 같은 단어 때문에 놓치기 때문이다. import 단독 줄은 코드 펜스(```·~~~)·들여쓰기 블록·백틱 밖에서만 인정한다.
+- **Reason**: `@` import는 CLAUDE.md와 함께 세션 시작 시 로드되는 Claude Code 공식 기능이라 새 설정·hook이 필요 없다(DEC-118 유지). 100줄은 사용자 지시라 위반을 FAIL로 둬야 관리된다. 4종 문자열은 두 파일 중 어디에 있어도 세션에 로드되므로 합집합 검사가 기존 검사와 동등하다.
+- **Impact**: import가 설치 버전에서 실제로 로드되지 않거나 첫 사용 시 승인 창이 필요하면 절차가 빠진다. 라운드 4 e2e가 실측한다(로드 실패면 ③(d) FAIL이며 다른 자동 로드 위치는 새 결정 필요). CLAUDE.md를 고칠 때마다 100줄을 넘기지 않도록 세부를 HARNESS.md에 둔다. 판정 기준 교체는 완화가 아니다: 옛 기준은 Read 1건이라는 간접 증거였고, 새 기준은 로드와 절차 준수를 직접 본다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-126 · T20 라운드 4 비대화식 재실측의 Skill 허용
+- **Related Requirement**: PRD 외 개발 운영, T20 ③(e)·④ R, DEC-117(격리·비용 승인)·DEC-118, T20 ③ "도구와 경계"(유효 설정 차이 0·권한 우회 모드 미사용).
+- **Issue**: 실행기는 task-pipeline을 Skill 명령으로 노출하고 호출 시 권한 승인을 요구한다. 라운드 3의 비대화식 격리 세션에는 승인 창이 없어 `permission_denied`로 ③(e)·④ R을 측정하지 못했다.
+- **Options**: ① 비대화식 재실측 CLI 명령에만 `--allowedTools "Skill(task-pipeline)"` ② 프로젝트·개인 설정에 허용 규칙 추가 ③ 권한 우회 모드 ④ 사용자가 대화식으로 직접 실행.
+- **Decision**: ①(사용자 승인, 2026-12-11). 격리 사본의 비대화식 재실측 명령에만 붙이고, 설정 파일(프로젝트·개인·전역)은 바꾸지 않으며 권한 우회 모드를 쓰지 않는다. 허용 대상은 `Skill(task-pipeline)` 하나다. 상한은 기존 승인(에이전트 호출 20회·30분) 중 남은 호출 14회·약 27분이다. (보충 2026-12-11, 사용자 승인) 같은 실측 명령에는 `--permission-mode acceptEdits`도 쓸 수 있다. 권한 우회 모드는 쓰지 않는다. 격리 사본은 세션 scratchpad 폴더 밖에 둔다(그 안의 CLAUDE.md는 실행기가 로드하지 않음, T20 라운드 4). (정정 2026-12-11, T20 라운드 5 실측) `Skill(task-pipeline)` 허용만으로는 비대화식 실행이 되지 않는다. Skill이 펼친 뒤의 `Workflow` 호출이 별도 "Review dynamic workflow" 확인을 요구하고 `-p` 모드는 그 창을 띄울 수 없어 거절된다. 이 확인 창이 DEC-127의 실행 동의 장치에 해당한다. (보충 2026-12-11, 사용자 승인) 같은 격리 사본의 비대화식 실측 명령에 한해 `--allowedTools "Workflow"`도 붙일 수 있다. 설정 파일은 바꾸지 않는다.
+- **Reason**: 설정 변경 없이 그 명령 한 번에만 범위를 좁혀 허용하므로 ③ "유효 설정 차이 0"을 지키면서 실제 실행을 측정할 수 있다.
+- **Impact**: 이 실행에서는 승인 창 대신 사용자가 사전에 준 허용이 동의 장치가 된다(DEC-127). 증거에 명령줄 플래그를 그대로 남기고 설정 파일 해시 불변을 함께 기록한다. 대화식 세션의 승인 창 동작은 이 실측으로 확인되지 않는다.
+- **Status**: 승인 (사용자, 2026-12-11)
+
+### DEC-127 · DEC-119 보완: Skill 권한 승인 창과 실행 동의
+- **Related Requirement**: PRD 외 개발 운영, T20, DEC-119(본문·Status 미변경, 보완만), DEC-126.
+- **Issue**: DEC-119는 "작업별 사용자 명시 지시 또는 확인 질문 동의"만 동의로 인정한다고 정했지만, 실측 결과 Claude Code 자체가 Skill(task-pipeline) 호출마다 권한 승인 창을 띄운다는 사실이 반영되어 있지 않다. 두 장치의 관계가 정해져 있지 않다.
+- **Options**: ① 승인 창을 작업별 실행 동의의 실제 장치로 보고, 메인 세션의 확인 질문은 승인 창 앞의 안내로 둔다 ② 승인 창과 별개로 확인 질문을 반드시 한 번 더 한다 ③ 승인 창만으로 충분하므로 DEC-119 규칙을 없앤다.
+- **Decision**: 임시안 ①. 실행 동의의 실제 장치는 Skill 호출 때 Claude Code가 띄우는 권한 승인 창이다. 메인 세션은 DEC-119대로 사용자의 작업별 지시 없이 Skill을 호출하지 않으며(일반 "계속해"로 승인 창을 띄우지 않음), 승인 창에서 거절되면 재시도하지 않고 사용자에게 알린다. 사용자 지시가 이미 명시적이면 별도 확인 질문을 생략할 수 있다. 사용자가 영구 허용("다시 묻지 않음")을 선택하면 그 범위를 사용자 결정으로 기록한다. 비대화식 실행의 사전 허용은 DEC-126처럼 명시 승인된 경우에만 쓴다.
+- **Reason**: 실행기가 강제하는 동의 장치가 있으므로 지시문 규칙(DEC-119)은 그것을 언제 띄울지만 정하면 된다. 확인 질문과 승인 창을 겹치면 같은 동의를 두 번 받는다.
+- **Impact**: `docs/HARNESS.md`의 실행 동의 절에 반영한다. 사용자가 영구 허용을 고르면 이후 승인 창이 뜨지 않으므로 DEC-119의 지시문 규칙만 남는다(DEC-118처럼 강제되지 않는 경계). ②를 택하면 확인이 한 번 더 늘어난다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-128 · Bash가 있는 역할의 Glob·Grep 미노출 수용
+- **Related Requirement**: PRD 외 개발 운영, T20 완료 조건 ③ 도구와 경계, DEC-118
+- **Issue**: generator-frontend·backend와 evaluator 3종의 frontmatter·본문은 도구를 `Read, Glob, Grep, Write, Edit, Bash`로 적었지만, Claude Code 2.1.345는 실제 세션에서 이 5역할에 Glob·Grep을 노출하지 않는다(라운드 1·3·4 실측. Bash가 없는 planner에는 노출, 메인 세션에도 없음). 선언과 실제 노출이 달라 ③ 도구와 경계를 닫지 못했다.
+- **Options**: ① 미노출을 받아들이고 사실대로 기록, 검색은 Bash(grep·find)로 대신, 역할 정의 유지 ② 5역할 frontmatter·본문에서 Glob·Grep을 빼고 ①R·③(a)(b)(c)를 재실측
+- **Decision**: ①(사용자 결정, 2026-12-11). 역할 정의는 바꾸지 않는다. ③ 도구와 경계의 "필요 도구"는 실측 노출(5역할 Read·Write·Edit·Bash, planner Read·Write·Edit·Glob·Grep, Agent 0)로 판정한다.
+- **Reason**: 실행기 동작이며 Bash로 같은 검색을 할 수 있어 기능 손실이 없다. 역할 정의를 바꾸면 이미 PASS한 실제 로딩·호출 검증을 다시 해야 한다. 실행기가 나중에 두 도구를 노출하면 그대로 쓰게 된다.
+- **Impact**: 역할 본문의 도구 서술과 실제 노출이 다르다는 점을 알고 읽어야 한다. 실행기 버전이 바뀌면 노출을 다시 확인한다.
+- **Status**: 승인 (사용자, 2026-12-11)
+
+### DEC-129 · task-pipeline은 평가 FAIL 이력 없는 `rework`를 막는다
+- **Related Requirement**: PRD 외 개발 운영, T20 ③(d-2)·④, DEC-120·122
+- **Issue**: 평가 이력이 없는 작업을 `rework`로 재개하면 최초 평가가 재검증 프롬프트로 바뀌고 보류 항목을 우회한 채 PASS가 될 수 있었다(T20 라운드 6 실행 C).
+- **Options**: (a) INVALID_ARGS로 막기 (b) `rework`를 무시하고 최초 평가로 돌리기 (c) 문서 규칙에만 의존
+- **Decision**: (a)(임시 구현, 재작업 3). `rework`는 `prior_fail_rounds` ≥ 1과 비어 있지 않은 `recheck`가 함께 있을 때만 받고, 아니면 호출 0회로 `INVALID_ARGS`. FAIL 뒤 재작업 단계에서 멈춘 Generator의 `resume_hint`에는 `recheck`도 담는다. PARTIAL·CONFLICT 보완 항목은 그 항목을 낸 역할의 `recheck`에만 넣는다.
+- **Reason**: (b)는 잘못된 args를 조용히 받아 메인 세션의 실수를 감춘다. (a)는 호출 비용 0으로 실수를 드러내고, 정상 경로(FAIL 뒤 힌트)는 이미 두 조건을 갖춘다.
+- **Impact**: 메인 세션이 `prior_fail_rounds`와 `recheck`까지 지어내면 코드로는 막지 못한다. 이는 HARNESS.md §6(`rework`는 Evaluator FAIL 원문만, `done` 전 최초 평가 확인)에 맡긴다. `verify_only`+`recheck`+`prior_fail_rounds` 0(최초 평가 PARTIAL 뒤 재개)은 허용한다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-130 · task-pipeline `recheck`에 FAIL 소유 역할(`owned_fail_items`)을 담는다
+- **Related Requirement**: PRD 외 개발 운영, T20 ④ 판정 루프, COMPOUND C-15, DEC-122·129
+- **Issue**: `resume_hint`·args로 재개한 라운드는 누락 기준이 regression만이어서, 역할이 FAIL·보완 항목을 또 빠뜨려도 PASS가 될 수 있었다(T20 라운드 7 unit). 그렇다고 FAIL 항목을 모든 역할 몫으로 보면 맡지 않은 역할에 거짓 NOT TESTED가 생긴다.
+- **Options**: (a) `fail_items`를 소유 항목으로 줄이기(프롬프트 공유가 사라져 회귀) (b) 소유 정보를 담는 별도 필드 추가 (c) 재개 때 `fail_items` 전체를 모든 역할에 요구
+- **Decision**: (b)(임시 구현, 재작업 4). 역할별 `owned_fail_items`에 그 역할이 FAIL·보완으로 낸 ID만 넣고, 루프·재개 모두 `expectedFrom(recheck)` = regression ∪ 소유 항목으로 기대 ID를 계산한다. 필드가 없는 수동 `recheck`는 가장 엄격하게 `fail_items` 전체를 그 역할 몫으로 본다. `'<evaluator>:응답'` 표시 ID는 기대 목록에서 뺀다.
+- **Reason**: 프롬프트 동작을 유지하면서 진입 경로마다 같은 기준으로 누락을 검사한다(C-15).
+- **Impact**: `resume_hint.recheck`에 필드 하나가 늘어난다. 예전 형식 힌트로 재개하면 더 엄격하게 판정된다. 단독 재호출은 기존 `stillHeld` 검사를 그대로 쓴다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-131 · 실행 전 해시 시점은 "Workflow 호출 전", 승인 대기 뒤 재개 구간은 `승인 뒤 재개 N`
+- **Related Requirement**: PRD 외 개발 운영, T20 완료 조건 ③(d-2)·④, `docs/HARNESS.md` §6(76·98행), DEC-120·125·127
+- **Issue**: (a) 지시서 ③(d-2)는 해시 시점을 "Skill 호출 전"으로, HARNESS §6은 재작업 4에서 "Workflow를 호출하기 전"으로 적어 기준이 어긋났고, 이 변경에 DEC가 없었다(라운드 8 static FAIL). 라운드 7 실제 세션은 `tee` 권한 확인 때문에 Skill 뒤·Workflow 전에 해시를 남겼다. (b) `STOPPED_APPROVAL` 뒤 Generator를 재개한 구간이 "재작업 N"으로 기록돼 FAIL 대응 재작업과 구분되지 않았다(라운드 7 관찰).
+- **Options**: (a) ① 완료 조건을 "Workflow 호출 전"으로 바꾸고 HARNESS와 맞춘다 ② HARNESS를 "Skill 호출 전"으로 되돌리고 실제 세션을 다시 실측한다 ③ 둘 다 허용("Skill 또는 Workflow 호출 전"). (b) ① 승인 뒤 재개는 `승인 뒤 재개 N`, `재작업 N`은 FAIL 대응만 ② 기존 이름 유지
+- **Decision**: (a)①, (b)①. ③(d-2)와 HARNESS §6 모두 "Workflow 호출 전 공용 기록 해시, 반환 뒤 대조"로 통일한다. 같은 조건의 "Skill 재호출 0"은 해시 시점과 별개(STOPPED 뒤 재호출 금지)이므로 유지하되 "Skill·Workflow 재호출 0"으로 넓힌다. 기록 이름은 HARNESS 98행대로 승인 대기 뒤 Generator 재개 구간을 `승인 뒤 재개 N`으로 적고 FAIL 라운드 수에 넣지 않는다.
+- **Reason**: Skill 호출은 절차 안내만 불러오고 파일을 바꾸지 않으므로 Skill 직전과 Workflow 직전의 공용 기록 상태가 같다. 에이전트와 파일 변경을 일으키는 것은 Workflow이므로 그 직전 해시가 대조의 실제 기준점이다. 완화가 아니다. ②는 무결성 이득 없이 실측 비용만 든다. 이름 규칙은 FAIL 횟수 산정 혼동을 막는다.
+- **Impact**: 라운드 7 ③(d-2) PASS는 바뀐 기준에서 유효하다(실제 세션이 Workflow 전에 해시를 남겼고 반환 뒤 대조·공용 기록 해시 불변이 관찰됨). 옛 문구 기준으로는 재검토 대상이었으나 그 차이는 Skill과 Workflow 사이 구간뿐이며 이 구간에 파일 변경이 없다. 재검증은 static의 문서 정합(지시서 ③(d-2)↔HARNESS 76·98행↔DEC-131)만 필요하고 실제 세션 재실측은 필요 없다. 이미 "재작업 N"으로 적힌 과거 기록은 고치지 않고 이후 기록부터 적용한다.
+- **Status**: 승인 (사용자, 2026-12-11)
+
+### DEC-132 · Q-NF-HANDOFF-1의 T17 증거 대조를 T17 재개로 옮긴다
+- **Related Requirement**: PRD 외 개발 운영, T20 검증 연결 Q-NF-HANDOFF-1(회귀, R), T17 라운드 4, DEC-116
+- **Issue**: T20의 다른 완료 조건은 모두 PASS(라운드 7·8·9)인데 Q-NF-HANDOFF-1(회귀)은 라운드 2부터 NOT TESTED다. T20 쪽 인계는 일치하지만 대조할 T17 라운드 4 증거(`docs/evidence/T17/`, gitignore)가 이 PC에 없다. 증거 재생성(Chrome 설치 후 T17 자동 검증)은 T20 뒤로 계획되어 있어 순서가 서로 물린다.
+- **Options**: (a) T17 대조 부분을 T17 재개 때 검증하고 T20은 `done` (b) 지금 Chrome을 설치하고 T17 자동 검증을 다시 돌려 증거를 만든 뒤 판정, 디자인 셋업은 뒤로
+- **Decision**: (a). T20에서 판정 가능한 부분(T20 인계·단일 기록 책임)은 PASS로 두고, T17 라운드 4 증거와의 대조는 T17 재개 조건에 넣어 재생성한 증거로 판정한다. 그 결과가 FAIL이면 T17 쪽에서 처리하고 T20 하네스 원인이면 사용자에게 알린다.
+- **Reason**: 검증을 빼지 않고 증거가 생기는 시점으로 옮긴다. HARNESS §5 "이 작업에서 판정 가능한 부분"에 해당하지 않는 부분이며, 사용자가 디자인 셋업을 T17보다 먼저 하도록 정했다.
+- **Impact**: T20 `done`은 Q-NF-HANDOFF-1의 T17 대조 없이 이뤄진다. T17 재개 때 이 대조가 필수 항목으로 추가된다(PROGRESS 현재 작업·T17 행). T18의 Q-NF-HANDOFF-1 인수는 그대로 T18 몫이다.
+- **Status**: 승인 (사용자, 2026-12-11)
+
+### DEC-133 · CLAUDE.md 얇은 층: 일반 원칙만 두고 세부는 정본 문서로
+- **Related Requirement**: PRD 외 개발 운영, T21 [B], `CLAUDE.md`, `docs/HARNESS.md`, DEC-124(100줄 이내)·DEC-125(`@docs/HARNESS.md` import·init_check 검사)
+- **Issue**: CLAUDE.md가 약 100줄 상한에 닿아 개요와 함께 기술 스택 세부·실행 명령·하네스 요약·의사결정/변환/검증 규칙 세부를 모두 담는다. 같은 내용이 HARNESS.md·DECISION.md 0절·QUALITY.md·ARCHITECTURE.md와 겹치고, 새 규칙(디자인 라운드 등)을 넣을 여유가 없다. 내용을 옮기면 세션 시작 때 자동 로드되지 않는 문서로 빠지는 규칙이 생길 수 있고, 역할 파일이 가리키는 "`CLAUDE.md` Harness 절"·"Run commands" 같은 위치가 사라진다. `init_check`의 실행 명령 확정 검사는 CLAUDE.md의 `# Run commands` 절만 보며 절이 없으면 검사 없이 통과한다.
+- **Options**: ① 현행 유지 ② CLAUDE.md는 사용자와 Claude 사이의 일반 원칙(개요·핵심 규칙·문서 지도·import)만 두고 세부는 정본 문서로 옮긴다 ③ 주제별 import 파일을 여러 개 만든다
+- **Decision**: ②(사용자 결정 2026-12-11). 목표 50–60줄(61–70은 사유 기록, 70 초과는 T21 FAIL), `init_check` 상한 100 유지, `@docs/HARNESS.md` 단독 줄 유지, 추가 import 없음. 옮길 곳 규칙: (1) 이미 같은 뜻이 정본 문서에 있으면 CLAUDE.md에서 지우고 대조 표에 그 위치를 적는다("이미 있음") (2) 없으면 자동 로드되는 `docs/HARNESS.md`로 옮긴다. 실행 명령·기술 스택 세부는 새 §8 "실행 명령 (Run commands)", 디자인 라운드 규칙은 새 §9(DEC-115), 그 밖의 개발·변환·검증 규칙 세부는 새 §10으로 둔다. QUALITY·ARCHITECTURE·DECISION에는 이번에 새 문장을 넣지 않는다. (3) 매 세션 지켜야 하는 핵심 규칙(PRD 수정 금지·보호 대상·WIP=1·DEC 기록·외부 LLM 금지·전체 PDF 선변환 금지·Real/Mock 구분·실패 그대로 보고)은 CLAUDE.md에 한 줄씩 남긴다. 역할 파일의 옛 CLAUDE.md 절 참조는 HARNESS.md의 해당 절로 바꾼다. `init_check`의 실행 명령 검사는 CLAUDE.md `# Run commands` 또는 HARNESS.md의 "Run commands" 제목 절에서 찾고, 둘 다 없으면 FAIL(기존의 무검사 통과를 막는 강화), "미정"이면 기존대로 NOT BUILT로 둔다. CLAUDE.md·HARNESS.md는 Orchestrator가 쓰고 Evaluator가 대조 표로 손실 0을 검증한다.
+- **Reason**: 세션마다 자동 로드되는 범위(CLAUDE.md + import)는 그대로 두면서 CLAUDE.md를 사람이 한눈에 읽을 수 있게 한다. 새 문장을 여러 정본 문서에 흩뿌리지 않아 기록 책임과 중복 검사가 단순하다. 대조 표의 핵심 구절 검색으로 손실 여부를 기계적으로 확인할 수 있다.
+- **Impact**: CLAUDE.md 줄 수와 문서 위치가 바뀐다. import 방식은 T20에서 실측한 것과 같아 실제 세션 재실측은 하지 않고 정적 검사로 판정한다. 이미 있음으로 처리한 세부는 자동 로드되지 않는 문서(DECISION 0절 등)에 남으므로 해당 작업 때 그 문서를 읽어야 한다(역할 파일의 읽기 목록은 그대로). `.claude/agents/*`의 참조 문구와 `scripts/init_check.py` 1b 검사가 바뀐다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-134 · 작업 지도 `docs/taskmap.html`과 생성 스크립트
+- **Related Requirement**: PRD 외 개발 운영, T21 [C], `docs/PLAN.md`·`docs/PROGRESS.md`
+- **Issue**: 작업 상태·선행 관계·연결 검증 ID를 한눈에 볼 시각 자료가 없다. PRD에 없는 개발 운영 도구다. PLAN에는 선행 관계가 구조화된 칸으로 없고 "순서" 문장에 흩어져 있다. PROGRESS의 연결 검증 칸은 `Q-FR001-1/3`, `Q-FR003-1~4`, `(+... 회귀)`, `전체`, `–`처럼 형식이 섞여 있다. 생성물은 상태가 바뀔 때마다 낡을 수 있다.
+- **Options**: (a) 형식 ① 인라인 CSS·JS·데이터의 단일 HTML ② Obsidian `.canvas` JSON ③ 외부 라이브러리(mermaid 등)를 쓰는 HTML. (b) 선행 관계 ① PLAN 작업 절의 선택 줄 `- 선행:`, 없으면 PLAN §2 순서상 바로 앞 작업 ② 모든 작업에 선행 줄 필수 ③ "순서" 문장을 해석. (c) 낡음 감지 ① 생성 스크립트 `--check`와 `init_check` WARN ② `init_check` FAIL ③ 감지 없음
+- **Decision**: (a)①(사용자 결정 2026-12-11): 외부 의존·네트워크 0, `file://`로 열림, 데이터는 `<script type="application/json" id="taskmap-data">`에 넣고 화면 글자는 `textContent`로만 넣는다. 상태는 색과 함께 글자로 표시한다. (b)①: 명시 줄(`없음` 허용)이 있으면 그것, 없으면 순서상 앞 작업을 잇고 선 모양으로 "명시"와 "순서"를 구분한다. 이번에 명시 줄은 T20(`없음`)·T21(`T20`)에만 추가하고 다른 작업의 실제 선행 관계는 해석하지 않는다. (c)①: 작업 상태 표나 PLAN 작업 절을 바꾸면 Orchestrator가 같은 갱신에서 다시 생성한다(HARNESS 한 줄). `init_check`는 낡음을 WARN으로만 알려 다른 작업의 평가를 막지 않는다. 입력은 PLAN 작업 절과 PROGRESS 작업 상태 표만이며, 생성 시각·파일 해시를 넣지 않아 같은 입력이면 바이트 동일하다. 검증 ID는 PROGRESS 연결 검증 칸에서 뽑아 `~`(범위)와 `/`(목록) 숫자 꼬리를 펼친다. 스크립트는 Python 표준 라이브러리만 쓴다.
+- **Reason**: 단일 HTML은 설치·네트워크 없이 어디서나 열리고 리포에 버전으로 남는다. 선행 관계를 문장 해석으로 만들면 틀린 선을 그릴 위험이 있어, 명시 줄과 문서 순서만 쓰고 그 사실을 선 모양으로 드러낸다. 낡음을 FAIL로 하면 무관한 작업의 평가가 멈춘다.
+- **Impact**: 새 파일 `scripts/build_taskmap.py`·`scripts/test_build_taskmap.py`·`docs/taskmap.html`, `init_check` WARN 한 항목, PLAN 선행 줄 2개와 §2 안내 한 줄. 순서 연결선은 실제 의존이 아닐 수 있다(화면 범례에 표시). 브라우저 확인에는 시스템 Chrome이 필요하며 이 PC(WSL2)에는 아직 없다(T17 재개 준비와 같은 설치). 제품 코드 불변.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-135 · T17 `blocked` 유지 중 T21을 먼저 진행
+- **Related Requirement**: PRD 외 개발 운영, WIP=1, DEC-116·132, T17·T21
+- **Issue**: DEC-116은 사람 확인만 남은 작업을 `blocked`로 두고 "독립 작업 하나"를 진행하게 한다. 그 하나였던 T20이 `done`이 되었으므로, T17을 재개하지 않고 또 다른 독립 작업(T21)을 시작하는 것은 문언상 새 사용자 결정이 필요하다.
+- **Options**: ① WIP가 비었으니 T17을 먼저 재개(Chrome 설치 → 증거 재생성 → DEC-132 대조) ② 사용자 명시 결정으로 T21을 먼저 진행하고 T17은 `blocked`를 유지
+- **Decision**: ②(사용자 결정 2026-12-11, `PROGRESS.md` T20 라운드 8 "사용자 결정"과 현재 작업 절). T17의 `blocked` 조건(필수 자동 검증 PASS, 미해결 FAIL 0, 사람 확인 2건, 누적 전체 FAIL 2회)과 기록 위치는 그대로 두고, `in_progress`는 T21 하나다. T21 `done` 뒤 T17을 재개한다. T18은 T17 `done` 뒤에만 착수한다.
+- **Reason**: DEC-116의 조건(사람 확인만 남음, FAIL 없음)이 T17에 그대로 성립하고, 사용자가 순서를 명시했다. 두 작업을 동시에 진행하지 않으므로 WIP=1을 지킨다.
+- **Impact**: T17 재개가 한 작업만큼 늦어진다. T17 중 들어온 사람 확인은 DEC-116대로 증거만 보관한다. T21의 Chrome 설치가 먼저 이뤄지면 T17 재개 준비 하나가 앞당겨진다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-136 · 작업 지도 생성기와 init_check 실행 명령 검사의 세부 해석 (DEC-134 보완)
+- **Related Requirement**: PRD 외 개발 운영, T21 C-1·C-3, DEC-133·134
+- **Issue**: 지시서와 DEC-134에 없는 세부를 구현 중에 정해야 했다: (1) 작업 제목을 PLAN 제목과 PROGRESS 작업 칸 중 어디서 가져올지 (2) 하이픈 없는 숫자 꼬리 범위 `Q-UI003~005`를 어떻게 펼칠지 (3) 선행 순환·자기 선행·해석 불가 선행 줄·행 중복·칸 수 불일치·거꾸로 된 범위 처리 (4) Run commands 절의 제목 수준과 빈 절 (5) 생성기가 없을 때 init_check 결과 (6) 배치·연결선 방향.
+- **Options**: (1) PLAN 제목 / PROGRESS 칸 (2) 그대로 / 자릿수 유지해 펼치기 (3) 무시 / 종료 코드 2 (4) `# Run commands` 정확 일치 / 제목에 "Run commands"가 든 모든 수준 (5) 무출력 / NOT BUILT
+- **Decision**: (임시 구현, generator-backend) (1) PROGRESS 작업 칸 (2) `Q-UI003`·`Q-UI004`·`Q-UI005`처럼 범위 시작 숫자의 자릿수로 0을 채워 펼친다 (3) 모두 종료 코드 2와 이유 (4) CLAUDE.md·HARNESS.md의 코드 블록 밖 제목(수준 1–6)에 "Run commands"가 들면 인정하고, 본문이 빈 절은 없는 것으로 본다(FAIL) (5) NOT BUILT (6) 선행 연결선은 선행 작업 → 해당 작업, 검증 연결선은 작업 → 검증 ID. edges는 선행 전부 다음 검증 전부, 각각 작업 순서. 화살촉은 연결선과 별도 polygon. 상태 배지는 원문 상태 글자, 한국어 풀이는 aria-label·범례·상세. 보충(T21 평가 관찰): 배율 범위 0.15–3배, 확대 단계 버튼 1.2배·휠 1.1배, '맞춤'은 최소 배율 0.15에서 멈추므로 390px에서는 일부 노드가 화면 밖에 남고 끌기로 닿는다.
+- **Reason**: PROGRESS가 상태의 정본이고 칸이 짧다. DEC-134의 `~` 범위 펼치기 뜻을 따른다. 잘못된 선을 그리지 않는다. 지금의 무검사 통과를 막으면서 기존 CLAUDE.md 표기도 허용한다(약화 없음).
+- **Impact**: `scripts/build_taskmap.py`·`scripts/init_check.py`. 평가자의 독립 파서가 (2)를 같게 해석해야 C3가 일치한다. 제품 코드 변경 없음.
+- **Status**: 확인 대기 (사용자)
 
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
@@ -1326,16 +1488,46 @@
 | DEC-109 | 30MB 초과 파일을 선택 직후 프런트에서 거절(서버 검사는 유지)하는 방식이 맞는가? | 사용자 결정 임시안 | |
 | DEC-111 | PRD 작성자 확인 대상 아님(개발 운영) | T17 완료 후 시작 점검·사람 확인 대기·현재 인계 도입 | 사용자 승인(2026-12-10) |
 | DEC-112 | PRD 작성자 확인 대상 아님(문서 운영) | v1.2 Markdown 전사본을 기준으로 읽고 원본 PDF는 대조용으로 보관 | 사용자 승인(2026-12-10) |
+| DEC-115 | PRD 작성자 확인 대상 아님(문서·개발 운영) | `docs/design/` 디자인 기준·라운드 구조와 사람 디자인 검토 완료 조건. OpenCode 단계 제외, 6역할 공유 구간, 기존 DESIGN.md 병합, PR #5 미병합 값 | 임시안 (사용자 확인 대기) |
 | DEC-116 | PRD 작성자 확인 대상 아님(개발 운영) | 사람 확인 대기 조건부 `blocked`. 인수·선행 조건 불변 | 사용자 승인(2026-12-11) |
 | DEC-117 | PRD 작성자 확인 대상 아님(개발 운영) | Claude 역할별 편집·민감 읽기·Bash를 원본 적용 전 검증. 실행·비용·원본 적용은 별도 | 사용자 승인(2026-12-11) |
 | DEC-118 | PRD 작성자 확인 대상 아님(개발 운영) | 메인 세션 Orchestrator + task-pipeline, 경로 경계는 지시문 수준(DEC-117 집행 게이트 대체) | 사용자 승인(2026-12-11) |
 | DEC-119 | PRD 작성자 확인 대상 아님(개발 운영) | task-pipeline 실행은 작업별 사용자 명시 지시·확인만 동의로 인정 | 임시안 (사용자 확인 대기) |
 | DEC-120 | PRD 작성자 확인 대상 아님(개발 운영) | workflow 입출력·판정 세부, 반환 후 1회 기록, 역할 본문 직접 포함 | 임시안 (사용자 확인 대기) |
 | DEC-121 | PRD 작성자 확인 대상 아님(개발 운영) | OpenCode 퇴역, `opencode.jsonc` 커밋(`8ab19f3`) 후 삭제 | 사용자 승인(2026-12-11) |
+| DEC-122 | PRD 작성자 확인 대상 아님(개발 운영) | task-pipeline 판정·args·담당 지정, Planner 쓰기 범위, init_check 강화 세부 | 임시안 (사용자 확인 대기) |
+| DEC-123 | PRD 작성자 확인 대상 아님(개발 운영) | 한 평가 라운드의 승인 필요 > Planner 필요 > 판정, Planner 멈춤 라운드는 FAIL 수에서 제외 | 임시안 (사용자 확인 대기) |
+| DEC-124 | PRD 작성자 확인 대상 아님(개발 운영) | `docs/harness/orchestrator.md` 폐지, 절차는 자동 로드 문서로, CLAUDE.md 100줄 이내 | 사용자 승인(2026-12-11) |
+| DEC-125 | PRD 작성자 확인 대상 아님(개발 운영) | `docs/HARNESS.md` import, 절 배분, init_check 검사, ③(d) 기준을 "자동 로드·절차 준수 실측"으로 교체 | 임시안 (사용자 확인 대기) |
+| DEC-126 | PRD 작성자 확인 대상 아님(개발 운영) | 라운드 4 비대화식 재실측 CLI에만 `--allowedTools "Skill(task-pipeline)"`, 설정 파일 불변 | 사용자 승인(2026-12-11) |
+| DEC-127 | PRD 작성자 확인 대상 아님(개발 운영) | Skill 호출 권한 승인 창을 DEC-119 동의의 실제 장치로 본다 | 임시안 (사용자 확인 대기) |
+| DEC-128 | PRD 작성자 확인 대상 아님(개발 운영) | Glob·Grep 미노출 수용, 검색은 Bash | 사용자 승인(2026-12-11) |
+| DEC-129 | PRD 작성자 확인 대상 아님(개발 운영) | 이력 없는 rework 차단, 보완 항목 역할별 | 임시안 (사용자 확인 대기) |
+| DEC-130 | PRD 작성자 확인 대상 아님(개발 운영) | recheck에 FAIL 소유 역할, 진입 경로별 같은 누락 기준 | 임시안 (사용자 확인 대기) |
+| DEC-131 | PRD 작성자 확인 대상 아님(개발 운영) | 해시 시점 "Workflow 호출 전", 승인 대기 뒤 재개 구간 `승인 뒤 재개 N` | 사용자 승인(2026-12-11) |
+| DEC-132 | PRD 작성자 확인 대상 아님(개발 운영) | Q-NF-HANDOFF-1의 T17 증거 대조를 T17 재개로 이동, T20 `done` | 사용자 승인(2026-12-11) |
+| DEC-133 | PRD 작성자 확인 대상 아님(개발 운영) | CLAUDE.md는 개요·핵심 규칙·문서 지도·import만, 세부는 정본 문서(없으면 HARNESS.md), 손실 0 대조 표 | 임시안 (사용자 확인 대기) |
+| DEC-134 | PRD 작성자 확인 대상 아님(개발 운영) | 단일 HTML 작업 지도와 생성 스크립트, `- 선행:` 줄 또는 PLAN 순서, 낡음 WARN | 임시안 (사용자 확인 대기) |
+| DEC-135 | PRD 작성자 확인 대상 아님(개발 운영) | T17 `blocked` 유지, T21 먼저(사용자 결정) | 임시안 (사용자 확인 대기) |
+| DEC-136 | PRD 작성자 확인 대상 아님(개발 운영) | 작업 지도 생성기·실행 명령 검사 세부 해석 | 임시안 (사용자 확인 대기) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-11: DEC-136 보충(작업 지도 배율 범위·확대 단계, T21 평가 관찰).
+- 2026-12-11: DEC-136 추가(T21 구현, generator-backend 세부 해석).
+- 2026-12-11: T21 작업 정의(Planner). DEC-115 추가(외부 디자이너 명세의 디자인 문서 구조를 OpenCode 제외·6역할 공유 구간·기존 DESIGN.md 병합·PR #5 미병합 값으로 조정, 명세가 예약한 번호 사용), DEC-133(CLAUDE.md 얇은 층)·DEC-134(작업 지도)·DEC-135(T17보다 T21 먼저) 추가. 모두 확인 대기.
+- 2026-12-11: DEC-132 추가(T20 `done` 전 점검, Q-NF-HANDOFF-1 T17 대조 이동, 사용자 승인).
+- 2026-12-11: DEC-131 추가(T20 라운드 8 FAIL 대응, 사용자 승인). T20 지시서 ③(d-2) 해시 시점을 "Workflow 호출 전"으로, 재호출 금지를 "Skill·Workflow 재호출 0"으로 수정.
+- 2026-12-11: DEC-130 추가(T20 라운드 7 FAIL 대응, 재작업 4).
+- 2026-12-11: DEC-129 추가(T20 라운드 6 FAIL 대응, 재작업 3).
+- 2026-12-11: DEC-126 보충(실측 명령에 Workflow 사전 허용, 사용자 승인).
+- 2026-12-11: DEC-126 정정(Skill 허용만으로는 Workflow 실행 불가, 라운드 5 실측).
+- 2026-12-11: DEC-126 보충(실측에 acceptEdits 허용, 사용자 승인; 격리 사본은 scratchpad 밖).
+- 2026-12-11: DEC-128 추가(Glob·Grep 미노출 수용), DEC-125 보충(상태 백틱 검사·import 줄 판정), DEC-122 Impact 정정(INVALID_ARGS 반영 위치).
+- 2026-12-11: T20 라운드 3 FAIL(③(d)) 뒤 재설계 2에서 DEC-124~127 추가(orchestrator.md 폐지·CLAUDE.md 100줄·`docs/HARNESS.md` import, 비대화식 재실측 `--allowedTools`, DEC-119 보완). DEC-124는 DEC-120 Decision 중 "`docs/harness/orchestrator.md`를 작업 전 읽는 정본으로 남긴다"는 본문 위치 결정만 대체한다(DEC-120의 workflow 세부·역할 본문 직접 포함은 유지, DEC-119·120 본문·Status 미변경).
+- 2026-12-11: DEC-122 (5) 사용자 결정(Evaluator `needs_planner`도 멈춤) 반영, DEC-123 추가(같은 라운드 우선순위, T20 재작업 2).
+- 2026-12-11: DEC-122 추가(T20 라운드 1 평가 FAIL: 구현 보고에만 있던 명세 밖 세부 결정 7건 기록).
 - 2026-12-11: T20 재설계 중 DEC-118~121 추가(메인 세션 Orchestrator + task-pipeline, workflow 실행 동의, 파이프라인 세부·본문 직접 포함, OpenCode 퇴역). DEC-117의 hook 집행 게이트는 DEC-118로 대체(DEC-117 Status는 미변경).
 - 2026-12-10: DEC-114 추가(머리글·도구막대 자동 숨김과 유리 효과, 사용자 선택).
 - 2026-12-10: DEC-113 추가(디자인 시스템 "포커스 잉크" 2단계, 하단 도구막대. 사용자 선택).
