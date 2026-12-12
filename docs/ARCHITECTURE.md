@@ -11,6 +11,8 @@
  ├ Reader: 한 열 블록 렌더                 ├ segments: 쪽 범위 → 블록
  ├ SegmentStore: 메모리 상태               ├ SegmentCache: (docId, parserVer, start, end)
  ├ Bookmarks / Settings: localStorage      ├ Parser adapter: Docling → (대안) PyMuPDF
+ ├ Library(R2-002, T26): IndexedDB         │
+ │   PDF·준비 구간·그림 저장, persist 요청 │
  └ 390px 인수 화면                         └ ConvertLog: JSONL (요청·실제 변환·캐시)
                     └── HTTP/JSON ──┘
 검증 하네스(pytest · vitest · Playwright)는 정답표(JSON)와 ConvertLog를 읽는다.
@@ -20,6 +22,7 @@
 - 파서는 **요청 구간만** 받는다. 전체 PDF를 파서에 넘기는 경로를 코드에 두지 않는다.
 - 외부 LLM API 호출 없음. 파서 설치·모델 다운로드 네트워크만 예외.
 - 원본 쪽 보기는 브라우저가 보유한 `File`을 PDF.js로 그린다. 서버에서 원본을 다시 내려받지 않는다 (D-006).
+- **브라우저 저장소(R2-002, T26, DEC-148·158)**: 연 PDF·준비 구간 결과·그림 바이트를 사용자 브라우저 IndexedDB(`flowreader` v1)에 저장해 목록에서 다시 연다. 서버는 여전히 문서를 30분만 보관하며, 서버가 잊은 뒤 미준비 구간 요청은 저장 PDF를 다시 올린다(DEC-156). 저장 유지는 `navigator.storage.persist()`로 요청만 하고 보장하지 않는다(iOS Safari 7일 규칙). 북마크·설정은 localStorage 그대로.
 - 과도한 계층 금지: DB·큐·계정 없음. 캐시는 프로세스 내 dict + 디스크 임시 폴더. **R2 예외(DEC-145·146, T25)**: Railway 서비스 1개 배포(Dockerfile 하나, FastAPI가 프런트 정적 파일과 `/api`를 함께 서빙)와 공유 비밀번호 1개(계정 없음)만 허용한다. 영구 볼륨·서버 여러 개·사용자별 저장은 두지 않는다.
 
 ## 2. 구간(Segment) 규칙
@@ -88,6 +91,16 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 {"ts":"...","event":"parse_failed","documentId":"...","start":6,"end":10,"code":"..."}
 ```
 `open`(열기·쪽수 조회)과 `parse`(실제 변환)는 별도 이벤트다 (PRD 5.2). 이벤트는 `open`·`segment_request`·`parse`·`cache_hit`·`parse_failed` 5종이고 허용 키는 `ts`·`event`·`documentId`·`totalPages`·`start`·`end`·`inputPages`·`processedPages`·`parserVersion`·`elapsedMs`·`blockCount`·`skippedItems`·`code` 13개뿐이다(블록 텍스트·PDF 원문 없음, DEC-055). `elapsedMs`에는 직렬화 락 대기 시간이 포함된다.
+
+### 4.1 브라우저 저장 구조 (T26, DEC-158)
+
+| 저장소 | 키 | 값 |
+|---|---|---|
+| `documents` | `documentId` | `fileName`, `totalPages`, `parserVersion`, `lastOpenedAt`(ISO), `pdf`(Blob), `size` |
+| `segments` | `[documentId, parserVersion, startPage, endPage]` | `blocks`, `noTextPages`, `savedAt` |
+| `assets` | `[documentId, parserVersion, assetId]` | 그림 Blob(원래 Content-Type) |
+
+앱 시작 때 `/api/health`의 `parserVersion`과 다른 `segments`·`assets`는 지운다(PDF·북마크 유지). 삭제는 그 문서의 세 저장소 항목만(북마크 유지).
 
 ## 5. API 계약
 
