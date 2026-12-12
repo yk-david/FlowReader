@@ -109,8 +109,13 @@ def test_q_fr001_1_q_fr002_2_3_real_open_sample_reads_first_segment_in_one_colum
     assert ib["y"] >= 0 and cb["y"] + cb["height"] <= vh  # 한 쌍이 같은 화면에 함께 보인다
     gap = cb["y"] - (ib["y"] + ib["height"])
     assert -1 <= gap <= 24, gap  # 캡션이 그림 바로 아래
-    assert abs(ib["x"] - cb["x"]) <= 2
-    assert fig.locator("> *").evaluate_all("els => els.map(e => e.tagName)") == ["IMG", "FIGCAPTION"]
+    # T30(DR-05 §4, DEC-211 승인, DEC-095 같은 의미): 그림이 카드 가운데로 와서 "왼쪽 x 일치" 대신 "가로 중심 일치 + 그림 가로 범위가 캡션 폭 안"
+    assert abs((ib["x"] + ib["width"] / 2) - (cb["x"] + cb["width"] / 2)) <= 2, (ib, cb)
+    assert ib["x"] >= cb["x"] - 2 and ib["x"] + ib["width"] <= cb["x"] + cb["width"] + 2, (ib, cb)
+    # T30(DEC-211): img는 확대 트리거 버튼 안. figure 직계 자식 = [BUTTON, FIGCAPTION], 버튼의 직계 자식 중 IMG는 정확히 1개이고 위에서 잰 img와 같은 요소(장식 배지 span은 허용)
+    assert fig.locator("> *").evaluate_all("els => els.map(e => e.tagName)") == ["BUTTON", "FIGCAPTION"]
+    assert fig.locator("> button > img").count() == 1
+    assert img.evaluate("(i) => { const b = i.closest('figure').querySelector(':scope > button'); return [...b.children].filter(c => c.tagName === 'IMG').length === 1 && i.parentElement === b; }")
 
     # 테마·언어를 읽기 화면에서 바꿔도 같은 블록, 추가 요청 0, 본문 불변 (Q-UI001-2·Q-UI002-2 의 읽기 화면 부분)
     before_events = log_events(page, doc_id)
