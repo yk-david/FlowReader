@@ -1009,6 +1009,31 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 **판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
 
+### T31 · 라운드 1 · 전체: PARTIAL (FAIL 0, K12 디자인 검토만 남음, 누적 FAIL 0, 2026-12-12)
+
+수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 46127e4). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T31/{static,unit,e2e}/`, 스크린샷·contrast.json·measure.json은 `docs/evidence/T31/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 구조 | Unit·E2E R | PASS | 8환경 × 4상태: `p.seg-summary` 직계, 순서 위치 → `aria-hidden` ` · ` → 남은 쪽, 대기 없으면 구분자·남은 쪽 0, aria-label 0, 글자색 `--muted`, 직계 p 2개(1–5·1–10)/3개(1–11·1–5+11) |
+| K2 남은 쪽 수 | Unit·E2E R | PASS | 1–5 → 남은 6쪽, 1–10 → 남은 1쪽(en `1 more page loads on demand`), 1–11 → 없음, 1–5+11 → 남은 5쪽, 상태마다 `segment-status` 정확 일치. 51쪽 1–15 → 36(Vitest M) |
+| K3 읽은 위치 | Unit·E2E R | PASS | 열기 1쪽, 스크롤 1→9, 위로 4, en `Reading p.N` |
+| K4 1줄·상태 글자 | E2E R | PASS | `segment-status` 글자 그대로, 첫 자식 status·마지막 end-slot, DEC-199 대응표 회귀 통과 |
+| K5 떨어진 구간 공존 | E2E R | PASS | 1–5+11: 완료 문구 + 남은 5쪽, `next-segment` 0 |
+| K6 넘침·줄 | E2E R | PASS | 32측정 넘침 0, 390·360 요약 줄 1줄, 40조합 회귀 통과 |
+| K7 대비 | E2E R | PASS | 라이트 6.76, 다크 6.81 |
+| K8 변환 0 | E2E R | PASS | 스크롤 15회·ko↔en 동안 `/api/` 0, 로그 증가 0 |
+| K9 문구·범위 | Static·Unit | PASS | 새 키 3쌍 DR-06·DEC-214 일치, 기존 키·`SegmentChips` 변경 0, CSS 한 줄, 금지 경로 0 |
+| K10 회귀 | Static·Unit·E2E | PASS | build·init_check FAIL 0, Vitest 221, pytest not real 80, **e2e 270 passed·0 failed**, 기존 이름 불변(+9), DEC-215 수정마다 `segment-status` 정확 단언 동반, 삭제·skip·새 고정 대기 0 |
+| K11 스크린샷·의사결정 | Static·E2E | PASS | 32장 + 독립 32장, 코드 결정 모두 DEC-213~217, 코드에만 있는 결정 0, DEMO 26행 실측 일치 |
+| K12 디자인 검토 | 사람 | NOT TESTED (사람 확인: PO) | PR 미리보기로 검토 예정 |
+
+QUALITY: Q-FR003-1~4 표시 부분(DEC-212 해석)·Q-NF-A11Y-1·Q-UI005-2·Q-UI-CACHE-1·Q-UI-CONTRAST-1·Q-NF-COMPAT-1 PASS, 회귀 Q-UI002-1·Q-FR004-3·Q-UI-DESIGN-1 PASS.
+
+**관찰**: ① e2e 독립 스크립트 실패 1건은 평가자 점검 설계 오류(같은 원본 PDF 누적 로그에 앞 환경의 11쪽 parse 포함, 측정 구간 증가 0) ② 구현 중 새 e2e가 공유 샘플 첫 변환을 가로챈 문제는 샘플 사본으로 해결(DEC-217) ③ macOS e2e 뒤 vite 잔존(평가자가 자기 것 종료) ④ 51쪽 실제 모양은 PO 실기기로 확인.
+
+**판정**: 전체 PARTIAL(FAIL 0, 누적 0). 남은 것: K12 PO 디자인 검토(PR 미리보기). T26 선행이 T31이라 `in_progress` 유지.
+
 ### T30 · 라운드 2 · 전체: PARTIAL (FAIL 0, K19 디자인 검토만 남음, 누적 FAIL 1, 2026-12-12)
 
 재작업 1(기록만) 뒤 evaluator-static이 K18만 재검증(HEAD a6c8bd3). 증거 `docs/evidence/T30/static/r2/`.
@@ -1358,6 +1383,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-12: 사용자 지적(구간 패널 대기 목록이 로그 같음) → 1번 한 줄 요약 채택(DEC-212). PO 결정 소규모 라운드 DR-06 작성(외부 디자이너 검토 없음), PRD-R2 R2-006·SPEC §12 반영. Planner가 T31로 정의(DEC-213~215), QUALITY Q-FR003 해석 주석.
 - 2026-12-12: T31 착수(수동 위임), DEC-214 승인(단수 키), DR-06 §7 갱신, 기준점 기록.
 - 2026-12-12: T31 구현 라운드 1 보고 기록(e2e 270 passed, Vitest 221), DEC-216·217 추가. 최초 평가 대기.
+- 2026-12-12: T31 라운드 1 PARTIAL(FAIL 0, K12 디자인 검토만 남음). PR 미리보기로 PO 검토 요청.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).

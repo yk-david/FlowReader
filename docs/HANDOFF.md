@@ -1,12 +1,13 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-12 T31 착수. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-12 T31 라운드 1 PARTIAL. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
 - 현재 작업: T31 (in_progress)
 - 대기: T17 `blocked`(사람 확인 2건, T28 뒤 재개)
 - 목표: 2026-12-14(월) 오후까지 PRD-R2 완료·배포. 남은 순서 T31(진행 중) → T26 → T27 → T28 (PRD-R2 §3, SPEC §12)
 
 ## 마지막으로 한 일
+- T31 구현 + 라운드 1 PARTIAL: FAIL 0, K1~K11 PASS(e2e 270, Vitest 221), K12 PO 디자인 검토만 남음. DEC-213~217.
 - T30 `done`(DR-05, R2-011 그림 라이트박스): 라운드 1 FAIL(K18 기록만) → 재작업 1 → 라운드 2 + PO 디자인 검토 PASS(pr-22). 누적 FAIL 1. DESIGN.md·DR-05·SPEC 갱신.
 - T29 `done`(DR-04): 라운드 1 K1~K16 PASS(e2e 229, Vitest 187) + PO 디자인 검토 PASS(pr-20). DESIGN.md·DR-04(적용됨)·SPEC 갱신. DEC-198~203(확인 대기). 관찰: iPhone Safari 북마크 이동 1회 무반응(재현 안 됨).
 - T24 `done`: 라운드 1 K1~K14 PASS(e2e 190, Vitest 182) + PO 디자인 검토 PASS(pr-18). 발견 4건은 외부 디자이너 DR-04(PR #19)로 해법 → 채택(DEC-197). PR #18·#19 사용자 병합. DEC-193~196(확인 대기).
@@ -16,7 +17,7 @@
 
 ## 바로 다음 할 일
 1. PR #22 병합(사용자).
-2. T31 구현(generator-frontend) → 구현 보고 → evaluator 3종 → PR 미리보기 PO 디자인 검토(K12). DEC-214 승인(단수 키). 기준점 `docs/evidence/T31/apply/`.
+2. PO 디자인 검토(K12): T31 PR 미리보기에서 DR-06 §10(긴 PDF 구간 패널 두 줄). PASS면 T31 `done` → DESIGN.md·DR-06(적용됨)·SPEC 갱신 → PR 병합 → T26.
 3. 그 뒤 T26.
 
 ## 열린 PR·브랜치
