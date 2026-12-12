@@ -12,7 +12,7 @@
 | 마지막 갱신 | 2026-12-12 · DR-03 2단계 적용(T23, DEC-140~142·188~192) |
 | 디자인 시스템 | 포커스 잉크(DEC-110): 흰 바탕·흑연색 글자·파란 강조 하나, IBM Plex Sans KR |
 | 적용된 라운드 | [DR-01](rounds/DR-01-focus-ink-tokens.md) 색 토큰·글꼴·버튼 · [DR-03](rounds/DR-03-immersive-reader-shell.md) 1단계(52px 머리글·팝오버 메뉴·세그먼트·문서 열기 카드, T22) · 2단계(안 C 몰입형 읽기·하단 독·바텀시트·토스트, T23) |
-| 진행 중 라운드 | [DR-03](rounds/DR-03-immersive-reader-shell.md) 52px 슬림 머리글·안 C 몰입형 읽기·하단 독·바텀시트 — 승인(DEC-137). 1단계(T22)·2단계(T23) 적용, 3단계 원본 보기(T24) 예정. [DR-02](rounds/DR-02-bottom-toolbar-autohide.md)는 DR-03으로 대체(DEC-138, PR #5 닫음) |
+| 진행 중 라운드 | [DR-03](rounds/DR-03-immersive-reader-shell.md) 52px 슬림 머리글·안 C 몰입형 읽기·하단 독·바텀시트 — 승인(DEC-137). 1단계(T22)·2단계(T23) 적용, 3단계 원본 보기(T24) 구현·자동 검증 PASS, **디자인 검토는 디자이너 논의 대기(아래 질문 8)**. [DR-02](rounds/DR-02-bottom-toolbar-autohide.md)는 DR-03으로 대체(DEC-138, PR #5 닫음) |
 | 다음 라운드 번호 | DR-04 |
 
 **열린 디자인 질문**
@@ -26,6 +26,7 @@
 | 5 | `styles.css`에 정의만 있고 쓰이지 않는 토큰 `--brand`, `--serif`, `--brand-bg`/`--brand-fg`(T23 이후)와 쓰이지 않는 키 `segment.move.label`·`segment.move.go`·`bookmark.list`·`reading.toggle`, CSS `.segment-panel select`·`.seg-move`를 정리할지(읽기 세리프는 `readingStyle.ts`의 스택을 쓴다) | styles.css | 다음 라운드 디자이너 |
 | 6 | 대비 e2e(Q-UI-CONTRAST-1)를 실제 Docling PC에서 다시 돌려야 한다 | DEC-110 Impact | PO(개발 PC) |
 | 7 | 디자인 검토 기준 기기: 390px 브라우저만인지, 360px·iPhone Safari 실기기까지인지 | DEC-038 | PO |
+| 8 | **T24(DR-03 3단계, 원본 보기) 디자인 검토에서 나온 4건 — PO·디자이너 논의 대기(2026-12-12)**: ① 숨김 상태에서도 위쪽 52px 빈 띠 ② 맞춤 배율에서 PDF 지면은 +65px만 커지고 가로 슬라이드 아래 넓은 빈 영역 ③ 문서 없는 원본 화면의 `+`·`100%` 활성 ④ 상태 문구(`원본 보기 화면`)가 페이지 맨 아래 보이는 글자로 남음. 세부·스크린샷은 [DR-03 §12 질문 6~9](rounds/DR-03-immersive-reader-shell.md#12-열린-질문). T23 후속(미니 배지 가림, 독 이동량 +12px)은 같은 절 질문 10 | DR-03 §12, DEC-189·193·195, T24 라운드 1 | PO · 디자이너 |
 
 **결정 대기 DEC (디자인 관련):** DEC-115(이 구조 도입) 확인 대기 (사용자). DEC-137(DR-03 채택)·DEC-138(PR #5 대체)은 승인.
 

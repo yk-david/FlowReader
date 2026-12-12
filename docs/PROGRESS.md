@@ -1034,6 +1034,8 @@ QUALITY 회귀(e2e): Q-FR001-2·Q-FR002-4·Q-UI-PAGEENTRY-1·Q-UI-CACHE-1·Q-UI0
 
 **판정**: 전체 PARTIAL(FAIL 0, 누적 0). 남은 것: K15 PO 디자인 검토(PR 미리보기). T26 선행이 T24라 DEC-116 전환으로 넘어갈 독립 작업이 없어 `in_progress` 유지.
 
+**디자인 검토(K15) 진행 (2026-12-12)**: PO가 PR 미리보기 pr-18(iPhone Safari)에서 확인, "제대로 작동하는 것 같다". 다만 4건을 디자이너와 논의한 뒤 판정하기로 함(PASS·FAIL 미기록): ① 숨김 상태 위 52px 빈 띠 ② 맞춤 배율 지면 +65px·가로 슬라이드 아래 빈 영역 ③ 문서 없는 원본 화면 `+`·`100%` 활성 ④ 상태 문구 `원본 보기 화면`이 페이지 맨 아래 보임. 외부 디자이너용 기록: DR-03 §12 질문 6~10(스크린샷 `docs/design/rounds/assets/DR-03-t24-*.png`, 샘플 PDF), DESIGN.md §0 질문 8. T24는 `in_progress` 유지.
+
 ### T23 · 라운드 1 · 전체: PARTIAL (FAIL 0, K21 디자인 검토만 남음, 누적 FAIL 0, 2026-12-12)
 
 수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD fb996f0). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T23/{static,unit,e2e}/`, 스크린샷·contrast.json·measure.json은 `docs/evidence/T23/`.
@@ -1249,6 +1251,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-12: PR #17 병합(사용자). T24 착수(수동 위임), QUALITY Q-UI001-2·Q-UI002-2 해석 주석, 기준점 기록.
 - 2026-12-12: T24 구현 라운드 1(generator-frontend) 보고 기록, DEC-193~196 추가. 최초 평가 대기.
 - 2026-12-12: T24 라운드 1 PARTIAL(FAIL 0, K15 디자인 검토만 남음). PR 미리보기로 PO 검토 요청.
+- 2026-12-12: T24 디자인 검토 4건을 디자이너 논의로 넘김. DR-03 §12 질문 6~10·DESIGN.md §0 질문 8·스크린샷 3장 추가.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
