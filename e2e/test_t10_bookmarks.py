@@ -228,6 +228,6 @@ def test_q_fr004_3_real_unprepared_segment_bookmark_requests_only_that_segment(p
     assert [(p["startPage"], p["endPage"]) for p in posts] == [(1, 5), (6, 10)]
     ev = log_events(page, doc_id)[snap:]
     assert all(e.get("end", 0) <= 10 for e in ev) and not any(e["event"] == "parse" and e["end"] >= 11 for e in ev)
-    assert page.get_by_test_id("segment-pending").inner_text() == "요청 대기: 11쪽"
+    assert page.get_by_test_id("segment-pending").inner_text() == "남은 1쪽은 필요할 때 준비"
     assert live(page) == "8쪽 북마크로 이동했습니다."
     assert_no_overflow(page)

@@ -129,6 +129,7 @@ T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드
 - T24 원본 e2e만: `backend/.venv/bin/python -m pytest e2e/test_dr03_immersive.py -q -k t24`(약 35초)
 - T29 e2e만: `backend/.venv/bin/python -m pytest e2e/test_dr04_polish.py -q -k t29`(약 105초, 포트 8000·5173·8011이 비어 있어야 함)
 - T30 e2e만: `backend/.venv/bin/python -m pytest e2e/test_dr05_open_lightbox.py -q -k t30`(약 2분 40초)
+- T31 e2e만: `backend/.venv/bin/python -m pytest e2e/test_dr06_segment_summary.py -q`(약 2분, 샘플 사본 첫 변환 포함)
 
 ## 9. 디자인 라운드와 디자인 검토
 

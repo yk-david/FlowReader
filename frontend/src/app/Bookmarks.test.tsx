@@ -182,7 +182,8 @@ test("q_fr004_3 mock (DEC-030 ①): bookmark on page 11 requests [11] only and l
   await openList();
   await click(screen.getByTestId("bookmark-go"));
   expect(calls).toEqual(["1-5", "11-11"]);
-  expect(screen.getByTestId("segment-pending").textContent).toBe("요청 대기: 6–10쪽");
+  expect(screen.getByTestId("segment-status").textContent).toBe("1–5쪽 준비 완료, 11쪽 준비 완료"); // DEC-215: 준비 범위 + 총 11쪽 + 남은 5쪽으로 대기 = 6–10쪽
+  expect(screen.getByTestId("segment-pending").textContent).toBe("남은 5쪽은 필요할 때 준비");
 });
 
 test("q_fr004_3 mock: failed request keeps the bookmark, shows failure and does not move", async () => {

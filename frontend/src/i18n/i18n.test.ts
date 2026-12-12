@@ -61,6 +61,21 @@ describe("dictionary", () => {
     }
     expect(Object.keys(DICTS.ko).filter((k) => k.startsWith("lightbox.")).sort()).toEqual(Object.keys(want).sort());
   });
+  test("t31_k9 unit: DR-06 §7 segment summary keys (3 pairs, DEC-214) in ko and en; old keys kept", () => {
+    const want: Record<string, [string, string]> = {
+      "segment.positionShort": ["읽은 위치 {page}쪽", "Reading p.{page}"],
+      "segment.pendingSummary": ["남은 {count}쪽은 필요할 때 준비", "{count} more pages load on demand"],
+      "segment.pendingSummaryOne": ["남은 1쪽은 필요할 때 준비", "1 more page loads on demand"],
+    };
+    for (const [k, [ko, en]] of Object.entries(want)) {
+      expect(DICTS.ko[k as keyof typeof DICTS.ko], k).toBe(ko);
+      expect(DICTS.en[k as keyof typeof DICTS.en], k).toBe(en);
+    }
+    expect(DICTS.ko["segment.position"]).toBe("읽은 위치: {page}쪽");
+    expect(DICTS.ko["segment.pending"]).toBe("요청 대기: {ranges}");
+    expect(DICTS.en["segment.position"]).toBe("Reading position: page {page}");
+    expect(DICTS.en["segment.pending"]).toBe("Waiting for request: {ranges}");
+  });
   test("q_ui002_1 unit: translate substitutes variables", () => {
     expect(translate("en", "announce.screen", { name: "X" })).toBe("X screen");
   });
