@@ -8,6 +8,7 @@ import { useSelectionTarget } from "../bookmarks/useSelectionTarget";
 import type { Bookmark } from "../bookmarks/bookmarks";
 import { useBookmarks } from "../bookmarks/useBookmarks";
 import { useT, type DictKey } from "../i18n";
+import { defaultLibrary, type Library, type LibraryEntry } from "../library/store";
 import type { PdfEngine } from "../original/engine";
 import { OriginalView } from "../original/OriginalView";
 import { pdfjsEngine } from "../original/pdfjsEngine";
@@ -35,13 +36,20 @@ export const TOAST_MS = 2400; // 시각 토스트 표시 시간(DR-03 §5)
 const TOAST_FADE_MS = 200; // 사라짐 전환 뒤 DOM에서 뺀다(T23)
 
 // 화면 전환은 라우터 없이 메모리 상태로 한다(DEC-060). 원본 왕복 상태(trip)도 메모리에만 둔다(DEC-065).
-export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngine } = {}) {
+export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: { api?: Api; pdf?: PdfEngine; library?: Library } = {}) {
   const t = useT();
   const [screen, setScreen] = useState<Screen>("open");
   // 알림 문구는 상태에서 매번 계산한다: 언어를 바꾸면 알림도 선택 언어로 바뀐다
-  const [source, setSource] = useState<"none" | "screen" | "session" | "bookmark" | "auth">("none");
+  const [source, setSource] = useState<"none" | "screen" | "session" | "bookmark" | "auth" | "library">("none");
   const client = api ?? defaultApi;
-  const { session, open, requestMore } = useOpenDocument(client);
+  const { session, open, requestMore, openSaved, forgetSaved, saveFailed, assetSrcs } = useOpenDocument(client, library);
+  // T26(DEC-158): 이 기기에 저장된 PDF 목록. null = 아직 읽지 않음(시작 때 파서 버전 무효화가 끝난 뒤 읽는다)
+  const [libItems, setLibItems] = useState<LibraryEntry[] | null>(null);
+  const [libReady, setLibReady] = useState(false);
+  const serverParser = useRef<string | null>(null); // 시작 때 `/api/health`에서 받은 parserVersion
+  // 목록이 비어 있으면 목록 카드를 그리지 않는다(문서 열기 첫 화면 높이 유지). 마지막 항목을 지운 직후에만 같은 자리에 "없음" 글자를 둔다
+  const [libEmptied, setLibEmptied] = useState(false);
+  const [libNote, setLibNote] = useState<{ kind: "deleted"; name: string } | { kind: "saveFailed" } | { kind: "failed" } | null>(null);
   // T25(DEC-155): 비밀번호 화면. 확인 전("unknown")과 인증 불필요("ok")는 지금 화면 그대로 보인다(비밀번호 미설정 = 1차와 같음).
   const [auth, setAuth] = useState<"unknown" | "required" | "ok">(client.getSession ? "unknown" : "ok");
   const [authError, setAuthError] = useState<string | null>(null); // 비밀번호 화면의 글자 안내(auth_failed·auth_required·network 등)
@@ -112,6 +120,61 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
       alive = false;
     };
   }, [client]);
+
+  // T26(DEC-158 (5)): 시작 때 한 번 서버 parserVersion과 다른 저장 구간·그림을 지운다(PDF·북마크는 남김). 실패해도 목록은 보인다.
+  useEffect(() => {
+    if (!library.enabled) return;
+    let alive = true;
+    void (async () => {
+      const v = await library.parserVersion();
+      if (v) {
+        serverParser.current = v;
+        await library.store.invalidate(v);
+      }
+      if (alive) setLibReady(true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [library]);
+  const reloadLibrary = useCallback(async () => {
+    const r = await library.store.list();
+    setLibItems(r.ok ? r.value : []);
+  }, [library]);
+  // 문서 열기 화면이 보일 때마다 목록을 다시 읽는다(읽는 동안 저장된 구간이 "준비" 글자에 반영된다)
+  useEffect(() => {
+    if (library.enabled && libReady && screen === "open") void reloadLibrary();
+  }, [library, libReady, screen, reloadLibrary, session.phase]);
+  useEffect(() => {
+    if (screen !== "open") setLibEmptied(false);
+  }, [screen]);
+  // 저장 실패 안내는 문서마다 1회(글자 + 상태 알림)
+  useEffect(() => {
+    if (!saveFailed) return;
+    setLibNote({ kind: "saveFailed" });
+    setSource("library");
+  }, [saveFailed]);
+  const onOpenSaved = async (e: LibraryEntry) => {
+    const r = await openSaved(e.documentId, serverParser.current);
+    if (r === "restored") {
+      setScreen("reader"); // 이미 읽기 상태(phase ready)였어도 화면을 바꾼다
+      setSource("session");
+    } else if (r === "missing") {
+      setLibNote({ kind: "failed" });
+      setSource("library");
+      void reloadLibrary();
+    }
+  };
+  const onDeleteSaved = async (e: LibraryEntry) => {
+    const r = await library.store.remove(e.documentId);
+    if (r.ok) {
+      forgetSaved(e.documentId);
+      setLibNote({ kind: "deleted", name: e.fileName });
+      setLibEmptied(true);
+    } else setLibNote({ kind: "failed" });
+    setSource("library");
+    void reloadLibrary();
+  };
 
   // 어떤 요청이든 auth_required(쿠키 만료·삭제)면 비밀번호 화면으로 돌아간다. 읽던 세션 상태는 메모리에 그대로 둔다.
   const authLost = session.errorCode === "auth_required" || (session.more?.state === "failed" && session.more.errorCode === "auth_required");
@@ -273,6 +336,8 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
   if (locked) announce = authError ? t(errorKey(authError)) : t("auth.required");
   else if (source === "bookmark" && bmNote) announce = t(`bookmark.${bmNote.kind}` as DictKey, { page: String(bmNote.page) });
   else if (source === "screen") announce = t("announce.screen", { name: t(`screen.${screen}` as DictKey) });
+  else if (source === "library" && libNote)
+    announce = libNote.kind === "deleted" ? t("library.deleted", { name: libNote.name }) : libNote.kind === "saveFailed" ? t("library.saveFailed") : t("error.generic");
   else if (source === "session") {
     if (session.phase === "uploading") announce = t("open.uploading");
     else if (session.phase === "preparing") announce = t("segment.preparing", { range: rangeLabel(t, 1, preparingEnd) });
@@ -367,7 +432,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
       <main data-testid={`screen-${screen}`} hidden={locked}>
         {/* 읽기 화면의 화면 제목은 보조기기용으로만 남긴다(DR-03 §6) */}
         <h2 className={readerBar || origBar ? "sr-only" : undefined}>{t(`screen.${screen}`)}</h2>
-        {screen === "open" && <OpenScreen session={session} onPick={open} />}
+        {screen === "open" && <OpenScreen session={session} onPick={open} library={library.enabled ? { items: libReady && libItems && (libItems.length > 0 || libEmptied) ? libItems : null, onOpen: onOpenSaved, onDelete: onDeleteSaved } : undefined} />}
         {(screen === "reader" || (screen === "original" && trip && session.phase === "ready")) && (
           <div hidden={screen !== "reader"} data-testid="reader-pane">
             {session.phase === "ready" && seg && session.document ? (
@@ -376,11 +441,13 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
                   <BookIcon />
                   <span data-testid="doc-name">{session.document.fileName}</span> · <span data-testid="total-pages">{t("open.total", { n: String(session.document.totalPages) })}</span>
                 </p>
+                {saveFailed && <p data-testid="library-save-error">{t("library.saveFailed")}</p>}
                 <ReaderView
                   segment={mergeSegments(session.segments)}
                   onOpenOriginal={openOriginal}
                   bookmarked={new Set(bookmarks.items.map((x) => x.blockId))}
                   onToggleBookmark={onToggleBookmark}
+                  assetSrcs={assetSrcs}
                 />
                 <SegmentPanel session={session} readPage={readPage} onRequest={onRequest} />
               </>

@@ -1,21 +1,31 @@
 import { useRef } from "react";
 import { errorKey } from "../api/client";
 import { useT } from "../i18n";
+import { LibraryList } from "../library/LibraryList";
+import type { LibraryEntry } from "../library/store";
 import { rangeLabel } from "../reader/labels";
 import { PreparingIndicator } from "../reader/PreparingIndicator";
 import type { Session } from "../reader/session";
 import { ArrowIcon, FileIcon, ReflowArt } from "../ui/icons";
 
+/** T26: 이 기기에 저장된 PDF 목록. 저장 기능이 꺼진 환경(IndexedDB 없음)에서는 넘기지 않는다(목록·기기 저장 안내 없음). */
+export interface LibraryProps {
+  items: LibraryEntry[] | null; // null = 그리지 않음(아직 읽는 중이거나 비어 있음)
+  onOpen: (entry: LibraryEntry) => void;
+  onDelete: (entry: LibraryEntry) => void;
+}
+
 interface Props {
   session: Session;
   onPick: (file: File) => void;
+  library?: LibraryProps;
 }
 
 /**
  * 문서 열기 화면: 파일 선택, 총 쪽수, 첫 구간 상태, 오류와 다른 파일 선택 경로.
  * DR-03 §4: 수직 균형 컨테이너 안 히어로 카드(삽화·헤드라인·설명·주 버튼·사전 안내 칩) + 아래 보관 안내 박스. 드래그&드롭 없음(DEC-137).
  */
-export function OpenScreen({ session, onPick }: Props) {
+export function OpenScreen({ session, onPick, library }: Props) {
   const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const busy = session.phase === "uploading" || session.phase === "preparing";
@@ -67,7 +77,15 @@ export function OpenScreen({ session, onPick }: Props) {
           </p>
         )}
       </div>
+      {/* T26: 파일 선택 카드 아래 저장 목록(DEC-158 (3)) */}
+      {library && library.items && <LibraryList items={library.items} busy={busy} onOpen={library.onOpen} onDelete={library.onDelete} />}
       <div className="open-notice-box">
+        {/* T26: 기기 저장 안내(DEC-158 (8)). 보관 안내 박스 안, 보관 안내 앞. 알림 영역 아님(role·aria-live 없음) */}
+        {library && (
+          <p className="open-notice" data-testid="open-device-notice">
+            {t("open.notice.device")}
+          </p>
+        )}
         <p className="open-notice" data-testid="open-retention-notice">
           {t("open.notice.retention")}
         </p>

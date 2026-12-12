@@ -241,6 +241,12 @@
 | DEC-217 | T31 e2e 입력은 샘플 사본, DEMO 26행 실측값 | T31 K10·K11, DEC-215, C-09 | 확인 대기 (사용자) |
 | DEC-218 | 홈 화면 웹앱 매니페스트·메타·상태 표시줄·safe-area·안내 문구 세부(T32) | R2-012, R2-002, R2-003, PRD §9.3, UI-001, UI-002 | 확인 대기 (사용자) |
 | DEC-219 | 홈 화면 아이콘 임시 자산(라운드 없이 BookIcon·기존 토큰)·`.webmanifest` MIME 등록·설치 가능성 판정 방법(T32) | R2-012, HARNESS §9, DEC-160, DEC-115 | 확인 대기 (사용자) |
+| DEC-220 | IndexedDB 저장 세부 구현(시점·키·그림 바이트·실패 단위·무효화·미지원 환경) | R2-002, DEC-148·158 | 확인 대기 (사용자) |
+| DEC-221 | persist 요청 시점(페이지당 1회)과 결과 노출(`data-storage-persist`) | DEC-158 (9) | 확인 대기 (사용자) |
+| DEC-222 | 목록 화면 구성·문구 초안·날짜 형식·빈 목록 처리 | DEC-158 (3)(8), DEC-160, DR-05 K3② | 확인 대기 (사용자) |
+| DEC-223 | 목록에서 열기(저장 1–5쪽 유무)·Blob URL 수명 | DEC-158 (4), DEC-156 | 확인 대기 (사용자) |
+| DEC-224 | 저장 실패 안내·삭제 처리 | DEC-158 (6)(7), Q-NF-A11Y-1 | 확인 대기 (사용자) |
+| DEC-225 | T26 테스트 구성(전용 백엔드 포트 8013, 메모리 저장소 M, 표 밖 테스트 파일) | HARNESS §5·§8, C-06·C-09 | 확인 대기 (사용자) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2223,6 +2229,60 @@
 - **사용자 결정(2026-12-13)**: (a) 파란 바탕 `#2b5fa6`(`--accent`) + 흰 BookIcon 선 채택("파란 바탕 + 흰 책"), 디자인 라운드 없이 PO 실기기 확인. 작업 순서 T26 → T32 → T27(사용자 확정). 나머지 (b)~는 임시안 유지(확인 대기).
 - **Status**: 확인 대기 (사용자)
 
+### DEC-220 · IndexedDB 저장 세부 구현 (T26)
+- **Related Requirement**: R2-002, DEC-148·158
+- **Issue**: 저장 시점, 키 형식, 중복 저장, 그림 바이트 확보, 실패 단위, 무효화 범위, IndexedDB가 없는 환경의 동작이 정해지지 않았다.
+- **Options**: ① 그림 바이트를 따로 받아 구간과 한 트랜잭션에 쓰기 ② `<img>`에서 캔버스로 추출 ③ 그림은 저장하지 않기
+- **Decision**: ①. PDF는 업로드 응답 직후 저장(같은 documentId면 Blob은 두고 파일명·쪽수·parserVersion·lastOpenedAt만 갱신). 구간은 준비(캐시 적중 포함)될 때마다 한 세션에서 시작 쪽당 1회, PDF 기록이 성공한 뒤에만. 그림은 같은 `assetUrl`을 한 번 더 GET해 Blob으로 받아 구간과 같은 트랜잭션에 쓰고, 하나라도 못 받으면 그 구간은 저장하지 않음. documents keyPath `documentId`, segments·assets는 배열 키를 값 밖에, segments 값 `{blocks, noTextPages, savedAt}`, assets 값 Blob. 실패는 DOMException name만 결과값에. 시작 때 무효화는 `/api/health` 성공 때만, documents의 parserVersion도 현재 값으로 맞춤. `indexedDB`가 없으면 저장 기능 끔(목록·기기 안내 없음, 1차와 같음).
+- **Reason**: 다시 열 때 그림이 빠지지 않게 하고, 목록에 없는 고아 구간을 만들지 않으며, 기존 Vitest에 영향을 주지 않는다.
+- **Impact**: 그림마다 asset GET 1회 증가(로그 이벤트 아님, 서버 접근 시각 갱신).
+- **Status**: 확인 대기 (사용자)
+
+### DEC-221 · persist 요청 시점과 결과 노출 (T26)
+- **Related Requirement**: DEC-158 (9)
+- **Issue**: "처음 저장할 때 1회"가 문서마다인지 페이지마다인지 정해지지 않았다.
+- **Options**: ① 새 문서 기록을 만들 때마다 ② 페이지 수명당 최대 1회
+- **Decision**: ②. 이 페이지에서 새 문서 기록이 처음 생길 때 1회 요청. `persisted()`가 이미 참이면 요청 없이 granted, 미지원·예외는 unsupported. 결과는 `<html data-storage-persist>`와 모듈 함수 `getPersistState()`로만 노출, 화면에 안 보임.
+- **Reason**: 같은 페이지에서 요청을 반복하지 않는다.
+- **Impact**: 새로고침 뒤 새 문서를 열면 다시 1회 요청. Chrome 자동 실행에서는 `denied`.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-222 · 목록 화면 구성·문구 초안·날짜 형식 (T26)
+- **Related Requirement**: DEC-158 (3)(8), DEC-160, DR-05 K3②
+- **Issue**: 목록 마크업·문구·빈 상태 표시와 문서 열기 화면 높이 기준의 관계가 정해지지 않았다.
+- **Options**: 목록이 비었을 때 ① 항상 "없음" 카드 ② 숨김
+- **Decision**: ②. 목록은 `div[data-testid=library]` 안 `section.open-card.bookmark-panel` + `h3.sheet-title` + `ul`, 항목은 파일명이 보이는 `.bm-go` 열기 버튼(aria-label "열기 · 파일명")·삭제 버튼(aria-label "삭제 · 파일명")·`p.sheet-note` 메타 한 줄 "총 N쪽 · 준비: 범위 · 마지막으로 연 시각 시각"(준비 범위 없으면 생략, 여러 범위는 ", "). 업로드·준비 중 버튼 막음, 삭제 확인 없음(DEC-158), CSS 변경 0. 목록이 비면 카드를 그리지 않고, 마지막 항목을 지운 직후에만 화면을 떠날 때까지 `library.empty`. 기기 안내 `p.open-notice`는 보관 안내 박스 안·보관 안내 앞(간격 0). 날짜 `Intl.DateTimeFormat`(ko-KR/en-US, dateStyle medium + timeStyle short, 기기 시간대), 못 읽는 값은 원문. 문구 초안: `library.title` 이 기기에 저장된 PDF / PDFs saved on this device, `library.pages` 총 {n}쪽 / {n} pages, `library.lastOpened` 마지막으로 연 시각 {time} / Last opened {time}, `library.ready` 준비: {ranges} / Ready: {ranges}, `library.open` 열기 / Open, `library.delete` 삭제 / Delete, `library.deleted` {name} 저장본을 이 기기에서 삭제했습니다. / Deleted the saved copy of {name} from this device., `library.saveFailed` 이 기기에 저장하지 못했습니다. 지금 읽기는 계속할 수 있지만 목록에서 다시 열지 못할 수 있습니다. / Could not save to this device. You can keep reading, but you may not be able to reopen it from the list., `library.empty` 아직 이 기기에 저장된 PDF가 없습니다. / No PDFs are saved on this device yet. `open.notice.device`는 DEC-158 승인 문구 그대로(실제 DOM ko·en 일치 확인).
+- **Reason**: 새 디자인 값 0을 지키고 목록이 비었을 때 DR-05 K3② 기준을 유지한다(빈 카드를 그리면 360×800 ko에서 31px 넘침).
+- **Impact**: 목록이 있으면 보관 안내가 첫 화면 아래로 내려감, 두 안내 사이 간격 없음(PO 확인). 영어 문구는 PRD 작성자 검토 대기.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-223 · 목록에서 열기와 Blob URL 수명 (T26)
+- **Related Requirement**: DEC-158 (4), DEC-156
+- **Issue**: 저장 구간이 일부만 있을 때의 동작, 사용할 parserVersion, Blob URL 해제 시점이 정해지지 않았다.
+- **Options**: 저장된 1–5쪽이 없을 때 ① 저장 PDF로 일반 열기 ② 다른 저장 구간만 보이기
+- **Decision**: ①. 저장된 1–5쪽 구간이 있으면 서버 요청 없이 `restore`로 바로 읽기 화면(cacheHit=false), 없으면 저장 PDF로 일반 열기(업로드 → 1–5쪽). parserVersion은 시작 때 health 값, 없으면 저장 값. 열 때 lastOpenedAt 갱신. 기록을 못 읽으면 `error.generic` 알림과 목록 다시 읽기, 그 사이 다른 문서를 열었으면(stale) 무시. 저장 그림만 Blob URL로 보이고, 다른 문서를 열 때(파일 선택·목록)와 앱을 닫을 때 해제(문서 열기 화면으로 돌아가는 것만으로는 해제 안 함). 같은 세션 되읽기는 기존대로 서버 조회, 404면 메모리 블록(DEC-156).
+- **Reason**: 구조를 단순하게 하고 재변환 0을 유지한다.
+- **Impact**: 1–5쪽만 저장에 실패한 드문 경우 1–5쪽 재변환. 목록에서 연 직후 알림은 "1–5쪽 준비 완료"(PO 확인).
+- **Status**: 확인 대기 (사용자)
+
+### DEC-224 · 저장 실패 안내와 삭제 처리 (T26)
+- **Related Requirement**: DEC-158 (6)(7), Q-NF-A11Y-1
+- **Issue**: "글자 안내 1회"의 위치·단위, 삭제 실패, 읽는 중인 문서를 지웠을 때의 동작이 정해지지 않았다.
+- **Options**: 안내 위치 ① 읽기 화면 머리줄 아래 고정 글자 + 상태 알림 ② 토스트만
+- **Decision**: ①. 문서마다 1회 `p[data-testid=library-save-error]`(role 없음) + 상태 알림 1회(읽기 화면이면 토스트로도 보임). 그림 받기 실패·lastOpenedAt 갱신 실패도 저장 실패. 목록 읽기 실패는 빈 목록으로 조용히. 삭제 성공 `library.deleted`, 실패 `error.generic`. 읽는 중인 문서를 지우면 화면은 그대로, 그 세션에서는 다시 저장하지 않음.
+- **Reason**: 읽기를 막지 않고 알림 영역 1곳을 유지한다.
+- **Impact**: 목록 읽기 실패는 사용자에게 보이지 않는다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-225 · T26 테스트와 실행 구성
+- **Related Requirement**: HARNESS §5·§8, COMPOUND C-06·C-09
+- **Issue**: 서버 재기동 시나리오와 IndexedDB 출처(origin) 유지를 함께 만족해야 하고, Vitest에는 fake-indexeddb가 없다.
+- **Options**: ① 정적 빌드를 서빙하는 전용 백엔드 ② 기본 하네스 재사용
+- **Decision**: ①. e2e는 전용 백엔드를 새 포트 8013에 띄움(`FLOWREADER_STATIC_DIR`로 빌드 서빙, 기동마다 새 TMP, 비밀번호 끔) — 기본 8000 서버를 쓰지 않아 공유 샘플 첫 parse를 가로채지 않음. Vitest는 메모리 저장소(M)·가짜 IDBFactory로 실패 경로만. 지시서 표 밖 파일 `frontend/src/app/Library.test.tsx`. 새 고정 대기 폴링 1곳(`e2e/test_t26_library.py:209`).
+- **Reason**: 같은 출처에서 백엔드만 다시 띄워 "서버가 문서를 잊은 상태"를 만든다.
+- **Impact**: e2e 전 비어 있어야 할 포트에 8013 추가(HARNESS §8). T26 파일은 시작 때 `npm run build`를 1회 돈다.
+- **Status**: 확인 대기 (사용자)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -2428,10 +2488,17 @@
 | DEC-217 | PRD 작성자 확인 대상 아님(개발 운영) | T31 e2e 샘플 사본·DEMO 값 | 임시안 (사용자 확인 대기) |
 | DEC-218 | PRD 작성자 확인 권장(홈 화면 웹앱은 PRD에 없음, 오프라인 제외와의 경계) | 매니페스트 standalone·서비스 워커 없음·상태 표시줄 default·viewport-fit=cover·저장소/로그인 분리 안내 2곳 | 임시안 (사용자 확인 대기) |
 | DEC-219 | PRD 작성자 확인 대상 아님(개발 운영) | 라운드 없는 임시 아이콘(BookIcon·기존 토큰)·MIME 명시 등록·CDP 설치 가능성 판정 | 임시안 (사용자 확인 대기) |
+| DEC-220 | PRD 작성자 확인 대상 아님(개발 운영) | IndexedDB 저장 세부 | 임시안 (사용자 확인 대기) |
+| DEC-221 | PRD 작성자 확인 대상 아님(개발 운영) | persist 요청 시점·노출 | 임시안 (사용자 확인 대기) |
+| DEC-222 | PRD 작성자 확인 대상 아님(개발 운영) | 목록 화면·문구 초안(영어 검토 권장) | 임시안 (사용자 확인 대기) |
+| DEC-223 | PRD 작성자 확인 대상 아님(개발 운영) | 목록에서 열기·Blob URL 수명 | 임시안 (사용자 확인 대기) |
+| DEC-224 | PRD 작성자 확인 대상 아님(개발 운영) | 저장 실패 안내·삭제 | 임시안 (사용자 확인 대기) |
+| DEC-225 | PRD 작성자 확인 대상 아님(개발 운영) | T26 테스트 구성 | 임시안 (사용자 확인 대기) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-13: DEC-220~225 추가(T26 구현 세부, 확인 대기).
 - 2026-12-13: DEC-218 viewport-fit=cover·DEC-219 아이콘 (a)·T32 순서 사용자 결정 기록(나머지 임시안 유지).
 - 2026-12-13: DEC-218·219 추가(T32 지시서, R2-012 홈 화면 웹앱 세부·임시 아이콘·MIME·설치 가능성 판정, Planner, 확인 대기).
 - 2026-12-13: DEC-158 승인 + 보강(persist 요청, 안내 문구에 자동 삭제 가능성), 사용자.

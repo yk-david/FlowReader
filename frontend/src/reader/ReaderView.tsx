@@ -28,7 +28,10 @@ const preview = (s?: string) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, 3
  * 그림은 확대 트리거 버튼(`.fig-trigger`) 안에 두고 우하단에 장식 배지(⤢)를 둔다. 실패하면 트리거·배지 없이 오류 문구만(DR-05 §4).
  * `figure`·`img`·`figcaption`·`data-*` 구조와 출처 칩(바로 뒤 형제)은 그대로다.
  */
-function Figure({ documentId, item, failed, onFail, onEnlarge, onOpen }: { documentId: string; item: Extract<Item, { type: "figure" }>; failed: boolean; onFail: (blockId: string) => void; onEnlarge: (blockId: string) => void; onOpen?: OpenOriginal }) {
+/** 그림 src: 저장 그림(Blob URL, T26)이 있으면 그것, 없으면 서버 주소. */
+const figureSrc = (documentId: string, assetId: string, saved?: ReadonlyMap<string, string>) => saved?.get(assetId) ?? assetUrl(documentId, assetId);
+
+function Figure({ documentId, item, failed, onFail, onEnlarge, onOpen, saved }: { documentId: string; item: Extract<Item, { type: "figure" }>; failed: boolean; onFail: (blockId: string) => void; onEnlarge: (blockId: string) => void; onOpen?: OpenOriginal; saved?: ReadonlyMap<string, string> }) {
   const t = useT();
   const { block, caption } = item;
   return (
@@ -36,7 +39,7 @@ function Figure({ documentId, item, failed, onFail, onEnlarge, onOpen }: { docum
     <figure className="fig" data-block-id={block.blockId} data-kind="figure" data-page={block.page}>
       {block.assetId && !failed ? (
         <button type="button" className="fig-trigger" data-testid="fig-trigger" data-for-block={block.blockId} aria-label={t("lightbox.openAria", { page: String(block.page) })} onClick={() => onEnlarge(block.blockId)}>
-          <img src={assetUrl(documentId, block.assetId)} alt={t("reader.figure.alt", { page: String(block.page) })} onError={() => onFail(block.blockId)} />
+          <img src={figureSrc(documentId, block.assetId, saved)} alt={t("reader.figure.alt", { page: String(block.page) })} onError={() => onFail(block.blockId)} />
           <span className="fig-expand-badge" aria-hidden="true">
             <ExpandIcon />
           </span>
@@ -58,17 +61,17 @@ function Figure({ documentId, item, failed, onFail, onEnlarge, onOpen }: { docum
 }
 
 /** 앨범 = 준비된 모든 구간의 유효 그림(`assetId` 있음·로드 실패 아님)을 문서 순서로(DEC-206). */
-function albumOf(pages: PageGroup[], documentId: string, failed: ReadonlySet<string>, alt: (page: number) => string): AlbumFigure[] {
+function albumOf(pages: PageGroup[], documentId: string, failed: ReadonlySet<string>, alt: (page: number) => string, saved?: ReadonlyMap<string, string>): AlbumFigure[] {
   const out: AlbumFigure[] = [];
   for (const g of pages)
     for (const it of g.items)
       if (it.type === "figure" && it.block.assetId && !failed.has(it.block.blockId))
-        out.push({ blockId: it.block.blockId, page: it.block.page, src: assetUrl(documentId, it.block.assetId), alt: alt(it.block.page), caption: it.caption?.text ?? null });
+        out.push({ blockId: it.block.blockId, page: it.block.page, src: figureSrc(documentId, it.block.assetId, saved), alt: alt(it.block.page), caption: it.caption?.text ?? null });
   return out;
 }
 
 /** 한 열 본문. 블록마다 원본 쪽을 `data-page`로 달고, 쪽이 시작되는 곳에 "N쪽" 표시를 둔다(DEC-062). */
-export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookmark }: { segment: Segment; onOpenOriginal?: OpenOriginal; bookmarked?: ReadonlySet<string>; onToggleBookmark?: (block: Pick<Block, "blockId" | "page" | "text">) => void }) {
+export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookmark, assetSrcs }: { segment: Segment; onOpenOriginal?: OpenOriginal; bookmarked?: ReadonlySet<string>; onToggleBookmark?: (block: Pick<Block, "blockId" | "page" | "text">) => void; assetSrcs?: ReadonlyMap<string, string> }) {
   const t = useT();
   const pages = buildPages(segment);
   const { settings } = useSettings();
@@ -90,7 +93,7 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
     },
     [box],
   );
-  const album = box ? albumOf(pages, segment.documentId, failed, (page) => t("reader.figure.alt", { page: String(page) })) : [];
+  const album = box ? albumOf(pages, segment.documentId, failed, (page) => t("reader.figure.alt", { page: String(page) }), assetSrcs) : [];
   return (
     <div className="reader" data-testid="reader-body" style={readingVars(settings) as CSSProperties}>
       {pages.map((g) => (
@@ -111,7 +114,7 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
           {g.noText && onOpenOriginal && <OriginalButton entry={{ page: g.page, blockId: null, kind: "no-text" }} label={t("reader.original.page", { page: String(g.page) })} kind="no-text" onOpen={onOpenOriginal} />}
           {g.items.map((it) => {
             const b = it.block;
-            if (it.type === "figure") return <Figure key={b.blockId} documentId={segment.documentId} item={it} failed={failed.has(b.blockId)} onFail={onFail} onEnlarge={onEnlarge} onOpen={onOpenOriginal} />;
+            if (it.type === "figure") return <Figure key={b.blockId} documentId={segment.documentId} item={it} failed={failed.has(b.blockId)} onFail={onFail} onEnlarge={onEnlarge} onOpen={onOpenOriginal} saved={assetSrcs} />;
             if (it.type === "heading")
               return (
                 <h3 key={b.blockId} data-block-id={b.blockId} data-kind="heading" data-page={b.page}>

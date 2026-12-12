@@ -25,6 +25,7 @@ export const INITIAL: Session = { phase: "idle", file: null, document: null, seg
 
 export type Action =
   | { type: "pick"; file: File }
+  | { type: "restore"; file: File; document: DocumentInfo; segments: Segment[] }
   | { type: "uploaded"; document: DocumentInfo }
   | { type: "segment"; segment: Segment }
   | { type: "failed"; code: string }
@@ -36,6 +37,11 @@ export function reduce(s: Session, a: Action): Session {
   switch (a.type) {
     case "pick":
       return { ...INITIAL, phase: "uploading", file: a.file };
+    case "restore": {
+      // T26: 목록에서 연 저장 문서. 서버 요청 없이 저장 구간으로 바로 읽기 상태가 된다(첫 구간 = 시작 쪽이 가장 앞인 구간)
+      const segments = [...a.segments].sort((x, y) => x.startPage - y.startPage);
+      return { ...INITIAL, phase: "ready", file: a.file, document: a.document, segment: segments[0], segments };
+    }
     case "uploaded":
       return s.phase === "uploading" ? { ...s, phase: "preparing", document: a.document } : s;
     case "segment":
