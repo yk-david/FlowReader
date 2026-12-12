@@ -1010,6 +1010,33 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 **판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
 
+### T26 · 라운드 1 · 전체: PARTIAL (FAIL 0, K11 배포본·K14 PO 확인 남음, 누적 FAIL 0, 2026-12-13)
+
+수동 위임. PR #24 미리보기(pr-24) 배포 뒤 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 12ca3b5). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T26/{static,unit,e2e}/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 저장 | Unit·E2E R | PASS | 문서 1(Blob 156570 B = 파일), 1–10 뒤 구간 2·그림 3(p2f0 1050·p4f0 5083·p8f0 1626 B png = 서버 GET 크기), persist 1회(`denied`), 같은 문서 재저장 재요청 0 |
+| K2 목록 | E2E R | PASS | "총 11쪽 · 준비: 1–10쪽 · 마지막으로 연 시각 …", 두 번째 문서 뒤 최근순 2건 |
+| K3 재열기 재변환 0 | E2E R | PASS | 서버 재기동 뒤 목록 열기: 정답표 73/73, `blob:` 그림 3, 원본 4쪽 왕복, uvicorn 접근 로그 `/api/documents*` 0 |
+| K4 재업로드 | E2E R | PASS | segments 404 → `POST /api/documents` 201 → segments 200, 로그 open·segment_request(11)·parse(11)만, 1–10 parse 0, 같은 ID, 1–11 정답표 76/76 |
+| K5 북마크·격리 | E2E R | PASS | 4쪽 북마크 같은 문단, 두 번째 문서 북마크 0·블록 섞임 0 |
+| K6 무효화 | Unit·E2E R | PASS | 다른 parserVersion → 구간·그림 0, PDF·북마크 유지, 다시 열면 parse(1,5)만 |
+| K7 삭제 | E2E R | PASS | 삭제 문서 저장분 0, 다른 문서 불변, 북마크 키 유지, 알림 1회 |
+| K8 저장 실패 | Unit·E2E | PASS (M) | 쓰기 실패 주입: 안내 1회, 읽기·다음 구간 계속, 페이지 오류 0 |
+| K9 화면 규칙 | Static·E2E R | PASS | 8조합 넘침·잘림·겹침 0, 버튼 ≥ 44px, `role=status` 1, 대비 56측정 최소 5.92, CSS diff 0·새 색 0 |
+| K10 회귀 | Static·Unit·E2E | PASS | build·init_check FAIL 0, Vitest 241(기존 221 + 새 20 — 구현 보고의 "기존 207"은 오기), pytest not real 80, **e2e 281 passed·0 failed(최종 커밋)**, 기존 테스트 수정 0 |
+| K11 배포본 | E2E R | NOT TESTED | pr-24 health 200·`POST /api/documents` 401 확인, 이 Mac에 `~/.flowreader_pw` 없음 → K3·K4 재현 못 함 |
+| K12 범위 | Static | PASS | 표 안 + DEC-225(표 밖 `Library.test.tsx`), 백엔드·패키지·CSS·보호 대상 0, 외부 URL 0 |
+| K13 의사결정 기록 | Static | PASS | 코드 결정 모두 DEC-220~225, 코드에만 있는 결정 0 |
+| K14 화면 확인 | 사람 | NOT TESTED (사람 확인: PO) | — |
+
+QUALITY: Q-R2-LIB-1·3 PASS(R), Q-R2-LIB-2 PASS(삭제·무효화 R, 저장 실패 M).
+
+**관찰**: ① 목록에서 연 직후 알림 "1–5쪽 준비 완료"(패널은 1–10쪽, 접근성상 실제보다 적게 알림) ② 목록이 있으면 보관 안내가 첫 화면 아래(DR-05 K3②는 목록이 빌 때만) ③ 기기 안내와 보관 안내 사이 간격 0 ④ 시작 무효화가 매번 저장 PDF 기록(Blob 포함)을 모두 읽음(`store.ts:252`, 성능만) ⑤ macOS e2e 뒤 vite 잔존(평가자가 자기 것 종료).
+
+**판정**: 전체 PARTIAL(FAIL 0, 누적 0). 남은 것: K11 배포본(비밀번호 파일 필요), K14 PO 화면 확인. T32 선행이 T26이라 `in_progress` 유지.
+
 ### T31 · 라운드 1 · 전체: PARTIAL (FAIL 0, K12 디자인 검토만 남음, 누적 FAIL 0, 2026-12-12)
 
 수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 46127e4). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T31/{static,unit,e2e}/`, 스크린샷·contrast.json·measure.json은 `docs/evidence/T31/`.
@@ -1394,6 +1421,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-13: Planner가 R2-012를 T32로 정의(DEC-218·219, 권장 순서 T26 → T32 → T27), QUALITY Q-R2-PWA-1~3 추가.
 - 2026-12-13: T32 순서 확정(T26 → T32 → T27), 아이콘 (a)·viewport-fit=cover 사용자 결정(DEC-218·219 일부). PLAN T27 선행 → T32.
 - 2026-12-13: T26 구현 라운드 1 보고 기록(e2e 281 passed, Vitest 241), DEC-220~225 추가. PR 미리보기 준비 후 최초 평가(K11 배포본 포함).
+- 2026-12-13: T26 라운드 1 PARTIAL(FAIL 0). K11 배포본(비밀번호 파일 없음)·K14 PO 확인 남음.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
