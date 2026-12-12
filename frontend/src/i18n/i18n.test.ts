@@ -45,6 +45,22 @@ describe("dictionary", () => {
       expect(DICTS.en[k as keyof typeof DICTS.en], k).toBe(en);
     }
   });
+  test("t30_k15 unit: DR-05 §7 lightbox keys (7 pairs) in ko and en", () => {
+    const want: Record<string, [string, string]> = {
+      "lightbox.aria": ["그림 크게 보기", "Image viewer"],
+      "lightbox.openAria": ["{page}쪽 그림 크게 보기", "Enlarge figure on page {page}"],
+      "lightbox.close": ["닫기", "Close"],
+      "lightbox.prev": ["이전 그림", "Previous figure"],
+      "lightbox.next": ["다음 그림", "Next figure"],
+      "lightbox.zoomAria": ["확대 배율 {zoom}% (눌러서 변경)", "Zoom {zoom}% (press to change)"],
+      "lightbox.originalShort": ["원본 {page}쪽", "Original p.{page}"],
+    };
+    for (const [k, [ko, en]] of Object.entries(want)) {
+      expect(DICTS.ko[k as keyof typeof DICTS.ko], k).toBe(ko);
+      expect(DICTS.en[k as keyof typeof DICTS.en], k).toBe(en);
+    }
+    expect(Object.keys(DICTS.ko).filter((k) => k.startsWith("lightbox.")).sort()).toEqual(Object.keys(want).sort());
+  });
   test("q_ui002_1 unit: translate substitutes variables", () => {
     expect(translate("en", "announce.screen", { name: "X" })).toBe("X screen");
   });

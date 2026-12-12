@@ -133,6 +133,13 @@ export const ko = {
   "auth.submit": "확인",
   "auth.failed": "비밀번호가 맞지 않습니다. 다시 입력해 주세요.",
   "error.auth_required": "비밀번호 확인이 필요합니다. 비밀번호를 입력한 뒤 다시 시도해 주세요.",
+  "lightbox.aria": "그림 크게 보기",
+  "lightbox.openAria": "{page}쪽 그림 크게 보기",
+  "lightbox.close": "닫기",
+  "lightbox.prev": "이전 그림",
+  "lightbox.next": "다음 그림",
+  "lightbox.zoomAria": "확대 배율 {zoom}% (눌러서 변경)",
+  "lightbox.originalShort": "원본 {page}쪽",
 } as const;
 
 export type DictKey = keyof typeof ko;

@@ -106,3 +106,12 @@ export function CloseIcon({ className = "icon" }: { className?: string }) {
     </svg>
   );
 }
+
+/** 본문 그림 확대 배지의 ⤢(장식, DR-05 §4). 이름은 트리거 버튼의 aria-label(`lightbox.openAria`). */
+export function ExpandIcon({ className = "icon icon-sm" }: { className?: string }) {
+  return (
+    <svg className={className} {...deco}>
+      <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />
+    </svg>
+  );
+}

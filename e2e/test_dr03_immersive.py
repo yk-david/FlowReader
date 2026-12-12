@@ -303,9 +303,13 @@ def test_dr03_t22_k1_k2_k3_k5_k8_k9_k12_real_header_popover_open_screen(browser,
             ("primary choose-file", '[data-testid="choose-file"]', "text"),
             ("primary choose-file fill", '[data-testid="choose-file"]', "fill"),
             ("chip text", '[data-testid="open-chip-limit"]', "text"),
-            ("chip border", '[data-testid="open-chip-limit"]', "border"),
+            # T30(DR-05 §4, DEC-205 (a), DEC-095 같은 의미): 칩은 테두리 없는 비대화형 정보 배지가 되어 "chip border 3:1"은
+            # currentColor로 헛통과한다. 같은 칩의 "네 변 border-width 0(아래 단언) + 글자 4.5:1"로 대체한다(삭제 아님).
+            ("chip border -> chip text (DR-05 border 0)", '[data-testid="open-chip-limit"]', "text"),
             ("retention notice", '[data-testid="open-retention-notice"]', "text"),
         ]
+        bw = pg.evaluate("[...document.querySelectorAll('.open-chips .chip')].map(c => { const cs = getComputedStyle(c); return [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth]; })")
+        assert len(bw) == 2 and all(w == ["0px"] * 4 for w in bw), bw  # T30: chip border 항목의 대체 단언
         bucket += [dict(scene="open", **r) for r in pg.evaluate(CONTRAST_JS, [{"name": n, "sel": s, "kind": k} for n, s, k in items])]
         pg.keyboard.press("Tab")
         pg.evaluate("document.querySelector('[data-testid=theme-menu-trigger]').focus()")

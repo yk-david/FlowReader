@@ -1,12 +1,13 @@
-import { Fragment, useState, type CSSProperties } from "react";
+import { Fragment, useCallback, useState, type CSSProperties } from "react";
 import { assetUrl } from "../api/client";
 import type { Block, Segment } from "../api/types";
 import { useT } from "../i18n";
 import type { Entry } from "../original/roundtrip";
-import { ExternalIcon, RibbonIcon } from "../ui/icons";
+import { ExpandIcon, ExternalIcon, RibbonIcon } from "../ui/icons";
 import { readingVars } from "../settings/readingStyle";
 import { useSettings } from "../settings/SettingsContext";
-import { buildPages, type Item } from "./model";
+import { FigureLightbox, type AlbumFigure } from "./FigureLightbox";
+import { buildPages, type Item, type PageGroup } from "./model";
 
 type OpenOriginal = (entry: Entry) => void;
 
@@ -22,15 +23,24 @@ function OriginalButton({ entry, label, kind, onOpen }: { entry: Entry; label: s
 
 const preview = (s?: string) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
 
-function Figure({ documentId, item, onOpen }: { documentId: string; item: Extract<Item, { type: "figure" }>; onOpen?: OpenOriginal }) {
+/**
+ * 그림 카드. 로드 실패 상태는 ReaderView가 갖는다(앨범에서 빼기 위해, DR-05 §8).
+ * 그림은 확대 트리거 버튼(`.fig-trigger`) 안에 두고 우하단에 장식 배지(⤢)를 둔다. 실패하면 트리거·배지 없이 오류 문구만(DR-05 §4).
+ * `figure`·`img`·`figcaption`·`data-*` 구조와 출처 칩(바로 뒤 형제)은 그대로다.
+ */
+function Figure({ documentId, item, failed, onFail, onEnlarge, onOpen }: { documentId: string; item: Extract<Item, { type: "figure" }>; failed: boolean; onFail: (blockId: string) => void; onEnlarge: (blockId: string) => void; onOpen?: OpenOriginal }) {
   const t = useT();
-  const [failed, setFailed] = useState(false);
   const { block, caption } = item;
   return (
     <>
     <figure className="fig" data-block-id={block.blockId} data-kind="figure" data-page={block.page}>
       {block.assetId && !failed ? (
-        <img src={assetUrl(documentId, block.assetId)} alt={t("reader.figure.alt", { page: String(block.page) })} onError={() => setFailed(true)} />
+        <button type="button" className="fig-trigger" data-testid="fig-trigger" data-for-block={block.blockId} aria-label={t("lightbox.openAria", { page: String(block.page) })} onClick={() => onEnlarge(block.blockId)}>
+          <img src={assetUrl(documentId, block.assetId)} alt={t("reader.figure.alt", { page: String(block.page) })} onError={() => onFail(block.blockId)} />
+          <span className="fig-expand-badge" aria-hidden="true">
+            <ExpandIcon />
+          </span>
+        </button>
       ) : (
         <p className="fig-error" data-testid="figure-error">
           {t("reader.figure.error")}
@@ -47,11 +57,40 @@ function Figure({ documentId, item, onOpen }: { documentId: string; item: Extrac
   );
 }
 
+/** 앨범 = 준비된 모든 구간의 유효 그림(`assetId` 있음·로드 실패 아님)을 문서 순서로(DEC-206). */
+function albumOf(pages: PageGroup[], documentId: string, failed: ReadonlySet<string>, alt: (page: number) => string): AlbumFigure[] {
+  const out: AlbumFigure[] = [];
+  for (const g of pages)
+    for (const it of g.items)
+      if (it.type === "figure" && it.block.assetId && !failed.has(it.block.blockId))
+        out.push({ blockId: it.block.blockId, page: it.block.page, src: assetUrl(documentId, it.block.assetId), alt: alt(it.block.page), caption: it.caption?.text ?? null });
+  return out;
+}
+
 /** 한 열 본문. 블록마다 원본 쪽을 `data-page`로 달고, 쪽이 시작되는 곳에 "N쪽" 표시를 둔다(DEC-062). */
 export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookmark }: { segment: Segment; onOpenOriginal?: OpenOriginal; bookmarked?: ReadonlySet<string>; onToggleBookmark?: (block: Pick<Block, "blockId" | "page" | "text">) => void }) {
   const t = useT();
   const pages = buildPages(segment);
   const { settings } = useSettings();
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
+  const onFail = useCallback((id: string) => setFailed((s) => (s.has(id) ? s : new Set(s).add(id))), []);
+  // 라이트박스: 연 트리거(초점 복귀 대상)와 처음 보여 줄 그림
+  const [box, setBox] = useState<{ opener: string } | null>(null);
+  const onEnlarge = useCallback((id: string) => {
+    window.getSelection()?.removeAllRanges(); // 선택 막대를 내리고 독 자리를 돌려준다(DR-05 §6, DEC-206)
+    setBox({ opener: id });
+  }, []);
+  const onBoxClose = useCallback(
+    (restoreFocus: boolean) => {
+      const opener = box?.opener;
+      setBox(null);
+      if (!restoreFocus || !opener) return;
+      const el = [...document.querySelectorAll<HTMLElement>('[data-testid="fig-trigger"]')].find((e) => e.dataset.forBlock === opener);
+      el?.focus({ preventScroll: true });
+    },
+    [box],
+  );
+  const album = box ? albumOf(pages, segment.documentId, failed, (page) => t("reader.figure.alt", { page: String(page) })) : [];
   return (
     <div className="reader" data-testid="reader-body" style={readingVars(settings) as CSSProperties}>
       {pages.map((g) => (
@@ -72,7 +111,7 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
           {g.noText && onOpenOriginal && <OriginalButton entry={{ page: g.page, blockId: null, kind: "no-text" }} label={t("reader.original.page", { page: String(g.page) })} kind="no-text" onOpen={onOpenOriginal} />}
           {g.items.map((it) => {
             const b = it.block;
-            if (it.type === "figure") return <Figure key={b.blockId} documentId={segment.documentId} item={it} onOpen={onOpenOriginal} />;
+            if (it.type === "figure") return <Figure key={b.blockId} documentId={segment.documentId} item={it} failed={failed.has(b.blockId)} onFail={onFail} onEnlarge={onEnlarge} onOpen={onOpenOriginal} />;
             if (it.type === "heading")
               return (
                 <h3 key={b.blockId} data-block-id={b.blockId} data-kind="heading" data-page={b.page}>
@@ -102,6 +141,7 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
           })}
         </section>
       ))}
+      {box && <FigureLightbox figures={album} startId={box.opener} onClose={onBoxClose} onOpenOriginal={onOpenOriginal} />}
     </div>
   );
 }
