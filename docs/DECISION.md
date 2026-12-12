@@ -2210,6 +2210,7 @@
 - **Decision**: (Planner 임시안) (1) 매니페스트 파일 `/manifest.webmanifest`, `name`·`short_name` `FlowReader`, `id`·`start_url`·`scope` `/`(어느 배포·미리보기 출처에서나 루트), `display` `standalone`. (2) `orientation`·`lang`·`description`·`screenshots`·`shortcuts`·`share_target`·`file_handlers`·서비스 워커는 넣지 않는다(원본 보기 가로 회전을 막지 않고, 오프라인 제외 유지). (3) `theme_color` `#ffffff`(`--surface` 라이트, 머리글 바탕), `background_color` `#f7f7f5`(`--bg` 라이트). (4) `index.html`: manifest·`apple-touch-icon` 링크, `theme-color` 라이트 `#ffffff`·다크 `#1c1e21`(`prefers-color-scheme` 미디어), `apple-mobile-web-app-capable`·`mobile-web-app-capable` `yes`, `apple-mobile-web-app-title` `FlowReader`, `apple-mobile-web-app-status-bar-style` `default`. 앱이 `data-theme`를 정할 때 `theme-color` 값을 현재 테마 `--surface`로 맞춘다. (5) viewport에 `viewport-fit=cover`를 더하고 위쪽 `safe-area-inset-top`은 추가하지 않는다(`default`에서는 0). (6) 안내 새 키 2쌍: `open.notice.homeScreen` ko "iPhone에서 홈 화면에 추가한 앱은 Safari와 저장 공간·로그인이 따로라, 목록이 따로 쌓이고 비밀번호를 한 번 더 입력해야 합니다." / en "On iPhone, an app added to the Home Screen keeps its storage and sign-in separate from Safari, so it has its own list and asks for the password again." (문서 열기 안내 상자, 항상). `auth.notice.homeScreen` ko "홈 화면 앱은 Safari와 로그인이 따로라 비밀번호를 한 번 더 입력합니다." / en "The Home Screen app signs in separately from Safari, so enter the password once more." (비밀번호 화면, `display-mode: standalone` 또는 `navigator.standalone`일 때만). 둘 다 `role`/`aria-live` 없음. 안드로이드 Chrome 설치 앱은 Chrome과 저장소·쿠키를 공유하므로 문구를 iPhone으로 한정한다. (7) 쿠키 속성·인증 경로는 바꾸지 않는다(정적 파일은 이미 인증 밖).
 - **Reason**: R2-012 인수 기준을 최소 변경으로 채운다. 상태 표시줄 `default`는 상단 레이아웃을 바꾸지 않고, `viewport-fit=cover`는 DESIGN.md가 이미 의도한 `+ safe-area` 값을 실제로 작동시킨다. 비밀번호 화면은 standalone에서 처음 만나는 화면이라 그때만 안내하고, 문서 열기 화면 안내는 추가 전 사용자도 알 수 있게 항상 둔다.
 - **Impact**: `viewport-fit=cover`로 iPhone Safari 탭에서도 하단 독·필·시트가 홈 인디케이터 높이만큼 올라갈 수 있다(T32 K14 ⑨ PO 확인). 문서 열기 화면 안내가 1줄 늘어 DR-05의 첫 화면 수납 높이(DEC-208·209)에 영향이 있을 수 있다(K7 측정). 데스크톱 Chrome은 standalone·safe-area를 재현하지 못해 iOS 동작은 실기기 확인뿐이다.
+- **사용자 결정(2026-12-13)**: `viewport-fit=cover` 넣기 승인("넣기"). Safari 탭에서 독·필이 안전 영역만큼 올라가는 변화는 PO 실기기 확인(K14). 나머지 (1)~(6)은 임시안 유지(확인 대기).
 - **Status**: 확인 대기 (사용자)
 
 ### DEC-219 · 홈 화면 아이콘 임시 자산·MIME 등록·설치 가능성 판정 방법 (T32)
@@ -2219,6 +2220,7 @@
 - **Decision**: (Planner 임시안, (a)는 착수 전 사용자 선택 필요) (a) ①: 크기 192·512(`any`), 512(`maskable`, 그림이 가운데 지름 80% 안전 원 안), `apple-touch-icon` 180(불투명). 원본 SVG는 `scripts/build_app_icons.py` 안 문자열, Playwright(Python)·시스템 Chrome으로 PNG 생성 후 커밋. 새 색·새 모양 0, 디자이너 라운드는 나중에 별도 작업. (b) ①: `backend/app/main.py` 1줄. 인증·정적 서빙 로직 불변. (c) ①: `launch_persistent_context`(일반 컨텍스트는 시크릿이라 `in-incognito` 오류), 두 CDP 결과 오류 0이면 PASS, 원문 JSON 증거. 서비스 워커를 요구하는 오류가 나오면 FAIL로 멈추고 사용자에게 올린다(서비스 워커는 범위 밖). iOS 설치·표시는 PO 실기기 확인으로만 판정한다.
 - **Reason**: 마감(2026-12-14) 안에 라운드 없이 기준 밖 값을 만들지 않는 DEC-160 취지를 지키고, 배포 환경과 무관하게 같은 `Content-Type`을 내며, 새 설치 없이 Chrome이 실제로 읽은 결과로 판정한다.
 - **Impact**: 아이콘 완성도가 낮을 수 있다. 백엔드 변경이 1줄 생겨 generator-backend를 배정한다. CDP 판정은 데스크톱 Chrome 기준이라 안드로이드 설치 화면과 iOS는 사람 확인으로 남는다. HARNESS §9 문언의 예외이므로 사용자 승인 필요.
+- **사용자 결정(2026-12-13)**: (a) 파란 바탕 `#2b5fa6`(`--accent`) + 흰 BookIcon 선 채택("파란 바탕 + 흰 책"), 디자인 라운드 없이 PO 실기기 확인. 작업 순서 T26 → T32 → T27(사용자 확정). 나머지 (b)~는 임시안 유지(확인 대기).
 - **Status**: 확인 대기 (사용자)
 
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
@@ -2430,6 +2432,7 @@
 
 ## 변경 로그
 
+- 2026-12-13: DEC-218 viewport-fit=cover·DEC-219 아이콘 (a)·T32 순서 사용자 결정 기록(나머지 임시안 유지).
 - 2026-12-13: DEC-218·219 추가(T32 지시서, R2-012 홈 화면 웹앱 세부·임시 아이콘·MIME·설치 가능성 판정, Planner, 확인 대기).
 - 2026-12-13: DEC-158 승인 + 보강(persist 요청, 안내 문구에 자동 삭제 가능성), 사용자.
 - 2026-12-12: DEC-216·217 추가(T31 구현 세부, 확인 대기).

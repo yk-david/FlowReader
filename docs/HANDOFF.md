@@ -4,7 +4,7 @@
 
 - 현재 작업: T26 (in_progress)
 - 대기: T17 `blocked`(사람 확인 2건, T28 뒤 재개)
-- 목표: 2026-12-14(월) 오후까지 PRD-R2 완료·배포. 남은 순서 T26(진행 중) → T27 → R2-012(홈 화면 웹앱, 작업 정의 중) → T28 → T27 → T28 (PRD-R2 §3, SPEC §12)
+- 목표: 2026-12-14(월) 오후까지 PRD-R2 완료·배포. 남은 순서 T26(진행 중) → T32(홈 화면 웹앱) → T27 → T28 → T27 → T28 (PRD-R2 §3, SPEC §12)
 
 ## 마지막으로 한 일
 - T31 `done`(DR-06 구간 패널 한 줄 요약): 라운드 1 PASS(e2e 270, Vitest 221) + PO 디자인 검토 PASS(pr-23). DEC-213·215~217 확인 대기.
@@ -18,13 +18,13 @@
 ## 바로 다음 할 일
 1. PR #23 병합(사용자).
 2. T26 구현(generator-frontend) → 구현 보고 → evaluator 3종 → PR 미리보기 PO 화면 확인. DEC-158 보강(persist·안내 문구) 포함.
-3. Planner: R2-012 홈 화면 웹앱 작업 정의(순서는 사용자 확인).
+3. 그 뒤 T32(R2-012 홈 화면 웹앱, `docs/tasks/T32.md`, 아이콘 파란 바탕+흰 책, viewport-fit=cover 결정됨) → T27 → T28.
 
 ## 열린 PR·브랜치
 - PR #23 `feat/t31-segment-summary`(DR-06·T31 구현·done 기록), 병합 대기. PR #22까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.
 
 ## 사용자에게 받을 것
-- PR #23 병합, R2-012 작업 순서, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
+- PR #23 병합, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
 
 ## 이 기기에만 있던 것 (새 기기에서 다시 준비)
 - `~/.flowreader_pw`(배포본 확인용 비밀번호 파일, 권한 600): 새 기기에서 `read -s -p "password: " P && (umask 077; printf %s "$P" > ~/.flowreader_pw) && unset P`
