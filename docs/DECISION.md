@@ -201,7 +201,7 @@
 | DEC-177 | T25를 배포본 자동 검증 결과 대기 중 `blocked`로 옮기고 T22 착수(WIP 예외) | 개발 운영, WIP=1, DEC-116·153 | 승인 (사용자, 2026-12-11) |
 | DEC-178 | 팝오버 항목을 고른 뒤 닫기(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
 | DEC-179 | popover 미지원 브라우저 대체 구현 없음(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
-| DEC-180 | 문서 열기 화면 h2 유지(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
+| DEC-180 | 문서 열기 화면 h2 유지(T22) — DEC-204로 대체 | 개발 운영·R2 T22 | 확인 대기 (사용자) |
 | DEC-181 | 세그먼트 트랙을 세 화면 모두에 유지(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
 | DEC-182 | DR-03에 없던 치수·값(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
 | DEC-183 | 단위 테스트에서 팝오버 안 버튼 찾기(T22) | 개발 운영·R2 T22 | 확인 대기 (사용자) |
@@ -1837,7 +1837,7 @@
 - **Decision**: 기존 h2(26px)를 보이게 유지하고 헤드라인은 카드 안 `p.open-headline`(제목 요소 아님).
 - **Reason**: 지시서 임시안.
 - **Impact**: 390×844에서 보관 안내 박스가 첫 화면 아래로 약간 밀린다(PO 검토).
-- **Status**: 확인 대기 (사용자)
+- **Status**: 확인 대기 (사용자) — **DEC-204로 대체됨**(2026-12-12, DR-05: 문서 열기 `h2`는 DOM에 두고 시각적으로만 숨김, T30)
 
 ### DEC-181 · 세그먼트 트랙을 세 화면 모두에 유지(T22)
 - **Related Requirement**: DEC-140 (b), R2-004·005
@@ -2126,7 +2126,7 @@
 - **Related Requirement**: DR-05 §4·§5·§6, R2-011, DEC-206
 - **Issue**: DR과 DEC-206에 값이 없는 세부를 구현 중에 정했다.
 - **Options**: ① 아래대로 ② 디자이너 회신 대기
-- **Decision**: ①. (a) `.fig-trigger` `width: fit-content; border-radius: 8px` (b) 배지 아이콘 16px·색 `#ffffff`·`border-radius: 50%`·`pointer-events: none` (c) `.lb-btn` padding `0 12px`(전역 button 값), 닫기 버튼 padding 0, 원본 버튼만 줄어들 수 있음, dialog `line-height: 1.4`, `::backdrop` 투명 (d) 스크롤 잠금 `:root[data-lightbox="open"] { overflow: hidden; scrollbar-gutter: stable }` (e) ← → 키는 열린 동안 문서 전체에서 받고 `preventDefault`(확대 상태 화살표 스크롤 대체) (f) 넘기면 스테이지 스크롤 0,0, 그림 요소를 다시 만들어 팝 애니메이션 재생 (g) 누른 넘김 버튼이 경계에서 비활성이 되면 초점을 반대쪽 버튼으로 (h) 라이트박스는 열려 있을 때만 DOM에 있음 (i) StrictMode 재실행 뒤 늦은 close 이벤트 무시 (j) `onOpenOriginal`은 dialog close 이벤트 뒤 (k) 로드 실패 상태는 ReaderView에서 blockId별로 유지 (l) 라이트박스 그림 alt = `reader.figure.alt`, 캡션 3줄 자르기 `-webkit-line-clamp`.
+- **Decision**: ①. (a) `.fig-trigger` `width: fit-content; border-radius: 8px` (b) 배지 아이콘 16px·색 `#ffffff`·`border-radius: 50%`·`pointer-events: none` (c) `.lb-btn` padding `0 12px`(전역 button 값), 닫기 버튼 padding 0, 원본 버튼만 줄어들 수 있음, dialog `line-height: 1.4`, `::backdrop` 투명 (d) 스크롤 잠금 `:root[data-lightbox="open"] { overflow: hidden; scrollbar-gutter: stable }` (e) ← → 키는 열린 동안 문서 전체에서 받고 `preventDefault`(확대 상태 화살표 스크롤 대체) (f) 넘기면 스테이지 스크롤 0,0, 그림 요소를 다시 만들어 팝 애니메이션 재생 (g) 누른 넘김 버튼이 경계에서 비활성이 되면 초점을 반대쪽 버튼으로 (h) 라이트박스는 열려 있을 때만 DOM에 있음 (i) StrictMode 재실행 뒤 늦은 close 이벤트 무시 (j) `onOpenOriginal`은 dialog close 이벤트 뒤 (k) 로드 실패 상태는 ReaderView에서 blockId별로 유지 (l) 라이트박스 그림 alt = `reader.figure.alt`, 캡션 3줄 자르기 `-webkit-line-clamp`. (m) [T30 라운드 1 K18 보충] 라이트박스 간격·글자: `.lb-top` gap 8px, `.lb-info` gap 10px·`font-variant-numeric: tabular-nums`·`white-space: nowrap`, `.lb-caption` 아래 여백 8px, `.lb-btn` gap 2px, `.lb-img` `flex: none`, 열림 페이드 이징 `ease-out`(DR-05 §5는 180ms만 지정) (n) 브라우저에 `showModal`이 없으면 `open` 속성으로 대체해 연다 (o) 그림 원래 크기를 모르면 `max-width/max-height: 100%`로 표시한다.
 - **Reason**: 새 디자인 값 없이 기존 값을 재사용하고 초점·스크롤·안 C 무간섭을 지킨다.
 - **Impact**: PO가 K19에서 다르게 정하면 재작업. 지시서 표 밖 파일 변경 0.
 - **Status**: 확인 대기 (사용자)
@@ -2135,7 +2135,7 @@
 - **Related Requirement**: DEC-095, DEC-205, Q-FR002-3, DR-05 §4
 - **Issue**: `test_q_fr001_1_q_fr002_2_3_real_open_sample_reads_first_segment_in_one_column`의 112행(그림 왼쪽 x = 캡션 왼쪽 x ±2)과 113행(figure 직계 자식 `IMG, FIGCAPTION`)이 DR-05의 그림 가운데 정렬·트리거 버튼 감싸기와 충돌한다. DEC-205에 열거된 수정 범위 밖이라 Generator가 멈췄다.
 - **Options**: ① Generator 제안: 112행 → 그림 가로 범위가 캡션 폭 안(±2), 113행 → `BUTTON, FIGCAPTION` ② ①보다 엄격: 112행 → 그림 가로 중심이 캡션(콘텐츠) 가로 중심 ±2 + 그림이 캡션 폭 안, 113행 → `BUTTON, FIGCAPTION`이고 버튼의 유일한 자식 요소가 그 `IMG` ③ 유지(K16 FAIL)
-- **Decision**: ② (사용자 승인 2026-12-12, "네 권장대로 가자"). 112행 → 그림 가로 중심이 캡션 가로 중심 ±2 + 그림이 캡션 폭 안(±2), 113행 → figure 직계 자식 `BUTTON, FIGCAPTION`이고 그 버튼의 유일한 자식 요소가 `IMG`.
+- **Decision**: ② (사용자 승인 2026-12-12, "네 권장대로 가자"; 113행 문구 정정은 T30 라운드 1 K18 대응으로 사용자 확인 2026-12-12 "네 권장대로 하자"). 112행 → 그림 가로 중심이 캡션 가로 중심 ±2 + 그림이 캡션 폭 안(±2), 각각 별도 단언. 113행 → figure 직계 자식 `BUTTON, FIGCAPTION`이고, 그 버튼의 직계 자식 중 `IMG`는 정확히 하나이며 위에서 잰 그 그림이다(잰 img의 부모 = 그 버튼). 확대 배지 `span.fig-expand-badge` 같은 장식 요소는 허용한다(정정 전 문구 "버튼의 유일한 자식 요소가 `IMG`"는 DR-05 배지 때문에 성립하지 않았다).
 - **Reason**: 단언의 원래 의미("캡션이 그 그림 바로 아래, 같은 카드 안에 짝으로 있음")는 지키면서 대상만 새 구조에 맞춘다. 세로 간격 단언(`-1 <= gap <= 24`)은 그대로다.
 - **Impact**: 승인 뒤 두 줄만 바꾸고 그 테스트를 다시 돌린다.
 - **Status**: 승인 (사용자, 2026-12-12)
@@ -2341,6 +2341,7 @@
 
 ## 변경 로그
 
+- 2026-12-12: T30 라운드 1 K18 대응 — DEC-211 Decision 113행 문구 정정(사용자 확인), DEC-210 (m)~(o) 보충, DEC-180에 DEC-204 대체 표시.
 - 2026-12-12: DEC-211 승인(권장안 ②, 사용자).
 - 2026-12-12: DEC-209~211 추가(T30 구현 세부, DEC-211은 승인 대기).
 - 2026-12-12: DEC-208 승인(K3 실패 시 실측 높이로 변경, 사용자).

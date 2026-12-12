@@ -1008,6 +1008,38 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 **판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
 
+### T30 · 라운드 1 · 전체: FAIL (K18 기록 불일치 1건, 누적 FAIL 1, 2026-12-12)
+
+수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 8bbf044 = 구현 라운드 1 + 승인 뒤 재개 1). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T30/{static,unit,e2e}/`(e2e는 HEAD 스냅샷에서 실행해 `e2e/suite-run/`에 산출물).
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 h2 시각 숨김 | Unit·E2E R | PASS | 4환경 × 390·360 + 터치: 글자 사전 값, heading 1개, 1×1·clip, `.open-headline` 1 |
+| K2 정보 칩 | E2E R | PASS | 테두리 0, `--tint`/`--muted`, 4px 10px·12px·999px, 포커스 대상 아님, 대비 5.92 |
+| K3 보관 안내 수납 | Static·E2E R | PASS | `calc(100dvh - 132px)`(DEC-208 ②·209) + 아래 16px+safe-area. 스크롤 0 아래 끝 828/844·784/800(기준점 885·841). 대리 390×664 648, 360×640 ko 618. **360×640 en은 스크롤 0에서 667.6(기준 624 초과), 끝까지 스크롤 615.6으로 통과**(기준 "스크롤 0 또는 끝") — PO K19 참고 |
+| K4 그림 가운데·배지 | Unit·E2E R | PASS | 중심 ±1, 배지 30×30 우하단 8px `aria-hidden`, 정답표 그림 쪽 2·4·8·캡션 일치 |
+| K5 열기 | Unit·E2E R | PASS | 클릭·Enter·Space·터치 탭, `:modal`, body 포털, 초점 안, inert, 44px, ko·en 이름 |
+| K6 확대 | Unit·E2E R | PASS | 100→160→220→100(버튼·그림 탭·터치), 폭 1.6·2.2배 ±2, 220% 오른쪽 끝 도달(샘플은 세로 넘침 없음) |
+| K7 넘기기 | Unit·E2E R | PASS | 2↔4쪽(버튼·화살표), 6–10 준비 뒤 3장, 경계 비활성, 100% 복귀, 1장 앨범 |
+| K8 닫기·초점 | Unit·E2E R | PASS | ✕·Escape·빈 영역(마우스·터치, 표시·숨김 출발), 넘긴 뒤에도 처음 트리거로 초점 |
+| K9 원본 왕복 | Unit·E2E R | PASS | 닫힌 뒤 원본 4쪽, 복귀 시 그림 블록 뷰포트 안 |
+| K10 스크롤·바 불변 | E2E R | PASS | `scrollY`·상단 블록 차 0(문서 끝·휠 포함), 바 상태 불변 |
+| K11 선택 막대 | E2E R | PASS | 8조합: 선택 해제·막대 사라짐·독 제자리·북마크 수 불변 |
+| K12 요청·변환 0 | E2E R | PASS | 조작 중 `/api/` 0, 로그 4종 증가 0, parse는 [1–5]·[6–10] 사용자 동작 때만 |
+| K13 대비 | E2E R | PASS | 렌더 최소 글자 15.66·버튼 테두리 4.46·초점 링 7.18, 흰 바탕 최악 4.44 이상 |
+| K14 넘침·reduced-motion | E2E R | PASS | 넘침 0, 컨트롤 한 줄(360 en), 40조합(390 + 독립 360), reduce none/0s |
+| K15 범위·문구·토큰 | Static·Unit | PASS | 변경 18경로 범위 안(+DEC-211), i18n 7쌍·토큰 8개 DR 원문 일치, 기존 변경 0, 스와이프 0 |
+| K16 회귀 | Static·Unit·E2E | PASS | build·init_check FAIL 0, Vitest 209(이름 제거 0), pytest not real 80, **e2e 261 passed·0 failed**(DEC-211 수정 뒤), 새 고정 대기·skip 0 |
+| K17 스크린샷 | E2E R | PASS | 72장(`e2e/suite-run/shots`) + 독립 |
+| K18 의사결정 기록 | Static | **FAIL** | (a) 승인된 DEC-211 Decision "버튼의 유일한 자식 요소가 IMG" ≠ 실제 단언(버튼 직계 IMG 정확히 1개·잰 img의 부모 = 버튼·장식 배지 span 허용) (b) DR-05·DEC-206·210에 없는 값이 코드에만: `.lb-top` gap 8px, `.lb-info` gap 10px·tabular-nums·nowrap, `.lb-caption` 아래 8px, `.lb-btn` gap 2px, 열림 페이드 ease-out, `.lb-img` flex none, `showModal` 미지원 시 `open` 속성 대체, 크기 미상 시 max 100% |
+| K19 디자인 검토 | 사람 | NOT TESTED (사람 확인: PO) | — |
+
+**재작업 요청(evaluator-static 원문)**: "메인 세션 기록 필요: (a) DEC-211 Decision을 실제 단언(IMG 1개, 배지 span 허용, img 부모=버튼)으로 정정하고 사용자 확인 (b) 나열한 라이트박스 간격·이징·대체 처리를 DEC-210에 추가하거나 새 DEC(확인 대기)로 기록. 코드 변경 불필요"
+
+**관찰**: ① 360×640 en 대리 높이에서 스크롤 0 기준 초과(끝까지 스크롤하면 통과) ② 샘플 그림은 220%에서도 세로로 넘치지 않음 ③ DEC-180은 DEC-204로 대체됐으나 표시 없음(static 권고) ④ static·unit이 DEC-211 대조 중 구현 보고 일부를 읽음(판정은 실행·diff 근거) ⑤ unit도 (a)를 지적.
+
+**판정**: 전체 FAIL(누적 1). 재작업 1(기록만): 사용자 확인(2026-12-12 "네 권장대로 하자")으로 DEC-211 Decision 정정, DEC-210에 (b) 값 추가, DEC-180 대체 표시, COMPOUND C-06 재발 기록. static K18 재검증 예정.
+
 ### T29 · 라운드 1 · 전체: PARTIAL (FAIL 0, K17 디자인 검토만 남음, 누적 FAIL 0, 2026-12-12)
 
 수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 867f7ed). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T29/{static,unit,e2e}/`, 스크린샷·contrast.json·measure.json은 `docs/evidence/T29/`.
@@ -1303,6 +1335,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-12: T30 착수(수동 위임), DEC-208 승인, 기준점 기록.
 - 2026-12-12: T30 구현 라운드 1 보고 기록(e2e 260 passed / 1 failed, `test_open_read.py` 그림·캡션 단언이 DR-05와 충돌 → 승인 대기로 멈춤, DEC-211). DEC-209~211 추가. 평가 전.
 - 2026-12-12: DEC-211 승인(권장안 ②). T30 승인 뒤 재개 1: test_open_read 112·113행 같은 의미 수정, 해당 테스트 1 passed. 최초 평가 대기.
+- 2026-12-12: T30 라운드 1 FAIL(K18 기록 불일치, 누적 1) → 재작업 1(기록): DEC-211 정정(사용자 확인)·DEC-210 보충·DEC-180 대체 표시·COMPOUND C-06.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
