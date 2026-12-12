@@ -91,5 +91,7 @@ test("q_nf_a11y_1 mock: page indicator is polite live, buttons are named (en nam
   cleanup();
   view(bad.engine, 2, 11, null);
   await flush();
-  expect(b("page-prev").disabled && b("page-next").disabled).toBe(true);
+  // T29 (DR-04 권장안 ①, DEC-095 같은 의미 수정): 파일이 없으면 비활성 버튼 대신 쪽 버튼 자체가 없다(누를 수 있는 쪽 버튼 0)
+  expect(screen.queryByTestId("page-prev")).toBeNull();
+  expect(screen.queryByTestId("page-next")).toBeNull();
 });

@@ -41,7 +41,9 @@ TOKENS = {
 }
 # T23(DEC-140)에서 넣은 토큰. T22 시점에는 비어 있어야 했으나(NOT_YET) T23부터는 이 값이어야 한다(같은 의미: 토큰 반영 시점 계약)
 T23_TOKENS = {
-    "--pill-glass": ("rgba(27, 29, 33, 0.82)", "rgba(38, 41, 45, 0.92)"),
+    # T29(DR-04 §3, DEC-095 같은 의미 수정): --pill-glass는 DR-04 값으로 낮아지고, 이전 T23 값은 토스트용 --toast-glass로 그대로 남는다(DEC-198)
+    "--pill-glass": ("rgba(27, 29, 33, 0.72)", "rgba(38, 41, 45, 0.85)"),
+    "--toast-glass": ("rgba(27, 29, 33, 0.82)", "rgba(38, 41, 45, 0.92)"),
     "--pill-fg": ("#ffffff", "#e6e7e9"),
     "--dock-h": ("54px", "54px"),
 }
@@ -739,7 +741,8 @@ def test_dr03_t23_k1_k3_k4_k5_k6_k10_k12_k14_k19_real_immersive_chrome_dock_shee
         ])]
         wheel(pg, 60)
         wait_hidden_geometry(pg)
-        bucket += [dict(scene="hidden", **x) for x in pg.evaluate(CONTRAST_JS, [{"name": "mini badge text", "sel": '[data-testid="dock-mini"]', "kind": "text"}])]
+        # T29(DEC-200, DEC-095 같은 의미 수정): 미니 배지 버튼은 투명 히트 영역이라 글자와 면을 가진 안쪽 칩을 잰다
+        bucket += [dict(scene="hidden", **x) for x in pg.evaluate(CONTRAST_JS, [{"name": "mini badge text", "sel": '[data-testid="dock-mini"] .mini-menu-chip', "kind": "text"}])]
     mk = pg.locator(f'[data-testid="bookmark-mark"][data-for-block="{bid}"]')
     assert mk.inner_text() == BADGE[lang]
     assert pg.evaluate("(id) => { const p = [...document.querySelectorAll('p[data-block-id]')].find(x => x.dataset.blockId === id); const c = getComputedStyle(p); return [c.borderLeftWidth, c.borderLeftStyle, c.paddingLeft, getComputedStyle(p.previousElementSibling).float]; }", bid) == ["3px", "solid", "12px", "none"]

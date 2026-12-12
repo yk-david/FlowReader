@@ -1,6 +1,7 @@
 // M: PDF.js 렌더는 가짜 엔진으로 대체한다(인수 증거가 아니다. 실제 렌더는 e2e R).
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { ko } from "../i18n/ko";
 import { SettingsProvider } from "../settings/SettingsContext";
 import type { PdfEngine, PdfHandle } from "./engine";
 import { OriginalView } from "./OriginalView";
@@ -264,8 +265,37 @@ test("dr03_t24 mock: without a local file the bars stay in the flow (no tap hidi
   expect(screen.getByTestId("original-view").dataset.bars).toBe("inline");
   expect(chromeOf()).toBeUndefined();
   expect(screen.getByTestId("original-page").textContent).toBe("");
-  expect(screen.getByTestId("original-pill-page").textContent).toBe("");
+  // T29 (DR-04 권장안 ①, DEC-095 같은 의미 수정): 빈 쪽 숫자 대신 필 자체가 없다("page 1 of 0" 노출 0)
+  expect(screen.queryByTestId("original-pill-page")).toBeNull();
+  expect(screen.queryByTestId("original-pill")).toBeNull();
   fireEvent.click(document.querySelector(".orig-scroll")!);
   expect(chromeOf()).toBeUndefined();
   expect(screen.getByTestId("original-error").dataset.kind).toBe("no-file");
+});
+
+test("t29_k5 dr04 mock: without a local file the pill and Fit are not rendered, so there is no active zoom or page button; back, empty page text and the no-file message stay", async () => {
+  const { engine, log } = fakeEngine();
+  view(engine, 1, 0, null);
+  await flush();
+  for (const id of ["original-pill", "original-pill-page", "zoom-fit", "zoom-in", "zoom-out", "zoom-level", "page-prev", "page-next"]) {
+    expect(screen.queryByTestId(id), id).toBeNull();
+  }
+  expect(document.querySelectorAll(".orig-pill, .orig-fit").length).toBe(0);
+  const active = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid="original-view"] button')).filter((b) => !b.disabled);
+  expect(active.map((b) => b.dataset.testid)).toEqual(["back-to-reader"]); // 쓸 수 있는 버튼은 돌아가기 하나
+  expect(screen.getByTestId("original-error").dataset.kind).toBe("no-file");
+  expect(screen.getByTestId("original-error").textContent).toBe(ko["original.noFile"]);
+  expect(screen.getByTestId("original-page").textContent).toBe("");
+  expect(screen.getByTestId("original-page").getAttribute("aria-live")).toBe("polite");
+  expect(log.loads).toBe(0);
+});
+
+test("t29_k5 dr04 mock: with a local file the pill and Fit are still rendered with all their controls", async () => {
+  const { engine } = fakeEngine();
+  view(engine, 4, 11);
+  await flush();
+  for (const id of ["original-pill", "original-pill-page", "zoom-fit", "zoom-in", "zoom-out", "zoom-level", "page-prev", "page-next"]) {
+    expect(screen.getByTestId(id), id).toBeTruthy();
+  }
+  expect(screen.getByTestId("original-pill-page").textContent).toBe("4/11");
 });
