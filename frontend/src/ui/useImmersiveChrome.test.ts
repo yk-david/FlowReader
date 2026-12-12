@@ -1,5 +1,6 @@
 // M(T23 K2): 안 C 판정 함수의 임계값을 각각 따로 단언한다. 실제 스크롤·탭·선택은 e2e(R, e2e/test_dr03_immersive.py).
-import { describe, expect, test } from "vitest";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
   BOTTOM_REVEAL_PX,
   HIDE_DOWN_PX,
@@ -8,14 +9,17 @@ import {
   SHOW_UP_PX,
   TAP_AFTER_SELECTION_MS,
   TAP_EXCLUDE,
+  TAP_MOVE_PX,
   TOP_REVEAL_PX,
   initialChrome,
   isExcludedTarget,
+  movedBeyond,
   programScroll,
   revealed,
   scrolled,
   selectionCleared,
   tapped,
+  useImmersiveChrome,
   type ChromeLocks,
   type ChromeState,
 } from "./useImmersiveChrome";
@@ -146,5 +150,67 @@ describe("dr03_t23_k2 mock: useImmersiveChrome thresholds (DR-03 §5)", () => {
     expect(at299.acc).toBe(0);
     const at301 = scrolled(at299, START + 430, MAX, 1301, NO_LOCKS); // 잠금 해제 뒤 아래 30
     expect(at301.hidden).toBe(true);
+  });
+});
+
+// M(T24 K4): 원본 캔버스용 설정(스크롤 숨김 없음 + 끌기 제외)을 더해도 읽기 화면 설정(기본값)은 그대로다.
+describe("dr03_t24_k4 mock: original canvas options (scroll off, drag tolerance) and unchanged reader defaults", () => {
+  const setScrollY = (y: number) => Object.defineProperty(window, "scrollY", { configurable: true, value: y });
+  const press = (el: Element, x: number) => el.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientX: x, clientY: 0 }));
+  const click = (el: Element, x: number) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: x, clientY: 0 }));
+  let stage: HTMLDivElement;
+  beforeEach(() => {
+    stage = document.createElement("div");
+    stage.id = "stage";
+    document.body.appendChild(stage);
+    setScrollY(0);
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: MAX });
+  });
+  afterEach(() => {
+    cleanup();
+    stage.remove();
+    setScrollY(0);
+  });
+
+  test("TAP_MOVE_PX is 10 and movedBeyond counts only distances over it", () => {
+    expect(TAP_MOVE_PX).toBe(10);
+    expect(movedBeyond({ x: 0, y: 0 }, { x: 6, y: 8 }, TAP_MOVE_PX)).toBe(false); // 10px
+    expect(movedBeyond({ x: 0, y: 0 }, { x: 11, y: 0 }, TAP_MOVE_PX)).toBe(true);
+    expect(movedBeyond(null, { x: 500, y: 0 }, TAP_MOVE_PX)).toBe(false);
+  });
+
+  test("original options: scrolling never hides; a tap toggles; a click after a drag over 10px does not", () => {
+    const { result } = renderHook(() => useImmersiveChrome({ enabled: true, sheet: false, selection: false, tapRoot: "#stage", scroll: false, dragTolerancePx: TAP_MOVE_PX }));
+    act(() => {
+      setScrollY(1000);
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(result.current.hidden).toBe(false); // 스크롤 방향 숨김은 읽기 화면만
+    act(() => {
+      press(stage, 100);
+      click(stage, 111);
+    });
+    expect(result.current.hidden).toBe(false); // 끌기 뒤 클릭
+    act(() => {
+      press(stage, 100);
+      click(stage, 104);
+    });
+    expect(result.current.hidden).toBe(true);
+    act(() => click(stage, 0));
+    expect(result.current.hidden).toBe(false);
+  });
+
+  test("reader defaults: scroll hiding still works and a click after pointer movement still toggles (no drag rule)", () => {
+    const { result } = renderHook(() => useImmersiveChrome({ enabled: true, sheet: false, selection: false, tapRoot: "#stage" }));
+    act(() => {
+      setScrollY(1000);
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(result.current.hidden).toBe(true); // 아래 >= 24px
+    act(() => {
+      press(stage, 100);
+      click(stage, 300);
+    });
+    expect(result.current.hidden).toBe(false); // 읽기 화면 탭 판정 불변(이동 거리 무관)
   });
 });

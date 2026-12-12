@@ -78,6 +78,8 @@ export const ko = {
   "original.zoomOut": "축소",
   "original.zoomIn": "확대",
   "original.zoomFit": "화면에 맞춤",
+  "original.pageShort": "원본 {page}/{total}쪽",
+  "original.fitShort": "맞춤",
   "original.loading": "원본 {page}쪽을 불러오는 중",
   "original.canvas.aria": "원본 {page}쪽 화면",
   "original.retry": "다시 시도",

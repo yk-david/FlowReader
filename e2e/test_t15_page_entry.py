@@ -73,7 +73,7 @@ def test_q_ui_pageentry_1_real_entry_structure_pages_match_answer_and_no_paragra
         assert btn.bounding_box()["height"] >= 44 and btn.bounding_box()["width"] >= 44
         btn.click()  # 실제 클릭: 화면 밖이면 Playwright가 스크롤한다
         tid(pg, "screen-original").wait_for()
-        assert tid(pg, "original-page").inner_text() == f"원본 {n}쪽 (총 11쪽)"
+        assert tid(pg, "original-page").inner_text() == f"원본 {n}/11쪽"  # T24(DEC-151): original.pageShort
         tid(pg, "back-to-reader").click()
         tid(pg, "reader-body").wait_for()
         settle(pg, 250)
@@ -92,11 +92,11 @@ def test_q_ui_pageentry_1_real_return_to_reading_block_after_paging_and_top_of_d
     assert reading_block(pg) == bid
     page_btn(pg, 4).dispatch_event("click")  # 머리 버튼이 화면 밖이라 dispatch(읽던 블록을 바꾸지 않는다)
     tid(pg, "screen-original").wait_for()
-    assert tid(pg, "original-page").inner_text() == "원본 4쪽 (총 11쪽)"
+    assert tid(pg, "original-page").inner_text() == "원본 4/11쪽"
     tid(pg, "page-next").click()
     tid(pg, "page-next").click()
     tid(pg, "original-canvas").wait_for(timeout=60_000)
-    assert tid(pg, "original-page").inner_text() == "원본 6쪽 (총 11쪽)"
+    assert tid(pg, "original-page").inner_text() == "원본 6/11쪽"
     tid(pg, "back-to-reader").click()
     tid(pg, "reader-body").wait_for()
     settle(pg, 400)
@@ -118,7 +118,7 @@ def test_q_ui_pageentry_1_real_return_to_reading_block_after_paging_and_top_of_d
     fb.scroll_into_view_if_needed()
     fb.click()
     tid(pg, "screen-original").wait_for()
-    assert tid(pg, "original-page").inner_text() == "원본 4쪽 (총 11쪽)"
+    assert tid(pg, "original-page").inner_text() == "원본 4/11쪽"
     tid(pg, "back-to-reader").click()
     tid(pg, "reader-body").wait_for()
     settle(pg, 400)

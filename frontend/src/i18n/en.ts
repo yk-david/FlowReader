@@ -79,6 +79,8 @@ export const en: Record<DictKey, string> = {
   "original.zoomOut": "Zoom out",
   "original.zoomIn": "Zoom in",
   "original.zoomFit": "Fit to width",
+  "original.pageShort": "Original p.{page}/{total}",
+  "original.fitShort": "Fit",
   "original.loading": "Loading original page {page}",
   "original.canvas.aria": "Original page {page}",
   "original.retry": "Try again",

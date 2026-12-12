@@ -994,3 +994,302 @@ def test_dr03_t23_k12_real_40_combos_with_badge_figure_chip_page_head_and_dock(b
     assert c1 == base
     assert pg.page_errors == []
     pg.context.close()
+
+
+# ================================================================================================
+# T24 (DR-03 3단계): 원본 보기 상단 1줄·하단 플로팅 필·캔버스 1회 탭 토글. docs/tasks/T24.md K1~K4·K6~K9·K13.
+# 실제 서버 + 시스템 Chrome (R). 증거는 docs/evidence/T24/ (Git 제외). T23과 같은 사본 PDF(같은 documentId)를 연다(C-09).
+EVID24 = ROOT / "docs" / "evidence" / "T24"
+CONTRAST24 = {}
+MEASURE24 = {}
+PAGE_SHORT = {"ko": "원본 {p}/{t}쪽", "en": "Original p.{p}/{t}"}  # original.pageShort (DEC-151)
+FIT_SHORT = {"ko": "맞춤", "en": "Fit"}  # original.fitShort (DEC-151)
+FIT_NAME = {"ko": "화면에 맞춤", "en": "Fit to width"}  # original.zoomFit(접근성 이름, 보이는 글자 포함)
+BACK = {"ko": "읽기로 돌아가기", "en": "Back to reading"}
+# 착수 기준점(docs/evidence/T24/apply/baseline.json, HEAD 3b1eb9a, Orchestrator 측정): 라이트 원본 4쪽 캔버스 스테이지(.orig-scroll) 가시 높이.
+# Git 제외 경로라 새 체크아웃에서도 읽을 수 있게 값을 여기에 둔다(C-13).
+BASE_STAGE = {390: 488.5, 360: 446.078125}
+DR03_ESTIMATE_PX = 120  # DR-03 §4 "PDF 가시 높이 약 +120px"
+ORIG_MENU_IDS = ("theme-menu-trigger", "lang-menu-trigger", "theme-group", "lang-group")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _evidence24():
+    EVID24.mkdir(parents=True, exist_ok=True)
+    CONTRAST24.clear()
+    MEASURE24.clear()
+    yield
+    if CONTRAST24:
+        out = {"method": "WCAG 2.x relative luminance; background = alpha-composited ancestor backgrounds (CONTRAST_JS of T14). "
+                         "--glass of the top line and pill is composited over the stage/page background beneath it (--panel), not over the PDF canvas pixels. text 4.5, non-text 3",
+               "results": dict(sorted(CONTRAST24.items()))}
+        (EVID24 / "contrast.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if MEASURE24:
+        (EVID24 / "measure.json").write_text(json.dumps(dict(sorted(MEASURE24.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def shot24(pg, theme, lang, width, name):
+    pg.screenshot(path=str(EVID24 / f"{name}-{theme}-{lang}-{width}.png"))
+
+
+def orig_state(pg):
+    return pg.evaluate("document.querySelector('[data-testid=original-view]').dataset.chrome")
+
+
+def wait_orig_hidden(pg):
+    """숨김 상태 + 전환 끝: 상단 1줄 rect가 뷰포트 위 밖, 필 rect가 뷰포트 아래 밖."""
+    pg.wait_for_function("""() => { const v = document.querySelector('[data-testid=original-view]'); if (v.dataset.chrome !== 'hidden') return false;
+        const t = document.querySelector('.orig-top').getBoundingClientRect(), p = document.querySelector('[data-testid=original-pill]').getBoundingClientRect();
+        return t.bottom <= 0 && p.top >= innerHeight; }""")
+
+
+def wait_orig_shown(pg):
+    pg.wait_for_function("""() => { const v = document.querySelector('[data-testid=original-view]'); if (v.dataset.chrome !== 'shown') return false;
+        const t = document.querySelector('.orig-top').getBoundingClientRect(), p = document.querySelector('[data-testid=original-pill]').getBoundingClientRect();
+        return Math.abs(t.top) < 0.5 && p.bottom <= innerHeight - 11.5; }""")
+
+
+def enter_original_page(pg, n):
+    """읽기 화면의 n쪽 머리 `원본 n쪽 보기`로 원본에 들어가 n쪽이 그려질 때까지 기다린다."""
+    pg.locator(f'[data-testid="reader-body"] section.page[data-page="{n}"] [data-entry-kind="page"]').dispatch_event("click")
+    pg.get_by_test_id("original-view").wait_for()
+    pg.wait_for_function(f"document.querySelector('[data-testid=original-canvas]')?.dataset.renderedPage === '{n}'", timeout=60_000)
+    wait_orig_shown(pg)
+
+
+TOPLINE_JS = """() => {
+    const top = document.querySelector('.orig-top').getBoundingClientRect();
+    const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size; };
+    const one = (id) => { const e = document.querySelector(`[data-testid="${id}"]`), r = e.getBoundingClientRect();
+        return { id, w: r.width, h: r.height, top: r.top, bottom: r.bottom, left: r.left, right: r.right, mid: r.top + r.height / 2, lines: lines(e.querySelector('span') || e), text: e.innerText,
+                 sw: e.scrollWidth, cw: e.clientWidth, aria: e.getAttribute('aria-label') }; };
+    return { top: { top: top.top, h: top.height, bottom: top.bottom }, items: ['back-to-reader', 'original-page', 'zoom-fit'].map(one), vw: document.documentElement.clientWidth };
+}"""
+
+PILL_JS = """() => {
+    const p = document.querySelector('[data-testid=original-pill]'), r = p.getBoundingClientRect();
+    const btns = ['page-prev', 'page-next', 'zoom-out', 'zoom-in'].map(id => { const b = document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect(); return { id, w: b.width, h: b.height, left: b.left, right: b.right, top: b.top, bottom: b.bottom }; });
+    const txt = (id) => { const e = document.querySelector(`[data-testid="${id}"]`), b = e.getBoundingClientRect(), cs = getComputedStyle(e);
+        return { text: e.innerText, w: b.width, h: b.height, visible: b.width > 0 && b.height > 0 && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0, hidden: e.getAttribute('aria-hidden') }; };
+    const cs = getComputedStyle(p);
+    return { h: r.height, top: r.top, bottom: r.bottom, left: r.left, right: r.right, radius: cs.borderTopLeftRadius, btns, num: txt('original-pill-page'), zoom: txt('zoom-level'),
+             vw: document.documentElement.clientWidth, vh: innerHeight };
+}"""
+
+CANVAS_EDGE_JS = """() => { const c = document.querySelector('[data-testid=original-canvas]'), x = c.getContext('2d'); const w = c.width, h = c.height;
+    const at = (px, py) => { const d = x.getImageData(px, py, 1, 1).data; return '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('') + (d[3] === 255 ? '' : '/a' + d[3]); };
+    return { samples: [at(1, 1), at(w - 2, 1), at(1, h - 2), at(w - 2, h - 2), at(Math.floor(w / 2), 1)], css: getComputedStyle(c).backgroundColor }; }"""
+
+STAGE_JS = """() => { const s = document.querySelector('.orig-scroll').getBoundingClientRect(), p = document.querySelector('[data-testid=original-pill]').getBoundingClientRect();
+    const vh = innerHeight, vis = Math.max(0, Math.min(vh, s.bottom) - Math.max(0, s.top));
+    const pillCover = Math.max(0, Math.min(s.bottom, vh, p.bottom) - Math.max(s.top, 0, p.top));
+    return { top: s.top, bottom: s.bottom, visible: vis, visibleMinusPillBand: vis - pillCover, bg: getComputedStyle(document.querySelector('.orig-scroll')).backgroundColor,
+             panel: getComputedStyle(document.documentElement).getPropertyValue('--panel').trim(), minHeight: getComputedStyle(document.querySelector('.orig-scroll')).minHeight,
+             ariaLive: document.querySelectorAll('[aria-live]').length, roleStatus: document.querySelectorAll('[role=status]').length }; }"""
+
+
+# ------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("width", [390, 360])
+@pytest.mark.parametrize("theme,lang", ENVS)
+def test_dr03_t24_k1_k2_k3_k4_k5_k8_k13_real_original_top_line_pill_stage_and_tap_toggle(browser, copy_pdf, theme, lang, width):
+    pg = new_page(browser, width, theme, lang)
+    doc = open23(pg, copy_pdf)
+    vh = SIZES[width]
+    base, _ = counts23(pg, doc)
+    enter_original_page(pg, 4)
+    meas = {}
+
+    # K1 상단 1줄: 높이 <= 52, 한 줄, 44px, 메뉴 없음(Q-D), 짧은 글자(Q-B), 잘림·넘침 0
+    tl = pg.evaluate(TOPLINE_JS)
+    assert tl["top"]["top"] == 0 and tl["top"]["h"] <= 52, tl["top"]
+    back_, page_, fit_ = tl["items"]
+    for it in tl["items"]:
+        assert it["lines"] == 1, it
+        assert it["bottom"] <= tl["top"]["bottom"] + 0.5 and it["top"] >= -0.5 and it["left"] >= -0.5 and it["right"] <= tl["vw"] + 0.5, it
+        assert it["sw"] <= it["cw"] + 1, it  # 잘림 0
+        assert abs(it["mid"] - back_["mid"]) <= 2, (it, back_)  # 같은 줄
+    for it in (back_, fit_):
+        assert it["w"] >= 44 and it["h"] >= 44, it
+    assert back_["right"] <= page_["left"] + 0.5 and page_["right"] <= fit_["left"] + 0.5, tl["items"]  # 겹침 0
+    assert back_["text"] == BACK[lang]
+    assert page_["text"] == PAGE_SHORT[lang].format(p=4, t=11)
+    assert fit_["text"] == FIT_SHORT[lang] and fit_["aria"] == FIT_NAME[lang] and FIT_SHORT[lang] in FIT_NAME[lang]
+    for i in ORIG_MENU_IDS:
+        assert pg.get_by_test_id(i).count() == 0, i
+    assert pg.locator(".nav").count() == 0 and pg.locator(".app-top").count() == 0
+    no_overflow(pg)
+    meas["topLine"] = tl
+
+    # K2 플로팅 필: 52px(±1), 알약, 안 버튼 44px, 쪽 숫자·배율 글자 보임, 뷰포트 안
+    pl = pg.evaluate(PILL_JS)
+    assert abs(pl["h"] - 52) <= 1, pl
+    assert pl["radius"] == "999px", pl
+    assert pl["left"] >= -0.5 and pl["right"] <= pl["vw"] + 0.5 and pl["top"] >= 0 and pl["bottom"] <= pl["vh"] + 0.5, pl
+    for b in pl["btns"]:
+        assert b["w"] >= 44 and b["h"] >= 44, b
+        assert b["top"] >= pl["top"] - 0.5 and b["bottom"] <= pl["bottom"] + 0.5, b
+    assert pl["num"]["visible"] and pl["num"]["text"] == "4/11" and pl["num"]["hidden"] == "true", pl["num"]  # D-1
+    assert pl["zoom"]["visible"] and pl["zoom"]["text"] == "100%", pl["zoom"]
+    meas["pill"] = pl
+
+    # K3 지면: 캔버스 가장자리 #ffffff(다크 포함), 스테이지 배경 --panel, 가시 높이 기록
+    edge = pg.evaluate(CANVAS_EDGE_JS)
+    assert edge["samples"] == ["#ffffff"] * 5 and edge["css"] == "rgb(255, 255, 255)", edge
+    st = pg.evaluate(STAGE_JS)
+    assert st["bg"] == hex_to_rgb(st["panel"]), st
+    assert st["ariaLive"] == 2 and st["roleStatus"] == 1, st  # 기준점과 같음(live-region + original-page). 필의 쪽 숫자는 aria-hidden이라 늘지 않는다(D-1)
+    meas["stage"] = {**st, "baselineVisible": BASE_STAGE[width], "increase": round(st["visible"] - BASE_STAGE[width], 1), "dr03EstimateIncrease": DR03_ESTIMATE_PX}
+    assert st["visible"] > BASE_STAGE[width], st
+    shot24(pg, theme, lang, width, "original-shown")
+
+    # K4 탭 토글: 캔버스 1회 클릭 → 숨김, 다시 → 복귀. 버튼 위 클릭 토글 0. 끌기(10px 초과) 뒤 클릭은 탭 아님(D-2)
+    cv = pg.get_by_test_id("original-canvas")
+    cv.click(position={"x": 120, "y": 200})
+    wait_orig_hidden(pg)
+    shot24(pg, theme, lang, width, "original-hidden")
+    cv.click(position={"x": 120, "y": 200})
+    wait_orig_shown(pg)
+    for i in ("zoom-in", "zoom-out", "page-next", "page-prev"):
+        pg.get_by_test_id(i).click()
+        settle_frames(pg, 3)
+        assert orig_state(pg) == "shown", i
+    pg.wait_for_function("document.querySelector('[data-testid=original-canvas]')?.dataset.renderedPage === '4'", timeout=60_000)
+    box = cv.bounding_box()
+    pg.mouse.move(box["x"] + 100, box["y"] + 200)
+    pg.mouse.down()
+    pg.mouse.move(box["x"] + 130, box["y"] + 200, steps=4)
+    pg.mouse.up()
+    settle_frames(pg, 3)
+    assert orig_state(pg) == "shown"  # 끌기 뒤 클릭은 토글하지 않는다
+    # 숨김 중 키보드 초점이 상단 1줄에 들어오면 보인다(:focus-within). 스테이지에서 Shift+Tab → `읽기로 돌아가기`(100%라 `맞춤`은 비활성)
+    cv.click(position={"x": 120, "y": 200})
+    wait_orig_hidden(pg)
+    pg.focus(".orig-scroll")
+    pg.keyboard.press("Shift+Tab")
+    assert pg.evaluate("document.activeElement.dataset.testid") == "back-to-reader"
+    wait_orig_shown(pg)
+
+    # K2 키보드: Tab으로 필·상단 1줄의 모든 버튼에 도달(확대 1단계로 `−`·`맞춤`을 켠다)
+    pg.get_by_test_id("zoom-in").click()
+    pg.wait_for_function("document.querySelector('[data-testid=original-canvas]')?.dataset.renderedPage === '4'", timeout=60_000)
+    pg.focus('[data-testid="back-to-reader"]')
+    seen = []
+    for _ in range(12):
+        seen.append(pg.evaluate("document.activeElement.dataset.testid || document.activeElement.className"))
+        pg.keyboard.press("Tab")
+    for i in ("back-to-reader", "zoom-fit", "page-prev", "page-next", "zoom-out", "zoom-in"):
+        assert i in seen, (i, seen)
+    assert orig_state(pg) == "shown"
+
+    # K8 대비(--glass 합성): 상단 1줄·필 글자 4.5, 비글자 3
+    bucket = pg.evaluate(CONTRAST_JS, [
+        {"name": "top back text", "sel": '[data-testid="back-to-reader"]', "kind": "text"},
+        {"name": "top back icon", "sel": '[data-testid="back-to-reader"] svg', "kind": "icon"},
+        {"name": "top page text", "sel": '[data-testid="original-page"]', "kind": "text"},
+        {"name": "top fit text", "sel": '[data-testid="zoom-fit"]', "kind": "text"},
+        {"name": "top fit border", "sel": '[data-testid="zoom-fit"]', "kind": "border"},
+        {"name": "pill border", "sel": '[data-testid="original-pill"]', "kind": "border"},
+        {"name": "pill prev glyph", "sel": '[data-testid="page-prev"]', "kind": "text"},
+        {"name": "pill next glyph", "sel": '[data-testid="page-next"]', "kind": "text"},
+        {"name": "pill page number", "sel": '[data-testid="original-pill-page"]', "kind": "text"},
+        {"name": "pill zoom out glyph", "sel": '[data-testid="zoom-out"]', "kind": "text"},
+        {"name": "pill zoom level", "sel": '[data-testid="zoom-level"]', "kind": "text"},
+        {"name": "pill zoom in glyph", "sel": '[data-testid="zoom-in"]', "kind": "text"},
+        {"name": "pill separator", "sel": ".pill-sep", "kind": "fill"},
+    ])
+    CONTRAST24[f"{theme}/{lang}/{width}"] = bucket
+    assert [r["name"] for r in bucket if r.get("missing")] == []
+    bad = [r for r in bucket if r.get("pass") is not True]
+    assert bad == [], bad[:6]
+
+    # K5: 원본 보기·쪽 이동·확대·탭 토글 동안 변환 로그 증가 0. 복귀
+    pg.get_by_test_id("back-to-reader").click()
+    pg.get_by_test_id("screen-reader").wait_for()
+    c1, _ = counts23(pg, doc)
+    assert c1 == base, (c1, base)
+    assert pg.page_errors == []
+    MEASURE24[f"{theme}-{lang}-{width}"] = meas
+    pg.context.close()
+
+
+# ------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("theme,lang", [("light", "ko"), ("dark", "en")])
+def test_dr03_t24_k7_real_reduced_motion_original_bars_switch_immediately(browser, copy_pdf, theme, lang):
+    res = {}
+    for motion in ("no-preference", "reduce"):
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme=theme, reduced_motion=motion)
+        pg = ctx.new_page()
+        pg.set_default_timeout(60_000)
+        pg.goto(URL)
+        pg.get_by_test_id("app-root").wait_for()
+        set_theme(pg, theme)
+        if lang != "ko":
+            set_lang(pg, lang)
+        doc = open23(pg, copy_pdf)
+        enter_original_page(pg, 2)
+        dur = pg.evaluate("() => ['.orig-top', '[data-testid=original-pill]'].map(s => { const c = getComputedStyle(document.querySelector(s)); return [c.transitionDuration, c.animationName]; })")
+        res[motion] = dur
+        pg.get_by_test_id("original-canvas").click(position={"x": 100, "y": 150})
+        wait_orig_hidden(pg)
+        pg.get_by_test_id("original-canvas").click(position={"x": 100, "y": 150})
+        wait_orig_shown(pg)
+        assert counts23(pg, doc)[0]["parse"] >= 0
+        ctx.close()
+    for d, a in res["reduce"]:
+        assert all(float(x.rstrip("s")) == 0 for x in d.split(",")) and a == "none", res  # 전환 0s(애니메이션도 없음)
+    for d, _ in res["no-preference"]:
+        assert any(float(x.rstrip("s")) > 0 for x in d.split(",")), res  # 기본에서는 전환이 있다(180ms)
+    MEASURE24[f"k7-{theme}-{lang}"] = res
+
+
+# ------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("width", [390, 360])
+def test_dr03_t24_k6_real_theme_lang_changed_in_reader_then_original_roundtrip_keeps_block_and_logs_and_reload_restores(browser, copy_pdf, width):
+    """DEC-152 해석(Q-UI001-2·Q-UI002-2): 읽기 화면에서 테마·언어를 바꾼 뒤 원본 왕복 → 같은 블록(오차 <= 2px)·준비 구간 유지·로그 증가 0,
+    원본 화면은 바뀐 테마·언어로 그려짐, 새로고침 복원."""
+    pg = new_page(browser, width, "light", "ko")
+    doc = open23(pg, copy_pdf)
+    base, _ = counts23(pg, doc)
+    bid = find_target(pg)
+
+    def roundtrip():
+        scroll_block_to(pg, f'[data-block-id="{bid}"]', 0)  # bid가 읽던 블록(뷰포트 상단)
+        settle_frames(pg, 3)
+        pg.get_by_test_id("dock-original").dispatch_event("click")  # 하단 독 `원본`(현재 쪽, 안 C로 숨었을 수 있어 dispatch)
+        pg.get_by_test_id("original-view").wait_for()
+        pg.wait_for_function("(() => { const c = document.querySelector('[data-testid=original-canvas]'); return !!c && c.dataset.renderedPage !== ''; })()", timeout=60_000)
+        wait_orig_shown(pg)
+        seen = {"theme": pg.evaluate("document.documentElement.dataset.theme"), "lang": pg.evaluate("document.documentElement.lang"),
+                "page": pg.get_by_test_id("original-page").inner_text(), "fit": pg.get_by_test_id("zoom-fit").inner_text(),
+                "menus": sum(pg.get_by_test_id(i).count() for i in ORIG_MENU_IDS)}
+        pg.get_by_test_id("back-to-reader").click()
+        pg.get_by_test_id("screen-reader").wait_for()
+        settle_frames(pg, 3)
+        return seen, top_of(pg, bid)
+
+    seen0, land0 = roundtrip()  # 바꾸기 전 착지(기준)
+    assert seen0["theme"] == "light" and seen0["lang"] == "ko" and seen0["fit"] == FIT_SHORT["ko"] and seen0["menus"] == 0, seen0
+    status0 = pg.get_by_test_id("segment-status").inner_text()
+    set_theme(pg, "dark")
+    set_lang(pg, "en")
+    seen1, land1 = roundtrip()
+    assert seen1["theme"] == "dark" and seen1["lang"] == "en", seen1  # 원본 화면이 바뀐 테마·언어로 그려짐
+    n = int(re.match(r"Original p\.(\d+)/11$", seen1["page"]).group(1))
+    assert seen1["page"] == PAGE_SHORT["en"].format(p=n, t=11) and seen1["fit"] == FIT_SHORT["en"] and seen1["menus"] == 0, seen1
+    assert abs(land1 - land0) <= 2, (land0, land1)  # 같은 블록, 오차 <= 2px
+    assert land1 >= pg.evaluate("document.querySelector('.app-top').getBoundingClientRect().bottom") - 1
+    status1 = pg.get_by_test_id("segment-status").inner_text()
+    assert re.search(r"1–5", status0) and re.search(r"1–5", status1), (status0, status1)  # 준비 구간 유지
+    c1, _ = counts23(pg, doc)
+    assert c1 == base, (c1, base)
+    # 새로고침 복원
+    pg.reload()
+    pg.get_by_test_id("app-root").wait_for()
+    assert pg.evaluate("document.documentElement.dataset.theme") == "dark" and pg.evaluate("document.documentElement.lang") == "en"
+    open23(pg, copy_pdf)
+    enter_original_page(pg, 4)
+    assert pg.get_by_test_id("original-page").inner_text() == PAGE_SHORT["en"].format(p=4, t=11)
+    assert pg.evaluate("document.documentElement.dataset.theme") == "dark"
+    MEASURE24[f"k6-{width}"] = {"landBefore": land0, "landAfter": land1, "seen": [seen0, seen1]}
+    assert pg.page_errors == []
+    pg.context.close()

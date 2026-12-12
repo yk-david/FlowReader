@@ -194,7 +194,7 @@ def to_original_and_back(page, bid):
     enter_original(page, bid)
     page.get_by_test_id("original-view").wait_for()
     page.get_by_test_id("original-canvas").wait_for(timeout=60_000)
-    assert page.get_by_test_id("original-page").inner_text().startswith(("원본 4쪽", "Original page 4")), page.get_by_test_id("original-page").inner_text()
+    assert page.get_by_test_id("original-page").inner_text().startswith(("원본 4/", "Original p.4/")), page.get_by_test_id("original-page").inner_text()  # T24(DEC-151): original.pageShort
 
 
 def back(page):
@@ -311,17 +311,26 @@ def test_q_ui001_2_q_ui002_2_q_fr001_2_real_acceptance_steps_2_to_5_theme_lang_r
     # 새로고침 복원
     assert stored(pg)["theme"] == "dark" and stored(pg)["lang"] == "en"
 
-    # 3단계(원본 보기): 같은 블록의 원본 4쪽에서 테마·언어를 다시 바꾸고(실제 클릭) 복귀
+    # 3단계(원본 보기): T24(DEC-152) 원본 화면에는 테마·언어 메뉴가 없다. 같은 블록의 원본 4쪽이 바뀐 테마·언어로 그려지는지 보고 돌아와,
+    # 읽기 화면에서 테마·언어를 다시 바꾸고(실제 클릭) 같은 블록의 원본 4쪽으로 왕복한다
     scroll_to(pg, bid)  # T15: 같은 블록이 읽던 블록(뷰포트 상단)인 상태에서 쪽 버튼으로 진입
     top0 = top_of(pg, bid)
     enter_original(pg, bid)
     pg.get_by_test_id("original-view").wait_for()
     pg.get_by_test_id("original-canvas").wait_for(timeout=60_000)
-    assert pg.get_by_test_id("original-page").inner_text().startswith("Original page 4")
+    assert pg.get_by_test_id("original-page").inner_text().startswith("Original p.4/")
+    assert applied_orig(pg) == ("dark", "en")
+    assert pg.get_by_test_id("theme-menu-trigger").count() == 0 and pg.get_by_test_id("lang-menu-trigger").count() == 0
+    pg.get_by_test_id("back-to-reader").click()
+    pg.get_by_test_id("reader-body").wait_for()
+    scroll_to(pg, bid)  # 읽던 블록 = bid(앵커 기준 top0는 그대로)
     pick(pg, "theme-group", "light")
     pick(pg, "lang-group", "ko")
+    enter_original(pg, bid)
+    pg.get_by_test_id("original-view").wait_for()
+    pg.get_by_test_id("original-canvas").wait_for(timeout=60_000)
     assert applied_orig(pg) == ("light", "ko")
-    assert pg.get_by_test_id("original-page").inner_text().startswith("원본 4쪽")
+    assert pg.get_by_test_id("original-page").inner_text().startswith("원본 4/")
     pg.get_by_test_id("back-to-reader").click()
     pg.get_by_test_id("reader-body").wait_for()
     pg.wait_for_timeout(300)

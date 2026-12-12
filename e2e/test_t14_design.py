@@ -117,7 +117,8 @@ def top_of(page, bid):
 
 
 def header_bottom(page):
-    return page.evaluate("document.querySelector('.app-top').getBoundingClientRect().bottom")
+    # T24(DR-03 §4): 문서가 열린 원본 화면은 공통 머리글(.app-top) 대신 원본 상단 1줄(.orig-top)이 고정 영역이다(같은 의미)
+    return page.evaluate("(document.querySelector('.app-top') || document.querySelector('.orig-top')).getBoundingClientRect().bottom")
 
 
 def scroll_block_to(page, selector, y):
@@ -147,9 +148,10 @@ LAYOUT_JS = """(minBody) => {
         if (r.height < 43.99) out.push('button height ' + r.height + ' ' + (b.dataset.testid || b.textContent.trim().slice(0, 12)));
         if (r.right > de.clientWidth + 0.5 || r.left < -0.5) out.push('button outside ' + (b.dataset.testid || b.textContent.trim().slice(0, 12)));
     }
-    const hd = document.querySelector('.app-top').getBoundingClientRect();
+    // T24(DR-03 §4): 문서가 열린 원본 화면의 고정 머리글은 원본 상단 1줄(.orig-top)이다(같은 의미)
+    const at = document.querySelector('.app-top') || document.querySelector('.orig-top');
+    const hd = at.getBoundingClientRect();
     if (hd.height > 120) out.push('header height ' + hd.height);
-    const at = document.querySelector('.app-top');
     if (at.scrollHeight > at.clientHeight + 1 || at.scrollWidth > at.clientWidth + 1) out.push('app-top content clipped ' + at.scrollHeight + '/' + at.clientHeight);
     if (document.querySelector('.app-header').getBoundingClientRect().top + window.scrollY < 0) out.push('header offset');
     // T23(DR-03 §4): 고정 요소 = 상단 바(.app-top)·하단 독·미니 배지·선택 막대·토스트(뷰포트 안에 있는 것만). 바텀시트는 독 위를 덮는 설계라 제외
@@ -276,9 +278,13 @@ SETTINGS_ITEMS = [
     ("reading panel reset", '[data-testid="size-reset"]', "text"),
     ("reading panel button border", '[data-testid="size-reset"]', "border"),
 ]
+# T24(DR-03 §4): 원본 상단 1줄의 `← 읽기로 돌아가기`는 채운 주 버튼이 아니라 읽기 바와 같은 글자 버튼(채움 없음) → 비글자 대비는 채움 대신 화살표 아이콘(3:1)으로 잰다.
+# 필 테두리(비글자)와 `맞춤` 글자를 더한다
 ORIGINAL_ITEMS = [
     ("primary back-to-reader", '[data-testid="back-to-reader"]', "text"),
-    ("primary back-to-reader fill", '[data-testid="back-to-reader"]', "fill"),
+    ("back-to-reader arrow icon (T24: replaces primary fill)", '[data-testid="back-to-reader"] svg', "icon"),
+    ("original fit (disabled at 100%, exempt)", '[data-testid="zoom-fit"]', "text"),
+    ("original pill border", '[data-testid="original-pill"]', "border"),
     ("original page label", '[data-testid="original-page"]', "text"),
     ("original nav button", '[data-testid="page-prev"]', "text"),
     ("original zoom (disabled, exempt)", '[data-testid="zoom-out"]', "text"),
@@ -521,7 +527,8 @@ def test_q_ui_sticky_1_real_toggle_theme_lang_while_scrolled_and_landing_below_h
     assert page6 >= header_bottom(pg) - 1, ("segment", page6, header_bottom(pg))
 
     # (5) 화면 이동: T23(DEC-140)에서 읽기 화면의 세그먼트 트랙은 읽기 바(← 문서 열기)·하단 독(원본)으로 대체된다.
-    # 스크롤하면 안 C로 밖으로 숨고, 미니 배지 1탭으로 다시 접근 가능 → 원본으로 갔다가 원본 화면의 트랙으로 읽기에 돌아온다
+    # 스크롤하면 안 C로 밖으로 숨고, 미니 배지 1탭으로 다시 접근 가능 → 원본으로 갔다가 원본 화면의 이동 수단으로 읽기에 돌아온다
+    # (T24, DEC-140 (b): 원본 화면의 세그먼트 트랙은 상단 1줄의 `읽기로 돌아가기`로 대체)
     assert pg.locator(".nav").count() == 0
     pg.evaluate("window.scrollTo(0, 0)")  # 맨 위(표시)에서
     settle(pg)
@@ -535,9 +542,11 @@ def test_q_ui_sticky_1_real_toggle_theme_lang_while_scrolled_and_landing_below_h
         assert nb and nb["y"] >= 0 and nb["y"] + nb["height"] <= SIZES[width], (t, nb)
     tid(pg, "dock-original").click()
     tid(pg, "original-view").wait_for()
-    nb = tid(pg, "app-root").locator(".nav button").first.bounding_box()
+    assert pg.locator(".nav").count() == 0
+    nb = tid(pg, "back-to-reader").bounding_box()
     assert nb and nb["y"] >= 0 and nb["y"] + nb["height"] <= SIZES[width]
-    tid(pg, "app-root").locator('.nav button[data-screen="reader"]').click()
+    tid(pg, "back-to-reader").click()
+    tid(pg, "screen-reader").wait_for()
     assert counts(pg, doc)["open"] == base["open"]
     assert pg.page_errors == []
     pg.context.close()

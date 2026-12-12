@@ -12,6 +12,8 @@ export const TAP_AFTER_SELECTION_MS = 180; // 선택 해제 후 180ms 이내 클
 export const PROGRAM_LOCK_MS = 300; // 프로그램 스크롤(원본 복귀·북마크·구간 이동) 뒤 300ms 숨김 잠금
 /** 탭 토글에서 제외하는 조작 요소(DR-03 §5). */
 export const TAP_EXCLUDE = 'button, a, input, select, label, [role="dialog"]';
+/** 원본 캔버스 탭(T24 D-2, 임시값): 누른 곳에서 이 거리(px)를 넘게 움직인 뒤의 클릭(끌기·스크롤)은 탭으로 세지 않는다. 읽기 화면은 쓰지 않는다. */
+export const TAP_MOVE_PX = 10;
 
 export interface ChromeState {
   hidden: boolean;
@@ -86,6 +88,12 @@ export function programScroll(s: ChromeState, now: number): ChromeState {
   return { ...s, hidden: false, acc: 0, programUntil: now + PROGRAM_LOCK_MS };
 }
 
+/** 누른 곳(down)과 클릭한 곳(up)의 거리가 tolerance(px)를 넘으면 끌기다(T24 D-2). 누른 곳을 모르면 끌기가 아니다. */
+export function movedBeyond(down: { x: number; y: number } | null, up: { x: number; y: number }, tolerance: number): boolean {
+  if (!down) return false;
+  return Math.hypot(up.x - down.x, up.y - down.y) > tolerance;
+}
+
 /** 탭 대상이 조작 요소인가. */
 export function isExcludedTarget(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(TAP_EXCLUDE) !== null;
@@ -107,8 +115,24 @@ const now = () => (typeof performance !== "undefined" ? performance.now() : Date
 /**
  * 브라우저 연결. `enabled`가 false면(읽기 화면이 아님·문서 없음) 항상 표시.
  * `tapRoot`: 탭 토글을 받을 영역(읽기 본문 영역) 선택자. 그 밖(시트 백드롭·머리글 등)의 클릭은 토글하지 않는다.
+ * `scroll`(기본 true): 스크롤 방향 숨김·복귀를 쓴다. 원본 보기는 탭 토글만 쓴다(T24, DR-03 §5 스크롤 규칙은 읽기 화면만).
+ * `dragTolerancePx`(기본 없음): 주면 누른 곳에서 그만큼 넘게 움직인 클릭은 탭이 아니다(원본 캔버스, T24 D-2). 읽기 화면은 주지 않는다.
  */
-export function useImmersiveChrome({ enabled, sheet, selection, tapRoot }: { enabled: boolean; sheet: boolean; selection: boolean; tapRoot: string }) {
+export function useImmersiveChrome({
+  enabled,
+  sheet,
+  selection,
+  tapRoot,
+  scroll = true,
+  dragTolerancePx,
+}: {
+  enabled: boolean;
+  sheet: boolean;
+  selection: boolean;
+  tapRoot: string;
+  scroll?: boolean;
+  dragTolerancePx?: number;
+}) {
   const state = useRef<ChromeState>(initialChrome());
   const [hidden, setHidden] = useState(false);
   const locks = useRef<ChromeLocks>(NO_LOCKS);
@@ -132,6 +156,7 @@ export function useImmersiveChrome({ enabled, sheet, selection, tapRoot }: { ena
     }
     state.current = { ...state.current, lastY: Math.max(0, window.scrollY), acc: 0 };
     let selected = !(window.getSelection()?.isCollapsed ?? true);
+    let down: { x: number; y: number } | null = null; // 마지막 누른 곳(끌기 판정용)
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       commit(scrolled(state.current, window.scrollY, max, now(), currentLocks()));
@@ -142,12 +167,15 @@ export function useImmersiveChrome({ enabled, sheet, selection, tapRoot }: { ena
       selected = has;
     };
     // 선택이 있는 채로 누르기 시작하면 그 누름이 선택을 푼다: 이어지는 click은 토글하지 않는다
-    const onPointerDown = () => {
+    const onPointerDown = (e: PointerEvent) => {
+      down = { x: e.clientX, y: e.clientY };
       if (!(window.getSelection()?.isCollapsed ?? true)) commit(selectionCleared(state.current, now()));
     };
     const onClick = (e: MouseEvent) => {
       const t = e.target;
       if (!(t instanceof Element) || !t.closest(tapRoot)) return;
+      if (dragTolerancePx !== undefined && movedBeyond(down, { x: e.clientX, y: e.clientY }, dragTolerancePx)) return; // 끌기·스크롤 뒤 클릭
+      down = null;
       const tap: Tap = { excluded: isExcludedTarget(t), selectionCollapsed: window.getSelection()?.isCollapsed ?? true, now: now() };
       commit(tapped(state.current, tap, currentLocks()));
     };
@@ -155,7 +183,7 @@ export function useImmersiveChrome({ enabled, sheet, selection, tapRoot }: { ena
     const onFocusIn = () => {
       if (barHasKeyboardFocus()) commit(revealed(state.current));
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
+    if (scroll) window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("selectionchange", onSelection);
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("click", onClick);
@@ -167,7 +195,7 @@ export function useImmersiveChrome({ enabled, sheet, selection, tapRoot }: { ena
       document.removeEventListener("click", onClick);
       document.removeEventListener("focusin", onFocusIn);
     };
-  }, [enabled, tapRoot, commit]);
+  }, [enabled, tapRoot, scroll, dragTolerancePx, commit]);
 
   const reveal = useCallback(() => commit(revealed(state.current)), [commit]);
   const markProgramScroll = useCallback(() => commit(programScroll(state.current, now())), [commit]);

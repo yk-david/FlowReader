@@ -120,10 +120,32 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 /* 그림 출처 칩(DR-03 §4): 틴트 면 + 1.5px 강조 테두리 + 진한 강조 글자 */
 .orig-btn[data-entry-kind="figure"] { width: auto; min-height: 44px; margin: 8px 0 1em; padding: 0 14px; font-size: 14px; font-weight: 600; background: var(--sel-bg); color: var(--accent-ink); border: 1.5px solid var(--accent); border-radius: 999px; }
 .original { margin-top: 0; }
-.orig-bar, .orig-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
-.pg-btn { min-width: 44px; font-size: 18px; font-weight: 700; }
+/* 원본 보기(DR-03 3단계, T24): 상단 1줄(← 읽기로 돌아가기 · 쪽 표시 · 맞춤) + 캔버스 스테이지 + 하단 플로팅 필(‹ p/total › | − zoom% +).
+   로컬 파일이 없으면(data-bars="inline") 같은 조작부를 흐름 안에 둔다. */
+.orig-top { display: flex; align-items: center; gap: 8px; min-height: 52px; }
+.orig-top .orig-back { flex: none; }
+.orig-page { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--fg); }
+.orig-fit { flex: none; min-width: 44px; }
+.orig-pill { display: flex; align-items: center; justify-content: center; gap: 2px; width: fit-content; max-width: 100%; height: 52px; margin: 8px auto 0; padding: 0 4px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; }
+.orig-zoom { display: flex; align-items: center; gap: 2px; }
+.pill-btn { min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; font-size: 18px; font-weight: 700; line-height: 1; }
+.pill-num { min-width: 3.2em; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill-sep { flex: none; width: 1px; height: 24px; margin: 0 4px; background: var(--border-strong); }
 .orig-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
 .orig-scroll canvas { display: block; background: #fff; box-shadow: 0 2px 8px var(--shadow); }
+/* 로컬 파일이 있을 때: 상단 1줄·필을 화면에 고정하고 스테이지를 최대화(min-height: 100dvh - 52px), 바탕 --panel */
+.app[data-original-bar] { padding: 0; }
+.app[data-original-bar] .app-header { padding-top: 0; }
+.app[data-original-bar] main[data-testid="screen-original"] { padding: 52px 0 0; border-radius: 0; background: var(--panel); }
+.original[data-bars="fixed"] .orig-top { position: fixed; top: 0; left: 0; right: 0; z-index: 25; max-width: 640px; height: 52px; margin: 0 auto; padding: 0 8px 0 4px; background: var(--surface); border-bottom: 1px solid var(--border); transition: transform 180ms ease-out; }
+.original[data-bars="fixed"] .orig-scroll { min-height: calc(100dvh - 52px); border: 0; border-radius: 0; }
+.original[data-bars="fixed"] .orig-pill { position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 25; max-width: calc(100vw - 20px); margin: 0 auto; box-shadow: var(--shadow-lg); transition: transform 180ms ease-out, box-shadow 180ms ease-out; }
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .original[data-bars="fixed"] .orig-top, .original[data-bars="fixed"] .orig-pill { background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+}
+/* 캔버스 1회 탭 몰입 토글: 상단 1줄은 위로, 필은 아래 12px 자리까지 화면 밖으로(독과 같은 이동량, DEC-189) */
+.original[data-chrome="hidden"] .orig-top { transform: translateY(-105%); }
+.original[data-chrome="hidden"] .orig-pill { transform: translateY(calc(120% + 12px + env(safe-area-inset-bottom))); box-shadow: none; }
 [data-testid="original-error"], [data-testid="original-loading"] { margin: 6px 0; padding: 8px; border: 2px solid var(--accent); border-radius: 8px; background: var(--sel-bg); }
 [data-testid="original-loading"] { border-style: dashed; }
 .segment-panel { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 8px; font-size: 14px; }
@@ -218,6 +240,6 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 .toast { position: fixed; left: 14px; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 45; max-width: 612px; margin: 0 auto; padding: 10px 14px; border-radius: 12px; background: var(--pill-glass); color: var(--pill-fg); font-size: 14px; line-height: 1.4; box-shadow: var(--shadow-lg); pointer-events: none; transition: opacity 180ms ease-out; }
 .toast[data-state="out"] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .app[data-chrome] .app-top, .reader-dock, .toast { transition: none; }
+  .app[data-chrome] .app-top, .reader-dock, .toast, .original[data-bars="fixed"] .orig-top, .original[data-bars="fixed"] .orig-pill { transition: none; }
   .sheet { animation: none; }
 }
