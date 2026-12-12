@@ -37,4 +37,4 @@
 | [DR-02](DR-02-bottom-toolbar-autohide.md) | 포커스 잉크 2단계: 하단 도구막대·자동 숨김 | 대체됨 (DR-03, DEC-138), PR #5 닫음 | DEC-113·114(결번)·138 |
 | [DR-03](DR-03-immersive-reader-shell.md) | 포커스 잉크 2단계 확장: 52px 슬림 머리글·안 C 몰입형 읽기·하단 통합 독·바텀시트 | 적용됨 (T22·T23·T24) | DEC-137 |
 | [DR-04](DR-04-original-and-polish.md) | 원본 보기 세로 정렬·빈 상태 정리·상태 알림 시각 숨김·미니 배지 경량화 (DR-03 후속 마감) | 적용됨 (T29) | DEC-197~203 |
-| [DR-05](DR-05-open-polish-figure-lightbox.md) | 문서 열기 화면 다듬기 · 본문 그림 인라인 라이트박스(앨범 뷰) | 승인 (DEC-204) | DEC-204 |
+| [DR-05](DR-05-open-polish-figure-lightbox.md) | 문서 열기 화면 다듬기 · 본문 그림 인라인 라이트박스(앨범 뷰) | 적용됨 (T30) | DEC-204~211 |
