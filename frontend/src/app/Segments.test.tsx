@@ -56,8 +56,8 @@ const moveTo = async (start: number) => {
 test("q_fr003_1 mock: first segment shows ready range, reading position and pending ranges separately", async () => {
   await setup();
   expect(text("segment-status")).toBe("1–5쪽 준비 완료");
-  expect(text("reading-position")).toBe("읽은 위치: 1쪽");
-  expect(text("segment-pending")).toBe("요청 대기: 6–10쪽, 11쪽");
+  expect(text("reading-position")).toBe("읽은 위치 1쪽");
+  expect(text("segment-pending")).toBe("남은 6쪽은 필요할 때 준비");
   expect(text("next-segment")).toBe("다음 구간 읽기 · 6–10쪽");
 });
 
@@ -65,7 +65,7 @@ test("q_fr003_1 mock: next twice requests 6-10 then 11 only, then no next button
   const { calls } = await setup();
   await click("next-segment");
   expect(text("segment-status")).toBe("1–10쪽 준비 완료");
-  expect(text("segment-pending")).toBe("요청 대기: 11쪽");
+  expect(text("segment-pending")).toBe("남은 1쪽은 필요할 때 준비");
   expect(screen.getByTestId("live-region").textContent).toBe("6–10쪽 준비 완료");
   await click("next-segment");
   expect(calls).toEqual(["1-5", "6-10", "11-11"]);
@@ -77,7 +77,8 @@ test("q_fr003_3_q_fr003_4 mock (DEC-029·030): move to [11] requests only 11; mo
   const { calls } = await setup();
   await moveTo(11);
   expect(calls).toEqual(["1-5", "11-11"]);
-  expect(text("segment-pending")).toBe("요청 대기: 6–10쪽");
+  expect(text("segment-status")).toBe("1–5쪽 준비 완료, 11쪽 준비 완료"); // DEC-215: 준비 범위 + 총 11쪽 + 남은 5쪽으로 대기 = 6–10쪽
+  expect(text("segment-pending")).toBe("남은 5쪽은 필요할 때 준비");
   expect(screen.queryByTestId("next-segment")).toBeNull(); // 다음 = 준비된 마지막 쪽 + 1 = 12 > 11
   await moveTo(1);
   expect(calls).toEqual(["1-5", "11-11", "1-5"]); // 되읽기도 서버 조회(캐시 적중 기록용)
@@ -127,7 +128,7 @@ test("q_ui002_1 mock: English panel text and live region", async () => {
   await setup();
   await act(async () => fireEvent.click(menuItem("English")));
   expect(text("segment-status")).toBe("Pages 1–5 ready");
-  expect(text("reading-position")).toBe("Reading position: page 1");
-  expect(text("segment-pending")).toBe("Waiting for request: Pages 6–10, Page 11");
+  expect(text("reading-position")).toBe("Reading p.1");
+  expect(text("segment-pending")).toBe("6 more pages load on demand");
   expect(text("next-segment")).toBe("Read next segment · Pages 6–10");
 });

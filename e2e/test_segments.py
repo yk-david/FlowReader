@@ -63,8 +63,8 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
 
     # 열기 직후: 준비된 범위·읽은 위치·요청 대기가 따로 글자로 보인다. 11쪽은 "요청 대기"
     assert page.get_by_test_id("segment-status").inner_text() == "1–5쪽 준비 완료"
-    assert page.get_by_test_id("reading-position").inner_text() == "읽은 위치: 1쪽"
-    assert page.get_by_test_id("segment-pending").inner_text() == "요청 대기: 6–10쪽, 11쪽"
+    assert page.get_by_test_id("reading-position").inner_text() == "읽은 위치 1쪽"
+    assert page.get_by_test_id("segment-pending").inner_text() == "남은 6쪽은 필요할 때 준비"
     assert page.get_by_test_id("next-segment").inner_text() == "다음 구간 읽기 · 6–10쪽"
     assert_matches_key(page, 5)
     assert_no_overflow(page)
@@ -96,7 +96,7 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
     page.wait_for_function("document.querySelector('[data-testid=segment-status]')?.textContent === '1–10쪽 준비 완료'", timeout=SLOW_MS)
     assert page.get_by_test_id("segment-more-error").count() == 0
     assert live(page) == "6–10쪽 준비 완료"
-    assert page.get_by_test_id("segment-pending").inner_text() == "요청 대기: 11쪽"
+    assert page.get_by_test_id("segment-pending").inner_text() == "남은 1쪽은 필요할 때 준비"
     assert page.get_by_test_id("next-segment").inner_text() == "다음 구간 읽기 · 11쪽"
     ev1 = log_events(page, doc_id)[len(base):]
     parses = [e for e in ev1 if e["event"] == "parse"]
@@ -114,7 +114,7 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
     assert [e["event"] for e in ev2 if e["event"] in ("parse", "open")] == []
     hits = [e for e in ev2 if e["event"] == "cache_hit"]
     assert [(e["start"], e["end"]) for e in hits] == [(1, 5)]
-    page.wait_for_function("document.querySelector('[data-testid=reading-position]')?.textContent === '읽은 위치: 1쪽'")
+    page.wait_for_function("document.querySelector('[data-testid=reading-position]')?.textContent === '읽은 위치 1쪽'")
     assert_matches_key(page, 10)  # 되읽어도 중복 없음
 
     # 마지막 구간 명시 요청: 11쪽만 처리
@@ -128,7 +128,7 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
     assert page.get_by_test_id("next-segment").count() == 0
     assert page.get_by_test_id("segment-all-ready").inner_text() == "마지막 구간까지 준비되었습니다."
     # 11쪽은 짧아 문서 끝이라 맨 위까지 올라오지 못할 수 있다: 11쪽 구분이 화면 안에 있고 읽은 위치는 10 또는 11쪽
-    page.wait_for_function("/^읽은 위치: 1[01]쪽$/.test(document.querySelector('[data-testid=reading-position]')?.textContent)")
+    page.wait_for_function("/^읽은 위치 1[01]쪽$/.test(document.querySelector('[data-testid=reading-position]')?.textContent)")
     assert page.evaluate("(() => { const r = document.querySelector('section.page[data-page=\"11\"]').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; })()")
     assert_matches_key(page, 11)
     assert_no_overflow(page)
@@ -138,6 +138,6 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
     open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").dispatch_event("click")
     assert page.get_by_test_id("segment-status").inner_text() == "Pages 1–11 ready"
-    assert re.fullmatch(r"Reading position: page 1[01]", page.get_by_test_id("reading-position").inner_text())
+    assert re.fullmatch(r"Reading p\.1[01]", page.get_by_test_id("reading-position").inner_text())
     assert_no_overflow(page)
     assert len(log_events(page, doc_id)) == snap

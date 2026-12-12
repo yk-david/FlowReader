@@ -1,12 +1,20 @@
 import { useT } from "../i18n";
 import { rangeLabel } from "./labels";
 import { PreparingIndicator } from "./PreparingIndicator";
-import { nextRange, pendingSlots, readyRanges, slots, type Range, type Session } from "./session";
+import type { Segment } from "../api/types";
+import { nextRange, readyRanges, slots, type Range, type Session } from "./session";
 
 interface Props {
   session: Session;
   readPage: number; // 읽은 위치(뷰포트 상단 블록의 쪽)
   onRequest: (start: number, end: number, scroll: boolean) => void;
+}
+
+/** 남은 쪽 수(DR-06 §4, DEC-213 (c)): 총 쪽수 − 준비된 구간들이 덮는 쪽의 합집합 크기. 같은 구간이 겹쳐도 한 번만 세고, 0 아래로 내려가지 않는다. */
+export function remainingPages(segments: Segment[], total: number): number {
+  const ready = new Set<number>();
+  for (const g of segments) for (let p = g.startPage; p <= g.endPage; p++) ready.add(p);
+  return Math.max(0, total - ready.size);
 }
 
 /** 본문 끝 인라인 구간 카드(DEC-070·071, T23 D-4): 준비된 범위·읽은 위치·요청 대기·실패/다시 시도, 다음 구간 읽기, 대기 표시 자리(DEC-081). 구간 이동은 시트의 칩(SegmentChips). 상태는 색이 아닌 글자. */
@@ -16,7 +24,7 @@ export function SegmentPanel({ session, readPage, onRequest }: Props) {
   const { segments, more } = session;
   const loading = more?.state === "loading";
   const next = nextRange(segments, total);
-  const pending = pendingSlots(segments, total);
+  const remaining = remainingPages(segments, total);
   const label = (r: Range) => rangeLabel(t, r.start, r.end);
 
   return (
@@ -26,8 +34,16 @@ export function SegmentPanel({ session, readPage, onRequest }: Props) {
           .map((r) => t("segment.done", { range: label(r) }))
           .join(", ")}
       </p>
-      <p data-testid="reading-position">{t("segment.position", { page: String(readPage) })}</p>
-      {pending.length > 0 && <p data-testid="segment-pending">{t("segment.pending", { ranges: pending.map(label).join(", ") })}</p>}
+      {/* DR-06 §4(DEC-212·213): 읽은 위치와 남은 쪽 수를 한 줄로. 구분자는 보조기기에서 읽지 않는다. 남은 쪽이 1이면 단수 문구(DEC-214). */}
+      <p className="seg-summary">
+        <span data-testid="reading-position">{t("segment.positionShort", { page: String(readPage) })}</span>
+        {remaining > 0 && (
+          <>
+            <span aria-hidden="true">{" · "}</span>
+            <span data-testid="segment-pending">{remaining === 1 ? t("segment.pendingSummaryOne") : t("segment.pendingSummary", { count: String(remaining) })}</span>
+          </>
+        )}
+      </p>
       {more && more.state === "failed" && (
         <div data-testid="segment-more-error" data-code={more.errorCode ?? undefined}>
           <p>{t("segment.failedMore", { range: label(more) })}</p>

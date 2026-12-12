@@ -3,17 +3,17 @@
 - 이 문서는 `main`에 **구현된** 디자인만 적는다. 제안과 검토 중인 변경은 [rounds/](rounds/)에 있다.
 - 값의 정본은 코드다: `frontend/src/styles.css`(색·치수·레이아웃), `frontend/src/settings/readingStyle.ts`(읽기 글꼴·크기·줄 간격), `frontend/src/ui/icons.tsx`(아이콘). 이 문서와 코드가 다르면 코드가 맞고, 이 문서를 고친다.
 - 갱신 주체: 디자인 라운드 작업이 `done`이 된 직후 Orchestrator. 디자이너는 갱신할 내용을 라운드 파일로 넘긴다.
-- 기준 커밋: 84027ff (T30, 갱신할 때마다 바꾼다)
+- 기준 커밋: 46127e4 (T31, 갱신할 때마다 바꾼다)
 
 ## 0. 현재 상태와 인계
 
 | 항목 | 내용 |
 |---|---|
-| 마지막 갱신 | 2026-12-12 · DR-05 적용(T30, DEC-204~211) |
+| 마지막 갱신 | 2026-12-13 · DR-06 적용(T31, DEC-212~217) |
 | 디자인 시스템 | 포커스 잉크(DEC-110): 흰 바탕·흑연색 글자·파란 강조 하나, IBM Plex Sans KR |
-| 적용된 라운드 | [DR-01](rounds/DR-01-focus-ink-tokens.md) 색 토큰·글꼴·버튼 · [DR-03](rounds/DR-03-immersive-reader-shell.md) 1단계(52px 머리글·팝오버 메뉴·세그먼트·문서 열기 카드, T22) · 2단계(안 C 몰입형 읽기·하단 독·바텀시트·토스트, T23) · 3단계(원본 보기 상단 1줄·플로팅 필·캔버스 탭 토글, T24) · [DR-04](rounds/DR-04-original-and-polish.md) 원본 세로 가운데·문서 없는 원본·상태 문구 시각 숨김·미니 배지 경량 칩(T29) · [DR-05](rounds/DR-05-open-polish-figure-lightbox.md) 문서 열기 다듬기·본문 그림 라이트박스(T30) |
+| 적용된 라운드 | [DR-01](rounds/DR-01-focus-ink-tokens.md) 색 토큰·글꼴·버튼 · [DR-03](rounds/DR-03-immersive-reader-shell.md) 1단계(52px 머리글·팝오버 메뉴·세그먼트·문서 열기 카드, T22) · 2단계(안 C 몰입형 읽기·하단 독·바텀시트·토스트, T23) · 3단계(원본 보기 상단 1줄·플로팅 필·캔버스 탭 토글, T24) · [DR-04](rounds/DR-04-original-and-polish.md) 원본 세로 가운데·문서 없는 원본·상태 문구 시각 숨김·미니 배지 경량 칩(T29) · [DR-05](rounds/DR-05-open-polish-figure-lightbox.md) 문서 열기 다듬기·본문 그림 라이트박스(T30) · [DR-06](rounds/DR-06-segment-panel-summary.md) 구간 패널 한 줄 요약(T31) |
 | 진행 중 라운드 | 없음. [DR-02](rounds/DR-02-bottom-toolbar-autohide.md)는 DR-03으로 대체(DEC-138, PR #5 닫음) |
-| 다음 라운드 번호 | DR-06 |
+| 다음 라운드 번호 | DR-07 |
 
 **열린 디자인 질문**
 
@@ -23,7 +23,7 @@
 | 2 | **해소(2026-12-11)**: DR-03 1단계로 팝오버 메뉴 2개 채택(DEC-137). 원래 질문: 머리글의 테마·언어 세그먼트 버튼을 각각 하나의 메뉴로 줄일지 | [PRD-R2](../PRD-R2.md) "모바일 화면 정리 제안"(범위 미확정) | PO·의뢰자 |
 | 3 | **해소(2026-12-11)**: DR-03 1단계 수직 균형 카드 채택(DEC-137). 원래 질문: 문서 열기 카드의 세로 위치·정렬(긴 화면에서 아래 빈 공간) | PRD-R2 같은 절 | PO·의뢰자 |
 | 4 | `QUALITY.md` Q-UI-DESIGN-1의 설명이 DEC-110 이전 팔레트(크림·청록·테라코타)를 적고 있다. 현재 디자인 기준으로 문구를 고칠지 | QUALITY.md, DEC-110 | PO |
-| 5 | `styles.css`에 정의만 있고 쓰이지 않는 토큰 `--brand`, `--serif`, `--brand-bg`/`--brand-fg`(T23 이후)와 쓰이지 않는 키 `segment.move.label`·`segment.move.go`·`bookmark.list`·`reading.toggle`, CSS `.segment-panel select`·`.seg-move`를 정리할지(읽기 세리프는 `readingStyle.ts`의 스택을 쓴다) | styles.css | 다음 라운드 디자이너 |
+| 5 | `styles.css`에 정의만 있고 쓰이지 않는 토큰 `--brand`, `--serif`, `--brand-bg`/`--brand-fg`(T23 이후)와 쓰이지 않는 키 `segment.move.label`·`segment.move.go`·`bookmark.list`·`reading.toggle`·`segment.position`·`segment.pending`(T31 이후 미사용), CSS `.segment-panel select`·`.seg-move`를 정리할지(읽기 세리프는 `readingStyle.ts`의 스택을 쓴다) | styles.css | 다음 라운드 디자이너 |
 | 6 | 대비 e2e(Q-UI-CONTRAST-1)를 실제 Docling PC에서 다시 돌려야 한다 | DEC-110 Impact | PO(개발 PC) |
 | 7 | 디자인 검토 기준 기기: 390px 브라우저만인지, 360px·iPhone Safari 실기기까지인지 | DEC-038 | PO |
 | 8 | **해소(2026-12-12): DR-04 적용(T29, DEC-197).** 원래 질문: T24(DR-03 3단계, 원본 보기) 디자인 검토에서 나온 4건: ① 숨김 상태에서도 위쪽 52px 빈 띠 ② 맞춤 배율에서 PDF 지면은 +65px만 커지고 가로 슬라이드 아래 넓은 빈 영역 ③ 문서 없는 원본 화면의 `+`·`100%` 활성 ④ 상태 문구(`원본 보기 화면`)가 페이지 맨 아래 보이는 글자로 남음. 세부·스크린샷은 [DR-03 §12 질문 6~9](rounds/DR-03-immersive-reader-shell.md#12-열린-질문). T23 후속(미니 배지 가림, 독 이동량 +12px)은 같은 절 질문 10 | DR-03 §12, DEC-189·193·195, T24 라운드 1 | PO · 디자이너 |
@@ -133,6 +133,7 @@
 | 원본 보기 지면 배치(DR-04) | 고정 모드 `main` 위 패딩 0, `.orig-scroll` 세로 flex·`min-height: 100dvh`·안쪽 위 52px·아래 `76px + safe-area`, 캔버스 `margin-block: auto`(위아래 조작부 사이 가운데, 탭 전후 지면 이동 0, 확대하면 위 끝부터 스크롤). 고정 모드 오류·불러오는 중 글자 위 여백 `calc(52px + 6px)`(DEC-201). 문서 없는 원본 화면은 필·`맞춤`을 그리지 않음 |
 | 문서 열기(DR-05) | 화면 제목 `h2`는 시각 숨김(DOM·heading 유지), 사전 안내 칩 테두리 0·`--tint`/`--muted`·4px 10px·12px·알약, `.open-stage` `min-height: calc(100dvh - 132px)`(위 요소 실측 합, DEC-209)·아래 `16px + safe-area` |
 | 본문 그림·라이트박스(DR-05) | 그림 트리거 버튼으로 가운데 정렬(`fit-content`·모서리 8px), 우하단 8px 확대 배지 30×30(`--fig-badge-bg`, 아이콘 16px). 라이트박스는 body 포털 `<dialog>` 전체 화면, 상단 카운터·쪽·닫기 44px, 가운데 그림(100% contain · 160 · 220%), 하단 캡션(최대 3줄)·`‹ 배율 원본 N쪽 ↗ ›` 한 줄(간격 6px, 버튼 44px 알약). 열림 페이드 180ms ease-out·그림 팝 200ms, reduced-motion 없음. 라이트박스 안 초점 링 `--lightbox-orig-border`(DEC-207) |
+| 구간 패널(DR-06) | 본문 끝 패널: 1줄 `segment-status`(`N–M쪽 준비 완료`), 2줄 `p.seg-summary` `--muted`(`읽은 위치 N쪽` + `aria-hidden` ` · ` + `남은 K쪽은 필요할 때 준비`, K = 0이면 위치만, K = 1이면 단수 키). 대기 구간은 나열하지 않음(구간 시트 칩이 담당) |
 | 쌓임 순서(z-index) | 팝오버(최상위 레이어) · 토스트 45 · 시트 40 · 백드롭 35 · 진행선 30 · 선택 막대 26 · 읽기 바 `.app-top`·독·미니 배지 25 |
 | 화면 폭 구간(breakpoint) | 없음. 390px 기준, 360px는 별도 기록(DEC-038) |
 
@@ -196,6 +197,7 @@
 
 | 일자 | 라운드·DEC | 내용 |
 |---|---|---|
+| 2026-12-13 | DR-06 · T31 · DEC-212~217 | 구간 패널 요청 대기 목록 → `읽은 위치 N쪽 · 남은 K쪽은 필요할 때 준비` 한 줄 요약, 새 키 3쌍(영어 단수 포함). 디자인 검토 PASS(PO, iPhone Safari, pr-23) |
 | 2026-12-12 | DR-05 · T30 · DEC-204~211 | 문서 열기 제목 시각 숨김·칩 테두리 제거·스테이지 높이 132px, 본문 그림 가운데 정렬 + 확대 배지, 그림 라이트박스(확대·넘기기·원본 연결, 스와이프 없음, R2-011). 토큰 8개 추가. 디자인 검토 PASS(PO, iPhone Safari, pr-22) |
 | 2026-12-12 | DR-04 · T29 · DEC-197~203 | 원본 지면 세로 가운데(폭 맞춤 유지), 문서 없는 원본 화면 필·`맞춤` 미표시, 상태 알림 `.live` 전 화면 시각 숨김, 미니 배지 `{page}/{total}` 경량 칩(28px·터치 44px), `--pill-glass` 0.72·0.85, 새 `--toast-glass`(토스트 색 유지). 디자인 검토 PASS(PO, iPhone Safari, pr-20) |
 | 2026-12-12 | DR-03 3단계 · T24 · DEC-151·152·193~196 | 원본 보기 고정 상단 1줄·플로팅 필·캔버스 탭 토글, 원본 화면 테마·언어 메뉴·세그먼트 제거, 문서 없는 원본 화면 쪽 표시 비움. 새 키 `original.pageShort`·`original.fitShort`, 토큰 변경 0. 디자인 검토 PASS(PO, pr-18, iPhone Safari) — 발견 4건은 DR-04(DEC-197)로 |

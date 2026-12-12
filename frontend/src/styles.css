@@ -169,6 +169,7 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 [data-testid="original-loading"] { border-style: dashed; }
 .segment-panel { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 8px; font-size: 14px; }
 .segment-panel p { margin: 4px 0; }
+.segment-panel .seg-summary { color: var(--muted); }
 .segment-panel select { max-width: 100%; min-height: 44px; font-size: 14px; background: var(--surface); color: var(--fg); border: 1px solid var(--border-strong); border-radius: 8px; }
 .seg-move { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 [data-testid="segment-more-error"] { border: 2px solid var(--accent); border-radius: 8px; padding: 8px; margin: 6px 0; background: var(--sel-bg); }

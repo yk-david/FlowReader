@@ -238,7 +238,8 @@ def test_q_fr003_3_real_fresh_server_first_open_next_reread_and_perf_record(brow
     if cold:
         assert union == list(range(1, 11))  # 새 서버 프로세스: 1..10, 11쪽 parse 0
         assert len(added) == 1
-    assert pg.get_by_test_id("segment-pending").inner_text() == "요청 대기: 11쪽"
+    assert pg.get_by_test_id("segment-status").inner_text() == "1–10쪽 준비 완료"  # DEC-215: 준비 범위 + 총 11쪽 + 남은 1쪽으로 대기 = 11쪽
+    assert pg.get_by_test_id("segment-pending").inner_text() == "남은 1쪽은 필요할 때 준비"
 
     # 첫 구간 복귀: cache_hit +1, parse +0
     snap = len(ev)
