@@ -1007,6 +1007,36 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 **판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
 
+### T29 · 라운드 1 · 전체: PARTIAL (FAIL 0, K17 디자인 검토만 남음, 누적 FAIL 0, 2026-12-12)
+
+수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 867f7ed). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T29/{static,unit,e2e}/`, 스크린샷·contrast.json·measure.json은 `docs/evidence/T29/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 세로 가운데 | E2E R | PASS | 16:9·A4 × 4환경 × 390·360: 캔버스 중심 − 뷰포트 중심 −12px(위 52·아래 76 여백의 설계값, ±20 안), 상단 1줄·필과 겹침 0, 늘림·좌측 잘림 0 |
+| K2 탭 지면 이동 | E2E R | PASS | 숨김·복귀 top 변화 0, 숨김 시 상단 1줄·필 뷰포트 밖, 버튼 토글 0 |
+| K3 확대 스크롤 | E2E R | PASS | A4 150~400% 위 끝 52 → 스크롤로 위 띠 덮음, 표시 폭 = 렌더 폭, 150% 비백색, 16:9 200% 오른쪽 끝 도달(16:9는 400%에서만 위 끝 52) |
+| K4 지면·스테이지 | E2E R | PASS | main 위 패딩 0, `--panel`, 캔버스 흰색(다크 포함), 스테이지 가시 844·800(T24 대비 +52) |
+| K5 문서 없는 원본 | Unit·E2E R | PASS | 필·`맞춤`·확대·쪽 버튼 DOM 0, 활성 버튼 `back-to-reader`뿐, 안내 글자 ko·en |
+| K6 상태 알림 시각 숨김 | Unit·E2E R(실패 입력은 M) | PASS | 열기·읽기·원본(파일 있음·없음)·비밀번호 화면에서 1×1·clip, role/aria-live/aria-label 유지, 수 기준점과 같음(1·1/1·1/2·1), 대응표 상태 모두 화면 글자(선택 언어). 첫 구간 실패 화면은 오류 문구만 보이고 `1–5쪽 준비 실패.`는 안 보임(대응표대로, DEC-199 PRD 작성자 확인) |
+| K7 미니 배지 | Unit·E2E R | PASS | `1/11`, 버튼 62.9×44·칩 46.9×28, aria-label 사전 값, `dock.miniMenu` 키 유지, 보이는 고정 요소 진행선·배지뿐, 탭 복귀, 대비 6.91/12.32 |
+| K8 토큰·토스트 | Static·E2E R | PASS | `--pill-glass` 0.72·0.85, `--toast-glass`·`.toast` 배경 0.82·0.92(기준점과 같음), 토스트 대비 9.72/12.08 |
+| K9 숨김 이동량 | Static·E2E R | PASS | 규칙 diff 0, 숨김 시 독·필 위 끝 ≥ 뷰포트 높이 |
+| K10 reduced-motion | E2E R | PASS | 바·독·토스트·원본 1줄·필 0s, 탭 지면 이동 0 |
+| K11 넘침·잘림 | E2E R | PASS | 모든 화면 넘침 0, 40조합 회귀 통과 |
+| K12 회귀 | Static·Unit·E2E | PASS | build·init_check FAIL 0, Vitest 187, pytest not real 80, e2e 229 passed(708초), 삭제·skip·새 고정 대기 0, 대상 변경 1건(미니 배지 대비 → 칩, DEC-202) |
+| K13 범위 | Static | PASS | 금지 경로·보호 대상 변경 0, 커밋된 PDF 0, 표 밖 `OriginalNav.test.tsx`는 DEC-202 |
+| K14 DEMO | Static | PASS | 1줄 |
+| K15 스크린샷 | E2E R | PASS | 110장 재생성 + 독립 16장 |
+| K16 의사결정 기록 | Static·Unit | PASS | DEC-197~203 형식 완비, 코드에만 있는 결정 0 |
+| K17 디자인 검토 | 사람 | NOT TESTED (사람 확인: PO) | PR 미리보기로 검토 예정 |
+
+QUALITY 회귀: Q-UI-CACHE-1·Q-FR001-2·Q-FR002-4(원본 조작 중 로그 변화 0, 16:9 parse 1회 [1,2]) PASS, Q-NF-A11Y-1·Q-UI-CONTRAST-1·Q-NF-COMPAT-1·Q-UI-DESIGN-1(사람 검토 부분 제외) PASS.
+
+**관찰**: ① 첫 구간 실패 화면은 오류 문구만 보임(DEC-199, PRD 작성자 확인 대기) ② 16:9는 200~300%에서도 가운데에 남고 400%에서만 위 끝 52 ③ `OriginalView.tsx` 필 숫자 조건식이 `file &&` 안이라 늘 참(동작 영향 없음) ④ 저장소 루트에 Git 미추적 `node_modules/.vitest-cache`가 생김(평가 중 루트 cwd vitest 실행 추정) → Orchestrator가 내용이 캐시뿐임을 확인하고 삭제 ⑤ macOS e2e 뒤 vite 잔존(평가자가 자기 것 종료) ⑥ static이 지시서를 한 번에 읽어 구현 보고를 함께 봄(판정은 실행·diff 근거).
+
+**판정**: 전체 PARTIAL(FAIL 0, 누적 0). 남은 것: K17 PO 디자인 검토(PR 미리보기). T26 선행이 T29라 `in_progress` 유지.
+
 ### T24 · 라운드 1 · 전체: PARTIAL (FAIL 0, K15 디자인 검토만 남음, 누적 FAIL 0, 2026-12-12)
 
 수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 34edf3b). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T24/{static,unit,e2e}/`, 스크린샷·contrast.json·measure.json은 `docs/evidence/T24/`.
@@ -1262,6 +1292,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-12: Planner가 DR-04 구현을 T29로 정의(PLAN 절·`docs/tasks/T29.md`, T26 선행을 T29로), DEC-198~200(확인 대기). 다음 착수 후보 T29.
 - 2026-12-12: T29 착수(수동 위임), 기준점 기록.
 - 2026-12-12: T29 구현 라운드 1(generator-frontend) 보고 기록, DEC-201~203 추가. 최초 평가 대기.
+- 2026-12-12: T29 라운드 1 PARTIAL(FAIL 0, K17 디자인 검토만 남음). PR 미리보기로 PO 검토 요청.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
