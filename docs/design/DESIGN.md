@@ -12,8 +12,8 @@
 | 마지막 갱신 | 2026-12-12 · DR-05 적용(T30, DEC-204~211) |
 | 디자인 시스템 | 포커스 잉크(DEC-110): 흰 바탕·흑연색 글자·파란 강조 하나, IBM Plex Sans KR |
 | 적용된 라운드 | [DR-01](rounds/DR-01-focus-ink-tokens.md) 색 토큰·글꼴·버튼 · [DR-03](rounds/DR-03-immersive-reader-shell.md) 1단계(52px 머리글·팝오버 메뉴·세그먼트·문서 열기 카드, T22) · 2단계(안 C 몰입형 읽기·하단 독·바텀시트·토스트, T23) · 3단계(원본 보기 상단 1줄·플로팅 필·캔버스 탭 토글, T24) · [DR-04](rounds/DR-04-original-and-polish.md) 원본 세로 가운데·문서 없는 원본·상태 문구 시각 숨김·미니 배지 경량 칩(T29) · [DR-05](rounds/DR-05-open-polish-figure-lightbox.md) 문서 열기 다듬기·본문 그림 라이트박스(T30) |
-| 진행 중 라운드 | 없음. [DR-02](rounds/DR-02-bottom-toolbar-autohide.md)는 DR-03으로 대체(DEC-138, PR #5 닫음) |
-| 다음 라운드 번호 | DR-06 |
+| 진행 중 라운드 | [DR-06](rounds/DR-06-segment-panel-summary.md) 구간 패널 글자 줄이기 — 승인(DEC-212, 2026-12-12, PO 결정), 구현 대기. [DR-02](rounds/DR-02-bottom-toolbar-autohide.md)는 DR-03으로 대체(DEC-138, PR #5 닫음) |
+| 다음 라운드 번호 | DR-07 |
 
 **열린 디자인 질문**
 
@@ -23,7 +23,7 @@
 | 2 | **해소(2026-12-11)**: DR-03 1단계로 팝오버 메뉴 2개 채택(DEC-137). 원래 질문: 머리글의 테마·언어 세그먼트 버튼을 각각 하나의 메뉴로 줄일지 | [PRD-R2](../PRD-R2.md) "모바일 화면 정리 제안"(범위 미확정) | PO·의뢰자 |
 | 3 | **해소(2026-12-11)**: DR-03 1단계 수직 균형 카드 채택(DEC-137). 원래 질문: 문서 열기 카드의 세로 위치·정렬(긴 화면에서 아래 빈 공간) | PRD-R2 같은 절 | PO·의뢰자 |
 | 4 | `QUALITY.md` Q-UI-DESIGN-1의 설명이 DEC-110 이전 팔레트(크림·청록·테라코타)를 적고 있다. 현재 디자인 기준으로 문구를 고칠지 | QUALITY.md, DEC-110 | PO |
-| 5 | `styles.css`에 정의만 있고 쓰이지 않는 토큰 `--brand`, `--serif`, `--brand-bg`/`--brand-fg`(T23 이후)와 쓰이지 않는 키 `segment.move.label`·`segment.move.go`·`bookmark.list`·`reading.toggle`, CSS `.segment-panel select`·`.seg-move`를 정리할지(읽기 세리프는 `readingStyle.ts`의 스택을 쓴다) | styles.css | 다음 라운드 디자이너 |
+| 5 | `styles.css`에 정의만 있고 쓰이지 않는 토큰 `--brand`, `--serif`, `--brand-bg`/`--brand-fg`(T23 이후)와 쓰이지 않는 키 `segment.move.label`·`segment.move.go`·`bookmark.list`·`reading.toggle`(DR-06 구현 뒤 `segment.position`·`segment.pending` 추가 예정), CSS `.segment-panel select`·`.seg-move`를 정리할지(읽기 세리프는 `readingStyle.ts`의 스택을 쓴다) | styles.css | 다음 라운드 디자이너 |
 | 6 | 대비 e2e(Q-UI-CONTRAST-1)를 실제 Docling PC에서 다시 돌려야 한다 | DEC-110 Impact | PO(개발 PC) |
 | 7 | 디자인 검토 기준 기기: 390px 브라우저만인지, 360px·iPhone Safari 실기기까지인지 | DEC-038 | PO |
 | 8 | **해소(2026-12-12): DR-04 적용(T29, DEC-197).** 원래 질문: T24(DR-03 3단계, 원본 보기) 디자인 검토에서 나온 4건: ① 숨김 상태에서도 위쪽 52px 빈 띠 ② 맞춤 배율에서 PDF 지면은 +65px만 커지고 가로 슬라이드 아래 넓은 빈 영역 ③ 문서 없는 원본 화면의 `+`·`100%` 활성 ④ 상태 문구(`원본 보기 화면`)가 페이지 맨 아래 보이는 글자로 남음. 세부·스크린샷은 [DR-03 §12 질문 6~9](rounds/DR-03-immersive-reader-shell.md#12-열린-질문). T23 후속(미니 배지 가림, 독 이동량 +12px)은 같은 절 질문 10 | DR-03 §12, DEC-189·193·195, T24 라운드 1 | PO · 디자이너 |
