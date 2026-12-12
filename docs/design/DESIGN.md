@@ -3,17 +3,17 @@
 - 이 문서는 `main`에 **구현된** 디자인만 적는다. 제안과 검토 중인 변경은 [rounds/](rounds/)에 있다.
 - 값의 정본은 코드다: `frontend/src/styles.css`(색·치수·레이아웃), `frontend/src/settings/readingStyle.ts`(읽기 글꼴·크기·줄 간격), `frontend/src/ui/icons.tsx`(아이콘). 이 문서와 코드가 다르면 코드가 맞고, 이 문서를 고친다.
 - 갱신 주체: 디자인 라운드 작업이 `done`이 된 직후 Orchestrator. 디자이너는 갱신할 내용을 라운드 파일로 넘긴다.
-- 기준 커밋: 867f7ed (T29, 갱신할 때마다 바꾼다)
+- 기준 커밋: 84027ff (T30, 갱신할 때마다 바꾼다)
 
 ## 0. 현재 상태와 인계
 
 | 항목 | 내용 |
 |---|---|
-| 마지막 갱신 | 2026-12-12 · DR-04 적용(T29, DEC-197~203) |
+| 마지막 갱신 | 2026-12-12 · DR-05 적용(T30, DEC-204~211) |
 | 디자인 시스템 | 포커스 잉크(DEC-110): 흰 바탕·흑연색 글자·파란 강조 하나, IBM Plex Sans KR |
-| 적용된 라운드 | [DR-01](rounds/DR-01-focus-ink-tokens.md) 색 토큰·글꼴·버튼 · [DR-03](rounds/DR-03-immersive-reader-shell.md) 1단계(52px 머리글·팝오버 메뉴·세그먼트·문서 열기 카드, T22) · 2단계(안 C 몰입형 읽기·하단 독·바텀시트·토스트, T23) · 3단계(원본 보기 상단 1줄·플로팅 필·캔버스 탭 토글, T24) · [DR-04](rounds/DR-04-original-and-polish.md) 원본 세로 가운데·문서 없는 원본·상태 문구 시각 숨김·미니 배지 경량 칩(T29) |
+| 적용된 라운드 | [DR-01](rounds/DR-01-focus-ink-tokens.md) 색 토큰·글꼴·버튼 · [DR-03](rounds/DR-03-immersive-reader-shell.md) 1단계(52px 머리글·팝오버 메뉴·세그먼트·문서 열기 카드, T22) · 2단계(안 C 몰입형 읽기·하단 독·바텀시트·토스트, T23) · 3단계(원본 보기 상단 1줄·플로팅 필·캔버스 탭 토글, T24) · [DR-04](rounds/DR-04-original-and-polish.md) 원본 세로 가운데·문서 없는 원본·상태 문구 시각 숨김·미니 배지 경량 칩(T29) · [DR-05](rounds/DR-05-open-polish-figure-lightbox.md) 문서 열기 다듬기·본문 그림 라이트박스(T30) |
 | 진행 중 라운드 | 없음. [DR-02](rounds/DR-02-bottom-toolbar-autohide.md)는 DR-03으로 대체(DEC-138, PR #5 닫음) |
-| 다음 라운드 번호 | DR-05 |
+| 다음 라운드 번호 | DR-06 |
 
 **열린 디자인 질문**
 
@@ -61,6 +61,10 @@
 | `--brand-bg` / `--brand-fg` | T23부터 쓰이지 않음(그림 출처 칩은 `--sel-bg`·`--accent`·`--accent-ink`로 바뀜, §0 질문 5) | `#2b5fa6` / `#ffffff` | `#7fa9e8` / `#121315` |
 | `--pill-glass` / `--pill-fg` | 미니 배지 칩 바탕·글자 | `rgba(27, 29, 33, 0.72)` / `#ffffff` | `rgba(38, 41, 45, 0.85)` / `#e6e7e9` |
 | `--toast-glass` | 토스트 바탕(글자는 `--pill-fg`, DEC-198) | `rgba(27, 29, 33, 0.82)` | `rgba(38, 41, 45, 0.92)` |
+| `--lightbox-bg` / `--lightbox-fg` | 라이트박스 배경 스크림·글자(라이트·다크 같음) | `rgba(11, 13, 17, 0.94)` / `#f3f4f6` | 같음 |
+| `--lightbox-btn-bg` / `--lightbox-btn-border` | 라이트박스 버튼 면·테두리 | `rgba(255, 255, 255, 0.12)` / `#7b8290` | 같음 |
+| `--lightbox-orig-bg` / `--lightbox-orig-fg` / `--lightbox-orig-border` | 라이트박스 `원본 N쪽 ↗` 버튼 | `rgba(127, 169, 232, 0.22)` / `#d8e7ff` / `#7fa9e8` | 같음 |
+| `--fig-badge-bg` | 본문 그림 확대 배지 | `rgba(18, 20, 24, 0.78)` | 같음 |
 | `--focus` | 초점 윤곽선 | `#2b5fa6` | `#7fa9e8` |
 | `--panel` | 원본 보기 캔버스 패널 | `#eceef2` | `#23262b` |
 | `--shadow` | 떠 있는 요소 그림자 | `rgba(20, 22, 26, 0.12)` | `rgba(0, 0, 0, 0.5)` |
@@ -127,6 +131,8 @@
 | 읽기 본문 | 좌우 18px(360px 이하 14px), 아래 `calc(96px + safe-area)`. 쪽 배지 `--tint` 13px + 1px `--border` 선, 북마크 문단 왼쪽 3px `--accent` 선 + `--sel-bg` 배지(`--accent-ink` 13px/600), 그림 카드 `--bg` 모서리 14px, 출처 칩 `--sel-bg`·1.5px `--accent`·`--accent-ink`·높이 44px |
 | 원본 보기 | 상단 1줄 52px: 면 `--glass`(blur 10px), 아래 1px `--border`, back은 글자 버튼(14px/600, 아이콘 `--accent`, 채움 없음), 쪽 글자 14px/600. 필 52px: `--glass` + 1px `--border-strong` + `--shadow-lg`, 아래 `12px + safe-area`, 버튼 44×44(글리프 18px/700), 숫자 14px/600 tabular-nums, 구분선 1×24px. 스테이지 테두리·모서리 없음, 바탕 `--panel`. 숨김 상단 `translateY(-105%)`·필 `translateY(calc(120% + 12px + safe-area))` (DEC-195) |
 | 원본 보기 지면 배치(DR-04) | 고정 모드 `main` 위 패딩 0, `.orig-scroll` 세로 flex·`min-height: 100dvh`·안쪽 위 52px·아래 `76px + safe-area`, 캔버스 `margin-block: auto`(위아래 조작부 사이 가운데, 탭 전후 지면 이동 0, 확대하면 위 끝부터 스크롤). 고정 모드 오류·불러오는 중 글자 위 여백 `calc(52px + 6px)`(DEC-201). 문서 없는 원본 화면은 필·`맞춤`을 그리지 않음 |
+| 문서 열기(DR-05) | 화면 제목 `h2`는 시각 숨김(DOM·heading 유지), 사전 안내 칩 테두리 0·`--tint`/`--muted`·4px 10px·12px·알약, `.open-stage` `min-height: calc(100dvh - 132px)`(위 요소 실측 합, DEC-209)·아래 `16px + safe-area` |
+| 본문 그림·라이트박스(DR-05) | 그림 트리거 버튼으로 가운데 정렬(`fit-content`·모서리 8px), 우하단 8px 확대 배지 30×30(`--fig-badge-bg`, 아이콘 16px). 라이트박스는 body 포털 `<dialog>` 전체 화면, 상단 카운터·쪽·닫기 44px, 가운데 그림(100% contain · 160 · 220%), 하단 캡션(최대 3줄)·`‹ 배율 원본 N쪽 ↗ ›` 한 줄(간격 6px, 버튼 44px 알약). 열림 페이드 180ms ease-out·그림 팝 200ms, reduced-motion 없음. 라이트박스 안 초점 링 `--lightbox-orig-border`(DEC-207) |
 | 쌓임 순서(z-index) | 팝오버(최상위 레이어) · 토스트 45 · 시트 40 · 백드롭 35 · 진행선 30 · 선택 막대 26 · 읽기 바 `.app-top`·독·미니 배지 25 |
 | 화면 폭 구간(breakpoint) | 없음. 390px 기준, 360px는 별도 기록(DEC-038) |
 
@@ -190,6 +196,7 @@
 
 | 일자 | 라운드·DEC | 내용 |
 |---|---|---|
+| 2026-12-12 | DR-05 · T30 · DEC-204~211 | 문서 열기 제목 시각 숨김·칩 테두리 제거·스테이지 높이 132px, 본문 그림 가운데 정렬 + 확대 배지, 그림 라이트박스(확대·넘기기·원본 연결, 스와이프 없음, R2-011). 토큰 8개 추가. 디자인 검토 PASS(PO, iPhone Safari, pr-22) |
 | 2026-12-12 | DR-04 · T29 · DEC-197~203 | 원본 지면 세로 가운데(폭 맞춤 유지), 문서 없는 원본 화면 필·`맞춤` 미표시, 상태 알림 `.live` 전 화면 시각 숨김, 미니 배지 `{page}/{total}` 경량 칩(28px·터치 44px), `--pill-glass` 0.72·0.85, 새 `--toast-glass`(토스트 색 유지). 디자인 검토 PASS(PO, iPhone Safari, pr-20) |
 | 2026-12-12 | DR-03 3단계 · T24 · DEC-151·152·193~196 | 원본 보기 고정 상단 1줄·플로팅 필·캔버스 탭 토글, 원본 화면 테마·언어 메뉴·세그먼트 제거, 문서 없는 원본 화면 쪽 표시 비움. 새 키 `original.pageShort`·`original.fitShort`, 토큰 변경 0. 디자인 검토 PASS(PO, pr-18, iPhone Safari) — 발견 4건은 DR-04(DEC-197)로 |
 | 2026-12-12 | DR-03 2단계 · T23 · DEC-140~142·188~192 | 안 C 몰입형 읽기, 52px 읽기 바, 하단 독 4칸, 바텀시트 3종, 진행선·미니 배지·토스트, 쪽 구분선·북마크 왼쪽 선/배지·그림 카드. 토큰 `--pill-glass`·`--pill-fg`·`--dock-h` 추가, `--glass` 사용 시작, `--brand-bg`/`--brand-fg` 미사용. 독 숨김 이동 DR-03 값 + 12px. 디자인 검토 PASS(PO, PR 미리보기 pr-17) |

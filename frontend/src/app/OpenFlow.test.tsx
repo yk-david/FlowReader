@@ -206,3 +206,20 @@ test("q_nf_upload_1 mock: limit+1 is rejected before any request, ko then en, an
   await act(async () => seg.resolve(segmentFixture()));
   expect(screen.getByTestId("screen-reader")).toBeTruthy();
 });
+
+// T30 K1 (M, 인수 증거 아님; R은 e2e/test_dr05_open_lightbox.py): 문서 열기 제목 h2는 DOM·글자·heading 역할을 유지한다(시각 숨김은 CSS, DR-05 §4)
+test.each([["ko", "문서 열기"], ["en", "Open document"]] as const)("t30_k1 mock: open screen keeps its h2 heading with the screen.open text (%s); the visual title is .open-headline", (lang, title) => {
+  setup();
+  if (lang === "en") fireEvent.click(menuItem("English"));
+  const h2 = document.querySelector('main[data-testid="screen-open"] > h2')!;
+  expect(h2.textContent).toBe(title);
+  expect(screen.getByRole("heading", { level: 2, name: title })).toBe(h2);
+  expect(document.querySelectorAll(".open-headline")).toHaveLength(1);
+  // 칩은 비대화형 li(초점 대상 아님, DR-05 §4)
+  for (const id of ["open-chip-limit", "open-chip-chunk"]) {
+    const c = screen.getByTestId(id);
+    expect(c.tagName).toBe("LI");
+    expect(c.getAttribute("tabindex")).toBeNull();
+    expect(c.getAttribute("role")).toBeNull();
+  }
+});

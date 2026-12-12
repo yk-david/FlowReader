@@ -134,4 +134,11 @@ export const en: Record<DictKey, string> = {
   "auth.submit": "Continue",
   "auth.failed": "The password is incorrect. Please enter it again.",
   "error.auth_required": "A password check is needed. Enter the password, then try again.",
+  "lightbox.aria": "Image viewer",
+  "lightbox.openAria": "Enlarge figure on page {page}",
+  "lightbox.close": "Close",
+  "lightbox.prev": "Previous figure",
+  "lightbox.next": "Next figure",
+  "lightbox.zoomAria": "Zoom {zoom}% (press to change)",
+  "lightbox.originalShort": "Original p.{page}",
 };
