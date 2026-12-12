@@ -1008,6 +1008,18 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 **판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
 
+### T30 · 라운드 2 · 전체: PARTIAL (FAIL 0, K19 디자인 검토만 남음, 누적 FAIL 1, 2026-12-12)
+
+재작업 1(기록만) 뒤 evaluator-static이 K18만 재검증(HEAD a6c8bd3). 증거 `docs/evidence/T30/static/r2/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K18 의사결정 기록 | Static | PASS | DEC-211 정정 문구 = `test_open_read.py` 113–118행, DEC-210 (m)~(o) = `styles.css`·`FigureLightbox.tsx` 해당 줄, 그 밖 값은 DR-05·DEC-206에 있음, 코드에만 있는 결정 0, 재작업 diff는 기록 4개뿐, init_check DECISION OK |
+| K1~K17 | — | PASS(유지) | 라운드 1 판정. 재작업은 코드·테스트 변경 0이라 영향 없음 |
+| K19 디자인 검토 | 사람 | NOT TESTED (사람 확인: PO) | PR 미리보기로 검토 예정 |
+
+**판정**: 전체 PARTIAL(FAIL 0, 누적 1). 남은 것: K19 PO 디자인 검토(DR-05 §10 7개 + 360×640 en 대리 높이 관찰). T26 선행이 T30이라 `in_progress` 유지.
+
 ### T30 · 라운드 1 · 전체: FAIL (K18 기록 불일치 1건, 누적 FAIL 1, 2026-12-12)
 
 수동 위임. 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 8bbf044 = 구현 라운드 1 + 승인 뒤 재개 1). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T30/{static,unit,e2e}/`(e2e는 HEAD 스냅샷에서 실행해 `e2e/suite-run/`에 산출물).
@@ -1336,6 +1348,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-12: T30 구현 라운드 1 보고 기록(e2e 260 passed / 1 failed, `test_open_read.py` 그림·캡션 단언이 DR-05와 충돌 → 승인 대기로 멈춤, DEC-211). DEC-209~211 추가. 평가 전.
 - 2026-12-12: DEC-211 승인(권장안 ②). T30 승인 뒤 재개 1: test_open_read 112·113행 같은 의미 수정, 해당 테스트 1 passed. 최초 평가 대기.
 - 2026-12-12: T30 라운드 1 FAIL(K18 기록 불일치, 누적 1) → 재작업 1(기록): DEC-211 정정(사용자 확인)·DEC-210 보충·DEC-180 대체 표시·COMPOUND C-06.
+- 2026-12-12: T30 라운드 2 PARTIAL(K18 PASS, K19 디자인 검토만 남음). PR 미리보기로 PO 검토 요청.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
