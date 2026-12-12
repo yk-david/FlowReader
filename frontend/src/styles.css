@@ -13,7 +13,9 @@
   --accent-ink: #1d4885; --glass: rgba(255, 255, 255, 0.94);
   --shadow-sm: 0 2px 8px rgba(20, 22, 26, 0.08); --shadow-lg: 0 8px 24px rgba(20, 22, 26, 0.14);
   /* DR-03 2단계(T23) 신규 토큰(DEC-140) */
-  --pill-glass: rgba(27, 29, 33, 0.82); --pill-fg: #ffffff; --dock-h: 54px;
+  --pill-glass: rgba(27, 29, 33, 0.72); --pill-fg: #ffffff; --dock-h: 54px;
+  /* T29: 토스트 면은 T23 값 그대로 분리(DEC-198) */
+  --toast-glass: rgba(27, 29, 33, 0.82);
 }
 :root[data-theme="dark"] {
   --bg: #121315; --surface: #1c1e21; --fg: #e6e7e9; --muted: #a0a6ae;
@@ -24,7 +26,8 @@
   --art-page: #26292d; --art-line: #e6e7e9; --art-accent: #7fa9e8; --art-bg: #26292d;
   --accent-ink: #a8c7f5; --glass: rgba(28, 30, 33, 0.94);
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4); --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.55);
-  --pill-glass: rgba(38, 41, 45, 0.92); --pill-fg: #e6e7e9; --dock-h: 54px;
+  --pill-glass: rgba(38, 41, 45, 0.85); --pill-fg: #e6e7e9; --dock-h: 54px;
+  --toast-glass: rgba(38, 41, 45, 0.92);
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -67,7 +70,8 @@ button[aria-pressed="true"], button[aria-current="page"] { border: 2px solid var
 .nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 8px 0; border-radius: 12px; background: var(--tint); }
 .nav button { min-width: 0; padding: 0 6px; border-color: transparent; border-radius: 9px; background: transparent; font-size: 13px; line-height: 1.2; }
 .nav button[aria-current="page"] { border-color: var(--accent); background: var(--surface); box-shadow: var(--shadow-sm); font-weight: 700; }
-.live { min-height: 1.4em; color: var(--muted); font-size: 14px; padding: 4px 4px 0; }
+/* 상태 알림은 전 화면에서 시각 숨김, 보조기기 알림만 유지(DR-04 §4, DEC-199). 상태 글자는 각 화면의 다른 글자 요소가 보인다 */
+.live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 button:disabled { opacity: 0.6; }
 .btn-primary { background: var(--primary-bg); color: var(--primary-fg); border-color: var(--primary-bg); font-weight: 700; }
@@ -136,9 +140,14 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 /* 로컬 파일이 있을 때: 상단 1줄·필을 화면에 고정하고 스테이지를 최대화(min-height: 100dvh - 52px), 바탕 --panel */
 .app[data-original-bar] { padding: 0; }
 .app[data-original-bar] .app-header { padding-top: 0; }
-.app[data-original-bar] main[data-testid="screen-original"] { padding: 52px 0 0; border-radius: 0; background: var(--panel); }
+.app[data-original-bar] main[data-testid="screen-original"] { padding: 0; border-radius: 0; background: var(--panel); }
 .original[data-bars="fixed"] .orig-top { position: fixed; top: 0; left: 0; right: 0; z-index: 25; max-width: 640px; height: 52px; margin: 0 auto; padding: 0 8px 0 4px; background: var(--surface); border-bottom: 1px solid var(--border); transition: transform 180ms ease-out; }
-.original[data-bars="fixed"] .orig-scroll { min-height: calc(100dvh - 52px); border: 0; border-radius: 0; }
+/* DR-04 §4: 스테이지가 화면 전체(100dvh)를 쓰고 안쪽 여백(위 52px·아래 76px + safe-area) 사이에 캔버스를 세로 가운데 둔다.
+   캔버스가 상자보다 크면 margin-block: auto가 0이 되어 위 끝부터 스크롤된다. margin-inline은 두지 않아 가로는 왼쪽 시작(좌측 잘림 0). */
+.original[data-bars="fixed"] .orig-scroll { display: flex; flex-direction: column; min-height: 100dvh; padding: 52px 0 calc(76px + env(safe-area-inset-bottom)); border: 0; border-radius: 0; }
+.original[data-bars="fixed"] .orig-scroll canvas { margin-block: auto; flex: none; }
+/* main 위쪽 52px를 없앤 뒤에도 흐름 안 상태 글자(불러오는 중·오류)가 고정 상단 1줄 아래에 보이게 이전 위치(52px + 6px)를 유지한다(DEC-201) */
+.original[data-bars="fixed"] > [data-testid="original-error"], .original[data-bars="fixed"] > [data-testid="original-loading"] { margin-top: calc(52px + 6px); }
 .original[data-bars="fixed"] .orig-pill { position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 25; max-width: calc(100vw - 20px); margin: 0 auto; box-shadow: var(--shadow-lg); transition: transform 180ms ease-out, box-shadow 180ms ease-out; }
 @supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
   .original[data-bars="fixed"] .orig-top, .original[data-bars="fixed"] .orig-pill { background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -217,7 +226,9 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 /* 상단 2.5px 진행선(상시, 장식) */
 .read-progress { position: fixed; top: 0; left: 0; height: 2.5px; z-index: 30; background: var(--accent); pointer-events: none; }
 /* 숨김 시 우하단 미니 배지 */
-.dock-mini { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 25; min-height: 44px; min-width: 44px; max-width: calc(100vw - 24px); padding: 0 14px; border: 0; border-radius: 999px; background: var(--pill-glass); color: var(--pill-fg); font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-lg); }
+/* DR-04 §4·§6: 버튼은 투명 44px 히트 영역, 보이는 것은 안쪽 28px 경량 칩(DEC-200) */
+.dock-mini { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 25; min-height: 44px; min-width: 44px; max-width: calc(100vw - 24px); padding: 8px; border: 0; border-radius: 999px; background: transparent; color: var(--pill-fg); white-space: nowrap; box-shadow: none; }
+.mini-menu-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--pill-glass); color: var(--pill-fg); box-shadow: var(--shadow-lg); }
 /* 바텀시트(DR-03 §4): 백드롭 35, 시트 40, 열림 180ms 슬라이드 업 */
 .sheet-backdrop { position: fixed; inset: 0; z-index: 35; background: rgba(20, 22, 26, 0.32); }
 :root[data-theme="dark"] .sheet-backdrop { background: rgba(0, 0, 0, 0.5); }
@@ -237,7 +248,7 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 .seg-chip-state { font-size: 12px; font-weight: 400; color: var(--muted); }
 .seg-chip[data-state="ready"] .seg-chip-state { color: var(--accent-ink); }
 /* 시각 토스트(DR-03 §4·§5): 독 위, 클릭을 막지 않음. 글자는 live-region이 보조기기에 알린다 */
-.toast { position: fixed; left: 14px; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 45; max-width: 612px; margin: 0 auto; padding: 10px 14px; border-radius: 12px; background: var(--pill-glass); color: var(--pill-fg); font-size: 14px; line-height: 1.4; box-shadow: var(--shadow-lg); pointer-events: none; transition: opacity 180ms ease-out; }
+.toast { position: fixed; left: 14px; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 45; max-width: 612px; margin: 0 auto; padding: 10px 14px; border-radius: 12px; background: var(--toast-glass); color: var(--pill-fg); font-size: 14px; line-height: 1.4; box-shadow: var(--shadow-lg); pointer-events: none; transition: opacity 180ms ease-out; }
 .toast[data-state="out"] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .app[data-chrome] .app-top, .reader-dock, .toast, .original[data-bars="fixed"] .orig-top, .original[data-bars="fixed"] .orig-pill { transition: none; }

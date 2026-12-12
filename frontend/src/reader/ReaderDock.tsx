@@ -46,7 +46,7 @@ interface Props {
   onReveal: () => void;
 }
 
-/** 한 열 읽기 하단 통합 독 4칸 + 숨김 시 우하단 미니 배지 + 상단 진행선(DR-03 §4, DEC-140 testid). */
+/** 한 열 읽기 하단 통합 독 4칸 + 숨김 시 우하단 미니 배지(DR-04 `{page}/{total}` 경량 칩) + 상단 진행선(DR-03 §4, DEC-140 testid). */
 export function ReaderDock({ page, total, bookmarks, hidden, replaced, sheet, onSheet, onOriginal, onReveal }: Props) {
   const t = useT();
   const p = String(page);
@@ -78,7 +78,8 @@ export function ReaderDock({ page, total, bookmarks, hidden, replaced, sheet, on
       )}
       {hidden && (
         <button type="button" className="dock-mini" data-testid="dock-mini" aria-label={t("dock.miniMenuAria", { page: p })} onClick={onReveal}>
-          {t("dock.miniMenu", { page: p, total: n })}
+          {/* DR-04 경량 칩: 보이는 글자는 사전 키 없이 {page}/{total}(원본 필 숫자와 같은 규칙, DEC-193·200). 버튼은 투명 44px 히트 영역 */}
+          <span className="mini-menu-chip">{`${p}/${n}`}</span>
         </button>
       )}
     </>

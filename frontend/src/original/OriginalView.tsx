@@ -23,7 +23,7 @@ const STAGE = '[data-testid="original-view"] .orig-scroll';
 /**
  * 원본 보기: 로컬 File의 한 쪽을 PDF.js로 그린다. `<` `>`는 같은 PDF의 다른 쪽을 다시 그릴 뿐 서버 요청이 없다(DEC-076).
  * DR-03 3단계(T24): 상단 1줄(읽기로 돌아가기·쪽 표시·맞춤) + 캔버스 스테이지 + 하단 플로팅 필(쪽 이동 | 확대·축소).
- * 로컬 파일이 있을 때만 상·하단 바를 화면에 고정하고 캔버스 1회 탭으로 숨긴다. 파일이 없으면 같은 조작부를 흐름 안에 두고(숨김 없음) 쪽 표시는 비운다.
+ * 로컬 파일이 있을 때만 상·하단 바를 화면에 고정하고 캔버스 1회 탭으로 숨긴다. 파일이 없으면 상단 1줄을 흐름 안에 두고(숨김 없음) 쪽 표시는 비우며, 쓸 수 없는 필·맞춤은 그리지 않는다(DR-04, T29).
  */
 export function OriginalView({ file, page: entryPage, total, engine, onBack }: Props) {
   const t = useT();
@@ -152,9 +152,11 @@ export function OriginalView({ file, page: entryPage, total, engine, onBack }: P
         <span className="orig-page" data-testid="original-page" aria-live="polite">
           {file ? t("original.pageShort", vars) : ""}
         </span>
-        <button type="button" className="orig-fit" data-testid="zoom-fit" aria-label={t("original.zoomFit")} disabled={zoomIdx === 0} onClick={() => setZoomIdx(0)}>
-          {t("original.fitShort")}
-        </button>
+        {file && (
+          <button type="button" className="orig-fit" data-testid="zoom-fit" aria-label={t("original.zoomFit")} disabled={zoomIdx === 0} onClick={() => setZoomIdx(0)}>
+            {t("original.fitShort")}
+          </button>
+        )}
       </div>
       {status}
       <div className="orig-scroll" ref={wrap} tabIndex={0} role="region" aria-label={t("original.canvas.aria", vars)}>
@@ -171,27 +173,30 @@ export function OriginalView({ file, page: entryPage, total, engine, onBack }: P
         )}
       </div>
       {/* 하단 플로팅 필(DR-03 §4): ‹ {p}/{total} › | − {zoom}% +. 쪽 숫자는 시각 표시(알림은 상단 original-page, T24 D-1) */}
-      <div className="orig-pill" data-testid="original-pill" data-chrome-bar="bottom">
-        <button type="button" className="pill-btn" data-testid="page-prev" aria-label={t("original.prev")} disabled={!canNav || page <= 1} onClick={() => goPage(page - 1)}>
-          <span aria-hidden="true">‹</span>
-        </button>
-        <span className="pill-num" data-testid="original-pill-page" aria-hidden="true">
-          {file ? `${page}/${total}` : ""}
-        </span>
-        <button type="button" className="pill-btn" data-testid="page-next" aria-label={t("original.next")} disabled={!canNav || page >= last} onClick={() => goPage(page + 1)}>
-          <span aria-hidden="true">›</span>
-        </button>
-        <span className="pill-sep" aria-hidden="true" />
-        <span className="orig-zoom" role="group" aria-label={t("original.zoom.aria")}>
-          <button type="button" className="pill-btn" data-testid="zoom-out" aria-label={t("original.zoomOut")} disabled={zoomIdx === 0} onClick={() => setZoomIdx((i) => Math.max(0, i - 1))}>
-            <span aria-hidden="true">−</span>
+      {/* 문서 없는 원본 화면(!file)에서는 쓸 수 없는 필·맞춤을 그리지 않는다(DR-04 권장안 ①, DEC-197) */}
+      {file && (
+        <div className="orig-pill" data-testid="original-pill" data-chrome-bar="bottom">
+          <button type="button" className="pill-btn" data-testid="page-prev" aria-label={t("original.prev")} disabled={!canNav || page <= 1} onClick={() => goPage(page - 1)}>
+            <span aria-hidden="true">‹</span>
           </button>
-          <span className="pill-num" data-testid="zoom-level">{zoom}%</span>
-          <button type="button" className="pill-btn" data-testid="zoom-in" aria-label={t("original.zoomIn")} disabled={zoomIdx === ZOOMS.length - 1} onClick={() => setZoomIdx((i) => Math.min(ZOOMS.length - 1, i + 1))}>
-            <span aria-hidden="true">+</span>
+          <span className="pill-num" data-testid="original-pill-page" aria-hidden="true">
+            {file ? `${page}/${total}` : ""}
+          </span>
+          <button type="button" className="pill-btn" data-testid="page-next" aria-label={t("original.next")} disabled={!canNav || page >= last} onClick={() => goPage(page + 1)}>
+            <span aria-hidden="true">›</span>
           </button>
-        </span>
-      </div>
+          <span className="pill-sep" aria-hidden="true" />
+          <span className="orig-zoom" role="group" aria-label={t("original.zoom.aria")}>
+            <button type="button" className="pill-btn" data-testid="zoom-out" aria-label={t("original.zoomOut")} disabled={zoomIdx === 0} onClick={() => setZoomIdx((i) => Math.max(0, i - 1))}>
+              <span aria-hidden="true">−</span>
+            </button>
+            <span className="pill-num" data-testid="zoom-level">{zoom}%</span>
+            <button type="button" className="pill-btn" data-testid="zoom-in" aria-label={t("original.zoomIn")} disabled={zoomIdx === ZOOMS.length - 1} onClick={() => setZoomIdx((i) => Math.min(ZOOMS.length - 1, i + 1))}>
+              <span aria-hidden="true">+</span>
+            </button>
+          </span>
+        </div>
+      )}
     </section>
   );
 }
