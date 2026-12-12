@@ -48,12 +48,13 @@ PO가 iPhone Safari(51쪽 PDF)에서 본문 끝 구간 패널의 `요청 대기:
 
 ## 7. 문구 (ko / en)
 
-기존 키는 삭제·변경하지 않는다(`segment.position`·`segment.pending`은 사용하지 않게 되면 남겨 두고 DESIGN.md §0 질문 5 정리 후보에 추가). 새 키 2쌍:
+기존 키는 삭제·변경하지 않는다(`segment.position`·`segment.pending`은 사용하지 않게 되면 남겨 두고 DESIGN.md §0 질문 5 정리 후보에 추가). 새 키 3쌍(세 번째는 DEC-214로 추가):
 
 | 키 | ko | en | 비고 |
 |---|---|---|---|
 | `segment.positionShort` | `읽은 위치 {page}쪽` | `Reading p.{page}` | `reading-position` 글자 |
 | `segment.pendingSummary` | `남은 {count}쪽은 필요할 때 준비` | `{count} more pages load on demand` | `segment-pending` 글자, 대기 구간이 있을 때만 |
+| `segment.pendingSummaryOne` | `남은 1쪽은 필요할 때 준비` | `1 more page loads on demand` | 남은 쪽이 1일 때만(영어 단수, DEC-214 승인 2026-12-12로 추가) |
 
 ## 8. 파일별 변경 범위
 
@@ -92,6 +93,7 @@ DEC-212로 기록(승인).
 ## 13. 결정 기록
 
 - 2026-12-12 PO(사용자): 구간 패널 글자 줄이기 선택지 중 1번(한 줄 요약) 채택 — "권장대로 가자". DEC-212.
+- 2026-12-12 PO(사용자): 영어 단수 표기용 키 `segment.pendingSummaryOne` 추가 승인 — "제안대로 하자". DEC-214.
 
 ## 14. 인계 메모
 
