@@ -234,6 +234,9 @@
 | DEC-210 | DR-05·DEC-206에 없던 라이트박스·그림 트리거 구현 세부(T30) | DR-05 §4·§5·§6, R2-011, DEC-206 | 확인 대기 (사용자) |
 | DEC-211 | `e2e/test_open_read.py` 그림·캡션 단언 2줄 같은 의미 수정 요청(T30) | DEC-095·205, Q-FR002-3, DR-05 §4 | 승인 (사용자, 2026-12-12) |
 | DEC-212 | 구간 패널 요청 대기 목록을 "남은 N쪽" 한 줄 요약으로(읽은 위치와 한 줄), DR-06 | FR-003(PRD Step 3), R2-006, DEC-070·199 | 승인 (사용자, 2026-12-12) |
+| DEC-213 | DR-06에 없던 구현 세부(요약 줄 요소·클래스·구분자, 남은 쪽 계산, 떨어진 구간에서 `segment-all-ready`와 공존)(T31) | DR-06 §4·§10, DEC-212, DEC-030 | 확인 대기 (사용자) |
+| DEC-214 | DR-06 영어 문구 `{count} more pages load on demand`의 단수(남은 1쪽) 표기(T31) | DR-06 §7, UI-002, DEC-212 | 확인 대기 (사용자) |
+| DEC-215 | T31 같은 의미 수정 범위(읽은 위치·요청 대기 글자 단언, 대기 목록 → 남은 쪽 수 + 준비 범위) | DEC-095, DR-06 §9, Q-FR003-1~4, Q-FR004-3 | 확인 대기 (사용자) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2150,6 +2153,33 @@
 - **Impact**: DEC-070의 "대기 구간 전부 나열"을 대체. 1차 테스트(Q-FR003)의 대기 목록 단언은 같은 의미(남은 쪽 수)로 수정. PRD 작성자 확인 권장(Step 3 "요청 대기 상태" 표시 방식 변경).
 - **Status**: 승인 (사용자, 2026-12-12)
 
+### DEC-213 · DR-06에 없던 구현 세부 (T31)
+- **Related Requirement**: DR-06 §4·§6·§10, DEC-212, DEC-030(다음 구간 = 준비된 마지막 쪽 + 1), DEC-070, `docs/tasks/T31.md` Q2
+- **Issue**: DR-06은 "같은 줄 안의 두 `span`(testid 유지)과 `aria-hidden` 구분자, 글자색 `--muted`"만 정한다. 합친 줄을 담는 요소와 클래스 이름, 구분자 글자의 공백, 남은 쪽 수를 셀 때 겹친 구간 처리, 그리고 떨어진 구간(예: 1–5·11쪽 준비)에서 기존 `segment-all-ready`("마지막 구간까지 준비되었습니다.")가 `남은 5쪽…`과 함께 보이는 현행 동작(DEC-030 ①: 다음 = 준비된 마지막 쪽 + 1 > 총 쪽수이면 다음 버튼 없음)을 어떻게 둘지가 없다. DR-06 §10 3번은 "마지막 구간까지 준비되면 남은 쪽 글자가 사라지고 … 보인다"이고 `segment-all-ready`는 §2 범위 밖이다.
+- **Options**: ① 아래대로(구조는 기존 `p` 간격을 그대로 쓰고, `segment-all-ready` 조건은 바꾸지 않음) ② 떨어진 구간에서는 `segment-all-ready`를 숨김(범위 밖 변경) ③ 디자이너 회신 대기
+- **Decision**: ① (임시안). (a) 합친 줄은 `<p class="seg-summary">` 하나이고 새 testid는 없다. 그 안에 `<span data-testid="reading-position">`, 대기 쪽이 있을 때만 `<span aria-hidden="true">` 구분자(글자 ` · `, 앞뒤 공백 1칸)와 `<span data-testid="segment-pending">`이 이 순서로 온다. (b) `.segment-panel .seg-summary { color: var(--muted); }` 한 줄만 추가한다(크기·줄 간격·여백은 기존 `.segment-panel p`). (c) 남은 쪽 수 K = 총 쪽수 − (준비된 구간들이 덮는 쪽의 합집합 크기). 같은 구간이 두 번 있어도 한 번만 센다. K > 0일 때만 구분자와 `segment-pending`을 렌더링한다(K > 0 ⇔ 기존 `pendingSlots` 비어 있지 않음). (d) `segment-all-ready`·`next-segment` 표시 조건은 바꾸지 않는다. 그래서 1–5·11쪽 준비 상태에서는 `남은 5쪽은 필요할 때 준비`와 `마지막 구간까지 준비되었습니다.`가 함께 보인다(현행과 같은 공존, 현행은 `요청 대기: 6–10쪽`과 공존). DR-06 §10 3번은 전체 쪽이 준비된 경우로 읽는다. 이 공존은 T27(R2-008 순서 무관 로드, "다음 구간" 규칙 변경)에서 다시 본다.
+- **Reason**: 새 디자인 값 없이 기존 패널 `p` 간격과 `--muted` 토큰만 쓴다. 범위 밖 요소(`segment-all-ready`)를 이 작업에서 바꾸지 않는다.
+- **Impact**: T31 K1·K2·K5가 이 구조와 공존을 단언한다. PO가 K12 디자인 검토에서 떨어진 구간의 공존을 고치라고 하면 범위 밖 변경이라 새 DEC·작업이 필요하다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-214 · DR-06 영어 문구의 단수 표기 (T31)
+- **Related Requirement**: DR-06 §7(`segment.pendingSummary` en `{count} more pages load on demand`, "새 키 2쌍"), UI-002(영어 UI), DEC-212
+- **Issue**: 11쪽 샘플에서 1–10쪽이 준비되면 남은 쪽이 1이라 DR 문구 그대로면 `1 more pages load on demand`가 된다(영어 문법 오류). 사전(`t()`)에는 복수형 처리가 없고, DR은 키를 2쌍으로 정했다. 기존 키(`segment.pending` 등)에도 단·복수 구분 선례는 없다.
+- **Options**: ① DR 문구 그대로(`1 more pages …`) ② 새 키 `segment.pendingSummaryOne`(ko `남은 1쪽은 필요할 때 준비`, en `1 more page loads on demand`)을 더해 K = 1일 때만 씀(새 키 3쌍째, DR 변경) ③ en 문구를 단·복수 공통 표현(예: `Pages left: {count} (loaded on demand)`)으로 바꿈(DR 문구 변경)
+- **Decision**: ① (임시안, DR 원문 우선). 사용자가 착수 전 ② 또는 ③을 고르면 그대로 따르고 이 항목을 갱신한다. 권장은 ②(기존 ko 문구 불변, en 한 쪽만 문법 수정).
+- **Reason**: 라운드에 없는 문구를 Planner·Generator가 새로 정하지 않는다(HARNESS §9). 다만 영어 사용자에게 보이는 문법 오류라 PO 판단이 필요하다.
+- **Impact**: ①이면 en 1–10쪽 상태 단언은 `1 more pages load on demand`이고 PO가 K12에서 볼 수 있다. ②이면 새 키 1쌍과 Vitest 단언 1개가 늘고, `i18n.test.ts`의 키 짝 검사가 함께 맞아야 한다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-215 · T31 같은 의미 수정 범위 (DEC-095 적용)
+- **Related Requirement**: DEC-095(기존 단언은 같은 의미 최소 수정), DR-06 §8·§9, DEC-212, Q-FR003-1~4, Q-FR004-3, Q-UI002-1
+- **Issue**: DR-06으로 `reading-position`·`segment-pending` 글자가 바뀐다. 기존 Vitest·e2e는 `읽은 위치: N쪽`, `요청 대기: <구간 목록>`을 정확히 단언한다. 대기 "목록"을 남은 쪽 "수"로 바꾸면 어느 구간이 대기인지라는 정보가 단언에서 빠질 수 있다(약화 위험).
+- **Options**: ① 글자만 바꿈(목록 → 수) ② 글자를 바꾸고, 같은 상태에서 `segment-status` 정확 일치 단언이 없으면 추가해 준비 범위 + 총 쪽수 + 남은 수로 대기 구간 집합이 정해지게 함 ③ 구간 시트를 열어 칩 `data-state`로 대기 구간을 단언(흐름 변경)
+- **Decision**: ② (임시안). 대응 규칙: `읽은 위치: N쪽` → `읽은 위치 N쪽`, `Reading position: page N` → `Reading p.N`(정규식도 같은 규칙), `요청 대기: <목록>` → `남은 K쪽은 필요할 때 준비`(K = 목록 쪽 수 합), `Waiting for request: <목록>` → `K more pages load on demand`(K = 1이면 DEC-214 결정 문구). 대기 없음 단언(`segment-pending` count 0)은 그대로. 수정 허용 파일(착수 시 grep 결과, 2026-12-12 HEAD ec5fb6e 기준): `frontend/src/app/Segments.test.tsx`(59·60·68·80·130·131행), `frontend/src/app/Bookmarks.test.tsx`(185행), `e2e/test_segments.py`(66·67·99·117·131·141행), `e2e/test_t10_bookmarks.py`(231행), `e2e/test_t12_integration.py`(241행), `e2e/test_t11a_preparing.py`(182~196행, `reading-position` 위치 비교 — 실패할 때만 같은 의미로), `frontend/src/i18n/i18n.test.ts`(새 키 검사 추가만). 착수 grep에서 이 목록 밖 파일이 나와도 두 testid 글자의 위 대응 규칙만 적용하는 수정이면 멈추지 않고 전후 목록에 넣는다. 그 밖의 수정(단언 삭제·완화·skip, 다른 testid)은 멈추고 보고한다.
+- **Reason**: ②는 글자만 바꾸면서도 "어느 구간이 대기인지"를 준비 범위와 남은 쪽 수로 계속 판정하게 한다. ③은 시트 열기·닫기로 스크롤·초점 흐름이 바뀌어 기존 시나리오를 흔든다.
+- **Impact**: 전후 목록은 `docs/evidence/T31/generator/assertions-before-after.diff.txt`. Q-FR003 PW 단언의 대기 목록 부분이 남은 쪽 수 + 준비 범위로 바뀐다(QUALITY 해석 주석은 메인 세션).
+- **Status**: 확인 대기 (사용자)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -2348,10 +2378,14 @@
 | DEC-210 | PRD 작성자 확인 대상 아님(개발 운영) | 라이트박스·트리거 구현 세부 | 임시안 (사용자 확인 대기) |
 | DEC-211 | PRD 작성자 확인 대상 아님(개발 운영) | test_open_read 그림·캡션 단언 같은 의미 수정 | 사용자 승인(2026-12-12) |
 | DEC-212 | PRD 작성자 확인 권장(Step 3 요청 대기 표시 방식) | 구간 패널 대기 목록 → 남은 쪽 요약(DR-06) | 사용자 승인(2026-12-12) |
+| DEC-213 | PRD 작성자 확인 대상 아님(개발 운영) | DR-06 구현 세부(요약 줄 요소·색·남은 쪽 계산·떨어진 구간에서 완료 문구 공존) | 임시안 (사용자 확인 대기) |
+| DEC-214 | PRD 작성자 확인 대상 아님(개발 운영) | 영어 남은 1쪽 단수 표기 | 임시안 (사용자 확인 대기) |
+| DEC-215 | PRD 작성자 확인 대상 아님(개발 운영) | T31 같은 의미 수정 범위 | 임시안 (사용자 확인 대기) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-12: DEC-213~215 추가(T31 지시서, DR-06 구현 세부·영어 단수 표기·같은 의미 수정 범위, 확인 대기).
 - 2026-12-12: DEC-212 추가(DR-06 구간 패널 요약, 사용자 승인).
 - 2026-12-12: T30 라운드 1 K18 대응 — DEC-211 Decision 113행 문구 정정(사용자 확인), DEC-210 (m)~(o) 보충, DEC-180에 DEC-204 대체 표시.
 - 2026-12-12: DEC-211 승인(권장안 ②, 사용자).

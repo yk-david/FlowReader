@@ -166,6 +166,7 @@
 | Q-FR003-2 | R | - | PASS | py_independent_check.txt, e2e/test_segments.py | open과 parse 분리, inputPages·processedPages 일치 |
 | Q-FR003-3 | R | 390 | PASS | T12 solo 새 pytest 프로세스(T12_EXPECT_COLD=1: 빈 캐시 cacheHit false, parse 1) + 구간 이동 복귀 cache_hit(1,5) +1·parse +0, py_independent_check(새 uvicorn 8031) | 새 서버 프로세스 재현 완료 |
 | Q-FR003-4 | R+M | 390 | PASS | py_independent_check.txt, backend `-m real` 10 passed, e2e/test_segments.py | [11–15]→[11], 잘못된 구간 후 재시도 중복 0은 R. 실패 주입(UI 실패 응답)은 M(구분) |
+| Q-FR003-NOTE | **해석(DEC-212, T31)**: PRD Step 3 "11쪽은 요청 대기 상태로 남는다"의 화면 표시는 본문 끝 구간 패널의 남은 쪽 요약(`남은 K쪽은 필요할 때 준비` / `K more pages load on demand`)과 구간 시트 칩의 `요청 대기` 글자로 판정한다. 대기 구간 목록을 단언하던 PW 단언은 남은 쪽 수 + 같은 상태의 `segment-status` 정확 일치(준비 범위)로 같은 의미 수정한다(DEC-215). 대기 구간이 없으면 남은 쪽 글자가 없다. | Q-FR003-1~4 PW와 같음 | R |
 | Q-FR004-1 | R | 390 | PASS | e2e/test_t10_bookmarks.py | 추가 1건·선택·해제 |
 | Q-FR004-2 | R | 390 | PASS | e2e/test_t10_bookmarks.py + T12 test_q_fr004_real_bookmark_survives_setting_changes... | 글꼴 serif·24px·2.0 실제 UI로 바꾼 뒤·새로고침·재선택 후 같은 문단(정답표 텍스트), 다른 PDF 0건 |
 | Q-FR004-3 | R | 390 | PASS | e2e/test_t10_bookmarks.py, T12 | 저장·목록 로그 증가 0, 새로고침 후 [1–5]만 |
