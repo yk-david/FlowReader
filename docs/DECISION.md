@@ -239,6 +239,8 @@
 | DEC-215 | T31 같은 의미 수정 범위(읽은 위치·요청 대기 글자 단언, 대기 목록 → 남은 쪽 수 + 준비 범위) | DEC-095, DR-06 §9, Q-FR003-1~4, Q-FR004-3 | 확인 대기 (사용자) |
 | DEC-216 | T31 K6·K7·K11 측정 방법(줄 수·1줄 높이·대비·스크린샷) | T31 K6·K7·K11, Q-UI005-2, Q-UI-CONTRAST-1 | 확인 대기 (사용자) |
 | DEC-217 | T31 e2e 입력은 샘플 사본, DEMO 26행 실측값 | T31 K10·K11, DEC-215, C-09 | 확인 대기 (사용자) |
+| DEC-218 | 홈 화면 웹앱 매니페스트·메타·상태 표시줄·safe-area·안내 문구 세부(T32) | R2-012, R2-002, R2-003, PRD §9.3, UI-001, UI-002 | 확인 대기 (사용자) |
+| DEC-219 | 홈 화면 아이콘 임시 자산(라운드 없이 BookIcon·기존 토큰)·`.webmanifest` MIME 등록·설치 가능성 판정 방법(T32) | R2-012, HARNESS §9, DEC-160, DEC-115 | 확인 대기 (사용자) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2201,6 +2203,24 @@
 - **Impact**: 새 e2e가 세션당 실제 Docling 변환 3구간을 더 한다. DEMO 진행자 화면에서는 N이 다를 수 있다.
 - **Status**: 확인 대기 (사용자)
 
+### DEC-218 · 홈 화면 웹앱 매니페스트·메타·표시·안내 세부 (T32)
+- **Related Requirement**: R2-012, R2-002(브라우저 저장 목록), R2-003(공유 비밀번호 쿠키), PRD §9.3(오프라인 제외), UI-001(테마), UI-002(언어), DEC-158 (9)(홈 화면 앱은 iOS 7일 삭제 규칙에서 빠짐)
+- **Issue**: R2-012는 "홈 화면에 추가하면 이름·아이콘으로 설치, 주소창 없이 열림, 저장소·로그인 분리 안내"만 정했다. 매니페스트 필드·URL 범위·색, iOS 메타, 상태 표시줄 스타일, safe-area 처리, 안내 위치·문구, 테마와 브라우저 색 연동이 정해지지 않았다. 현재 `index.html`에 `viewport-fit`이 없어 CSS의 `env(safe-area-inset-bottom)`이 모두 0이라, standalone에서 하단 독·원본 필이 홈 인디케이터와 겹칠 수 있다.
+- **Options**: (상태 표시줄) ① `default`, 내용이 상태 표시줄 아래에서 시작(채택) ② `black-translucent`, 내용이 상태 표시줄 밑까지 + 상단 바에 `safe-area-inset-top` 추가(레이아웃 변경 큼). (safe-area) ① viewport에 `viewport-fit=cover`를 넣어 기존 `env()` 값을 살림(채택) ② 그대로 둠(홈 인디케이터 겹침 위험). (안내) ① 문서 열기 항상 + 비밀번호 화면은 standalone일 때만(채택) ② standalone일 때만 ③ 문서 열기에만. (테마 색) ① 정적 `theme-color` 2개 + 앱 테마 선택에 맞춰 동기화(채택) ② 정적 2개만(앱에서 고른 테마와 어긋날 수 있음)
+- **Decision**: (Planner 임시안) (1) 매니페스트 파일 `/manifest.webmanifest`, `name`·`short_name` `FlowReader`, `id`·`start_url`·`scope` `/`(어느 배포·미리보기 출처에서나 루트), `display` `standalone`. (2) `orientation`·`lang`·`description`·`screenshots`·`shortcuts`·`share_target`·`file_handlers`·서비스 워커는 넣지 않는다(원본 보기 가로 회전을 막지 않고, 오프라인 제외 유지). (3) `theme_color` `#ffffff`(`--surface` 라이트, 머리글 바탕), `background_color` `#f7f7f5`(`--bg` 라이트). (4) `index.html`: manifest·`apple-touch-icon` 링크, `theme-color` 라이트 `#ffffff`·다크 `#1c1e21`(`prefers-color-scheme` 미디어), `apple-mobile-web-app-capable`·`mobile-web-app-capable` `yes`, `apple-mobile-web-app-title` `FlowReader`, `apple-mobile-web-app-status-bar-style` `default`. 앱이 `data-theme`를 정할 때 `theme-color` 값을 현재 테마 `--surface`로 맞춘다. (5) viewport에 `viewport-fit=cover`를 더하고 위쪽 `safe-area-inset-top`은 추가하지 않는다(`default`에서는 0). (6) 안내 새 키 2쌍: `open.notice.homeScreen` ko "iPhone에서 홈 화면에 추가한 앱은 Safari와 저장 공간·로그인이 따로라, 목록이 따로 쌓이고 비밀번호를 한 번 더 입력해야 합니다." / en "On iPhone, an app added to the Home Screen keeps its storage and sign-in separate from Safari, so it has its own list and asks for the password again." (문서 열기 안내 상자, 항상). `auth.notice.homeScreen` ko "홈 화면 앱은 Safari와 로그인이 따로라 비밀번호를 한 번 더 입력합니다." / en "The Home Screen app signs in separately from Safari, so enter the password once more." (비밀번호 화면, `display-mode: standalone` 또는 `navigator.standalone`일 때만). 둘 다 `role`/`aria-live` 없음. 안드로이드 Chrome 설치 앱은 Chrome과 저장소·쿠키를 공유하므로 문구를 iPhone으로 한정한다. (7) 쿠키 속성·인증 경로는 바꾸지 않는다(정적 파일은 이미 인증 밖).
+- **Reason**: R2-012 인수 기준을 최소 변경으로 채운다. 상태 표시줄 `default`는 상단 레이아웃을 바꾸지 않고, `viewport-fit=cover`는 DESIGN.md가 이미 의도한 `+ safe-area` 값을 실제로 작동시킨다. 비밀번호 화면은 standalone에서 처음 만나는 화면이라 그때만 안내하고, 문서 열기 화면 안내는 추가 전 사용자도 알 수 있게 항상 둔다.
+- **Impact**: `viewport-fit=cover`로 iPhone Safari 탭에서도 하단 독·필·시트가 홈 인디케이터 높이만큼 올라갈 수 있다(T32 K14 ⑨ PO 확인). 문서 열기 화면 안내가 1줄 늘어 DR-05의 첫 화면 수납 높이(DEC-208·209)에 영향이 있을 수 있다(K7 측정). 데스크톱 Chrome은 standalone·safe-area를 재현하지 못해 iOS 동작은 실기기 확인뿐이다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-219 · 홈 화면 아이콘 임시 자산·MIME 등록·설치 가능성 판정 방법 (T32)
+- **Related Requirement**: R2-012, HARNESS §9("디자인 변경은 라운드 파일과 DEC 없이 코드에 넣지 않는다"), DEC-160(R2 새 화면 요소는 기존 토큰만·라운드 없이·PO 화면 확인), DEC-115, QUALITY §0(R 정의)
+- **Issue**: (a) 홈 화면 아이콘(PNG 여러 크기·maskable)은 새 시각 자산인데 디자인 라운드가 없고, DEC-160은 "화면 요소"만 다뤄 아이콘이 들어가는지 분명하지 않다. (b) FastAPI `FileResponse`는 Python `mimetypes` 추정을 쓰는데 `.webmanifest`는 Python 3.11 기본 표·이미지의 `/etc/mime.types` 유무에 따라 결과가 달라질 수 있다(로컬 macOS와 slim 배포 이미지가 다를 수 있음). (c) Lighthouse 같은 새 도구 없이 "매니페스트 유효·설치 가능"을 판정할 방법이 필요하다.
+- **Options**: (a) ① 기존 `BookIcon` 경로 + 기존 토큰 값으로 임시 아이콘(바탕 `--accent` `#2b5fa6`, 선 `#ffffff`)을 만들고 DEC-160 확장 해석 + PO 확인(임시안) ② 반대 배색(바탕 `#ffffff`, 선 `--accent`) ③ 디자인 라운드 DR-07을 받은 뒤 착수. (b) ① `mimetypes.add_type("application/manifest+json", ".webmanifest")` 명시 등록(채택) ② 파일 이름을 `manifest.json`으로(백엔드 변경 0이지만 표준 확장자 아님) ③ 환경 추정에 맡김. (c) ① 시스템 Chrome 영구 프로필 + CDP `Page.getAppManifest`·`Page.getInstallabilityErrors`(채택) ② Lighthouse 설치(새 도구, 범위 밖) ③ 사람 확인만
+- **Decision**: (Planner 임시안, (a)는 착수 전 사용자 선택 필요) (a) ①: 크기 192·512(`any`), 512(`maskable`, 그림이 가운데 지름 80% 안전 원 안), `apple-touch-icon` 180(불투명). 원본 SVG는 `scripts/build_app_icons.py` 안 문자열, Playwright(Python)·시스템 Chrome으로 PNG 생성 후 커밋. 새 색·새 모양 0, 디자이너 라운드는 나중에 별도 작업. (b) ①: `backend/app/main.py` 1줄. 인증·정적 서빙 로직 불변. (c) ①: `launch_persistent_context`(일반 컨텍스트는 시크릿이라 `in-incognito` 오류), 두 CDP 결과 오류 0이면 PASS, 원문 JSON 증거. 서비스 워커를 요구하는 오류가 나오면 FAIL로 멈추고 사용자에게 올린다(서비스 워커는 범위 밖). iOS 설치·표시는 PO 실기기 확인으로만 판정한다.
+- **Reason**: 마감(2026-12-14) 안에 라운드 없이 기준 밖 값을 만들지 않는 DEC-160 취지를 지키고, 배포 환경과 무관하게 같은 `Content-Type`을 내며, 새 설치 없이 Chrome이 실제로 읽은 결과로 판정한다.
+- **Impact**: 아이콘 완성도가 낮을 수 있다. 백엔드 변경이 1줄 생겨 generator-backend를 배정한다. CDP 판정은 데스크톱 Chrome 기준이라 안드로이드 설치 화면과 iOS는 사람 확인으로 남는다. HARNESS §9 문언의 예외이므로 사용자 승인 필요.
+- **Status**: 확인 대기 (사용자)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -2404,10 +2424,13 @@
 | DEC-215 | PRD 작성자 확인 대상 아님(개발 운영) | T31 같은 의미 수정 범위 | 임시안 (사용자 확인 대기) |
 | DEC-216 | PRD 작성자 확인 대상 아님(개발 운영) | T31 측정 방법 | 임시안 (사용자 확인 대기) |
 | DEC-217 | PRD 작성자 확인 대상 아님(개발 운영) | T31 e2e 샘플 사본·DEMO 값 | 임시안 (사용자 확인 대기) |
+| DEC-218 | PRD 작성자 확인 권장(홈 화면 웹앱은 PRD에 없음, 오프라인 제외와의 경계) | 매니페스트 standalone·서비스 워커 없음·상태 표시줄 default·viewport-fit=cover·저장소/로그인 분리 안내 2곳 | 임시안 (사용자 확인 대기) |
+| DEC-219 | PRD 작성자 확인 대상 아님(개발 운영) | 라운드 없는 임시 아이콘(BookIcon·기존 토큰)·MIME 명시 등록·CDP 설치 가능성 판정 | 임시안 (사용자 확인 대기) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-13: DEC-218·219 추가(T32 지시서, R2-012 홈 화면 웹앱 세부·임시 아이콘·MIME·설치 가능성 판정, Planner, 확인 대기).
 - 2026-12-13: DEC-158 승인 + 보강(persist 요청, 안내 문구에 자동 삭제 가능성), 사용자.
 - 2026-12-12: DEC-216·217 추가(T31 구현 세부, 확인 대기).
 - 2026-12-12: DEC-214 승인(② 단수 키 추가, 사용자).

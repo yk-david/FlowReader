@@ -66,6 +66,7 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T30 | DR-05: 문서 열기 다듬기·본문 그림 라이트박스(R2-005 보완·R2-011) | done | DR-05 완료 조건 + 디자인 검토(PO), Q-R2-LIGHTBOX-1 | DEC-204·205~208. `docs/tasks/T30.md`. T26 앞(사용자 선택 2026-12-12), 한 작업(DEC-205). 라운드 2 PASS(누적 FAIL 1), 디자인 검토 PASS |
 | T31 | DR-06: 구간 패널 요청 대기 목록 → 남은 쪽 한 줄 요약(R2-006 보완) | done | DR-06 완료 조건 + 디자인 검토(PO) | DEC-212·213~215. `docs/tasks/T31.md`. T26 앞(사용자 선택 2026-12-12). 선행 T30. 라운드 1 PASS(누적 FAIL 0), 디자인 검토 PASS |
 | T26 | 이전 PDF 다시 열기(R2-002) | in_progress | Q-R2-LIB-1~3 | `docs/tasks/T26.md`, DEC-148·158. 선행 T31 |
+| T32 | 홈 화면 웹앱(R2-012) | todo | Q-R2-PWA-1~3 | `docs/tasks/T32.md`, DEC-218·219. 선행 T26. 순서 사용자 확인(T27 앞 권장). 아이콘 Q1 착수 전 답 필요 |
 | T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | todo | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159 |
 | T28 | 배포본 최종 인수(R2) | todo | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161 |
 
@@ -1390,6 +1391,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-12: T31 라운드 1 PARTIAL(FAIL 0, K12 디자인 검토만 남음). PR 미리보기로 PO 검토 요청.
 - 2026-12-13: T31 PO 디자인 검토 PASS(pr-23) → `done`. DESIGN.md·DR-06(적용됨)·SPEC 갱신. 다음 후보 T26.
 - 2026-12-13: T26 착수(수동 위임). DEC-158 승인 + 보강(persist 요청·안내 문구). ARCHITECTURE §1·§4.1. 새 요구사항 R2-012(홈 화면 웹앱) PRD-R2·SPEC 추가.
+- 2026-12-13: Planner가 R2-012를 T32로 정의(DEC-218·219, 권장 순서 T26 → T32 → T27), QUALITY Q-R2-PWA-1~3 추가.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
