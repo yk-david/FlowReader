@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-T33(R2-012 보완: 정적 화면 캐시 헤더)가 `in_progress`다(2026-12-14 착수, R2 상시 승인에 따른 사람 확인 대기 전환 뒤, 브랜치 `feat/t33-cache-headers`, `feat/t27-search-segments` 위에서 시작 — PR #29 병합 전). 방식: 수동 위임, generator-backend 단독. 결정: DEC-235(임시안). 직전: T27 `blocked`(라운드 1 FAIL 0, K14 PO 화면 확인·DEC-159·237 확인 대기, PR #29).
+없음 — `in_progress` 없음(2026-12-14). T33 `done`(라운드 1 PASS, PR #30). 다음: T27 재개(`blocked`, K14 PO 화면 확인 pr-29·DEC-159·237 사용자 확인 대기) → PR #29·#30 병합 → T28.
 
 **R2 일정·범위 (사용자 결정 2026-12-11)**: 2026-12-14(월) 오후까지 PRD-R2 요구사항 완료·배포. 순서 고정: ① Railway 배포(R2-003, Hobby $5 플랜, 서비스 1개·공유 비밀번호·PR 미리보기·유휴 시 재우기·사용량 알림, 디자인 검토를 배포 주소로) ② DR-03 1·2·3단계(T22~T24, DEC-137·138) ③ 이전 PDF 다시 열기(R2-002, 브라우저 저장소 IndexedDB) ④ 본문 검색(R2-001, 준비 구간 정확 검색 + 미준비 구간 텍스트층 미리보기 + 누르면 그 5쪽 창만 변환) + 순서 무관 구간 로드 ⑤ 배포본 최종 인수. 요구사항이 더 추가될 여지는 있으나 미확정. **상시 승인**: R2 기간 동안 자동 검증 모두 PASS이고 디자인 검토(사람 확인)만 남은 작업은 매번 묻지 않고 `blocked`로 옮기고 다음 작업으로 넘어간다(DEC-116 전환, PASS 기록 전 `done` 아님). DR-03 PO 답(2026-12-11): 원본 보기 플로팅 필 높이 52px(§4 기준, 독은 54px), 원본 보기 화면의 테마·언어 메뉴는 디자이너 가이드대로 제거(Q-UI001-2·Q-UI002-2의 원본 화면 전환 흐름 해석 변경 → DEC, PRD 작성자 확인 권장), 문구 키 질문은 재질문 중. 조건부 요구사항(사용자 결정 2026-12-11): R2-009 음성 읽기(Web Speech API), R2-010 DOCX·TXT·MD — T28 뒤 시간이 남으면. EPUB·DOC은 2차에서 아예 제외. 문서 동기화(사용자 지시): PRD-R2·SPEC·작업 지시서(T#)는 서로 같은 요구사항 ID로 맞춘다. 서버 보관(사용자 결정 2026-12-11): 월요일 배포는 읽는 동안만 서버 임시 보관 + 마지막 접근 후 30분 미사용 시 삭제(서버가 잠들 때도 삭제), 영구 볼륨 없음, 보관 안내 문구(DEC-105) 갱신. 서버 무보관(브라우저가 요청 구간만 잘라 전송)은 R2 다음 후보. DEC는 Planner 작업이 끝난 뒤 기록.
 
@@ -68,7 +68,7 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T26 | 이전 PDF 다시 열기(R2-002) | done | Q-R2-LIB-1~3 | `docs/tasks/T26.md`, DEC-148·158. 선행 T31. 라운드 2 PASS(누적 FAIL 0), PO 화면 확인 PASS |
 | T32 | 홈 화면 웹앱(R2-012) | done | Q-R2-PWA-1~3 | `docs/tasks/T32.md`, DEC-218·219·226~234. 선행 T26. 라운드 3 PASS(누적 FAIL 1), PO 실기기 확인 PASS(pr-27) |
 | T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | blocked | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159·236~240. 사람 확인 대기 전환(DEC-116, R2 상시 승인): 마지막 평가 라운드 1 PARTIAL(FAIL 0, 근거 PROGRESS "T27 · 라운드 1", `docs/evidence/T27/`), 누적 FAIL 0, 남은 항목 K14 PO 화면 확인(pr-29) + DEC-159·237 사용자 확인, 확인 주체 PO, 재개 조건 PO 결과 수신(WIP 빌 때 같은 ID로 재개) |
-| T33 | 정적 화면 캐시 헤더(R2-012 보완) | in_progress | Q-R2-PWA-4 | `docs/tasks/T33.md`, DEC-235. 선행 T27. 사용자 결정 2026-12-13("제안대로 하자"): T27 → T33 → T28 |
+| T33 | 정적 화면 캐시 헤더(R2-012 보완) | done | Q-R2-PWA-4 | `docs/tasks/T33.md`, DEC-235·241. 라운드 1 PASS(누적 FAIL 0), PR #30 |
 | T28 | 배포본 최종 인수(R2) | todo | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33 |
 
 ## Must 요구사항 상태
@@ -1472,6 +1472,22 @@ K1~K13은 라운드 1·2 PASS 유지(라운드 2 이후 제품·테스트 코드
 
 참고(FAIL 아님): 미리보기 결과를 누를 때 이동 대상을 검색 시점 검색어가 아니라 현재 입력값으로 찾음(`AppShell.tsx` onPickHit) — 검색 뒤 입력을 고치고 누르면 블록 대신 쪽 구분으로 갈 수 있음(정확 결과는 blockId라 영향 없음). 사용자 확인 필요: DEC-159(임시안, 다음 구간 기준·스크롤 요청 0), DEC-237(완료 문구 구분), DEC-236~240.
 
+### T33 · 라운드 1 · 전체: PASS (누적 FAIL 0, 2026-12-14)
+
+수동 위임. PR #30 미리보기(pr-30, HEAD 58dfe16) 배포 뒤 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T33/{static,unit,e2e}/`. 사람 확인 없음(완료 조건 아님, 선택 관찰 미수행).
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 경로별 헤더 | Unit M | PASS | `test_static_cache.py` 5 passed; 사본 변이: 헤더 제거 3 failed, 요청 경로 기준 판정 2 failed |
+| K2 회귀 | Static·Unit·E2E | PASS | init_check FAIL 0, build OK, pytest not real 89, Vitest 285, e2e T25·T26·T32 56 passed, 기존 테스트 변경 0 |
+| K3 로컬 실서버 | E2E R | PASS | 8015 `test_deployed_cache_headers.py` 1 passed; index·SPA·폴더·없는 자산·루트 밖 폴백·매니페스트·아이콘 `no-cache`, 해시 JS·CSS·mjs `immutable`, HEAD 동일, ETag·Last-Modified 유지, health·401에 Cache-Control 없음 |
+| K4 PR 미리보기 | E2E R | PASS | pr-30 `test_deployed_cache_headers.py`+`test_deployed_webapp.py` 3 passed, `curl -sI` 원문 일치, 비밀번호 원문 0 |
+| K5 해시 이름 전제 | Static | PASS | 새 빌드·dist 550개 모두 해시 이름, `frontend/public/assets/` 없음 |
+| K6 범위 | Static | PASS | `main.py` +11/−1(상수·주석·헤더 인자) + 새 테스트 2개, 금지 경로 diff 0, 보호 대상 16/16 |
+| K7 의사결정 기록 | Static | PASS | DEC-235 (i)와 일치, 새 결정 DEC-241(확인 대기) |
+
+관찰(FAIL 아님): 304 미지원(일치 ETag에도 200, DEC-241). `test_deployed_webapp.py`가 Git 제외 `docs/evidence/T32/deployed/cdp-deployed.json`에 고정으로 써서 Generator(로컬 8015)·e2e(pr-30) 실행이 차례로 덮어씀 — T32 배포본 증거 사본은 `docs/evidence/T32/deployed/r2/`, 이번 사본은 `docs/evidence/T33/e2e/k4-preview-cdp-deployed.json`(테스트 출력 경로 분리는 범위 밖 제안). 새 확인 대기 DEC: DEC-241(DEC-235 확인 대기 유지). 최초 평가는 작업 ID만 받은 평가였음. 전체 PASS → `done`.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1553,3 +1569,4 @@ K1~K13은 라운드 1·2 PASS 유지(라운드 2 이후 제품·테스트 코드
 - 2026-12-14: T27 평가 라운드 1 PARTIAL(FAIL 0, e2e 310, pr-29 배포본 K1·K4·K5 재현 PASS) 기록. K14 PO 화면 확인·DEC-159·237 확인 남음.
 - 2026-12-14: T27 `blocked`(DEC-116 사람 확인 대기 전환, R2 상시 승인). T33 착수(`in_progress`).
 - 2026-12-14: T33 구현 보고 기록(generator-backend 단독, 전체 e2e 310, pytest not real 89, 로컬 실서버 헤더 R PASS). DEC-241 확인 대기. HARNESS §8 T33 명령.
+- 2026-12-14: T33 평가 라운드 1 PASS → `done`. SPEC §12 R2-012 갱신. WIP 비어 있음, T27 PO 확인 대기.
