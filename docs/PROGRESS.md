@@ -1550,6 +1550,19 @@ PO 실기기(iPhone, Safari 탭, pr-29 ab1ffbf, 2026-12-14 07:46). 라운드 5�
 
 DEC-159·237 승인(사용자, 2026-12-14). 관찰(개선 후보, FAIL 아님): 긴 문서에서 멀리 건너뛰면 5쪽 빈칸이 연달아 쌓임(132쪽 문서 1–10 → 126쪽이면 약 23개) → 이어진 빈칸 묶기 검토. `.segment-panel select` 14px iOS 확대 여부 미확인(DEC-242 Impact). 최초 평가(라운드 1)는 작업 ID만 받은 평가였음. 확인 대기 DEC: DEC-236·238~240·242·243. 전체 PASS → `done`.
 
+### T28 · 라운드 1 · 전체: PARTIAL (중단, FAIL 0, static·e2e 미완, 누적 FAIL 0, 2026-12-14)
+
+세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가). unit만 끝난 상태에서 사용자가 세션 종료(다른 기기로 이동)를 요청해 static·e2e를 중단함. 중단 뒤 포트 8000·5173·4173·8011~8015 비어 있음, 남은 프로세스 없음.
+
+| 항목 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K9 회귀(unit 몫) | Unit | PASS | pytest not real 89, Vitest 289, pytest `-m real` 10(실제 Docling), e2e_deployed 환경 변수 없으면 42 skipped, taskmap 46·`--check` 일치. 증거 `docs/evidence/T28/unit/` |
+| K1~K4·K6·K7·K9(e2e 몫) | E2E | NOT TESTED | 평가 중단(이 기기 Git 제외 증거 `docs/evidence/T28/e2e/`에 일부만 남았을 수 있음, 판정 근거 아님) |
+| K2(S 몫)·K7(S)·K9(build·`init_check --parser`)·K10·K11 | Static | NOT TESTED | 평가 중단 |
+| K5 비용·K8 실기기 | 사용자 | NOT TESTED | 사용자 값·확인 대기 |
+
+재개: 새 기기에서 evaluator-static·evaluator-e2e를 작업 ID만 주고 다시 호출(라운드 1 이어서; unit PASS는 변경 없으면 유지). Generator 운영 실행 결과(42 passed, K6 관찰)는 구현 보고에 있음(평가 근거 아님).
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1641,3 +1654,4 @@ DEC-159·237 승인(사용자, 2026-12-14). 관찰(개선 후보, FAIL 아님): 
 - 2026-12-14: T27 라운드 6 K14 PO PASS → `done`. DEC-159·237 승인. SPEC §3.2·§12 갱신, COMPOUND C-19 추가(C-12 삭제).
 - 2026-12-14: PR #29·#30 병합(main 716b852). T28 착수(`in_progress`).
 - 2026-12-14: T28 구현 보고 기록(e2e_deployed 확장, 운영 42 passed, K6 관찰). DEC-244~246 확인 대기. HARNESS §8 T28 명령.
+- 2026-12-14: T28 평가 라운드 1 중단 기록(unit PASS, static·e2e 미완 — 사용자 세션 종료). HANDOFF 갱신.
