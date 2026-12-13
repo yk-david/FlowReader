@@ -1419,6 +1419,25 @@ FAIL 수정 요구
 
 의사결정 기록 점검: DEC-226~231·233 형식 OK. 새 DEC-234(확인 대기). Generator 보고 3건 모두 "COMPOUND 확인함".
 
+### T32 · 라운드 2 · 전체: PARTIAL (FAIL 0, K14 PO 실기기 확인 남음, 누적 FAIL 1, 2026-12-13)
+
+재작업 1(3a2c747) 뒤 재검증. 세 Evaluator에 라운드 1 FAIL 항목·변경 파일만 주고 병렬 호출. pr-27 재배포 sha 3a2c747 확인. 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T32/{static,unit}/r2/`, `e2e/eval-r2/`, `deployed/r2/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K10 회귀 | Static·Unit·E2E | PASS | 새 체크아웃(`git archive`·새 clone, 증거 없음) `pytest e2e --collect-only` 298 수집; build·init_check FAIL 0; pytest not real 84, Vitest 262(+`t32_k11`만, 삭제 0); K2 60/60, 독립 탐침 500×4 실패 0(비밀번호 없는 대조 서버는 404/415/404/100 Continue → 401 단언이 구별함, 약화 아님); **전체 e2e 298 passed / 0 failed** |
+| K11 배포본(pr-27) | E2E R | PASS | `e2e_deployed/test_deployed_webapp.py` 2 passed; CDP Chrome 159 errors [] installabilityErrors []; 매니페스트 `application/manifest+json`, 아이콘 4개 `image/png`(180/192/512/512); 쿠키 없이 `/api/documents`·segments·log·assets 401 `auth_required` |
+| K12 범위 | Static | PASS | 코드 변경은 `.dockerignore` +2줄(DEC-234 (A), 다른 줄 0)·테스트 2파일; 제품 코드·CSS·패키지 0, 보호 대상 16/16 |
+| K13 의사결정 기록 | Static·Unit | PASS | DEC-218 (6)·229 대체 자리 = 코드(`OpenScreen.tsx:95`, `gap: 14px`); DEC-234 7필드·목록·부록 B, 승인(사용자) |
+| Q-R2-PWA-1 | E2E R | PASS | 로컬 K2·K3 + 배포본 K11 |
+| K1·K4·K7 (회귀) | Static | PASS | 해당 파일 변경 0, 라운드 1 증거 유지 |
+| K2~K9 (회귀) | E2E R | PASS | 제품 코드 변경 0, 전체 e2e 298 passed |
+| K14 실기기 | 사람 확인 | NOT TESTED | PO가 pr-27에서 홈 화면 추가 확인(Q-R2-PWA-3) |
+
+참고(FAIL 아님): DECISION 변경 로그 순서·DEC-229 Reason·Impact 보완(라운드 2 기록과 같은 갱신에서 반영). 쿠키 없이 본문을 담은 요청이 RST로 끊길 수 있는 것은 T25 인증 미들웨어의 기존 동작(테스트 쪽 회피, 범위 밖).
+
+의사결정 기록 점검: 새 확인 대기 없음(DEC-234 승인). Generator 재작업 1 보고 "COMPOUND 확인함" 있음. 라운드 1은 작업 ID만 받은 최초 평가였음.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1493,3 +1512,4 @@ FAIL 수정 요구
 - 2026-12-13: DEC-233 (A) 승인(사용자). T32 승인 뒤 재개 2 보고 기록 — T25 단언 1개 최소 수정, 전체 e2e 298 passed / 0 failed, Vitest 261. 평가 3종 대기.
 - 2026-12-13: T32 평가 라운드 1 FAIL(K10 새 체크아웃 수집 중단·K2 간헐 RST, K11 배포본 매니페스트·아이콘 누락(`.dockerignore`), K13 DEC 본문) 기록. 누적 FAIL 1. DEC-218 (6)·229 본문 갱신, DEC-234 추가. COMPOUND C-06·C-13 재발, C-03 삭제·C-17 추가.
 - 2026-12-13: T32 재작업 1 보고 기록(K10 F1·F2, K11 수정, 전체 e2e 298 passed, Vitest 262). COMPOUND C-17 해결·규칙, C-13 재발 해결, C-04 삭제·C-18 추가.
+- 2026-12-13: T32 평가 라운드 2 PARTIAL(FAIL 0, K10·K11·K13 PASS, 전체 e2e 298, 배포본 pr-27 PASS) 기록. K14 PO 실기기 확인 남음. DEC-229 Reason·Impact 보완, DECISION 변경 로그 순서 정리.
