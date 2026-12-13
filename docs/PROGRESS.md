@@ -1449,6 +1449,29 @@ FAIL 수정 요구
 
 K1~K13은 라운드 1·2 PASS 유지(라운드 2 이후 제품·테스트 코드 변경 0). 최초 평가는 작업 ID만 받은 평가였음(라운드 1). 새 확인 대기 DEC: 이번 작업분 DEC-226~230(라운드 중 이미 알림). 전체 PASS → `done`.
 
+### T27 · 라운드 1 · 전체: PARTIAL (FAIL 0, K14 PO 화면 확인 남음, 누적 FAIL 0, 2026-12-14)
+
+수동 위임. PR #29 미리보기(pr-29, HEAD 5bca031 = T27 6a07908 + main 병합) 배포 뒤 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T27/{static,unit,e2e}/`, `measure.json`·`contrast.json`·`shots/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 순서 무관(Q-R2-SEG-1) | E2E R | PASS | 칩 [11] → parse `(11,11,[11])`만, 6–10 parse 0, 순서 1–5·빈칸 6–10·11, 정답표 일치; 빈칸 버튼 → `(6,10)` 1회, 빈칸 0, 1–11 정답표 순서·중복 0 |
+| K2 자동 요청 0 | E2E R | PASS | 끝·처음까지 스크롤 + 5초: 로그 수 불변, `/api` 0 |
+| K3 다음 구간 | Unit M·E2E R | PASS | 4쪽 읽는 중(1–5·11 준비) → 인라인·시트 6–10; 순차 Q-FR003-1 통과; 모두 준비 → 기존 완료 문구(DEC-237). `allAfterReady` 글자 분기는 M만(R에서 읽은 위치 5쪽) |
+| K4 정확 검색(Q-R2-SEARCH-1) | E2E R | PASS | 공백 변형 검색어 → 4쪽 정확 1건, 블록 바 아래 뷰포트 안, 변환 이벤트 +0, `/api` 0, `role=status` 1곳 |
+| K5 미리보기(Q-R2-SEARCH-2) | E2E R | PASS | 1–5만 준비, 8쪽 "미리보기(근사치)" 1건, 검색 중 `/api` 0·parse 0; 누르면 6–10 parse 1회·11 parse 0, p8 블록 뷰포트 안 |
+| K6 이동 실패 | Unit M | PASS | 8쪽 쪽 구분으로 이동 + notFoundOnPage ko/en |
+| K7 검색 단위 | Unit M | PASS | 정규화·2자 미만·상한 50·정렬·쪽당 1건·문맥 40자 10건 |
+| K8 검색어 비전송 | Static·E2E R | PASS | 프런트 diff에 새 네트워크 호출 0; 모든 요청 URL·본문에 검색어 0, 로그 키 허용 13 안 |
+| K9 화면 규칙 | Static·E2E R | PASS | CSS 변경 0·색 리터럴 0·기존 토큰·클래스만; 8조합 넘침·잘림·겹침 0, 버튼 ≥ 44px, dialog·ESC·초점 복귀, 대비 28/28, 40조합×2 문제 0 |
+| K10 회귀 | Static·Unit·E2E | PASS | build·init_check FAIL 0, Vitest 285, pytest not real 84, **전체 e2e 310 passed / 0 failed**; 기존 단언 4곳 DEC-159 같은 뜻(삭제·skip 0, DEC-237) |
+| K11 배포본(pr-29) | E2E R | PASS | 독립 스크립트로 K1·K4·K5 재현, 검색어 유출 0, pageerror 0 (`docs/evidence/T27/e2e/k11-result.json`) |
+| K12 범위 | Static | PASS | backend·패키지·CSS 0, 보호 대상 16/16, 표 밖 테스트·AppShell은 DEC-240 |
+| K13 의사결정 기록 | Static·Unit | PASS | DEC-236~240 7필드·목록·부록 B, 코드 결정 누락 0, ARCHITECTURE §2 갱신 |
+| K14 PO 화면 확인 | 사람 확인 | NOT TESTED | 검색 시트·정확/근사치·빈칸, 390px·실기기 |
+
+참고(FAIL 아님): 미리보기 결과를 누를 때 이동 대상을 검색 시점 검색어가 아니라 현재 입력값으로 찾음(`AppShell.tsx` onPickHit) — 검색 뒤 입력을 고치고 누르면 블록 대신 쪽 구분으로 갈 수 있음(정확 결과는 blockId라 영향 없음). 사용자 확인 필요: DEC-159(임시안, 다음 구간 기준·스크롤 요청 0), DEC-237(완료 문구 구분), DEC-236~240.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1527,3 +1550,4 @@ K1~K13은 라운드 1·2 PASS 유지(라운드 2 이후 제품·테스트 코드
 - 2026-12-13: T32 K14 PO 실기기 확인 PASS("괜찮다") → 라운드 3 전체 PASS → `done`. SPEC §2·§12 R2-012 갱신. T27 착수(`in_progress`, 사용자 지시 "다음으로 넘어가자").
 - 2026-12-13: 사용자가 PR #27 병합(main 병합 충돌은 `docs/product/rounds/README.md` 표 1행, round-02 행 유지로 해결). 홈 화면 앱 업데이트 반영 위험(index.html `Cache-Control` 없음) → 사용자 결정으로 T33 추가(Planner: 지시서·PLAN·DEC-235), 순서 T27 → T33 → T28.
 - 2026-12-14: T27 구현 보고 기록(generator-frontend 단독, 전체 e2e 310 passed, Vitest 285). DEC-236~240 확인 대기. HARNESS §8 T27 e2e 명령.
+- 2026-12-14: T27 평가 라운드 1 PARTIAL(FAIL 0, e2e 310, pr-29 배포본 K1·K4·K5 재현 PASS) 기록. K14 PO 화면 확인·DEC-159·237 확인 남음.
