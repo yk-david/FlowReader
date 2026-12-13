@@ -1388,6 +1388,37 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 
 **판정**: 전체 PASS(누적 FAIL 1). 의사결정 기록 점검 통과, 이 작업에서 생긴 `확인 대기`(사용자) DEC-178~184 7건(팝오버 선택 뒤 닫기, popover 미지원 대체 없음, 열기 화면 h2 유지, 세그먼트 세 화면 유지, DR-03에 없던 치수, 단위 테스트 찾기 방식, 같은 의미 e2e 수정 범위), DEC-185는 승인. T22 `done` → DESIGN.md·DR-03 상태·SPEC §2·§5·§11.3·§12 갱신, COMPOUND C-06에 재발 기록.
 
+### T32 · 라운드 1 · 전체: FAIL (FAIL 3건: K10 2·K11 1·K13 1 항목, K14 PO 확인 남음, 누적 FAIL 1, 2026-12-13)
+
+수동 위임. PR #27 미리보기(pr-27, sha 4c4e5c3) 배포 뒤 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T32/{static,unit,e2e,deployed}/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 매니페스트 정적 | Static·Unit R | PASS | 필드 일치, IHDR 192/512/512/180, RGB 불투명, 색 = `--accent`·`--surface`·`--bg`, maskable 최대 반경 0.6224 < 0.8, 생성 스크립트 재실행 바이트 동일 |
+| K2 HTTP 서빙 | Unit M·E2E R | PASS | 로컬 실서버 `application/manifest+json`·`image/png`, 쿠키 없이 정적 200·`/api/documents` 401; MIME 등록 빼면 테스트 실패 확인 |
+| K3 Chrome 매니페스트 판정(로컬) | E2E R | PASS | Chrome 159 `getAppManifest` errors [], installabilityErrors [] |
+| K4 head 메타 | Static·E2E R | PASS | 7종 1개씩, `viewport-fit=cover`, 서비스 워커 0 |
+| K5 테마 색 동기화 | Unit M·E2E R | PASS | 전환·새로고침·기기 다크+수동 라이트에서 두 메타 = `--surface`, 변환 이벤트 증가 0 |
+| K6 안내 표시 | Unit M·E2E R(standalone M) | PASS | ko/en 문구 일치, 일반 탭 비밀번호 화면 DOM 0, 문서 열기 안내 상자 밖 `.open-stage` 마지막·간격 14px |
+| K7 화면 규칙 | Static·E2E R | PASS | 16조합 넘침·잘림·겹침 0, 대비 통과, en 360 상자 아래 끝 772.6 ≤ 784, CSS 변경 0 |
+| K8 viewport 영향 | E2E R | PASS | 390·360 safe-area 0, rect 차 ≤ 0.01 |
+| K9 기존 흐름 | E2E R | PASS | 1–5쪽 정답표 일치, 원본 4쪽 왕복, 로그 `[open, segment_request 1–5, parse 1–5]` |
+| K10 회귀 | Static·Unit·E2E | **FAIL** | build·init_check FAIL 0, pytest not real 84, Vitest 261(사라진 테스트 0). (F1) 새 체크아웃에서 `e2e/test_t32_webapp.py:37`이 Git 제외 `docs/evidence/T32/apply/baseline.json`을 import 때 읽어 e2e 수집 중단(기준점 02cb0c1은 281 수집). (F2) 전체 e2e 297 passed / 1 failed — 새 `test_t32_k2…` `Connection reset by peer`(직접 점검 300회 중 1회), 기존 테스트 새 FAIL 0 |
+| K11 배포본(pr-27) | E2E R | **FAIL** | 매니페스트·아이콘 4개 `200 text/html`(index.html 폴백), CDP Syntax error·설치 가능성 오류 6, `e2e_deployed/test_deployed_webapp.py` 2 failed. 원인 확인: `.dockerignore` 허용 목록에 `frontend/public` 없음. `/api/documents` 401·head 메타는 정상 |
+| K12 범위 | Static | PASS | 표 안 + T25 단언 1곳(DEC-233 (A), 약화 아님), 백엔드 MIME 1줄·새 테스트, 패키지·CSS 0, 외부 URL 0, 보호 대상 16/16 |
+| K13 의사결정 기록 | Static·Unit | **FAIL** | 형식 OK. DEC-218 (6)·DEC-229 본문이 옛 자리("보관 안내 상자 안")로 남아 DEC-231·233 대체 표시 없음 |
+| K14 실기기 | 사람 확인 | NOT TESTED | PO 확인. K11 수정 뒤 미리보기에서 |
+
+FAIL 수정 요구
+- K10 F1 [generator-frontend]: Git 제외 경로를 import·수집 때 필수 입력으로 쓰지 않는다. 새 체크아웃에서 `pytest e2e` 전체 수집·실행(C-13 재발).
+- K10 F2 [generator-frontend]: K2의 쿠키 없는 보호 API 401 단언이 본문 미소비 401 응답의 연결 끊김 경쟁과 무관하게 결정적으로 통과(401 `auth_required` 확인 약화 금지). 원인은 추정.
+- K11 [generator-frontend, DEC-234 범위 확장]: 배포 이미지 정적 폴더에 매니페스트·아이콘 4개 포함 → pr-27에서 `e2e_deployed/test_deployed_webapp.py` 2 통과·401 유지. 가능하면 Docker 컨텍스트 누락을 잡는 검사 추가.
+- K13 [메인 세션]: DEC-218 (6)·DEC-229 본문 갱신 — 기록 완료(이 라운드 기록과 같은 갱신), static 재판정 필요.
+
+참고(FAIL 아님): `webapp.test.ts` 266~279행 `liveCount()` 비교는 검증 효과가 없음(e2e R이 알림 영역 변화 0 확인). icon-512와 maskable-512 바이트 동일(DEC-228과 일치).
+
+의사결정 기록 점검: DEC-226~231·233 형식 OK. 새 DEC-234(확인 대기). Generator 보고 3건 모두 "COMPOUND 확인함".
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1460,3 +1491,4 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-13: DEC-231 사용자 결정 — 홈 화면 안내를 보관 안내 상자 밖 아래로. T32 승인 뒤 재개 1(generator-frontend).
 - 2026-12-13: T32 승인 뒤 재개 1 보고 기록 — 안내 상자 밖 이동으로 DR-05·T26 회복, T25 보관 안내 위치 단언 16개 새로 실패 → 사용자 결정 대기(DEC-233).
 - 2026-12-13: DEC-233 (A) 승인(사용자). T32 승인 뒤 재개 2 보고 기록 — T25 단언 1개 최소 수정, 전체 e2e 298 passed / 0 failed, Vitest 261. 평가 3종 대기.
+- 2026-12-13: T32 평가 라운드 1 FAIL(K10 새 체크아웃 수집 중단·K2 간헐 RST, K11 배포본 매니페스트·아이콘 누락(`.dockerignore`), K13 DEC 본문) 기록. 누적 FAIL 1. DEC-218 (6)·229 본문 갱신, DEC-234 추가. COMPOUND C-06·C-13 재발, C-03 삭제·C-17 추가.

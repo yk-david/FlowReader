@@ -255,6 +255,7 @@
 | DEC-231 | 홈 화면 안내 1줄이 DR-05 첫 화면 수납(en 360)·T26 위치 단언과 충돌 — 상자 밖 아래로 옮김 | R2-012, DEC-208·209·218 (6), T26 K9 | 승인 (사용자, 2026-12-13) |
 | DEC-232 | 3차 PRD용 `docs/product/` 신설(차수별 PRD 정본 + `rounds/round-NN-*.md`), 기존 문서 이동은 3차 후보 | PRD-R2 §3 다음 라운드 후보, DEC-115 | 승인 (사용자, 2026-12-13) |
 | DEC-233 | 홈 화면 안내 새 자리(상자 밖)와 T25 "보관 안내 상자가 화면의 마지막 요소" 단언 충돌 — (A) T25 단언 최소 수정 | R2-012, DEC-218 (6)·231, Q-UI-NOTICE-1, DEC-095 | 승인 (사용자, 2026-12-13) |
+| DEC-234 | 배포 이미지에 `frontend/public` 포함 — `.dockerignore` 허용 목록에 `!frontend/public` 추가 | R2-012, Q-R2-PWA-1, DEC-154 (4) | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2221,7 +2222,7 @@
 - **Related Requirement**: R2-012, R2-002(브라우저 저장 목록), R2-003(공유 비밀번호 쿠키), PRD §9.3(오프라인 제외), UI-001(테마), UI-002(언어), DEC-158 (9)(홈 화면 앱은 iOS 7일 삭제 규칙에서 빠짐)
 - **Issue**: R2-012는 "홈 화면에 추가하면 이름·아이콘으로 설치, 주소창 없이 열림, 저장소·로그인 분리 안내"만 정했다. 매니페스트 필드·URL 범위·색, iOS 메타, 상태 표시줄 스타일, safe-area 처리, 안내 위치·문구, 테마와 브라우저 색 연동이 정해지지 않았다. 현재 `index.html`에 `viewport-fit`이 없어 CSS의 `env(safe-area-inset-bottom)`이 모두 0이라, standalone에서 하단 독·원본 필이 홈 인디케이터와 겹칠 수 있다.
 - **Options**: (상태 표시줄) ① `default`, 내용이 상태 표시줄 아래에서 시작(채택) ② `black-translucent`, 내용이 상태 표시줄 밑까지 + 상단 바에 `safe-area-inset-top` 추가(레이아웃 변경 큼). (safe-area) ① viewport에 `viewport-fit=cover`를 넣어 기존 `env()` 값을 살림(채택) ② 그대로 둠(홈 인디케이터 겹침 위험). (안내) ① 문서 열기 항상 + 비밀번호 화면은 standalone일 때만(채택) ② standalone일 때만 ③ 문서 열기에만. (테마 색) ① 정적 `theme-color` 2개 + 앱 테마 선택에 맞춰 동기화(채택) ② 정적 2개만(앱에서 고른 테마와 어긋날 수 있음)
-- **Decision**: (Planner 임시안) (1) 매니페스트 파일 `/manifest.webmanifest`, `name`·`short_name` `FlowReader`, `id`·`start_url`·`scope` `/`(어느 배포·미리보기 출처에서나 루트), `display` `standalone`. (2) `orientation`·`lang`·`description`·`screenshots`·`shortcuts`·`share_target`·`file_handlers`·서비스 워커는 넣지 않는다(원본 보기 가로 회전을 막지 않고, 오프라인 제외 유지). (3) `theme_color` `#ffffff`(`--surface` 라이트, 머리글 바탕), `background_color` `#f7f7f5`(`--bg` 라이트). (4) `index.html`: manifest·`apple-touch-icon` 링크, `theme-color` 라이트 `#ffffff`·다크 `#1c1e21`(`prefers-color-scheme` 미디어), `apple-mobile-web-app-capable`·`mobile-web-app-capable` `yes`, `apple-mobile-web-app-title` `FlowReader`, `apple-mobile-web-app-status-bar-style` `default`. 앱이 `data-theme`를 정할 때 `theme-color` 값을 현재 테마 `--surface`로 맞춘다. (5) viewport에 `viewport-fit=cover`를 더하고 위쪽 `safe-area-inset-top`은 추가하지 않는다(`default`에서는 0). (6) 안내 새 키 2쌍: `open.notice.homeScreen` ko "iPhone에서 홈 화면에 추가한 앱은 Safari와 저장 공간·로그인이 따로라, 목록이 따로 쌓이고 비밀번호를 한 번 더 입력해야 합니다." / en "On iPhone, an app added to the Home Screen keeps its storage and sign-in separate from Safari, so it has its own list and asks for the password again." (문서 열기 안내 상자, 항상). `auth.notice.homeScreen` ko "홈 화면 앱은 Safari와 로그인이 따로라 비밀번호를 한 번 더 입력합니다." / en "The Home Screen app signs in separately from Safari, so enter the password once more." (비밀번호 화면, `display-mode: standalone` 또는 `navigator.standalone`일 때만). 둘 다 `role`/`aria-live` 없음. 안드로이드 Chrome 설치 앱은 Chrome과 저장소·쿠키를 공유하므로 문구를 iPhone으로 한정한다. (7) 쿠키 속성·인증 경로는 바꾸지 않는다(정적 파일은 이미 인증 밖).
+- **Decision**: (Planner 임시안) (1) 매니페스트 파일 `/manifest.webmanifest`, `name`·`short_name` `FlowReader`, `id`·`start_url`·`scope` `/`(어느 배포·미리보기 출처에서나 루트), `display` `standalone`. (2) `orientation`·`lang`·`description`·`screenshots`·`shortcuts`·`share_target`·`file_handlers`·서비스 워커는 넣지 않는다(원본 보기 가로 회전을 막지 않고, 오프라인 제외 유지). (3) `theme_color` `#ffffff`(`--surface` 라이트, 머리글 바탕), `background_color` `#f7f7f5`(`--bg` 라이트). (4) `index.html`: manifest·`apple-touch-icon` 링크, `theme-color` 라이트 `#ffffff`·다크 `#1c1e21`(`prefers-color-scheme` 미디어), `apple-mobile-web-app-capable`·`mobile-web-app-capable` `yes`, `apple-mobile-web-app-title` `FlowReader`, `apple-mobile-web-app-status-bar-style` `default`. 앱이 `data-theme`를 정할 때 `theme-color` 값을 현재 테마 `--surface`로 맞춘다. (5) viewport에 `viewport-fit=cover`를 더하고 위쪽 `safe-area-inset-top`은 추가하지 않는다(`default`에서는 0). (6) 안내 새 키 2쌍: `open.notice.homeScreen` ko "iPhone에서 홈 화면에 추가한 앱은 Safari와 저장 공간·로그인이 따로라, 목록이 따로 쌓이고 비밀번호를 한 번 더 입력해야 합니다." / en "On iPhone, an app added to the Home Screen keeps its storage and sign-in separate from Safari, so it has its own list and asks for the password again." (문서 열기 화면, 항상. 자리는 DEC-231·233으로 대체: 보관 안내 상자 밖 바로 아래, `.open-stage`의 마지막 자식, 간격은 기존 `gap: 14px`). `auth.notice.homeScreen` ko "홈 화면 앱은 Safari와 로그인이 따로라 비밀번호를 한 번 더 입력합니다." / en "The Home Screen app signs in separately from Safari, so enter the password once more." (비밀번호 화면, `display-mode: standalone` 또는 `navigator.standalone`일 때만). 둘 다 `role`/`aria-live` 없음. 안드로이드 Chrome 설치 앱은 Chrome과 저장소·쿠키를 공유하므로 문구를 iPhone으로 한정한다. (7) 쿠키 속성·인증 경로는 바꾸지 않는다(정적 파일은 이미 인증 밖).
 - **Reason**: R2-012 인수 기준을 최소 변경으로 채운다. 상태 표시줄 `default`는 상단 레이아웃을 바꾸지 않고, `viewport-fit=cover`는 DESIGN.md가 이미 의도한 `+ safe-area` 값을 실제로 작동시킨다. 비밀번호 화면은 standalone에서 처음 만나는 화면이라 그때만 안내하고, 문서 열기 화면 안내는 추가 전 사용자도 알 수 있게 항상 둔다.
 - **Impact**: `viewport-fit=cover`로 iPhone Safari 탭에서도 하단 독·필·시트가 홈 인디케이터 높이만큼 올라갈 수 있다(T32 K14 ⑨ PO 확인). 문서 열기 화면 안내가 1줄 늘어 DR-05의 첫 화면 수납 높이(DEC-208·209)에 영향이 있을 수 있다(K7 측정). 데스크톱 Chrome은 standalone·safe-area를 재현하지 못해 iOS 동작은 실기기 확인뿐이다.
 - **사용자 결정(2026-12-13)**: `viewport-fit=cover` 넣기 승인("넣기"). Safari 탭에서 독·필이 안전 영역만큼 올라가는 변화는 PO 실기기 확인(K14). 나머지 (1)~(6)은 임시안 유지(확인 대기).
@@ -2322,7 +2323,7 @@
 - **Related Requirement**: DEC-218 (6), DEC-160
 - **Issue**: 두 안내의 정확한 자리·클래스·standalone 판정 시점이 정해지지 않았다.
 - **Options**: (문서 열기 화면) 보관 안내 상자 안 / 밖
-- **Decision**: (구현 라운드 1) 비밀번호 화면은 `p.open-desc`로 `auth-desc` 바로 뒤·입력 칸 앞, standalone 판정은 첫 렌더 때 1회. 문서 열기 화면은 `p.open-notice`로 보관 안내 상자 안, 기기 안내와 보관 안내 사이(목록 기능이 없는 환경에서도 보임). — DEC-231 결정에 따라 문서 열기 화면 자리는 바뀔 수 있다.
+- **Decision**: (구현 라운드 1) 비밀번호 화면은 `p.open-desc`로 `auth-desc` 바로 뒤·입력 칸 앞, standalone 판정은 첫 렌더 때 1회. 문서 열기 화면은 `p.open-notice`로 항상 보임(목록 기능이 없는 환경 포함). 자리는 구현 라운드 1의 "보관 안내 상자 안, 기기 안내와 보관 안내 사이"에서 DEC-231 (다)·DEC-233 (A)로 대체: 보관 안내 상자 밖 바로 아래, `.open-stage`의 마지막 자식, 간격은 `.open-stage` 기존 `gap: 14px`.
 - **Reason**: 보관 안내가 상자의 마지막이라는 T25 단언을 지키면서 "기기 안내 아래"를 따랐다.
 - **Impact**: T26 K9 위치 단언과 충돌, en 360에서 DR-05 K3② 초과(DEC-231).
 - **Status**: 확인 대기 (사용자)
@@ -2362,6 +2363,15 @@
 - **Reason**: 기존 단언을 임의로 고치지 않는다 → 사용자 결정. (B)는 지시서 표 밖 파일 변경과 `main` 랜드마크 밖 배치로 보조기기 구조가 나빠진다.
 - **Impact**: `e2e/test_t25_auth_retention.py` 1곳 최소 수정(DEC-095 범위, 약화·삭제·건너뛰기 없음). T32 K10 재측정 필요.
 - **Status**: 승인 (사용자, 2026-12-13)
+
+### DEC-234 · 배포 이미지에 `frontend/public` 포함 — `.dockerignore` 허용 목록 확장 (T32)
+- **Related Requirement**: R2-012, Q-R2-PWA-1, T32 K11, DEC-154 (4)
+- **Issue**: T32 평가 라운드 1에서 PR #27 미리보기의 `/manifest.webmanifest`와 아이콘 4개가 `200 text/html`(index.html 폴백)로 나갔다. `.dockerignore`가 허용 목록 방식인데 `frontend/public`이 없어 Docker 빌드에서 빠졌고, Vite 결과 `dist/`에 매니페스트·아이콘이 없었다. `.dockerignore`는 T32 지시서 파일별 담당 표 밖이다.
+- **Options**: (A) `.dockerignore`에 `!frontend/public` 한 줄 추가(+주석) (B) 매니페스트·아이콘을 `frontend/src`로 옮겨 import (C) Dockerfile에서 별도 COPY
+- **Decision**: (Orchestrator 임시안) (A). 담당은 generator-frontend(재작업 1). 다른 허용 목록 항목은 바꾸지 않는다.
+- **Reason**: 원인을 직접 고치는 최소 변경이다. (B)는 정적 파일 경로·매니페스트 URL이 바뀌고 (C)는 허용 목록 원칙(DEC-154 (4))과 어긋난다.
+- **Impact**: 배포 이미지 정적 폴더에 매니페스트·아이콘 4개 포함. 비밀 파일·샘플·문서는 여전히 빌드 입력 밖. 표 밖 파일 1개(`.dockerignore`) 변경.
+- **Status**: 확인 대기
 
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
@@ -2582,12 +2592,14 @@
 | DEC-231 | PRD 작성자 확인 대상 아님(개발 운영) | 홈 화면 안내와 첫 화면 수납 충돌 | 사용자 승인(2026-12-13) |
 | DEC-232 | PRD 작성자 확인 대상 아님(개발 운영) | 3차 PRD용 docs/product 신설 | 사용자 승인(2026-12-13) |
 | DEC-233 | PRD 작성자 확인 대상 아님(개발 운영) | 홈 화면 안내 자리와 T25 단언 충돌 | 승인 (사용자, 2026-12-13): (A) T25 단언 최소 수정 |
+| DEC-234 | PRD 작성자 확인 대상 아님(배포 구성) | `.dockerignore`에 `frontend/public` 추가 | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
 - 2026-12-13: DEC-233 추가(T32 승인 뒤 재개 1 충돌, 사용자 결정 대기).
 - 2026-12-13: DEC-233 승인(사용자): (A) T25 단언 최소 수정.
+- 2026-12-13: T32 평가 라운드 1 반영 — DEC-218 (6)·DEC-229 본문에 DEC-231·233 대체 자리 기록, DEC-234 추가(`.dockerignore` 범위 확장, 확인 대기).
 - 2026-12-13: DEC-231 승인(홈 화면 안내를 보관 안내 상자 밖 아래로).
 - 2026-12-13: DEC-226~231 추가(T32 구현 세부, DEC-231 사용자 결정 대기), DEC-232 추가(docs/product 신설, 사용자 승인).
 - 2026-12-13: DEC-220~225 추가(T26 구현 세부, 확인 대기).
