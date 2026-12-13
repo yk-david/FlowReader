@@ -498,3 +498,31 @@ def test_t27_k9_real_40_reading_combos_with_gap_no_clip_or_overlap(browser, copy
     assert counts(events(pg, doc)) == base
     MEASURE[f"k9-40|{theme}|{lang}|{width}"] = {"combos": n, "problems": 0}
     pg.context.close()
+
+
+@pytest.mark.parametrize("width", [390, 360])
+@pytest.mark.parametrize("lang", ["ko", "en"])
+def test_t27_k14_real_search_input_font_16px_no_ios_focus_zoom(browser, copy_a, width, lang):
+    """K14 재작업 1: 검색 입력 계산 글자 크기 ≥ 16px(iOS Safari 포커스 확대 방지), viewport 확대 제한 없음,
+    입력+검색 버튼이 한 줄에 놓이고 가로 넘침·잘림 0(390·360px). 변환 0."""
+    pg = new_page(browser, width, "light", lang)
+    doc = open_copy(pg, copy_a)
+    base = counts(events(pg, doc))
+    open_search(pg)
+    inp = pg.get_by_test_id("search-input")
+    inp.focus()
+    fs = pg.evaluate("parseFloat(getComputedStyle(document.querySelector('[data-testid=search-input]')).fontSize)")
+    assert fs >= 16, fs
+    vp = pg.evaluate("document.querySelector('meta[name=viewport]')?.content || ''")
+    assert "maximum-scale" not in vp and "user-scalable" not in vp, vp
+    inp.fill("정거장" if lang == "ko" else "station")
+    assert pg.evaluate(SHEET_LAYOUT_JS) == []
+    row = pg.evaluate("""() => { const i = document.querySelector('[data-testid=search-input]').getBoundingClientRect(),
+        b = document.querySelector('[data-testid=search-submit]').getBoundingClientRect();
+        return { iTop: i.top, iRight: i.right, iW: i.width, bTop: b.top, bLeft: b.left, bRight: b.right, W: document.documentElement.clientWidth }; }""")
+    assert abs(row["iTop"] - row["bTop"]) < 1 and row["iRight"] <= row["bLeft"] and row["bRight"] <= row["W"], row
+    MEASURE[f"k14-input|{lang}|{width}"] = {"fontSize": fs, **row}
+    pg.screenshot(path=str(SHOTS / f"k14-input-{lang}-{width}.png"))
+    assert counts(events(pg, doc)) == base
+    assert pg.page_errors == []
+    pg.context.close()
