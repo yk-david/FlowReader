@@ -1,3 +1,4 @@
+import mimetypes
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -11,6 +12,10 @@ from .parser_version import parser_version
 from .upload_limit import UploadSizeLimitMiddleware
 
 STATIC_DIR_ENV = "FLOWREADER_STATIC_DIR"
+
+# T32(DEC-219 (b)): FileResponse는 mimetypes 추정을 쓰는데 `.webmanifest`는 Python 기본 표·이미지의
+# `/etc/mime.types` 유무에 따라 달라질 수 있어, 모듈 로드 때 1회 명시 등록한다(정적 서빙 로직은 불변).
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 
 @asynccontextmanager

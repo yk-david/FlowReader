@@ -144,6 +144,8 @@ export const ko = {
   "lightbox.zoomAria": "확대 배율 {zoom}% (눌러서 변경)",
   "lightbox.originalShort": "원본 {page}쪽",
   "open.notice.device": "연 PDF와 변환 결과는 다시 열 수 있도록 이 기기의 브라우저에 저장됩니다. 오래 사용하지 않거나 기기 저장 공간이 부족하면 브라우저가 지울 수 있으며, 목록에서 직접 삭제할 수 있습니다.",
+  "open.notice.homeScreen": "iPhone에서 홈 화면에 추가한 앱은 Safari와 저장 공간·로그인이 따로라, 목록이 따로 쌓이고 비밀번호를 한 번 더 입력해야 합니다.",
+  "auth.notice.homeScreen": "홈 화면 앱은 Safari와 로그인이 따로라 비밀번호를 한 번 더 입력합니다.",
   "library.title": "이 기기에 저장된 PDF",
   "library.pages": "총 {n}쪽",
   "library.lastOpened": "마지막으로 연 시각 {time}",

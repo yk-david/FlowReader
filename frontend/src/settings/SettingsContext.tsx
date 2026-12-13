@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { syncThemeColor } from "../app/webapp";
 import {
   getBrowserStorage,
   loadSettings,
@@ -40,6 +41,7 @@ export function SettingsProvider({ children, storage }: { children: ReactNode; s
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
+    syncThemeColor(resolvedTheme); // T32: 브라우저·상태 표시줄 색(theme-color)을 앱 테마의 --surface로
   }, [resolvedTheme]);
   useLayoutEffect(() => {
     document.documentElement.lang = settings.lang;

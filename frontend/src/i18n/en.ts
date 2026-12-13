@@ -145,6 +145,8 @@ export const en: Record<DictKey, string> = {
   "lightbox.zoomAria": "Zoom {zoom}% (press to change)",
   "lightbox.originalShort": "Original p.{page}",
   "open.notice.device": "Opened PDFs and converted text are saved in this device's browser so you can reopen them. The browser may clear them if unused for a long time or if storage runs low. You can delete them from the list.",
+  "open.notice.homeScreen": "On iPhone, an app added to the Home Screen keeps its storage and sign-in separate from Safari, so it has its own list and asks for the password again.",
+  "auth.notice.homeScreen": "The Home Screen app signs in separately from Safari, so enter the password once more.",
   "library.title": "PDFs saved on this device",
   "library.pages": "{n} pages",
   "library.lastOpened": "Last opened {time}",

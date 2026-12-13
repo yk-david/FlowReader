@@ -2,6 +2,7 @@ import { useId, useState, type CSSProperties, type FormEvent } from "react";
 import { errorKey } from "../api/client";
 import { useT } from "../i18n";
 import { ArrowIcon } from "../ui/icons";
+import { isStandalone } from "./webapp";
 
 interface Props {
   /** 비밀번호 확인. 결과(성공·실패 코드)는 상위가 상태로 들고 있다. */
@@ -34,6 +35,7 @@ export function AuthScreen({ onSubmit, errorCode }: Props) {
   const id = useId();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [standalone] = useState(isStandalone);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -51,6 +53,12 @@ export function AuthScreen({ onSubmit, errorCode }: Props) {
       <p className="open-desc" data-testid="auth-desc">
         {t("auth.required")}
       </p>
+      {/* T32: 홈 화면 앱(standalone)으로 열렸을 때만 로그인 분리 안내(DEC-218 (6)). 설명 문단과 같은 클래스(DEC-160), 알림 영역 아님 */}
+      {standalone && (
+        <p className="open-desc" data-testid="auth-homescreen-notice">
+          {t("auth.notice.homeScreen")}
+        </p>
+      )}
       <label htmlFor={id} style={LABEL}>
         {t("auth.label")}
       </label>
