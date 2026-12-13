@@ -1457,3 +1457,4 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-09 14:50: T01 완료. `verify_sample.py` 통과(쪽수 11, 텍스트층, 문단·칸 위치, 그림 3).
 - 2026-12-09: 계획 문서 6종 작성. PRD 사본을 `docs/PRD.pdf`에 둠(원본 불변).
 - 2026-12-13: T32 구현 라운드 1(backend ∥ frontend) 보고 기록. e2e 전체 287 passed / 11 failed(홈 화면 안내가 DR-05 en 360 수납·T26 위치 단언과 충돌 10 + 간헐 1) → 사용자 결정 대기(DEC-231). DEC-226~232 기록.
+- 2026-12-13: DEC-231 사용자 결정 — 홈 화면 안내를 보관 안내 상자 밖 아래로. T32 승인 뒤 재개 1(generator-frontend).
