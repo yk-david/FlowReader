@@ -137,3 +137,11 @@ backend/.venv/Scripts/python.exe -m pytest e2e_deployed -rA
 - Public networking specs & limits(요청 최대 15분·5분 무전송 시 종료·본문 5분 안에 업로드·`X-Forwarded-Proto: https`): https://docs.railway.com/networking/public-networking/specs-and-limits
 - Docling 모델 미리 받기·오프라인 사용(첫 사용 때 자동 다운로드, 미리 받기 방법): https://docling-project.github.io/docling/usage/advanced_options/
 - Docling 공식 Dockerfile(v2.157.0, python:3.11-slim-bookworm·CPU torch·libgl1·libglib2.0-0): https://github.com/docling-project/docling/blob/v2.157.0/Dockerfile
+
+## 8. T28 배포본 인수 운영 메모 (DEC-161, 근거 `docs/tasks/T28.md` K2~K7)
+
+- **전체 인수 실행**: 단계 5와 같은 환경 변수로 `backend/.venv/bin/python -m pytest e2e_deployed -rA`(약 2분, 깨어 있는 상태 기준). T28 파일: `test_t28_api_acceptance.py`(K1·K2·K7), `test_t28_browser_must.py`(K3, 390·360), `test_t28_r2_features.py`(K4), `test_t28_k5_timing.py`(K5). 증거는 `docs/evidence/T28/deployed/`(Git 제외)에 쓴다.
+- **테스트 문서**: 첫 변환을 보려는 시나리오는 샘플 끝에 주석 한 줄을 붙인 사본(실행마다 새 문서 ID)을 올린다. 서버에 문서 삭제 API가 없으므로 사본은 30분 보관 청소(또는 잠들 때)로 지워진다. 한 번 실행에 사본 5개(API 1·브라우저 2·T27 1·K5 1)가 30분 동안 남는다.
+- **`test_deployed_webapp.py` 주의**: 이 T32 파일은 CDP 결과를 `docs/evidence/T32/deployed/cdp-deployed.json`에 고정으로 덮어쓴다. 실행 전에 그 파일을 다른 곳에 복사해 두고, 실행 뒤 필요하면 되돌린다.
+- **30분 삭제 관찰(K6)**: `backend/.venv/bin/python e2e_deployed/t28_retention_watch.py start`로 사본 하나를 올리고 마지막 접근 시각을 기록한다. 기한(마지막 접근 + 1800초 + 청소 60초 + 여유 60초) 전에는 그 문서에 어떤 요청도 보내지 않는다(로그 읽기도 마지막 접근을 갱신한다). 기한 뒤 `... t28_retention_watch.py check`(기다리려면 `--wait`) → `404 document_not_found`이면 관찰 성공. `--keepalive`를 주면 기다리는 동안 `/api/health`만 60초마다 보내 잠들지 않게 하므로 "30분 청소" 경로를, 주지 않으면 "잠들 때 삭제" 경로(또는 청소)를 본다. 결과는 `docs/evidence/T28/deployed/k6-result.json`.
+- **깨운 직후 시간(K5)**: 30분 넘게 아무 요청이 없던 뒤 `test_t28_k5_timing.py`를 가장 먼저 실행하면 깨우기 시간과 그 직후 첫 변환 시간이 함께 기록된다(라벨 `after-wake`, 깨우기 3초 이상일 때). 사용량 화면의 누적 비용은 사용자가 Workspace Usage에서 읽어 알려 준다.
