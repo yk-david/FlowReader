@@ -2,7 +2,7 @@ import { useT } from "../i18n";
 import { rangeLabel } from "./labels";
 import { PreparingIndicator } from "./PreparingIndicator";
 import type { Segment } from "../api/types";
-import { nextRange, readyRanges, slots, type Range, type Session } from "./session";
+import { nextRange, pendingSlots, readyRanges, slots, type Range, type Session } from "./session";
 
 interface Props {
   session: Session;
@@ -17,13 +17,18 @@ export function remainingPages(segments: Segment[], total: number): number {
   return Math.max(0, total - ready.size);
 }
 
+/** 다음 구간이 없을 때의 글자(DEC-159 (6)): 미준비 창이 하나도 없으면 기존 "마지막 구간까지 준비", 앞쪽에만 남았으면 "뒤쪽 구간 모두 준비". */
+export function noNextKey(segments: Segment[], total: number): "segment.allReady" | "segment.allAfterReady" {
+  return pendingSlots(segments, total).length === 0 ? "segment.allReady" : "segment.allAfterReady";
+}
+
 /** 본문 끝 인라인 구간 카드(DEC-070·071, T23 D-4): 준비된 범위·읽은 위치·요청 대기·실패/다시 시도, 다음 구간 읽기, 대기 표시 자리(DEC-081). 구간 이동은 시트의 칩(SegmentChips). 상태는 색이 아닌 글자. */
 export function SegmentPanel({ session, readPage, onRequest }: Props) {
   const t = useT();
   const total = session.document?.totalPages ?? 0;
   const { segments, more } = session;
   const loading = more?.state === "loading";
-  const next = nextRange(segments, total);
+  const next = nextRange(segments, total, readPage);
   const remaining = remainingPages(segments, total);
   const label = (r: Range) => rangeLabel(t, r.start, r.end);
 
@@ -57,7 +62,7 @@ export function SegmentPanel({ session, readPage, onRequest }: Props) {
           {t("segment.next", { range: label(next) })}
         </button>
       ) : (
-        <p data-testid="segment-all-ready">{t("segment.allReady")}</p>
+        <p data-testid="segment-all-ready">{t(noNextKey(segments, total))}</p>
       )}
       {/* 패널 끝 슬롯은 표시 유무와 무관하게 자리를 예약한다(DEC-081). 비어 있으면 숨김 처리. */}
       <div className="panel-end-slot" data-testid="segment-end-slot" aria-hidden={more && more.state === "loading" ? undefined : "true"}>
@@ -71,12 +76,12 @@ export function SegmentPanel({ session, readPage, onRequest }: Props) {
  * 구간 시트(DR-03 §4 ①, T23): 3열 칩 그리드 + 다음 구간 버튼. 칩 하나 = 5쪽 구간 칸 하나, 상태 글자를 함께 보인다.
  * 칩을 누르면 기존 "구간 선택 → 이동"과 같은 요청·스크롤을 한 번에 한다(D-5). 다음 구간은 인라인 `next-segment`와 같은 요청(D-4).
  */
-export function SegmentChips({ session, onMove, onNext }: { session: Session; onMove: (start: number, end: number) => void; onNext: (start: number, end: number) => void }) {
+export function SegmentChips({ session, readPage, onMove, onNext }: { session: Session; readPage: number; onMove: (start: number, end: number) => void; onNext: (start: number, end: number) => void }) {
   const t = useT();
   const total = session.document?.totalPages ?? 0;
   const { segments, more } = session;
   const loading = more?.state === "loading";
-  const next = nextRange(segments, total);
+  const next = nextRange(segments, total, readPage);
   const ready = new Set(segments.map((g) => g.startPage));
   return (
     <div className="seg-sheet" role="group" aria-label={t("segment.move.aria")}>
@@ -96,7 +101,7 @@ export function SegmentChips({ session, onMove, onNext }: { session: Session; on
           {t("segment.next", { range: rangeLabel(t, next.start, next.end) })}
         </button>
       ) : (
-        <p className="sheet-note">{t("segment.allReady")}</p>
+        <p className="sheet-note">{t(noNextKey(segments, total))}</p>
       )}
     </div>
   );

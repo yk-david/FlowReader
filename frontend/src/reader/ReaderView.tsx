@@ -7,7 +7,42 @@ import { ExpandIcon, ExternalIcon, RibbonIcon } from "../ui/icons";
 import { readingVars } from "../settings/readingStyle";
 import { useSettings } from "../settings/SettingsContext";
 import { FigureLightbox, type AlbumFigure } from "./FigureLightbox";
+import { rangeLabel } from "./labels";
 import { buildPages, type Item, type PageGroup } from "./model";
+import { PreparingIndicator } from "./PreparingIndicator";
+import type { Range, WindowState } from "./session";
+
+/** 준비된 창 사이의 빈칸 하나(T27, DEC-150·159 (7)). */
+export interface Gap {
+  range: Range;
+  state: WindowState; // pending | loading | failed
+}
+
+/**
+ * 빈칸(요청 대기): "N–M쪽 준비 안 됨" + "이 구간 변환" 버튼. 스크롤·화면 진입만으로는 요청하지 않는다(버튼을 눌러야만).
+ * 기존 `.notext` 상자 모양을 그대로 쓴다(DEC-160). 그 창을 요청 중이면 버튼 대신 기존 대기 표시(T11a, 알림은 앱 셸 한 곳).
+ * `data-block-id`가 없어 읽던 블록·북마크·정답표 대조에 끼지 않는다.
+ */
+function GapBox({ gap, busy, onLoad }: { gap: Gap; busy: boolean; onLoad?: (start: number, end: number) => void }) {
+  const t = useT();
+  const { start, end } = gap.range;
+  const label = rangeLabel(t, start, end);
+  const textId = `segment-gap-${start}`;
+  return (
+    <div className="notext" data-testid="segment-gap" data-start={start} data-end={end} data-state={gap.state}>
+      <p id={textId}>{t("segment.gap", { range: label })}</p>
+      {gap.state === "loading" ? (
+        <PreparingIndicator testId="segment-gap-status" text={t("segment.preparing", { range: label })} />
+      ) : (
+        onLoad && (
+          <button type="button" data-testid="segment-gap-load" aria-describedby={textId} disabled={busy} onClick={() => onLoad(start, end)}>
+            {t("segment.gapLoad")}
+          </button>
+        )
+      )}
+    </div>
+  );
+}
 
 type OpenOriginal = (entry: Entry) => void;
 
@@ -71,7 +106,7 @@ function albumOf(pages: PageGroup[], documentId: string, failed: ReadonlySet<str
 }
 
 /** 한 열 본문. 블록마다 원본 쪽을 `data-page`로 달고, 쪽이 시작되는 곳에 "N쪽" 표시를 둔다(DEC-062). */
-export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookmark, assetSrcs }: { segment: Segment; onOpenOriginal?: OpenOriginal; bookmarked?: ReadonlySet<string>; onToggleBookmark?: (block: Pick<Block, "blockId" | "page" | "text">) => void; assetSrcs?: ReadonlyMap<string, string> }) {
+export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookmark, assetSrcs, gaps = [], gapBusy = false, onLoadGap }: { segment: Segment; onOpenOriginal?: OpenOriginal; bookmarked?: ReadonlySet<string>; onToggleBookmark?: (block: Pick<Block, "blockId" | "page" | "text">) => void; assetSrcs?: ReadonlyMap<string, string>; gaps?: Gap[]; gapBusy?: boolean; onLoadGap?: (start: number, end: number) => void }) {
   const t = useT();
   const pages = buildPages(segment);
   const { settings } = useSettings();
@@ -96,8 +131,15 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
   const album = box ? albumOf(pages, segment.documentId, failed, (page) => t("reader.figure.alt", { page: String(page) }), assetSrcs) : [];
   return (
     <div className="reader" data-testid="reader-body" style={readingVars(settings) as CSSProperties}>
-      {pages.map((g) => (
-        <section key={g.page} className="page" data-page={g.page} aria-label={t("reader.page", { page: String(g.page) })}>
+      {pages.map((g, i) => (
+        <Fragment key={g.page}>
+        {/* 이 쪽 앞에 와야 할 빈칸(앞 쪽 그룹 뒤 ~ 이 쪽 앞의 미준비 창)을 쪽 순서대로 */}
+        {gaps
+          .filter((x) => x.range.end < g.page && (i === 0 || x.range.start > pages[i - 1].page))
+          .map((x) => (
+            <GapBox key={`gap-${x.range.start}`} gap={x} busy={gapBusy} onLoad={onLoadGap} />
+          ))}
+        <section className="page" data-page={g.page} aria-label={t("reader.page", { page: String(g.page) })}>
           {/* 쪽 구분선 헤더(DR-03 §4): [N쪽] 배지 + 1px 선 + "원본 N쪽 보기 ↗" */}
           <div className="page-head">
             <p className="page-mark" data-testid="page-mark">
@@ -143,7 +185,13 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
             );
           })}
         </section>
+        </Fragment>
       ))}
+      {gaps
+        .filter((x) => pages.length === 0 || x.range.start > pages[pages.length - 1].page)
+        .map((x) => (
+          <GapBox key={`gap-${x.range.start}`} gap={x} busy={gapBusy} onLoad={onLoadGap} />
+        ))}
       {box && <FigureLightbox figures={album} startId={box.opener} onClose={onBoxClose} onOpenOriginal={onOpenOriginal} />}
     </div>
   );

@@ -17,12 +17,16 @@ import { ReaderDock, type SheetKind } from "../reader/ReaderDock";
 import { ReaderView } from "../reader/ReaderView";
 import { rangeLabel } from "../reader/labels";
 import { SegmentChips, SegmentPanel } from "../reader/SegmentPanel";
-import { mergeSegments, slots } from "../reader/session";
+import { gapRanges, mergeSegments, slots, windowOf, windowState } from "../reader/session";
+import { normalize, tooShort } from "../search/normalize";
+import { findTarget, runSearch, type SearchHit } from "../search/search";
+import { SearchSheet, searchStatusText, type SearchState } from "../search/SearchSheet";
+import { createTextLayerCache, pdfjsTextLayer, type TextLayerSource } from "../search/textLayer";
 import { useOpenDocument } from "../reader/useOpenDocument";
 import { ReadingSettings } from "../settings/ReadingSettings";
 import { SettingsControls } from "../settings/SettingsControls";
 import { BottomSheet } from "../ui/BottomSheet";
-import { BackIcon, BookIcon } from "../ui/icons";
+import { BackIcon, BookIcon, SearchIcon } from "../ui/icons";
 import { useImmersiveChrome } from "../ui/useImmersiveChrome";
 import { AuthScreen } from "./AuthScreen";
 import { OpenScreen } from "./OpenScreen";
@@ -30,17 +34,19 @@ import { OpenScreen } from "./OpenScreen";
 export type Screen = "open" | "reader" | "original";
 const SCREENS: Screen[] = ["open", "reader", "original"];
 /** 시트를 연 독 칸(닫힌 뒤 초점 복귀, DR-03 §5). */
-const SHEET_OPENER: Record<SheetKind, string> = { segments: "dock-segments", bookmarks: "bookmark-toggle", settings: "reading-settings-toggle" };
-const SHEET_TESTID: Record<SheetKind, string> = { segments: "sheet-segments", bookmarks: "sheet-bookmarks", settings: "sheet-settings" };
+/** 독 시트 3종 + 상단 읽기 바의 검색 시트(T27). */
+type AnySheet = SheetKind | "search";
+const SHEET_OPENER: Record<AnySheet, string> = { segments: "dock-segments", bookmarks: "bookmark-toggle", settings: "reading-settings-toggle", search: "search-open" };
+const SHEET_TESTID: Record<AnySheet, string> = { segments: "sheet-segments", bookmarks: "sheet-bookmarks", settings: "sheet-settings", search: "sheet-search" };
 export const TOAST_MS = 2400; // 시각 토스트 표시 시간(DR-03 §5)
 const TOAST_FADE_MS = 200; // 사라짐 전환 뒤 DOM에서 뺀다(T23)
 
 // 화면 전환은 라우터 없이 메모리 상태로 한다(DEC-060). 원본 왕복 상태(trip)도 메모리에만 둔다(DEC-065).
-export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: { api?: Api; pdf?: PdfEngine; library?: Library } = {}) {
+export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, textLayer = pdfjsTextLayer }: { api?: Api; pdf?: PdfEngine; library?: Library; textLayer?: TextLayerSource } = {}) {
   const t = useT();
   const [screen, setScreen] = useState<Screen>("open");
   // 알림 문구는 상태에서 매번 계산한다: 언어를 바꾸면 알림도 선택 언어로 바뀐다
-  const [source, setSource] = useState<"none" | "screen" | "session" | "bookmark" | "auth" | "library">("none");
+  const [source, setSource] = useState<"none" | "screen" | "session" | "bookmark" | "auth" | "library" | "search">("none");
   const client = api ?? defaultApi;
   const { session, open, requestMore, openSaved, forgetSaved, saveFailed, assetSrcs } = useOpenDocument(client, library);
   // T26(DEC-158): 이 기기에 저장된 PDF 목록. null = 아직 읽지 않음(시작 때 파서 버전 무효화가 끝난 뒤 읽는다)
@@ -62,8 +68,16 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
   const [jump, setJump] = useState<{ blockId: string; page: number } | null>(null); // 북마크 이동 뒤 스크롤할 블록
   const [bmWaiting, setBmWaiting] = useState(false); // 북마크 선택으로 미준비 구간을 요청 중(목록 안 대기 표시, DEC-080)
   // 바텀시트(한 번에 하나). 시트가 열리면 선택 막대를 숨긴다(DEC-098의 패널 규칙을 세 시트로, T23 D-7)
-  const [sheet, setSheet] = useState<SheetKind | null>(null);
-  const opener = useRef<SheetKind | null>(null);
+  const [sheet, setSheet] = useState<AnySheet | null>(null);
+  const opener = useRef<AnySheet | null>(null);
+  // T27 본문 검색(DEC-149·159): 검색어·결과는 메모리에만(서버·로그로 보내지 않는다). 새 문서를 열면 비운다
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState<SearchState>({ status: "idle" });
+  const [searchNote, setSearchNote] = useState<{ kind: "moved" | "notFound"; page: number } | null>(null);
+  // 검색 결과 이동: 블록(정확 결과) 또는 그 쪽에서 찾을 검색어(미리보기). 미준비 창이면 준비가 끝난 뒤 이동한다
+  const [searchJump, setSearchJump] = useState<{ blockId: string | null; page: number; query: string } | null>(null);
+  const textCache = useRef(createTextLayerCache(textLayer));
+  const searchRun = useRef(0);
   const { target: selTarget, clear: clearSelection } = useSelectionTarget(screen === "reader");
   const [trip, setTrip] = useState<Trip | null>(null); // 원본으로 나가기 전 읽던 블록·원본 쪽
   // 안 C 몰입형 크롬(DR-03 §5): 문서가 준비된 읽기 화면에서만. 잠금 = 시트 열림·선택 막대 활성(+ 훅 안의 키보드 초점·프로그램 스크롤)
@@ -86,7 +100,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
       openOriginal(top ? { page: top.page, blockId: top.blockId } : { page: 1, blockId: null });
     } else go(s);
   };
-  const openSheet = (k: SheetKind) => {
+  const openSheet = (k: AnySheet) => {
     opener.current = k;
     setSheet((cur) => (cur === k ? null : k)); // 같은 칸을 다시 누르면 닫힘
   };
@@ -216,11 +230,20 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
     setBmNote({ kind: "moved", page: moved.page });
     setSource("bookmark");
   }, [moved]);
+  // 검색 이동 알림도 구간 요청 알림보다 뒤(같은 커밋에서 나중에 실행)
+  useEffect(() => {
+    if (searchNote) setSource("search");
+  }, [searchNote]);
 
   useEffect(() => {
     setReadPage(1);
     setScrollTo(null);
     setJump(null);
+    searchRun.current++;
+    setQuery("");
+    setSearch({ status: "idle" });
+    setSearchJump(null);
+    setSearchNote(null);
   }, [session.file]);
 
   // 읽은 위치 갱신: 읽기 화면이 보일 때 스크롤마다(프레임당 한 번) 상단 블록의 쪽을 읽는다
@@ -271,6 +294,35 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
     setJump(null);
   }, [jump, segCount, screen]);
 
+  // 검색 결과 이동(DEC-159 (5)): 블록이 있으면 그 블록, 미리보기면 그 쪽에서 같은 정규화로 처음 일치하는 블록,
+  // 못 찾으면 그 쪽 구분(없으면 그 창의 첫 쪽 구분)으로 이동하고 안내한다. 창이 아직 준비 안 됐으면 기다린다(요청은 onPickHit가 한 번만)
+  useLayoutEffect(() => {
+    if (!searchJump || screen !== "reader" || !session.document) return;
+    const { page } = searchJump;
+    if (!session.segments.some((g) => g.startPage <= page && page <= g.endPage)) return;
+    const body = document.querySelector('[data-testid="reader-body"]');
+    const els = Array.from(body?.querySelectorAll<HTMLElement>('[data-block-id][data-kind="heading"], [data-block-id][data-kind="paragraph"], [data-block-id][data-kind="caption"]') ?? []);
+    let el: HTMLElement | null = searchJump.blockId ? (els.find((e) => e.dataset.blockId === searchJump.blockId) ?? null) : null;
+    if (!el) el = findTarget(els.map((e) => ({ el: e, page: Number(e.dataset.page), text: e.textContent ?? "" })), page, searchJump.query)?.el ?? null;
+    const found = !!el;
+    if (!el) {
+      const w = windowOf(page, session.document.totalPages);
+      const sections = Array.from(body?.querySelectorAll<HTMLElement>("section.page[data-page]") ?? []);
+      el = sections.find((e) => Number(e.dataset.page) === page) ?? sections.find((e) => Number(e.dataset.page) >= page && Number(e.dataset.page) <= w.end) ?? sections.find((e) => Number(e.dataset.page) >= w.start && Number(e.dataset.page) <= w.end) ?? null;
+    }
+    setSearchJump(null);
+    if (!el) return;
+    chrome.markProgramScroll(); // 검색 이동
+    el.scrollIntoView({ block: "start" });
+    setSearchNote({ kind: found ? "moved" : "notFound", page });
+    setSource("search");
+  }, [searchJump, segCount, screen]);
+
+  // 구간 요청이 실패하면 기다리던 검색 이동은 버린다(실패 문구는 구간 패널·상태 알림이 보인다)
+  useEffect(() => {
+    if (session.more?.state === "failed") setSearchJump(null);
+  }, [session.more?.state]);
+
   const onRequest = useCallback(
     async (start: number, end: number, scroll: boolean): Promise<boolean> => {
       if (!session.document) return false;
@@ -280,6 +332,51 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
     },
     [requestMore, session.document],
   );
+
+  // 검색 실행(DEC-149·159): 준비 블록 정확 검색(메모리) + 미준비 쪽 텍스트층 미리보기(로컬 File, 서버 요청 0). 검색어는 어디에도 보내지 않는다
+  const runSearchNow = async (raw: string) => {
+    const doc = session.document;
+    if (!doc) return;
+    const id = ++searchRun.current;
+    setSearchNote(null);
+    setSource("search");
+    if (tooShort(raw)) {
+      setSearch({ status: "short" });
+      return;
+    }
+    const q = normalize(raw);
+    setSearch({ status: "searching" });
+    const covered = new Set<number>();
+    for (const g of session.segments) for (let p = g.startPage; p <= g.endPage; p++) covered.add(p);
+    const pending: number[] = [];
+    for (let p = 1; p <= doc.totalPages; p++) if (!covered.has(p)) pending.push(p);
+    let pages = new Map<number, string>();
+    let previewFailed = false;
+    if (pending.length && session.file) {
+      try {
+        pages = await textCache.current.get(doc.documentId, session.file, pending);
+      } catch {
+        previewFailed = true;
+      }
+    }
+    if (id !== searchRun.current) return;
+    const blocks = session.segments.flatMap((g) => g.blocks);
+    setSearch({ status: "done", result: runSearch(blocks, pages, q), previewFailed });
+    setSource("search");
+  };
+  // 결과 선택: 시트를 닫고 이동. 미준비 창이면 그 창 하나만 요청한 뒤 이동(DEC-159 (5))
+  const onPickHit = async (h: SearchHit) => {
+    const doc = session.document;
+    if (!doc) return;
+    const q = normalize(query);
+    closeSheet();
+    setSearchJump({ blockId: h.blockId, page: h.page, query: q });
+    if (!session.segments.some((g) => g.startPage <= h.page && h.page <= g.endPage)) {
+      const w = windowOf(h.page, doc.totalPages);
+      const ok = await onRequest(w.start, w.end, false);
+      if (!ok) setSearchJump(null);
+    }
+  };
 
   const note = (kind: "added" | "removed" | "moved", page: number) => {
     setBmNote({ kind, page });
@@ -335,6 +432,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
   let announce = "";
   if (locked) announce = authError ? t(errorKey(authError)) : t("auth.required");
   else if (source === "bookmark" && bmNote) announce = t(`bookmark.${bmNote.kind}` as DictKey, { page: String(bmNote.page) });
+  else if (source === "search") announce = searchNote ? t(searchNote.kind === "moved" ? "search.moved" : "search.notFoundOnPage", { page: String(searchNote.page) }) : searchStatusText(t, search);
   else if (source === "screen") announce = t("announce.screen", { name: t(`screen.${screen}` as DictKey) });
   else if (source === "library" && libNote)
     announce = libNote.kind === "deleted" ? t("library.deleted", { name: libNote.name }) : libNote.kind === "saveFailed" ? t("library.saveFailed") : t("error.generic");
@@ -402,6 +500,10 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
                 <BackIcon />
                 <span className="reader-back-name">{doc ? doc.fileName : t("screen.open")}</span>
               </button>
+              {/* T27 본문 검색 진입(DEC-159 (1)): 장식 아이콘 + 접근성 이름, 기존 메뉴 트리거 모양(44px) */}
+              <button type="button" className="menu-trigger" data-testid="search-open" aria-label={t("search.open")} aria-expanded={sheet === "search"} onClick={() => openSheet("search")}>
+                <SearchIcon />
+              </button>
             </>
           ) : (
             <h1>
@@ -448,6 +550,9 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
                   bookmarked={new Set(bookmarks.items.map((x) => x.blockId))}
                   onToggleBookmark={onToggleBookmark}
                   assetSrcs={assetSrcs}
+                  gaps={gapRanges(session.segments, session.document.totalPages).map((range) => ({ range, state: windowState(session, range) }))}
+                  gapBusy={session.more?.state === "loading"}
+                  onLoadGap={(start, end) => void onRequest(start, end, true)}
                 />
                 <SegmentPanel session={session} readPage={readPage} onRequest={onRequest} />
               </>
@@ -467,7 +572,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
           bookmarks={bookmarks.items.length}
           hidden={chrome.hidden}
           replaced={selectionActive}
-          sheet={sheet}
+          sheet={sheet === "search" ? null : sheet}
           onSheet={openSheet}
           onOriginal={() => navTo("original")}
           onReveal={chrome.reveal}
@@ -477,6 +582,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
         <BottomSheet testId={SHEET_TESTID.segments} label={t("segment.move.aria")} onClose={closeSheet}>
           <SegmentChips
             session={session}
+            readPage={readPage}
             onMove={(start, end) => {
               closeSheet(); // 칩 = 기존 "구간 선택 → 이동"과 같은 요청·스크롤, 시트는 닫는다(T23 D-5)
               void onRequest(start, end, true);
@@ -499,6 +605,11 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary }: {
               note("removed", b.page);
             }}
           />
+        </BottomSheet>
+      )}
+      {ready && sheet === "search" && (
+        <BottomSheet testId={SHEET_TESTID.search} label={t("search.open")} onClose={closeSheet}>
+          <SearchSheet query={query} state={search} busy={session.more?.state === "loading"} onQuery={setQuery} onSubmit={(q) => void runSearchNow(q)} onPick={(h) => void onPickHit(h)} />
         </BottomSheet>
       )}
       {ready && sheet === "settings" && (

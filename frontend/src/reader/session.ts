@@ -71,11 +71,21 @@ export interface Range {
   end: number;
 }
 
-/** 5쪽 단위 구간 칸 전체(마지막은 총 쪽수에서 자른다). */
-export function slots(total: number): Range[] {
+/** 5쪽 고정 창 전체 `[5k+1, min(5k+5, 총 쪽수)]`(마지막은 총 쪽수에서 자른다, ARCHITECTURE §2). */
+export function windows(total: number): Range[] {
   const out: Range[] = [];
   for (let s = 1; s <= total; s += SEGMENT_SIZE) out.push({ start: s, end: Math.min(s + SEGMENT_SIZE - 1, total) });
   return out;
+}
+
+/** 5쪽 단위 구간 칸 전체(= windows, 기존 이름). */
+export const slots = windows;
+
+/** 쪽이 속한 5쪽 고정 창. 쪽이 1보다 작으면 1쪽 창, 총 쪽수보다 크면 마지막 창으로 자른다. */
+export function windowOf(page: number, total: number): Range {
+  const p = Math.min(Math.max(1, Math.floor(page)), Math.max(1, total));
+  const start = Math.floor((p - 1) / SEGMENT_SIZE) * SEGMENT_SIZE + 1;
+  return { start, end: Math.min(start + SEGMENT_SIZE - 1, Math.max(1, total)) };
 }
 
 /** 준비된 구간을 이어 붙은 것끼리 합친 범위(예: [1–5],[6–10] → [1–10]). */
@@ -89,16 +99,36 @@ export function readyRanges(segments: Segment[]): Range[] {
   return out;
 }
 
-/** 다음 구간 = 준비된 마지막 쪽 + 1부터 5쪽(DEC-030 ①). 더 없으면 null. */
-export function nextRange(segments: Segment[], total: number): Range | null {
-  const start = Math.max(0, ...segments.map((g) => g.endPage)) + 1;
-  return start > total ? null : { start, end: Math.min(start + SEGMENT_SIZE - 1, total) };
+/**
+ * 다음 구간 = 읽던 블록(readPage)이 속한 창 뒤의 첫 미준비 창(DEC-159 (6), DEC-030 ① 대체). 뒤에 없으면 null.
+ * 순서대로만 누르면(읽는 쪽이 준비된 범위 안) 이전 규칙(준비된 마지막 쪽 + 1부터 5쪽)과 결과가 같다.
+ */
+export function nextRange(segments: Segment[], total: number, readPage: number): Range | null {
+  if (total < 1) return null;
+  const after = windowOf(readPage, total).end;
+  const ready = new Set(segments.map((g) => g.startPage));
+  return windows(total).find((r) => r.start > after && !ready.has(r.start)) ?? null;
 }
 
 /** 아직 준비되지 않은(요청 대기) 구간 칸. */
 export function pendingSlots(segments: Segment[], total: number): Range[] {
   const ready = new Set(segments.map((g) => g.startPage));
-  return slots(total).filter((r) => !ready.has(r.start));
+  return windows(total).filter((r) => !ready.has(r.start));
+}
+
+/** 화면 빈칸 = 준비된 창 사이(마지막 준비 창보다 앞)의 미준비 창(DEC-150·159 (7)). 마지막 준비 창 뒤는 빈칸이 아니다(다음 구간 버튼 몫). */
+export function gapRanges(segments: Segment[], total: number): Range[] {
+  if (segments.length === 0) return [];
+  const last = Math.max(...segments.map((g) => g.startPage));
+  return pendingSlots(segments, total).filter((r) => r.start < last);
+}
+
+/** 창 하나의 상태: 준비 완료 / 요청 중 / 실패 / 미준비. */
+export type WindowState = "ready" | "loading" | "failed" | "pending";
+export function windowState(s: Pick<Session, "segments" | "more">, r: Range): WindowState {
+  if (s.segments.some((g) => g.startPage === r.start)) return "ready";
+  if (s.more && s.more.start === r.start) return s.more.state === "loading" ? "loading" : s.more.state === "failed" ? "failed" : "pending";
+  return "pending";
 }
 
 /** 준비된 구간들을 한 구간처럼 합친 읽기용 Segment(쪽 정렬·blockId 중복 제거는 buildPages가 한다). */

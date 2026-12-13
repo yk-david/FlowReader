@@ -79,7 +79,9 @@ test("q_fr003_3_q_fr003_4 mock (DEC-029·030): move to [11] requests only 11; mo
   expect(calls).toEqual(["1-5", "11-11"]);
   expect(text("segment-status")).toBe("1–5쪽 준비 완료, 11쪽 준비 완료"); // DEC-215: 준비 범위 + 총 11쪽 + 남은 5쪽으로 대기 = 6–10쪽
   expect(text("segment-pending")).toBe("남은 5쪽은 필요할 때 준비");
-  expect(screen.queryByTestId("next-segment")).toBeNull(); // 다음 = 준비된 마지막 쪽 + 1 = 12 > 11
+  // T27(DEC-159 (6), DEC-030 ① 대체): 다음 = 읽던 쪽(jsdom은 배치가 없어 읽은 위치 1쪽 유지) 창 뒤 첫 미준비 창 = 6–10
+  expect(text("reading-position")).toBe("읽은 위치 1쪽");
+  expect(text("next-segment")).toBe("다음 구간 읽기 · 6–10쪽");
   await moveTo(1);
   expect(calls).toEqual(["1-5", "11-11", "1-5"]); // 되읽기도 서버 조회(캐시 적중 기록용)
   expect(document.querySelectorAll('[data-testid="reader-body"] section.page[data-page="1"]').length).toBe(1); // 중복 없음

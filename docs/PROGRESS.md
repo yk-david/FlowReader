@@ -1526,3 +1526,4 @@ K1~K13은 라운드 1·2 PASS 유지(라운드 2 이후 제품·테스트 코드
 - 2026-12-13: T32 평가 라운드 2 PARTIAL(FAIL 0, K10·K11·K13 PASS, 전체 e2e 298, 배포본 pr-27 PASS) 기록. K14 PO 실기기 확인 남음. DEC-229 Reason·Impact 보완, DECISION 변경 로그 순서 정리.
 - 2026-12-13: T32 K14 PO 실기기 확인 PASS("괜찮다") → 라운드 3 전체 PASS → `done`. SPEC §2·§12 R2-012 갱신. T27 착수(`in_progress`, 사용자 지시 "다음으로 넘어가자").
 - 2026-12-13: 사용자가 PR #27 병합(main 병합 충돌은 `docs/product/rounds/README.md` 표 1행, round-02 행 유지로 해결). 홈 화면 앱 업데이트 반영 위험(index.html `Cache-Control` 없음) → 사용자 결정으로 T33 추가(Planner: 지시서·PLAN·DEC-235), 순서 T27 → T33 → T28.
+- 2026-12-14: T27 구현 보고 기록(generator-frontend 단독, 전체 e2e 310 passed, Vitest 285). DEC-236~240 확인 대기. HARNESS §8 T27 e2e 명령.
