@@ -34,6 +34,9 @@ STATUS = {
 REMAIN = {"1-5": 6, "1-10": 1, "1-11": 0, "1-5+11": 5}
 POS_RE = {"ko": r"읽은 위치 (\d+)쪽", "en": r"Reading p\.(\d+)"}
 ALL_READY = {"ko": "마지막 구간까지 준비되었습니다.", "en": "All segments are ready."}
+# T27(DEC-159 (6), DEC-237): 떨어진 구간(1–5·11)에서 다음 구간은 읽던 쪽 기준. 11쪽을 읽으면 뒤쪽 완료 글자, 1–5쪽을 읽으면 6–10 버튼
+ALL_AFTER_READY = {"ko": "뒤쪽 구간이 모두 준비되었습니다.", "en": "All later segments are ready."}
+NEXT_6_10 = {"ko": "다음 구간 읽기 · 6–10쪽", "en": "Read next segment · Pages 6–10"}
 
 
 def pending_text(lang, k):
@@ -148,7 +151,9 @@ def check_state(pg, theme, lang, width, state):
     want = hex_to_rgb(s["muted"])
     assert s["color"] == want and all(c == want for c in s["spanColors"]), (s["color"], s["spanColors"], s["muted"])
     # K1 ⑥ 직계 p 수: 다음 구간 버튼이 있으면 2(변경 전 3), 없으면 3(segment-status·요약·segment-all-ready)
-    assert s["directP"] == (["segment-status", "seg-summary"] if state in ("1-5", "1-10") else ["segment-status", "seg-summary", "segment-all-ready"]), s["directP"]
+    # T27(DEC-159 (6)): 1–5·11 상태는 읽던 쪽이 1–5쪽이면 다음 구간(6–10) 버튼이 있다(11쪽이면 없음)
+    has_next = state in ("1-5", "1-10") or (state == "1-5+11" and int(m.group(1)) <= 5)
+    assert s["directP"] == (["segment-status", "seg-summary"] if has_next else ["segment-status", "seg-summary", "segment-all-ready"]), s["directP"]
     # K4 1줄이 첫 자식, 끝 슬롯이 마지막 자식
     assert (s["firstChild"], s["lastChild"]) == ("segment-status", "segment-end-slot")
     # K6 ① 가로 넘침 0
@@ -215,10 +220,18 @@ def test_t31_k1_k2_k3_k4_k5_k6_k7_k11_real_summary_line_states(browser, copy31, 
     wait_status(pg, STATUS[lang]["1-5+11"])
     settle_frames(pg, 4)
     check_state(pg, theme, lang, width, "1-5+11")
-    # K5: 완료 문구와 남은 5쪽이 함께 보이고 다음 구간 버튼은 없다(현행 조건 불변)
-    assert pg.get_by_test_id("segment-all-ready").is_visible() and pg.get_by_test_id("segment-all-ready").inner_text() == ALL_READY[lang]
+    # K5: 남은 5쪽 요약과 다음 구간 자리가 함께 보인다(DEC-213 (d)). T27(DEC-159 (6), DEC-030 ① 대체): 다음 구간 자리는 읽던 쪽 기준 —
+    # 11쪽을 읽는 중이면 버튼 없이 "뒤쪽 구간 모두 준비" 글자, 1–5쪽을 읽는 중이면 6–10 버튼(어느 쪽인지는 칩 이동 뒤 배치가 정하므로 관측한 읽은 위치로 판정)
+    rp = int(re.fullmatch(POS_RE[lang], pg.get_by_test_id("reading-position").text_content()).group(1))
     assert pg.get_by_test_id("segment-pending").is_visible()
-    assert pg.get_by_test_id("next-segment").count() == 0
+    if rp == 11:
+        assert pg.get_by_test_id("segment-all-ready").is_visible() and pg.get_by_test_id("segment-all-ready").inner_text() == ALL_AFTER_READY[lang]
+        assert pg.get_by_test_id("next-segment").count() == 0
+    else:
+        assert rp <= 5, rp
+        assert pg.get_by_test_id("next-segment").is_visible() and pg.get_by_test_id("next-segment").inner_text() == NEXT_6_10[lang]
+        assert pg.get_by_test_id("segment-all-ready").count() == 0
+    MEASURE[f"k5-reading-page|{theme}|{lang}|{width}"] = rp
     assert pg.page_errors == []
     pg.context.close()
 

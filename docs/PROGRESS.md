@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-T27(R2-001 본문 검색 + R2-008 순서 무관 구간 로드)가 `in_progress`다(2026-12-13 착수, 사용자 지시 "다음으로 넘어가자", 브랜치 `feat/t27-search-segments`, `feat/t32-webapp` 위에서 시작 — PR #27 병합 전). 방식: 수동 위임, generator-frontend 단독(백엔드 변경 0, 지시서 범위 밖). 결정: DEC-149·150(승인), 임시안 DEC-159("다음 구간" = 읽던 창 뒤 첫 미준비 창, 스크롤 요청 0)·160(라운드 없는 화면, 기존 토큰만)·153. 착수 작업: ARCHITECTURE §2 창 격자 갱신(메인 세션), 기준점 `docs/evidence/T27/apply/`(Generator). 직전 완료: T32 `done`(라운드 3 PASS, PR #27 열림).
+T33(R2-012 보완: 정적 화면 캐시 헤더)가 `in_progress`다(2026-12-14 착수, R2 상시 승인에 따른 사람 확인 대기 전환 뒤, 브랜치 `feat/t33-cache-headers`, `feat/t27-search-segments` 위에서 시작 — PR #29 병합 전). 방식: 수동 위임, generator-backend 단독. 결정: DEC-235(임시안). 직전: T27 `blocked`(라운드 1 FAIL 0, K14 PO 화면 확인·DEC-159·237 확인 대기, PR #29).
 
 **R2 일정·범위 (사용자 결정 2026-12-11)**: 2026-12-14(월) 오후까지 PRD-R2 요구사항 완료·배포. 순서 고정: ① Railway 배포(R2-003, Hobby $5 플랜, 서비스 1개·공유 비밀번호·PR 미리보기·유휴 시 재우기·사용량 알림, 디자인 검토를 배포 주소로) ② DR-03 1·2·3단계(T22~T24, DEC-137·138) ③ 이전 PDF 다시 열기(R2-002, 브라우저 저장소 IndexedDB) ④ 본문 검색(R2-001, 준비 구간 정확 검색 + 미준비 구간 텍스트층 미리보기 + 누르면 그 5쪽 창만 변환) + 순서 무관 구간 로드 ⑤ 배포본 최종 인수. 요구사항이 더 추가될 여지는 있으나 미확정. **상시 승인**: R2 기간 동안 자동 검증 모두 PASS이고 디자인 검토(사람 확인)만 남은 작업은 매번 묻지 않고 `blocked`로 옮기고 다음 작업으로 넘어간다(DEC-116 전환, PASS 기록 전 `done` 아님). DR-03 PO 답(2026-12-11): 원본 보기 플로팅 필 높이 52px(§4 기준, 독은 54px), 원본 보기 화면의 테마·언어 메뉴는 디자이너 가이드대로 제거(Q-UI001-2·Q-UI002-2의 원본 화면 전환 흐름 해석 변경 → DEC, PRD 작성자 확인 권장), 문구 키 질문은 재질문 중. 조건부 요구사항(사용자 결정 2026-12-11): R2-009 음성 읽기(Web Speech API), R2-010 DOCX·TXT·MD — T28 뒤 시간이 남으면. EPUB·DOC은 2차에서 아예 제외. 문서 동기화(사용자 지시): PRD-R2·SPEC·작업 지시서(T#)는 서로 같은 요구사항 ID로 맞춘다. 서버 보관(사용자 결정 2026-12-11): 월요일 배포는 읽는 동안만 서버 임시 보관 + 마지막 접근 후 30분 미사용 시 삭제(서버가 잠들 때도 삭제), 영구 볼륨 없음, 보관 안내 문구(DEC-105) 갱신. 서버 무보관(브라우저가 요청 구간만 잘라 전송)은 R2 다음 후보. DEC는 Planner 작업이 끝난 뒤 기록.
 
@@ -67,8 +67,9 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T31 | DR-06: 구간 패널 요청 대기 목록 → 남은 쪽 한 줄 요약(R2-006 보완) | done | DR-06 완료 조건 + 디자인 검토(PO) | DEC-212·213~215. `docs/tasks/T31.md`. T26 앞(사용자 선택 2026-12-12). 선행 T30. 라운드 1 PASS(누적 FAIL 0), 디자인 검토 PASS |
 | T26 | 이전 PDF 다시 열기(R2-002) | done | Q-R2-LIB-1~3 | `docs/tasks/T26.md`, DEC-148·158. 선행 T31. 라운드 2 PASS(누적 FAIL 0), PO 화면 확인 PASS |
 | T32 | 홈 화면 웹앱(R2-012) | done | Q-R2-PWA-1~3 | `docs/tasks/T32.md`, DEC-218·219·226~234. 선행 T26. 라운드 3 PASS(누적 FAIL 1), PO 실기기 확인 PASS(pr-27) |
-| T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | in_progress | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159 |
-| T28 | 배포본 최종 인수(R2) | todo | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161 |
+| T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | blocked | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159·236~240. 사람 확인 대기 전환(DEC-116, R2 상시 승인): 마지막 평가 라운드 1 PARTIAL(FAIL 0, 근거 PROGRESS "T27 · 라운드 1", `docs/evidence/T27/`), 누적 FAIL 0, 남은 항목 K14 PO 화면 확인(pr-29) + DEC-159·237 사용자 확인, 확인 주체 PO, 재개 조건 PO 결과 수신(WIP 빌 때 같은 ID로 재개) |
+| T33 | 정적 화면 캐시 헤더(R2-012 보완) | in_progress | Q-R2-PWA-4 | `docs/tasks/T33.md`, DEC-235. 선행 T27. 사용자 결정 2026-12-13("제안대로 하자"): T27 → T33 → T28 |
+| T28 | 배포본 최종 인수(R2) | todo | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33 |
 
 ## Must 요구사항 상태
 
@@ -1448,6 +1449,29 @@ FAIL 수정 요구
 
 K1~K13은 라운드 1·2 PASS 유지(라운드 2 이후 제품·테스트 코드 변경 0). 최초 평가는 작업 ID만 받은 평가였음(라운드 1). 새 확인 대기 DEC: 이번 작업분 DEC-226~230(라운드 중 이미 알림). 전체 PASS → `done`.
 
+### T27 · 라운드 1 · 전체: PARTIAL (FAIL 0, K14 PO 화면 확인 남음, 누적 FAIL 0, 2026-12-14)
+
+수동 위임. PR #29 미리보기(pr-29, HEAD 5bca031 = T27 6a07908 + main 병합) 배포 뒤 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T27/{static,unit,e2e}/`, `measure.json`·`contrast.json`·`shots/`.
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 순서 무관(Q-R2-SEG-1) | E2E R | PASS | 칩 [11] → parse `(11,11,[11])`만, 6–10 parse 0, 순서 1–5·빈칸 6–10·11, 정답표 일치; 빈칸 버튼 → `(6,10)` 1회, 빈칸 0, 1–11 정답표 순서·중복 0 |
+| K2 자동 요청 0 | E2E R | PASS | 끝·처음까지 스크롤 + 5초: 로그 수 불변, `/api` 0 |
+| K3 다음 구간 | Unit M·E2E R | PASS | 4쪽 읽는 중(1–5·11 준비) → 인라인·시트 6–10; 순차 Q-FR003-1 통과; 모두 준비 → 기존 완료 문구(DEC-237). `allAfterReady` 글자 분기는 M만(R에서 읽은 위치 5쪽) |
+| K4 정확 검색(Q-R2-SEARCH-1) | E2E R | PASS | 공백 변형 검색어 → 4쪽 정확 1건, 블록 바 아래 뷰포트 안, 변환 이벤트 +0, `/api` 0, `role=status` 1곳 |
+| K5 미리보기(Q-R2-SEARCH-2) | E2E R | PASS | 1–5만 준비, 8쪽 "미리보기(근사치)" 1건, 검색 중 `/api` 0·parse 0; 누르면 6–10 parse 1회·11 parse 0, p8 블록 뷰포트 안 |
+| K6 이동 실패 | Unit M | PASS | 8쪽 쪽 구분으로 이동 + notFoundOnPage ko/en |
+| K7 검색 단위 | Unit M | PASS | 정규화·2자 미만·상한 50·정렬·쪽당 1건·문맥 40자 10건 |
+| K8 검색어 비전송 | Static·E2E R | PASS | 프런트 diff에 새 네트워크 호출 0; 모든 요청 URL·본문에 검색어 0, 로그 키 허용 13 안 |
+| K9 화면 규칙 | Static·E2E R | PASS | CSS 변경 0·색 리터럴 0·기존 토큰·클래스만; 8조합 넘침·잘림·겹침 0, 버튼 ≥ 44px, dialog·ESC·초점 복귀, 대비 28/28, 40조합×2 문제 0 |
+| K10 회귀 | Static·Unit·E2E | PASS | build·init_check FAIL 0, Vitest 285, pytest not real 84, **전체 e2e 310 passed / 0 failed**; 기존 단언 4곳 DEC-159 같은 뜻(삭제·skip 0, DEC-237) |
+| K11 배포본(pr-29) | E2E R | PASS | 독립 스크립트로 K1·K4·K5 재현, 검색어 유출 0, pageerror 0 (`docs/evidence/T27/e2e/k11-result.json`) |
+| K12 범위 | Static | PASS | backend·패키지·CSS 0, 보호 대상 16/16, 표 밖 테스트·AppShell은 DEC-240 |
+| K13 의사결정 기록 | Static·Unit | PASS | DEC-236~240 7필드·목록·부록 B, 코드 결정 누락 0, ARCHITECTURE §2 갱신 |
+| K14 PO 화면 확인 | 사람 확인 | NOT TESTED | 검색 시트·정확/근사치·빈칸, 390px·실기기 |
+
+참고(FAIL 아님): 미리보기 결과를 누를 때 이동 대상을 검색 시점 검색어가 아니라 현재 입력값으로 찾음(`AppShell.tsx` onPickHit) — 검색 뒤 입력을 고치고 누르면 블록 대신 쪽 구분으로 갈 수 있음(정확 결과는 blockId라 영향 없음). 사용자 확인 필요: DEC-159(임시안, 다음 구간 기준·스크롤 요청 0), DEC-237(완료 문구 구분), DEC-236~240.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1524,3 +1548,7 @@ K1~K13은 라운드 1·2 PASS 유지(라운드 2 이후 제품·테스트 코드
 - 2026-12-13: T32 재작업 1 보고 기록(K10 F1·F2, K11 수정, 전체 e2e 298 passed, Vitest 262). COMPOUND C-17 해결·규칙, C-13 재발 해결, C-04 삭제·C-18 추가.
 - 2026-12-13: T32 평가 라운드 2 PARTIAL(FAIL 0, K10·K11·K13 PASS, 전체 e2e 298, 배포본 pr-27 PASS) 기록. K14 PO 실기기 확인 남음. DEC-229 Reason·Impact 보완, DECISION 변경 로그 순서 정리.
 - 2026-12-13: T32 K14 PO 실기기 확인 PASS("괜찮다") → 라운드 3 전체 PASS → `done`. SPEC §2·§12 R2-012 갱신. T27 착수(`in_progress`, 사용자 지시 "다음으로 넘어가자").
+- 2026-12-13: 사용자가 PR #27 병합(main 병합 충돌은 `docs/product/rounds/README.md` 표 1행, round-02 행 유지로 해결). 홈 화면 앱 업데이트 반영 위험(index.html `Cache-Control` 없음) → 사용자 결정으로 T33 추가(Planner: 지시서·PLAN·DEC-235), 순서 T27 → T33 → T28.
+- 2026-12-14: T27 구현 보고 기록(generator-frontend 단독, 전체 e2e 310 passed, Vitest 285). DEC-236~240 확인 대기. HARNESS §8 T27 e2e 명령.
+- 2026-12-14: T27 평가 라운드 1 PARTIAL(FAIL 0, e2e 310, pr-29 배포본 K1·K4·K5 재현 PASS) 기록. K14 PO 화면 확인·DEC-159·237 확인 남음.
+- 2026-12-14: T27 `blocked`(DEC-116 사람 확인 대기 전환, R2 상시 승인). T33 착수(`in_progress`).

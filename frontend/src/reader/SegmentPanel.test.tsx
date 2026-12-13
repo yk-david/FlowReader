@@ -110,10 +110,11 @@ describe("t31_k1 summary line markup (M)", () => {
     expect(ps.map((p) => p.getAttribute("data-testid") ?? p.className)).toEqual(["segment-status", "seg-summary", "segment-all-ready"]);
   });
   test("t31_k2 mock (ko, 1–5·11): five pages left, coexists with segment-all-ready (DEC-213 (d))", () => {
-    panel("ko", 11, [seg(1, 5), seg(11, 11)]);
+    // T27(DEC-159 (6)): 다음 구간은 읽던 쪽 기준. 11쪽을 읽는 중이면 뒤에 미준비 창이 없어 완료 글자, 앞쪽(6–10)이 남았으므로 "뒤쪽 구간" 문구(DEC-237)
+    panel("ko", 11, [seg(1, 5), seg(11, 11)], 11);
     expect(text("segment-status")).toBe("1–5쪽 준비 완료, 11쪽 준비 완료");
     expect(text("segment-pending")).toBe("남은 5쪽은 필요할 때 준비");
-    expect(text("segment-all-ready")).toBe("마지막 구간까지 준비되었습니다.");
+    expect(text("segment-all-ready")).toBe("뒤쪽 구간이 모두 준비되었습니다.");
     expect(screen.queryByTestId("next-segment")).toBeNull();
   });
   test("t31_k2_k3 mock (ko, 51 pages, 1–15 ready, readPage 14)", () => {

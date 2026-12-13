@@ -115,3 +115,13 @@ export function ExpandIcon({ className = "icon icon-sm" }: { className?: string 
     </svg>
   );
 }
+
+/** 본문 검색 돋보기(장식, T27). 접근성 이름은 버튼의 aria-label(`search.open`). */
+export function SearchIcon({ className = "icon" }: { className?: string }) {
+  return (
+    <svg className={className} {...deco}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </svg>
+  );
+}

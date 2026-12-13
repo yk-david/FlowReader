@@ -122,6 +122,8 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 
 **정적 파일 MIME(T32)**: `.webmanifest`는 `application/manifest+json`으로 명시 등록한다(이미지의 `/etc/mime.types` 유무와 무관하게). 매니페스트·아이콘은 정적 파일이라 비밀번호 없이 공개.
 
+**정적 파일 캐시(T33, DEC-235)**: 실제로 내보낸 파일 기준으로 정한다. 정적 루트 `assets/` 안의 Vite 해시 자산은 `Cache-Control: public, max-age=31536000, immutable`, 그 밖의 정적 응답(index.html·SPA 폴백·없는 자산의 폴백·매니페스트·아이콘)은 `no-cache`(매번 재검증). `/api/*`·그림 자산(`private, max-age=86400`)은 바꾸지 않는다.
+
 **접근 제한(T25)**: 환경 변수 `FLOWREADER_PASSWORD`가 있으면 `/api/health`·`/api/session` 밖의 모든 `/api/*`는 유효한 쿠키 없이 `401 auth_required`. 인증 검사는 업로드 크기 검사보다 먼저 한다. 정적 파일은 공개. 비밀번호·쿠키 값은 로그·응답 본문에 남기지 않는다. 미설정이면 1차와 같다(로컬 개발·e2e).
 
 오류 코드: `unsupported_file`(PDF 아님), `file_too_large`(업로드 크기 상한 초과, DEC-104), `encrypted_pdf`, `corrupt_pdf`, `no_text_layer`(구간 전체에 텍스트층 없음 → 원본 확인 안내), `range_invalid`, `parse_failed`, `document_not_found`(알 수 없거나 형식이 틀린 문서 ID, DEC-039), `internal_error`(저장소 미초기화 방어 분기, DEC-046), `not_found`·`http_<상태>`(라우트 밖 요청, DEC-045).

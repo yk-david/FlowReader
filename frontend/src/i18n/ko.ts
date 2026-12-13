@@ -155,6 +155,24 @@ export const ko = {
   "library.deleted": "{name} 저장본을 이 기기에서 삭제했습니다.",
   "library.saveFailed": "이 기기에 저장하지 못했습니다. 지금 읽기는 계속할 수 있지만 목록에서 다시 열지 못할 수 있습니다.",
   "library.empty": "아직 이 기기에 저장된 PDF가 없습니다.",
+  // T27(DEC-159, DEC-236): 본문 검색·순서 무관 구간 로드
+  "segment.gap": "{range} 준비 안 됨",
+  "segment.gapLoad": "이 구간 변환",
+  "segment.allAfterReady": "뒤쪽 구간이 모두 준비되었습니다.",
+  "search.open": "본문 검색",
+  "search.label": "검색어",
+  "search.submit": "검색",
+  "search.searching": "검색 중…",
+  "search.tooShort": "두 글자 이상 입력해 주세요.",
+  "search.resultCount": "정확 {exact}건 · 미리보기 {preview}건",
+  "search.more": "결과가 더 있습니다. 검색어를 더 길게 입력해 보세요.",
+  "search.none": "검색 결과가 없습니다.",
+  "search.exact": "정확",
+  "search.preview": "미리보기(근사치)",
+  "search.item": "{kind} · {page}쪽 · {context}",
+  "search.previewFailed": "준비 안 된 쪽의 미리보기를 읽지 못했습니다.",
+  "search.moved": "{page}쪽 검색 결과로 이동했습니다.",
+  "search.notFoundOnPage": "정확한 위치를 찾지 못해 {page}쪽 처음으로 이동했습니다",
 } as const;
 
 export type DictKey = keyof typeof ko;

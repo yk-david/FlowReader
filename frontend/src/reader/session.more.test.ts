@@ -18,13 +18,14 @@ function ready(): Session {
 describe("segment slots", () => {
   test("q_fr003_1 mock: 11 pages -> [1-5],[6-10],[11]; next = ready end + 1; none after the last", () => {
     expect(slots(11)).toEqual([{ start: 1, end: 5 }, { start: 6, end: 10 }, { start: 11, end: 11 }]);
-    expect(nextRange([seg(1, 5)], 11)).toEqual({ start: 6, end: 10 });
-    expect(nextRange([seg(1, 5), seg(6, 10)], 11)).toEqual({ start: 11, end: 11 });
-    expect(nextRange([seg(1, 5), seg(6, 10), seg(11, 11)], 11)).toBeNull();
+    expect(nextRange([seg(1, 5)], 11, 1)).toEqual({ start: 6, end: 10 });
+    expect(nextRange([seg(1, 5), seg(6, 10)], 11, 1)).toEqual({ start: 11, end: 11 });
+    expect(nextRange([seg(1, 5), seg(6, 10), seg(11, 11)], 11, 1)).toBeNull();
   });
   test("q_fr003_4 mock (DEC-030): after jumping to [11] the next is none and [6-10] stays pending", () => {
     const g = [seg(1, 5), seg(11, 11)];
-    expect(nextRange(g, 11)).toBeNull();
+    // T27(DEC-159 (6)): 다음 구간은 읽던 쪽 기준. 점프한 [11]을 읽는 중이면 뒤에 미준비 창이 없어 none(DEC-030 결과와 같음)
+    expect(nextRange(g, 11, 11)).toBeNull();
     expect(pendingSlots(g, 11)).toEqual([{ start: 6, end: 10 }]);
     expect(readyRanges(g)).toEqual([{ start: 1, end: 5 }, { start: 11, end: 11 }]);
     expect(readyRanges([seg(1, 5), seg(6, 10)])).toEqual([{ start: 1, end: 10 }]);

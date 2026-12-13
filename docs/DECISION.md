@@ -256,6 +256,12 @@
 | DEC-232 | 3차 PRD용 `docs/product/` 신설(차수별 PRD 정본 + `rounds/round-NN-*.md`), 기존 문서 이동은 3차 후보 | PRD-R2 §3 다음 라운드 후보, DEC-115 | 승인 (사용자, 2026-12-13) |
 | DEC-233 | 홈 화면 안내 새 자리(상자 밖)와 T25 "보관 안내 상자가 화면의 마지막 요소" 단언 충돌 — (A) T25 단언 최소 수정 | R2-012, DEC-218 (6)·231, Q-UI-NOTICE-1, DEC-095 | 승인 (사용자, 2026-12-13) |
 | DEC-234 | 배포 이미지에 `frontend/public` 포함 — `.dockerignore` 허용 목록에 `!frontend/public` 추가 | R2-012, Q-R2-PWA-1, DEC-154 (4) | 승인 (사용자, 2026-12-13) |
+| DEC-235 | 정적 화면 캐시 헤더(T33): 해시 자산 `immutable`, index·매니페스트·아이콘 `no-cache`, R2-012 보완으로 연결 | R2-012, Q-R2-PWA-1·4, DEC-154 (1)·(6), PRD §9.3 | 확인 대기 (사용자) |
+| DEC-236 | T27 새 문구(ko/en) 18키, 목록 밖 4키 추가 | R2-001·008, DEC-159 | 확인 대기 |
+| DEC-237 | 다음 구간·완료 문구 구분과 "읽던 쪽" 정의 | DEC-030·159 (6), Q-FR003-1, DEC-213 (d) | 확인 대기 |
+| DEC-238 | T27 검색 세부(일치 단위·문맥·미리보기 일치·읽을 쪽·이동 대상·실패 처리) | DEC-149·159 (2)~(5) | 확인 대기 |
+| DEC-239 | T27 화면 구성(DEC-160 적용, 라운드 파일 없음) | R2-001·008, DEC-160 | 확인 대기 |
+| DEC-240 | T27 테스트 방식과 지시서 표 밖 파일 | R2-001·008, C-13, DEC-095 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2373,6 +2379,60 @@
 - **Impact**: 배포 이미지 정적 폴더에 매니페스트·아이콘 4개 포함. 비밀 파일·샘플·문서는 여전히 빌드 입력 밖. 표 밖 파일 1개(`.dockerignore`) 변경.
 - **Status**: 승인 (사용자, 2026-12-13)
 
+### DEC-235 · 정적 화면 파일 캐시 헤더와 R2-012 보완 연결 (T33)
+- **Related Requirement**: R2-012(홈 화면 웹앱, T32), PRD §9.3(오프라인·서비스 워커 제외), Q-R2-PWA-1, Q-R2-PWA-4(초안), DEC-154 (1) 정적 서빙·(6) 그림 자산 캐시, DEC-168
+- **Issue**: 서비스 워커가 없어 홈 화면 앱은 열 때마다 서버에서 화면을 받는데, 운영 주소 `/`(index.html)에 `Cache-Control`이 없고 `ETag`·`Last-Modified`만 있어 브라우저 휴리스틱 캐시로 배포 직후에도 옛 index.html(옛 해시 자산을 가리킴)이 나올 수 있다. PRD-R2 R2-012는 "새 배포가 홈 화면 앱에 반영되는가"를 다루지 않는다. 새 요구사항 ID를 둘지, 헤더 값과 적용 기준, 확인 방법이 정해져 있지 않다.
+- **Options**: 요구사항 연결 — (a) R2-012 보완(새 ID 없음) (b) 새 R2 ID. 해시 자산 `/assets/*` — (가) `public, max-age=31536000, immutable` (나) 현행 유지(헤더 없음, 휴리스틱). 아이콘(해시 없는 이름) — (ㄱ) `no-cache` (ㄴ) `public, max-age=86400`. 적용 기준 — (i) 실제로 내보낸 파일(`target`) (ii) 요청 경로. 실서버 확인 — (A) 신규 `e2e_deployed/test_deployed_cache_headers.py`를 로컬 실서버와 PR 미리보기에 모두 사용 (B) `e2e/`에 새 로컬 실서버 테스트 추가.
+- **Decision**: 작업 신설·순서(T27 → T33 → T28)·(a)·백엔드 단독은 사용자 결정(2026-12-13 "제안대로 하자"). 나머지는 Planner 임시안: (가), (ㄱ), (i), (A). 정리하면 정적 루트 `assets/` 안 실제 파일만 `public, max-age=31536000, immutable`, 그 밖의 모든 정적 응답(`index.html` 직접·`/`·SPA 폴백·없는 `/assets/*`의 폴백·폴더·루트 밖 경로 폴백, `manifest.webmanifest`, 아이콘 4개, 앞으로 생길 루트 공개 파일)은 `no-cache`. GET·HEAD 같음, `ETag`·`Last-Modified`·`Content-Type` 현행 유지, 304 구현은 하지 않음(실제 동작만 보고). `/api/*` 응답(401 포함)·그림 자산 `private, max-age=86400`·인증·쿠키 불변. 로컬 실서버 확인은 빌드 결과 + uvicorn `127.0.0.1:8015`(8000·5173·8011~8014와 겹치지 않게). 사람 확인은 완료 조건에 넣지 않고 선택 관찰(PO가 배포 뒤 홈 화면 앱을 완전히 닫았다 다시 열어 반영 확인)로 둔다.
+- **Reason**: (a) 기능이 아니라 R2-012 홈 화면 앱이 "현재 배포본"을 여는 품질 보완이고 사용자가 새 ID 없이 넣기로 했다. (가) 이름에 내용 해시가 있어 내용이 바뀌면 이름이 바뀌고, index.html을 매번 재검증하므로 새 이름을 놓치지 않는다. 다시 열 때 재검증 요청도 줄인다. (ㄱ) 아이콘·매니페스트는 이름에 해시가 없어 길게 캐시하면 바뀐 아이콘이 늦게 반영되고, 파일이 작아 재검증 비용이 작다. iOS는 홈 화면 추가 때 아이콘을 따로 저장하므로 효과 차이도 작다. (i) 요청 경로로 판단하면 `/assets/missing.js`처럼 index.html로 폴백한 응답이 1년 `immutable`로 고정되는 사고가 난다. (A) T28이 넓힐 `e2e_deployed`에 남아 운영 회귀로 다시 쓰이고, 기존 conftest(주소·비밀번호 환경 변수)가 로컬 주소에도 그대로 작동해 새 하네스가 필요 없다. 헤더는 HTTP로 완전히 판정되므로 사람 확인이 필수가 아니다.
+- **Impact**: `backend/app/main.py` `SpaStaticMiddleware`의 `FileResponse`에 헤더만 추가, 신규 `backend/tests/test_static_cache.py`·`e2e_deployed/test_deployed_cache_headers.py`. 프런트·Dockerfile·패키지 변경 0. T33 배포 전에 휴리스틱으로 받아 둔 옛 index.html은 그 신선도가 끝날 때까지 남을 수 있다(그 뒤부터는 매번 재검증). `frontend/public/assets/`에 해시 없는 파일을 두면 1년 고정되므로 T33 K5로 전제를 확인한다. 메인 세션이 ARCHITECTURE §5에 "정적 파일 캐시(T33)" 한 줄을 더한다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-236 · T27 새 문구(ko/en) 18키, 목록 밖 4키 추가 (T27)
+- **Related Requirement**: R2-001·008, DEC-159
+- **Issue**: 지시서 키 목록 문구는 Generator 초안이고, 표시·알림에 필요한 키(`search.searching`·`search.item`·`search.previewFailed`·`search.moved`)가 목록에 없다.
+- **Options**: ① 목록 키만 사용 ② 필요한 키 추가(채택)
+- **Decision**: (Generator 초안) `segment.gap` "{range} 준비 안 됨"/"{range} not ready", `segment.gapLoad` "이 구간 변환"/"Convert this segment", `segment.allAfterReady` "뒤쪽 구간이 모두 준비되었습니다."/"All later segments are ready.", `search.open` "본문 검색"/"Search text", `search.label` "검색어"/"Search terms", `search.submit` "검색"/"Search", `search.searching` "검색 중…"/"Searching…", `search.tooShort` "두 글자 이상 입력해 주세요."/"Enter at least 2 characters.", `search.resultCount` "정확 {exact}건 · 미리보기 {preview}건"/"Exact {exact} · Preview {preview}", `search.more` "결과가 더 있습니다. 검색어를 더 길게 입력해 보세요."/"There are more results. Try a longer search.", `search.none` "검색 결과가 없습니다."/"No results.", `search.exact` "정확"/"Exact", `search.preview` "미리보기(근사치)"/"Preview (approximate)", `search.item` "{kind} · {page}쪽 · {context}"/"{kind} · Page {page} · {context}", `search.previewFailed` "준비 안 된 쪽의 미리보기를 읽지 못했습니다."/"Could not read previews for pages that are not ready.", `search.moved` "{page}쪽 검색 결과로 이동했습니다."/"Moved to the search result on page {page}.", `search.notFoundOnPage`는 지시서 문구 그대로(마침표 없음).
+- **Reason**: 상태를 글자로 알리고 결과마다 종류·쪽·문맥을 보이기 위해.
+- **Impact**: 키 18개 추가, 기존 키 변경 0. 영어 문구는 PO 확인(K14).
+- **Status**: 확인 대기
+
+### DEC-237 · 다음 구간·완료 문구 구분과 "읽던 쪽" 정의 (T27)
+- **Related Requirement**: DEC-030·159 (6), Q-FR003-1, DEC-213 (d)
+- **Issue**: "뒤에 미준비 창 없음"과 "전체 준비"를 어떤 글자로 구분할지, "읽던 블록"의 정의가 지시서에 없다(K3 문구를 글자 그대로 읽으면 다르게 해석됨).
+- **Options**: ① 다음 구간이 없으면 항상 allAfterReady ② 미준비 창이 하나도 없으면 기존 allReady, 앞쪽에만 남았으면 allAfterReady(채택)
+- **Decision**: (Generator 초안) ②. testid `segment-all-ready` 유지. 읽던 쪽 = 기존 `readPage`(뷰포트 상단 블록의 쪽). 구간 시트 `sheet-next-segment`·안내 글자도 같은 규칙.
+- **Reason**: 기존 완료 문구와 그 e2e를 유지하고 문구가 거짓이 되지 않게.
+- **Impact**: 기존 테스트 4곳(`session.more.test.ts`·`SegmentPanel.test.tsx`·`Segments.test.tsx`·`e2e/test_dr06_segment_summary.py`)을 같은 뜻으로 수정(DEC-095, 삭제·skip 0). 칩 [11] 직후 읽은 위치가 5쪽이면 6–10 버튼이 보임. dr06의 "뒤쪽 완료" 분기는 R에서 실행되지 않고 M으로만 확인.
+- **Status**: 확인 대기
+
+### DEC-238 · T27 검색 세부(일치 단위·문맥·미리보기 일치·읽을 쪽·이동 대상·실패 처리) (T27)
+- **Related Requirement**: DEC-149·159 (2)~(5)
+- **Issue**: 일치 단위, 문맥 길이, 미리보기 일치 방식, 텍스트층을 읽을 쪽, 이동 대상, 실패 처리가 정해지지 않았다.
+- **Options**: 세부마다 대안 있음(아래 채택안만 기록)
+- **Decision**: (Generator 초안) 정확 결과는 블록당 1건(제목·문단·캡션, 쪽 순). 미리보기는 쪽당 1건(첫 일치), 텍스트층 줄바꿈 때문에 공백 무시 일치(PDF.js 항목 이을 때 줄 끝 = 공백 1칸). 문맥 앞뒤 40자, 잘린 쪽 "…". 길이는 정규화 뒤 코드 포인트 2개 이상, 소문자 `toLowerCase`. 읽을 쪽 = 검색 시점에 준비 구간이 덮지 않는 모든 쪽, 문서별 메모리 캐시(빠진 쪽만, 새 문서에서 버림). 텍스트층 실패 시 정확 결과만 + previewFailed. 결과 수 알림은 표시 수(≤ 50) + "더 있음". 이동: blockId → 그 쪽 첫 일치 → 공백 무시 일치 → 쪽 구분 → 창 첫 쪽 구분 순, 창 준비를 기다리고 요청 실패면 이동 취소. 검색어·결과는 새 문서까지 메모리에만.
+- **Reason**: 근사치 표시, 서버 요청 0, 읽은 만큼만 변환 원칙.
+- **Impact**: 긴 PDF에서 첫 검색이 느릴 수 있음(샘플 6–11쪽 텍스트층 포함 첫 검색 219 ms, 기록만).
+- **Status**: 확인 대기
+
+### DEC-239 · T27 화면 구성(DEC-160 적용, 라운드 파일 없음) (T27)
+- **Related Requirement**: R2-001·008, DEC-160
+- **Issue**: 디자인 라운드 없이 검색 버튼·시트·빈칸의 배치와 클래스를 정해야 한다.
+- **Options**: ① 새 토큰·클래스 추가 ② 기존 클래스 재사용 + 입력 칸만 인라인 스타일(채택)
+- **Decision**: (Generator 초안) 검색 버튼은 읽기 바의 ← 파일 이름과 화면 모드 메뉴 사이, `.menu-trigger` 모양. 시트 testid `sheet-search`, 접근성 이름 `search.open`, 열리면 초점은 시트. 결과 목록 `.bookmark-panel`·`.bm-go`, 라벨 `.rs-label`, 상태 `.sheet-note`, 실행 `.btn-primary`, 결과 `li`에 `data-for-block`. 입력 칸은 `styles.css` 변경 없이 `.segment-panel select`와 같은 값으로 인라인(44px, 14px, `--surface`·`--fg`·`--border-strong`, 모서리 8px), 폼 flex 간격 8px. 빈칸은 `.notext` 상자 + `<p>` + 기본 버튼, 마지막 준비 창보다 앞의 미준비 창만 표시. 빈칸 버튼은 요청 뒤 그 창 첫 쪽으로 스크롤, 요청 중 `PreparingIndicator`(`segment-gap-status`).
+- **Reason**: 새 토큰·클래스 0(DEC-160).
+- **Impact**: 입력 14px라 iOS Safari 포커스 시 확대 가능, 360px에서 파일 이름이 더 잘림, 결과 수 토스트가 시트 위에 잠깐 겹침 — PO 확인(K14).
+- **Status**: 확인 대기
+
+### DEC-240 · T27 테스트 방식과 지시서 표 밖 파일 (T27)
+- **Related Requirement**: R2-001·008, C-13, DEC-095
+- **Issue**: e2e가 공유 샘플 첫 변환을 빼앗지 않아야 하고, 표 밖 테스트 파일 변경을 기록해야 한다.
+- **Options**: ① 전용 포트 ② 샘플 바이트 사본(채택)
+- **Decision**: (Generator 초안) e2e는 샘플 바이트 사본 2개(접미사 `% t27-search-segments copy A/B`, 서로 다른 documentId; B는 6–10 첫 변환을 미리보기 결과로 하기 위함), 포트 8000·5173, 증거 `docs/evidence/T27/`(기준값을 테스트 입력으로 읽지 않음). 표 밖 테스트 파일: 새 `frontend/src/app/Search.test.tsx`·`frontend/src/reader/session.t27.test.ts`, 수정 `frontend/src/app/Segments.test.tsx`·`frontend/src/reader/SegmentPanel.test.tsx`·`e2e/test_dr06_segment_summary.py`(DEC-237). `frontend/src/app/AppShell.tsx`는 표의 "읽기 상단 바(T23)"로 봄.
+- **Reason**: 공유 샘플 첫 변환 보호(T31 선례), 범위 기록(C-06).
+- **Impact**: dr06 "뒤쪽 완료" 분기는 M으로만 확인.
+- **Status**: 확인 대기
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -2593,10 +2653,17 @@
 | DEC-232 | PRD 작성자 확인 대상 아님(개발 운영) | 3차 PRD용 docs/product 신설 | 사용자 승인(2026-12-13) |
 | DEC-233 | PRD 작성자 확인 대상 아님(개발 운영) | 홈 화면 안내 자리와 T25 단언 충돌 | 승인 (사용자, 2026-12-13): (A) T25 단언 최소 수정 |
 | DEC-234 | PRD 작성자 확인 대상 아님(배포 구성) | `.dockerignore`에 `frontend/public` 추가 | 승인 (사용자, 2026-12-13) |
+| DEC-235 | R2-012에 "배포 뒤 홈 화면 앱에 새 버전 반영"을 보완 항목으로 넣는 것이 맞는가? (헤더 값은 개발 운영) | 정적 화면 캐시 헤더(T33) | 임시안 (사용자 확인 대기). 작업 신설·순서·R2-012 보완 연결은 사용자 결정(2026-12-13) |
+| DEC-236 | PRD 작성자 확인 대상 아님(개발 구현) | T27 새 문구(ko/en) 18키, 목록 밖 4키 추가 | 확인 대기 |
+| DEC-237 | PRD 작성자 확인 대상 아님(개발 구현) | 다음 구간·완료 문구 구분과 "읽던 쪽" 정의 | 확인 대기 |
+| DEC-238 | PRD 작성자 확인 대상 아님(개발 구현) | T27 검색 세부(일치 단위·문맥·미리보기 일치·읽을 쪽·이동 대상·실패 처리) | 확인 대기 |
+| DEC-239 | PRD 작성자 확인 대상 아님(개발 구현) | T27 화면 구성(DEC-160 적용, 라운드 파일 없음) | 확인 대기 |
+| DEC-240 | PRD 작성자 확인 대상 아님(개발 구현) | T27 테스트 방식과 지시서 표 밖 파일 | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-13: DEC-235 추가(T33 지시서, 정적 화면 캐시 헤더·R2-012 보완 연결, Planner, 확인 대기).
 - 2026-12-13: DEC-233 추가(T32 승인 뒤 재개 1 충돌, 사용자 결정 대기).
 - 2026-12-13: DEC-233 승인(사용자): (A) T25 단언 최소 수정.
 - 2026-12-13: T32 평가 라운드 1 반영 — DEC-218 (6)·DEC-229 본문에 DEC-231·233 대체 자리 기록, DEC-234 추가(`.dockerignore` 범위 확장, 확인 대기).
@@ -2670,3 +2737,4 @@
 - 2026-12-10: T09 구현 중 DEC-070·071 추가(구간 패널·구간 요청 동작). DEC-029·030은 사용자 결정(임시안 ③·①)대로 확인 대기 유지.
 - 2026-12-09: T08 평가 후 DEC-069 추가(pdfjs-dist 선택 의존성).
 - 2026-12-09: 형식을 8항목(DEC)으로 개편. 기존 D-001~D-025를 DEC-001~DEC-025로 승계(D-012 결번), 신규 DEC-026~DEC-038 추가(PRD 모호·누락·충돌과 임의 결정). Status는 명시적 승인이 있었던 것만 `승인`으로 표기. 이전 §3의 "P2·P3"(PDF 텍스트 추출 아티팩트)은 PRD 문제가 아니라 읽기 도구 문제여서 기록하지 않았고, P4·P5·P6·P8·P9는 PRD 내부에 모순이 없어 기록하지 않았다.
+- 2026-12-14: DEC-236~240 추가(T27 구현 보고 DEC 초안, 확인 대기).
