@@ -4,7 +4,7 @@
 
 - 현재 작업: T27 (in_progress)
 - 대기: T17 `blocked`(사람 확인 2건, T28 뒤 재개)
-- 목표: 2026-12-14(월) 오후까지 PRD-R2 완료·배포. 남은 순서 T27(진행 중) → T28 (PRD-R2 §3, SPEC §12)
+- 목표: 2026-12-14(월) 오후까지 PRD-R2 완료·배포. 남은 순서 T27(진행 중) → T33(캐시 헤더) → T28 (PRD-R2 §3, SPEC §12)
 
 ## 마지막으로 한 일
 - T32(R2-012 홈 화면 웹앱): DEC-231·233 승인(안내 상자 밖 아래, T25 단언 최소 수정). 라운드 1 FAIL(새 체크아웃 수집·K2 간헐 RST·배포본 `.dockerignore` 누락·DEC 본문) → 재작업 1(DEC-234 승인) → 라운드 2 FAIL 0(e2e 298, pr-27 배포본 PASS) → 라운드 3 K14 PO 실기기 PASS → `done`. 누적 FAIL 1.
@@ -19,13 +19,13 @@
 
 ## 바로 다음 할 일
 1. T27 구현(generator-frontend 단독: 창 격자·빈칸·다음 구간 새 기준·검색 시트·텍스트층 미리보기) → 구현 보고 → evaluator 3종 → PR 미리보기 + PO 화면 확인.
-2. 그 뒤 T28(목표 2026-12-14 오후).
+2. 그 뒤 T33(정적 캐시 헤더, generator-backend 단독, DEC-235) → T28(목표 2026-12-14 오후).
 
 ## 열린 PR·브랜치
-- PR #27(`feat/t32-webapp`, T32 done, 병합 대기). 작업 브랜치 `feat/t27-search-segments`(#27 위에서 시작). PR #24까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.
+- PR #27까지 병합됨. 작업 브랜치 `feat/t27-search-segments`(#27 위에서 시작). PR #24까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.
 
 ## 사용자에게 받을 것
-- PR #27 병합, DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
+- DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
 
 ## 이 기기에만 있던 것 (새 기기에서 다시 준비)
 - `~/.flowreader_pw`(배포본 확인용 비밀번호 파일, 권한 600, 이 Mac에 2026-12-13 생성): 새 기기에서는 별도 터미널에서 bash `read -s -p "password: " P && (umask 077; printf %s "$P" > ~/.flowreader_pw) && unset P` / zsh `read -s "P?password: " && (umask 077; printf %s "$P" > ~/.flowreader_pw) && unset P` (Claude Code `!` 실행은 입력을 받지 못함)

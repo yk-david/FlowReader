@@ -68,7 +68,8 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T26 | 이전 PDF 다시 열기(R2-002) | done | Q-R2-LIB-1~3 | `docs/tasks/T26.md`, DEC-148·158. 선행 T31. 라운드 2 PASS(누적 FAIL 0), PO 화면 확인 PASS |
 | T32 | 홈 화면 웹앱(R2-012) | done | Q-R2-PWA-1~3 | `docs/tasks/T32.md`, DEC-218·219·226~234. 선행 T26. 라운드 3 PASS(누적 FAIL 1), PO 실기기 확인 PASS(pr-27) |
 | T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | in_progress | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159 |
-| T28 | 배포본 최종 인수(R2) | todo | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161 |
+| T33 | 정적 화면 캐시 헤더(R2-012 보완) | todo | Q-R2-PWA-4 | `docs/tasks/T33.md`, DEC-235. 선행 T27. 사용자 결정 2026-12-13("제안대로 하자"): T27 → T33 → T28 |
+| T28 | 배포본 최종 인수(R2) | todo | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33 |
 
 ## Must 요구사항 상태
 
@@ -1524,3 +1525,4 @@ K1~K13은 라운드 1·2 PASS 유지(라운드 2 이후 제품·테스트 코드
 - 2026-12-13: T32 재작업 1 보고 기록(K10 F1·F2, K11 수정, 전체 e2e 298 passed, Vitest 262). COMPOUND C-17 해결·규칙, C-13 재발 해결, C-04 삭제·C-18 추가.
 - 2026-12-13: T32 평가 라운드 2 PARTIAL(FAIL 0, K10·K11·K13 PASS, 전체 e2e 298, 배포본 pr-27 PASS) 기록. K14 PO 실기기 확인 남음. DEC-229 Reason·Impact 보완, DECISION 변경 로그 순서 정리.
 - 2026-12-13: T32 K14 PO 실기기 확인 PASS("괜찮다") → 라운드 3 전체 PASS → `done`. SPEC §2·§12 R2-012 갱신. T27 착수(`in_progress`, 사용자 지시 "다음으로 넘어가자").
+- 2026-12-13: 사용자가 PR #27 병합(main 병합 충돌은 `docs/product/rounds/README.md` 표 1행, round-02 행 유지로 해결). 홈 화면 앱 업데이트 반영 위험(index.html `Cache-Control` 없음) → 사용자 결정으로 T33 추가(Planner: 지시서·PLAN·DEC-235), 순서 T27 → T33 → T28.

@@ -219,12 +219,19 @@ PRD 7쪽의 튜링 테스트 슬라이드, 11쪽의 "강변의 아침"은 **화�
 - 연결: R2-001, R2-008 (근거: PRD-R2 R2-001·R2-008 · SPEC §12). Q-FR003-1~4, Q-FR004-3, Q-NF-SCALE-1, Q-NF-A11Y-1, Q-UI005-2, Q-NF-COMPAT-1 + 신규 초안 Q-R2-SEARCH-1·2, Q-R2-SEG-1
 - 선행: T32
 
+### T33 · R2-012 보완: 정적 화면 파일 캐시 헤더(배포 뒤 새 버전 반영) (사용자 결정 2026-12-13, DEC-235)
+- 내용: 서비스 워커가 없는 홈 화면 앱·브라우저가 배포 직후에도 옛 `index.html`을 휴리스틱 캐시로 쓰지 않도록 `backend/app/main.py` `SpaStaticMiddleware`가 실제로 내보낸 파일 기준으로 `Cache-Control`을 붙인다: 정적 루트 `assets/` 안 실제 파일(Vite 해시 이름)은 `public, max-age=31536000, immutable`, 그 밖의 정적 응답(`index.html` 직접·`/`·SPA 폴백·없는 `/assets/*` 폴백, `manifest.webmanifest`, 아이콘)은 `no-cache`. GET·HEAD 같음, `ETag`·`Last-Modified`·`Content-Type` 현행 유지. `/api/*` 응답·그림 자산 `private, max-age=86400`·인증·쿠키·`Dockerfile` 불변, 프런트 변경 0, 304 구현·서비스 워커·새 버전 알림은 범위 밖. generator-backend 단독. 상세 `docs/tasks/T33.md`.
+- 순서: T27 `done` 뒤, T28 앞(사용자 결정 2026-12-13, T27 → T33 → T28).
+- 완료 조건: ① [pytest 경로별 헤더, M] 임시 빌드 폴더로 `/`·`/index.html`·`/reader`·`/some/deep/link`·`/assets`·`/assets/missing.js`·루트 밖 경로 → index 본문 + `no-cache`, 매니페스트·아이콘 4개 `no-cache`(Content-Type 현행), 해시 JS·CSS `public, max-age=31536000, immutable`, HEAD = GET, index `ETag`·`Last-Modified` 유지, 비밀번호 켠 상태 쿠키 없이 같은 정적 헤더·`/api/documents` 401 `auth_required`·401과 `/api/health` 응답에 `Cache-Control` 없음, 정적 미설정이면 `/` 404 현행. 헤더 줄을 빼면 FAIL함을 확인 ② [회귀] `pytest backend -m "not real"` 새 FAIL 0(기존 정적·그림 자산 캐시 단언 수정 0), 빌드 정적 서빙 e2e(T25·T26·T32 파일) 통과, `init_check` 새 FAIL 0, 단언 약화 0 ③ [로컬 실서버 R] 빌드 결과를 uvicorn `127.0.0.1:8015`(비밀번호 켬)로 띄우고 신규 `e2e_deployed/test_deployed_cache_headers.py` 통과(index.html에서 읽은 실제 해시 JS·CSS `immutable`, `/`·`/reader`·없는 자산 폴백·매니페스트·apple-touch-icon `no-cache`, 401·health에 `Cache-Control` 없음) ④ [PR 미리보기 R] 같은 테스트 + `curl -sI` 원문 증거, `test_deployed_webapp.py` 회귀 통과(주소 없으면 NOT TESTED) ⑤ [전제] `frontend/dist/assets/` 모든 파일 이름에 Vite 해시, `frontend/public/assets/` 없음 ⑥ [범위] 변경은 `main.py` 헤더 추가·신규 pytest·신규 e2e_deployed 파일뿐, 프런트·`segments.py`·인증·Dockerfile·패키지 변경 0, 보호 대상 불변 ⑦ DEC-235 일치·새 결정 기록. 사람 확인은 완료 조건 아님(선택 관찰: PO가 배포 뒤 홈 화면 앱을 완전히 닫았다 다시 열어 새 버전 반영 확인, 안 하면 "미수행").
+- 연결: R2-012 보완(새 R2 ID 없음, DEC-235) (근거: PRD-R2 R2-012 · SPEC §12). Q-R2-PWA-1, Q-R2-DEPLOY-1, Q-R2-AUTH-1, Q-NF-SEC-1 회귀 + 신규 초안 Q-R2-PWA-4
+- 선행: T27
+
 ### T28 · R2 배포본 최종 인수 (사용자 결정 2026-12-11, DEC-143·161)
 - 내용: 운영 배포 주소에서 R2-001~008 전체와 1차 Must 9개 회귀를 실제 Docling(배포 컨테이너)·실제 브라우저(시스템 Chrome 390·360)·정답표·배포본 변환 로그로 판정하고, 휴대폰 실기기는 사람 확인으로 분리 기록한다. `e2e_deployed/`를 넓힌다(DEC-161). 남은 `blocked` 작업(T22~T27 디자인·화면 확인, T17)의 상태를 인계에 정리한다. 새 기능 0. 상세 `docs/tasks/T28.md`.
-- 순서: T27 `done` 뒤(R2 기간에는 디자인 검토만 남은 `blocked`여도 착수, DEC-144·153). 마감 2026-12-14(월) 오후.
+- 순서: T33 `done` 뒤(사용자 결정 2026-12-13로 T27 → T33 → T28. R2 기간에는 디자인 검토만 남은 `blocked`여도 착수, DEC-144·153). 마감 2026-12-14(월) 오후.
 - 완료 조건: ① 배포 커밋이 `main` 최신 커밋과 같음(배포 화면 또는 health 응답·빌드 로그로 확인) ② 정답표 전수 대조: 배포본에서 1–5·6–10·11쪽 블록이 정답표와 정확 일치, `processedPages`가 요청 범위와 같음, 열기 시 `parse` 0, 되읽기 `cache_hit`·`parse` 0(Q-FR002-1, Q-FR003-1~4) ③ 브라우저 R(390·360): Q-FR001-1~3, Q-FR002-2~4, Q-FR004-1~3, Q-UI001~005, Q-UI-CACHE-1, Q-UI-INDEP-1 중 `e2e_deployed`로 옮긴 시나리오 통과(옮기지 못한 항목은 같은 커밋의 로컬 R 결과와 함께 사유 기록) ④ R2: 비밀번호·보관 안내·PR 미리보기·자동 배포(T25), 머리글 팝오버·문서 열기(T22), 몰입형 읽기·독·시트(T23), 원본 보기(T24), 재열기 재변환 0·삭제(T26), 검색·미리보기·순서 무관 로드(T27) 각각 배포본에서 1회 이상 통과 ⑤ 깨운 직후·따뜻한 상태 첫 구간 시간과 비용(사용량 화면) 기록(Q-NF-PERF-1) ⑥ 30분 삭제를 배포본에서 1회 관찰(마지막 접근 + 30분 뒤 `document_not_found`, 또는 잠든 뒤 삭제) ⑦ 실기기 사람 확인 기록(iPhone Safari·Android Chrome 중 수행한 것, 비밀번호→열기→읽기→다음 구간→검색→재열기→원본 왕복), 미수행이면 "미수행" ⑧ `QUALITY.md` 결과 표에 배포본 칸(메인 세션 기록용 초안)과 실패 항목 재현 절차 ⑨ 보호 대상 해시 불변·init_check 새 FAIL 0.
 - 연결: R2-001~008 전체 (근거: PRD-R2 R2-001~008 · SPEC §12). Must 9개 Q-FR001~004·Q-UI001~005 전체 회귀, Q-UI-CACHE-1, Q-UI-INDEP-1, Q-NF-PERF-1, Q-NF-SEC-1, Q-NF-COMPAT-1, Q-NF-OPS-1 + 신규 초안 Q-R2-ACCEPT-1
-- 선행: T27
+- 선행: T33
 
 ### 조건부 (T13 이후, 시간이 남을 때만)
 - C1 TXT, C2 Markdown (PRD §9.2): PDF·북마크 검증 완료 + 17:00 기능 동결 전 필수 QA 시간이 남을 때만, TXT → Markdown 순서. 착수 시 `DECISION`에 기록하고 PLAN에 작업을 추가한다.
@@ -265,6 +272,7 @@ PRD 7쪽의 튜링 테스트 슬라이드, 11쪽의 "강변의 아침"은 **화�
 | R2-002 이전 PDF 다시 열기 | T26 | Q-R2-LIB-1~3(초안) + Q-FR003-3, Q-FR004-2·3, Q-NF-DATA-1 |
 | R2-012 홈 화면 웹앱(매니페스트·아이콘·standalone·저장소 분리 안내) | T32 (순서 사용자 확인: T26 뒤·T27 앞 권장) | Q-R2-PWA-1·2·3(초안) + Q-UI-NOTICE-1, Q-R2-AUTH-1, Q-UI-CACHE-1, Q-NF-A11Y-1, Q-NF-COMPAT-1 |
 | R2-001 본문 검색 · R2-008 순서 무관 구간 로드 | T27 | Q-R2-SEARCH-1·2, Q-R2-SEG-1(초안) + Q-FR003-1~4, Q-FR004-3, Q-NF-SCALE-1 |
+| R2-012 보완(정적 화면 캐시 헤더, 배포 뒤 새 버전 반영) | T33 | Q-R2-PWA-4(초안) + Q-R2-PWA-1, Q-R2-DEPLOY-1, Q-R2-AUTH-1, Q-NF-SEC-1 |
 | R2 전체 배포본 인수 + Must 9개 회귀 | T28 | Q-R2-ACCEPT-1(초안) + Must 전 항목 |
 | R2-009 PDF 음성 읽기(Web Speech API, 우선순위 7) | 조건부, 작업 미정(T28 뒤 시간이 남을 때만, DEC-162) | 미정 |
 | R2-010 DOCX·TXT·Markdown 지원(우선순위 8) | 조건부, 작업 미정(T28 뒤 시간이 남을 때만, DEC-162) | 미정 |

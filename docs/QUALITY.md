@@ -113,6 +113,7 @@
 | Q-R2-PWA-1 | (T32, DEC-218·219): 배포 주소의 웹 앱 매니페스트를 Chrome이 오류 0으로 읽고(`Page.getAppManifest`) 설치 가능성 오류 0(`Page.getInstallabilityErrors`), 매니페스트·아이콘 4개가 인증 없이 올바른 `Content-Type`으로 서빙, 아이콘 크기가 선언과 같음. PW(로컬 실서버 + 배포 미리보기) + pytest + Vitest. R(로컬·배포본 Chrome), 정적 부분은 S. | 지시서 T32 참조 | R |
 | Q-R2-PWA-2 | (T32, DEC-218): head 메타(`apple-*`·`theme-color`·`viewport-fit=cover`)가 있고 테마 선택에 따라 `theme-color`가 `--surface` 값과 같음, 홈 화면 안내 문구가 문서 열기(항상)·비밀번호 화면(standalone일 때만)에 ko·en으로 보이며 390·360 넘침 0·대비 4.5:1, 테마 전환 변환 0. PW + VT(standalone 흉내는 M). | 지시서 T32 참조 | R |
 | Q-R2-PWA-3 | (T32): iPhone Safari 홈 화면 추가 → 아이콘·이름·주소창 없음, standalone에서 비밀번호·열기·읽기·원본·목록 동작, 상태 표시줄·홈 인디케이터 겹침 0, 재실행 뒤 로그인 유지, Safari 탭과 목록 분리. 사람 확인(PO, 실기기). 안드로이드는 수행 시만. | 지시서 T32 참조 | 사람 확인 |
+| Q-R2-PWA-4 | (T33, DEC-235): 정적 화면 응답의 `Cache-Control`이 실제 내보낸 파일 기준으로 `assets/` 안 해시 자산은 `public, max-age=31536000, immutable`, index.html(SPA 폴백 포함)·매니페스트·아이콘은 `no-cache`이고, `/api/*` 응답·그림 자산 캐시 값·인증 동작은 불변. pytest(M) + `e2e_deployed/test_deployed_cache_headers.py`(로컬 실서버·PR 미리보기 R). 홈 화면 앱의 실제 반영은 선택 관찰. | 지시서 T33 참조 | R |
 | Q-R2-ACCEPT-1 | (T28, DEC-161) 운영 배포본에서 정답표 전수 대조·Must 9개 브라우저 회귀·R2-001~008 기능이 통과하고, 시간·비용·30분 삭제 관찰과 실기기 사람 확인(또는 미수행)이 기록됨. | 방법: `e2e_deployed` + 배포본 로그 + 사람 확인. 판정 R(실기기는 사람 확인 별도 표기). | R |
 
 ## 4. PRD §14.3 제품 인수 절차 (T12에서 순서대로 실행)
