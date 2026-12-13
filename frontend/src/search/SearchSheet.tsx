@@ -9,9 +9,10 @@ export type SearchState =
   | { status: "searching" }
   | { status: "done"; result: SearchResult; previewFailed: boolean };
 
-// 입력 칸 모양은 기존 `.segment-panel select` 규칙과 같은 값·토큰만 쓴다(DEC-160, 새 값 0, DEC-239)
+// 입력 칸 모양은 기존 `.segment-panel select` 규칙과 같은 값·토큰만 쓴다(DEC-160, 새 값 0, DEC-239).
+// 예외: 글자 크기 16px — iOS Safari는 16px 미만 입력에 포커스하면 화면을 확대한다(T27 재작업 1, viewport 확대 제한은 쓰지 않음)
 const INPUT_STYLE: CSSProperties = {
-  boxSizing: "border-box", width: "100%", maxWidth: "100%", minHeight: 44, padding: "0 12px", fontFamily: "var(--ui)", fontSize: 14,
+  boxSizing: "border-box", width: "100%", maxWidth: "100%", minHeight: 44, padding: "0 12px", fontFamily: "var(--ui)", fontSize: 16,
   background: "var(--surface)", color: "var(--fg)", border: "1px solid var(--border-strong)", borderRadius: 8,
 };
 const FORM_STYLE: CSSProperties = { display: "flex", flexWrap: "wrap", gap: 8, margin: 0 };
