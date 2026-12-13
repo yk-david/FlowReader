@@ -526,3 +526,78 @@ def test_t27_k14_real_search_input_font_16px_no_ios_focus_zoom(browser, copy_a, 
     assert counts(events(pg, doc)) == base
     assert pg.page_errors == []
     pg.context.close()
+
+
+SHEET_SCROLL_JS = "(t) => { const e = document.querySelector(`[data-testid=\"${t}\"]`); return { top: e.scrollTop, max: e.scrollHeight - e.clientHeight }; }"
+
+
+def gesture(pg, cdp, kind, x, y, dy):
+    """(x, y)에서 dy만큼 아래(+)/위(-)로 스크롤 입력: wheel은 마우스 휠, touch는 CDP 터치 스크롤 제스처(손가락 끌기)."""
+    if kind == "wheel":
+        pg.mouse.move(x, y)
+        pg.mouse.wheel(0, dy)
+        settle_frames(pg, 12)
+    else:
+        # yDistance 양수 = 위로 스크롤(손가락을 아래로 끎). 제스처가 끝날 때까지 기다린다
+        cdp.send("Input.synthesizeScrollGesture", {"x": x, "y": y, "yDistance": -dy, "gestureSourceType": "touch", "speed": 3000, "repeatCount": 0})
+        settle_frames(pg, 6)
+
+
+def check_sheet_keeps_body(pg, cdp, kind, tid, y0, label):
+    """시트 안(끝까지 내리고 더, 다시 맨 위까지 올리고 더)과 백드롭에서 스크롤 입력 → 본문 scrollY 변화 0."""
+    box = pg.get_by_test_id(tid).bounding_box()
+    x, ys = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    s = pg.evaluate(SHEET_SCROLL_JS, tid)
+    steps = max(3, int(s["max"] // 250) + 3)  # 끝에 닿은 뒤에도 2회 이상 더(경계에서 본문으로 넘어가는지)
+    for _ in range(steps):
+        gesture(pg, cdp, kind, x, ys, 300)
+        assert pg.evaluate("window.scrollY") == y0, (label, "down")
+    end = pg.evaluate(SHEET_SCROLL_JS, tid)
+    assert end["top"] >= end["max"] - 1, (label, end)  # 시트 안 목록은 그대로 끝까지 스크롤된다
+    for _ in range(steps):
+        gesture(pg, cdp, kind, x, ys, -300)
+        assert pg.evaluate("window.scrollY") == y0, (label, "up")
+    assert pg.evaluate(SHEET_SCROLL_JS, tid)["top"] == 0, label
+    for dy in (300, -300, 300):  # 백드롭(시트 위 빈 영역)
+        gesture(pg, cdp, kind, x, max(box["y"] - 60, 20), dy)
+        assert pg.evaluate("window.scrollY") == y0, (label, "backdrop", dy)
+    return {"sheetMax": s["max"], "steps": steps}
+
+
+@pytest.mark.parametrize("kind", ["wheel", "touch"])
+def test_t27_k14_real_sheet_scroll_does_not_move_body_and_position_kept(browser, copy_a, kind):
+    """K14 재작업 2: 읽기 화면 중간에서 검색 시트(결과 목록)·구간 시트를 열고 시트 안·백드롭을 휠/터치로 끝까지 스크롤해도
+    본문 scrollY 변화 0, 닫은 뒤 scrollY가 열기 전과 같다. 잠금이 풀린 뒤 같은 입력은 본문을 움직인다(입력이 실제로 스크롤함을 대조). 변환 0."""
+    pg = new_page(browser, 390, "light", "ko")
+    cdp = pg.context.new_cdp_session(pg)
+    doc = open_copy(pg, copy_a)
+    base = counts(events(pg, doc))
+    pg.evaluate("() => window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) / 2))")
+    settle_frames(pg, 4)
+    y0 = pg.evaluate("window.scrollY")
+    assert y0 > 300, y0
+    # 검색 시트: 결과가 시트 높이를 넘게(목록 스크롤 가능)
+    do_search(pg, "정거장")
+    assert pg.evaluate("window.scrollY") == y0
+    assert len(results(pg)) >= 8
+    assert pg.evaluate("document.documentElement.hasAttribute('data-scroll-lock')")
+    assert pg.evaluate("getComputedStyle(document.querySelector('[data-testid=sheet-search]')).overscrollBehaviorY") == "contain"
+    assert pg.evaluate(SHEET_SCROLL_JS, "sheet-search")["max"] > 100
+    m_search = check_sheet_keeps_body(pg, cdp, kind, "sheet-search", y0, "search")
+    close_sheet(pg)
+    settle_frames(pg, 4)
+    assert pg.evaluate("window.scrollY") == y0
+    assert not pg.evaluate("document.documentElement.hasAttribute('data-scroll-lock')")
+    # 구간 시트도 같은 확인
+    open_sheet(pg, "segments")
+    m_seg = check_sheet_keeps_body(pg, cdp, kind, "sheet-segments", y0, "segments")
+    close_sheet(pg)
+    settle_frames(pg, 4)
+    assert pg.evaluate("window.scrollY") == y0
+    # 대조: 잠금이 풀린 뒤 같은 입력은 본문을 움직인다
+    gesture(pg, cdp, kind, 195, 422, 300)
+    assert pg.evaluate("window.scrollY") > y0
+    MEASURE[f"k14-sheet-scroll|{kind}"] = {"y0": y0, "search": m_search, "segments": m_seg}
+    assert counts(events(pg, doc)) == base
+    assert pg.page_errors == []
+    pg.context.close()
