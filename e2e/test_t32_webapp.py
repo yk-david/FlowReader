@@ -421,8 +421,12 @@ def test_t32_k6_mock_standalone_password_notice_and_real_open_notice(browser, se
     pg.get_by_test_id("screen-open").wait_for(state="visible")
     o = pg.get_by_test_id("open-homescreen-notice")
     assert o.is_visible() and o.inner_text().strip() == OPEN_NOTICE[lang]
-    assert o.evaluate("e => e.parentElement.classList.contains('open-notice-box') && e.closest('[role=status],[aria-live],[role=alert]') === null")
-    assert pg.evaluate("[...document.querySelector('.open-notice-box').children].map(e => e.dataset.testid)") == ["open-device-notice", "open-homescreen-notice", "open-retention-notice"]
+    # DEC-231 (다): 보관 안내 상자 밖 바로 아래(.open-stage의 마지막 요소), 상자 안 순서는 T26 그대로
+    assert o.evaluate("e => e.closest('.open-notice-box') === null && e.previousElementSibling.classList.contains('open-notice-box') && e.parentElement.classList.contains('open-stage')"
+                      " && e === e.parentElement.lastElementChild && e.classList.contains('open-notice') && e.closest('[role=status],[aria-live],[role=alert]') === null")
+    assert pg.evaluate("[...document.querySelector('.open-notice-box').children].map(e => e.dataset.testid)") == ["open-device-notice", "open-retention-notice"]
+    gap = pg.evaluate("() => { const b = document.querySelector('.open-notice-box').getBoundingClientRect(), n = document.querySelector('[data-testid=open-homescreen-notice]').getBoundingClientRect(); return [n.top - b.bottom, n.left - b.left, getComputedStyle(document.querySelector('.open-stage')).rowGap]; }")
+    assert gap == [14, 0, "14px"], gap  # 기존 .open-stage gap 재사용, 상자 왼쪽 끝과 정렬
     pg.context.close()
     # 일반 탭 문서 열기 화면에도 같은 안내
     pg = new_page(browser, lang=lang)

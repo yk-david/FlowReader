@@ -281,13 +281,18 @@ describe("t32 home screen notices (mock)", () => {
   }
 
   for (const lang of ["ko", "en"] as const) {
-    test(`t32_k6 mock: open screen always shows the ${lang} home-screen notice between device and retention notices`, () => {
+    test(`t32_k6 mock: open screen always shows the ${lang} home-screen notice right below (outside) the retention box (DEC-231)`, () => {
       renderOpen(lang, true);
       const n = screen.getByTestId("open-homescreen-notice");
       expect(n.textContent).toBe(DICTS[lang]["open.notice.homeScreen"]);
-      const box = n.parentElement!;
+      expect(n.classList.contains("open-notice")).toBe(true);
+      expect(n.closest(".open-notice-box")).toBeNull();
+      const box = n.previousElementSibling!;
       expect(box.classList.contains("open-notice-box")).toBe(true);
-      expect([...box.children].map((e) => e.getAttribute("data-testid"))).toEqual(["open-device-notice", "open-homescreen-notice", "open-retention-notice"]);
+      expect(n.parentElement!.classList.contains("open-stage")).toBe(true);
+      expect(n.parentElement!.lastElementChild).toBe(n);
+      // 상자 안 순서는 T26 그대로: 기기 안내 → 보관 안내(마지막)
+      expect([...box.children].map((e) => e.getAttribute("data-testid"))).toEqual(["open-device-notice", "open-retention-notice"]);
       expect(n.hasAttribute("role") || n.hasAttribute("aria-live")).toBe(false);
       expect(n.closest("[role=status],[aria-live],[role=alert]")).toBeNull();
     });

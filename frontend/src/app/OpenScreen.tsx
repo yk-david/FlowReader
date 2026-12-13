@@ -86,14 +86,15 @@ export function OpenScreen({ session, onPick, library }: Props) {
             {t("open.notice.device")}
           </p>
         )}
-        {/* T32: 홈 화면 앱 저장소·로그인 분리 안내(DEC-218 (6)). standalone 여부와 무관하게 항상, 기기 저장 안내 아래·보관 안내 앞. 알림 영역 아님 */}
-        <p className="open-notice" data-testid="open-homescreen-notice">
-          {t("open.notice.homeScreen")}
-        </p>
         <p className="open-notice" data-testid="open-retention-notice">
           {t("open.notice.retention")}
         </p>
       </div>
+      {/* T32(DEC-218 (6)·DEC-231 (다)): 홈 화면 앱 저장소·로그인 분리 안내. 보관 안내 상자 밖 바로 아래, standalone 여부와 무관하게 항상.
+          글자는 기존 .open-notice, 상자와의 간격은 .open-stage의 기존 gap(14px). 알림 영역 아님 */}
+      <p className="open-notice" data-testid="open-homescreen-notice">
+        {t("open.notice.homeScreen")}
+      </p>
     </div>
   );
 }
