@@ -143,6 +143,16 @@ export const ko = {
   "lightbox.next": "다음 그림",
   "lightbox.zoomAria": "확대 배율 {zoom}% (눌러서 변경)",
   "lightbox.originalShort": "원본 {page}쪽",
+  "open.notice.device": "연 PDF와 변환 결과는 다시 열 수 있도록 이 기기의 브라우저에 저장됩니다. 오래 사용하지 않거나 기기 저장 공간이 부족하면 브라우저가 지울 수 있으며, 목록에서 직접 삭제할 수 있습니다.",
+  "library.title": "이 기기에 저장된 PDF",
+  "library.pages": "총 {n}쪽",
+  "library.lastOpened": "마지막으로 연 시각 {time}",
+  "library.ready": "준비: {ranges}",
+  "library.open": "열기",
+  "library.delete": "삭제",
+  "library.deleted": "{name} 저장본을 이 기기에서 삭제했습니다.",
+  "library.saveFailed": "이 기기에 저장하지 못했습니다. 지금 읽기는 계속할 수 있지만 목록에서 다시 열지 못할 수 있습니다.",
+  "library.empty": "아직 이 기기에 저장된 PDF가 없습니다.",
 } as const;
 
 export type DictKey = keyof typeof ko;

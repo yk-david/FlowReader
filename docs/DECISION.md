@@ -179,7 +179,7 @@
 | DEC-155 | 공유 비밀번호 구현 세부: 쿠키·401 코드·비밀번호 화면·로컬 비활성·실패 지연 | R2-003, Q-NF-SEC-1, DEC-146 | 승인 (사용자, 2026-12-11) |
 | DEC-156 | 30분 삭제 구현 세부·만료 뒤 재업로드 흐름·새 보관 안내 문구(ko·en 초안) | R2-003, FR-001·003, DEC-029·105·147 | 승인 (사용자, 2026-12-11) |
 | DEC-157 | Railway 사용량 알림·하드 한도 금액 | R2-003, 비용, DEC-145 | 승인 (사용자, 2026-12-11) |
-| DEC-158 | IndexedDB 저장 세부: 자동 저장·저장 구조·삭제 시 북마크·용량 초과·기기 저장 안내 | R2-002, FR-004, DEC-004·148 | 확인 대기 (사용자) |
+| DEC-158 | IndexedDB 저장 세부: 자동 저장·저장 구조·삭제 시 북마크·용량 초과·기기 저장 안내 | R2-002, FR-004, DEC-004·148 | 승인 (사용자, 2026-12-13) |
 | DEC-159 | 검색·순서 무관 로드 세부: 검색 진입 위치·정규화·결과 상한·이동 실패 처리·"다음 구간" 기준 갱신·스크롤 자동 요청 없음 | R2-001·008, DEC-030·149·150 | 확인 대기 (사용자) |
 | DEC-160 | R2 새 화면 요소(비밀번호·라이브러리·검색·빈칸)를 디자인 라운드 없이 기존 토큰·컴포넌트로 구현 | R2-001~003·008, HARNESS §9, DEC-115 | 승인 (사용자, 2026-12-11) |
 | DEC-161 | 배포본 최종 인수(T28) 방식: 별도 러너 `e2e_deployed/`, 배포본 R 정의, 실기기 사람 확인 범위 | R2 전체, Must 9개, QUALITY §0, DEC-038 | 확인 대기 (사용자) |
@@ -239,6 +239,14 @@
 | DEC-215 | T31 같은 의미 수정 범위(읽은 위치·요청 대기 글자 단언, 대기 목록 → 남은 쪽 수 + 준비 범위) | DEC-095, DR-06 §9, Q-FR003-1~4, Q-FR004-3 | 확인 대기 (사용자) |
 | DEC-216 | T31 K6·K7·K11 측정 방법(줄 수·1줄 높이·대비·스크린샷) | T31 K6·K7·K11, Q-UI005-2, Q-UI-CONTRAST-1 | 확인 대기 (사용자) |
 | DEC-217 | T31 e2e 입력은 샘플 사본, DEMO 26행 실측값 | T31 K10·K11, DEC-215, C-09 | 확인 대기 (사용자) |
+| DEC-218 | 홈 화면 웹앱 매니페스트·메타·상태 표시줄·safe-area·안내 문구 세부(T32) | R2-012, R2-002, R2-003, PRD §9.3, UI-001, UI-002 | 확인 대기 (사용자) |
+| DEC-219 | 홈 화면 아이콘 임시 자산(라운드 없이 BookIcon·기존 토큰)·`.webmanifest` MIME 등록·설치 가능성 판정 방법(T32) | R2-012, HARNESS §9, DEC-160, DEC-115 | 확인 대기 (사용자) |
+| DEC-220 | IndexedDB 저장 세부 구현(시점·키·그림 바이트·실패 단위·무효화·미지원 환경) | R2-002, DEC-148·158 | 확인 대기 (사용자) |
+| DEC-221 | persist 요청 시점(페이지당 1회)과 결과 노출(`data-storage-persist`) | DEC-158 (9) | 확인 대기 (사용자) |
+| DEC-222 | 목록 화면 구성·문구 초안·날짜 형식·빈 목록 처리 | DEC-158 (3)(8), DEC-160, DR-05 K3② | 확인 대기 (사용자) |
+| DEC-223 | 목록에서 열기(저장 1–5쪽 유무)·Blob URL 수명 | DEC-158 (4), DEC-156 | 확인 대기 (사용자) |
+| DEC-224 | 저장 실패 안내·삭제 처리 | DEC-158 (6)(7), Q-NF-A11Y-1 | 확인 대기 (사용자) |
+| DEC-225 | T26 테스트 구성(전용 백엔드 포트 8013, 메모리 저장소 M, 표 밖 테스트 파일) | HARNESS §5·§8, C-06·C-09 | 확인 대기 (사용자) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -1645,7 +1653,8 @@
 - **Decision**: (Planner 임시안) (1) 문서를 열면 자동으로 PDF를 저장하고 구간이 준비될 때마다 결과(블록·`noTextPages`)와 그 구간 그림 바이트를 저장한다. (2) DB `flowreader` 저장소 3개: `documents`(키 문서 ID: 파일명·총 쪽수·`parserVersion`·마지막 연 시각·PDF Blob), `segments`(키 [문서 ID, parserVersion, start, end]), `assets`(키 [문서 ID, parserVersion, assetId]). (3) 목록은 문서 열기 화면 파일 선택 버튼 아래, 마지막 연 시각 내림차순. (4) 목록에서 열면 저장 구간은 서버 요청 없이 그린다(그림은 Blob URL). 미준비 창 요청 때 서버가 모르면 저장 PDF로 재업로드(DEC-156 흐름). (5) 앱 시작 때 `/api/health`의 `parserVersion`과 다른 저장 구간·그림은 지운다(PDF·북마크는 남김). (6) 삭제는 그 문서의 PDF·구간·그림만, 북마크(localStorage)는 남긴다(같은 PDF를 다시 고르면 복원, 1차 동작과 같음). 삭제 확인 대화상자는 두지 않는다. (7) 저장 실패(용량 초과 등)는 글자로 알리고 읽기는 계속한다. 개수·용량 상한은 두지 않는다. (8) 파일 선택 화면에 안내 1줄(새 키 `open.notice.device`): ko "연 PDF와 변환 결과는 다시 열 수 있도록 이 기기의 브라우저에 저장됩니다. 목록에서 직접 삭제할 수 있습니다." / en "Opened PDFs and converted text are saved in this device's browser so you can reopen them. You can delete them from the list."
 - **Reason**: 사용자가 말한 목록·삭제·무효화를 최소 구조로 만든다. 북마크 처리는 1차 동작을 바꾸지 않는 쪽.
 - **Impact**: iOS Safari는 오래 안 쓴 저장소를 비울 수 있다. 같은 기기 다른 사람에게 목록이 보인다(안내 문구).
-- **Status**: 확인 대기 (사용자)
+- **추가 결정(사용자 승인 2026-12-13, T26 착수)**: 임시안 (1)~(7)을 그대로 승인하고 보강한다. (9) 문서를 처음 저장할 때 `navigator.storage.persist()`를 한 번 요청한다(브라우저가 허락하면 자동 삭제 대상에서 빠짐, 보장 아님). 지원하지 않거나 거절되면 조용히 넘어가고 결과(`granted`/`denied`/`unsupported`)를 화면 밖 상태로만 남긴다. (8) 안내 문구는 iOS Safari 7일 규칙·저장 공간 부족 삭제를 알리도록 바꾼다: ko "연 PDF와 변환 결과는 다시 열 수 있도록 이 기기의 브라우저에 저장됩니다. 오래 사용하지 않거나 기기 저장 공간이 부족하면 브라우저가 지울 수 있으며, 목록에서 직접 삭제할 수 있습니다." / en "Opened PDFs and converted text are saved in this device's browser so you can reopen them. The browser may clear them if unused for a long time or if storage runs low. You can delete them from the list.". 근거: iOS Safari는 7일 동안 방문하지 않은 사이트의 스크립트 저장소(IndexedDB·localStorage)를 지울 수 있고, 홈 화면에 추가한 웹앱은 이 규칙에서 빠진다(WebKit 정책, 이번에 원문 재확인은 안 함). 홈 화면 웹앱 정식 지원은 별도 요구사항 R2-012.
+- **Status**: 승인 (사용자, 2026-12-13)
 
 ### DEC-159 · 검색·순서 무관 로드 세부
 - **Related Requirement**: R2-001·008, DEC-030(다음 구간 기준)·149·150, CLAUDE.md 변환 규칙("다음은 사용자가 눌렀을 때만")
@@ -2200,6 +2209,80 @@
 - **Impact**: 새 e2e가 세션당 실제 Docling 변환 3구간을 더 한다. DEMO 진행자 화면에서는 N이 다를 수 있다.
 - **Status**: 확인 대기 (사용자)
 
+### DEC-218 · 홈 화면 웹앱 매니페스트·메타·표시·안내 세부 (T32)
+- **Related Requirement**: R2-012, R2-002(브라우저 저장 목록), R2-003(공유 비밀번호 쿠키), PRD §9.3(오프라인 제외), UI-001(테마), UI-002(언어), DEC-158 (9)(홈 화면 앱은 iOS 7일 삭제 규칙에서 빠짐)
+- **Issue**: R2-012는 "홈 화면에 추가하면 이름·아이콘으로 설치, 주소창 없이 열림, 저장소·로그인 분리 안내"만 정했다. 매니페스트 필드·URL 범위·색, iOS 메타, 상태 표시줄 스타일, safe-area 처리, 안내 위치·문구, 테마와 브라우저 색 연동이 정해지지 않았다. 현재 `index.html`에 `viewport-fit`이 없어 CSS의 `env(safe-area-inset-bottom)`이 모두 0이라, standalone에서 하단 독·원본 필이 홈 인디케이터와 겹칠 수 있다.
+- **Options**: (상태 표시줄) ① `default`, 내용이 상태 표시줄 아래에서 시작(채택) ② `black-translucent`, 내용이 상태 표시줄 밑까지 + 상단 바에 `safe-area-inset-top` 추가(레이아웃 변경 큼). (safe-area) ① viewport에 `viewport-fit=cover`를 넣어 기존 `env()` 값을 살림(채택) ② 그대로 둠(홈 인디케이터 겹침 위험). (안내) ① 문서 열기 항상 + 비밀번호 화면은 standalone일 때만(채택) ② standalone일 때만 ③ 문서 열기에만. (테마 색) ① 정적 `theme-color` 2개 + 앱 테마 선택에 맞춰 동기화(채택) ② 정적 2개만(앱에서 고른 테마와 어긋날 수 있음)
+- **Decision**: (Planner 임시안) (1) 매니페스트 파일 `/manifest.webmanifest`, `name`·`short_name` `FlowReader`, `id`·`start_url`·`scope` `/`(어느 배포·미리보기 출처에서나 루트), `display` `standalone`. (2) `orientation`·`lang`·`description`·`screenshots`·`shortcuts`·`share_target`·`file_handlers`·서비스 워커는 넣지 않는다(원본 보기 가로 회전을 막지 않고, 오프라인 제외 유지). (3) `theme_color` `#ffffff`(`--surface` 라이트, 머리글 바탕), `background_color` `#f7f7f5`(`--bg` 라이트). (4) `index.html`: manifest·`apple-touch-icon` 링크, `theme-color` 라이트 `#ffffff`·다크 `#1c1e21`(`prefers-color-scheme` 미디어), `apple-mobile-web-app-capable`·`mobile-web-app-capable` `yes`, `apple-mobile-web-app-title` `FlowReader`, `apple-mobile-web-app-status-bar-style` `default`. 앱이 `data-theme`를 정할 때 `theme-color` 값을 현재 테마 `--surface`로 맞춘다. (5) viewport에 `viewport-fit=cover`를 더하고 위쪽 `safe-area-inset-top`은 추가하지 않는다(`default`에서는 0). (6) 안내 새 키 2쌍: `open.notice.homeScreen` ko "iPhone에서 홈 화면에 추가한 앱은 Safari와 저장 공간·로그인이 따로라, 목록이 따로 쌓이고 비밀번호를 한 번 더 입력해야 합니다." / en "On iPhone, an app added to the Home Screen keeps its storage and sign-in separate from Safari, so it has its own list and asks for the password again." (문서 열기 안내 상자, 항상). `auth.notice.homeScreen` ko "홈 화면 앱은 Safari와 로그인이 따로라 비밀번호를 한 번 더 입력합니다." / en "The Home Screen app signs in separately from Safari, so enter the password once more." (비밀번호 화면, `display-mode: standalone` 또는 `navigator.standalone`일 때만). 둘 다 `role`/`aria-live` 없음. 안드로이드 Chrome 설치 앱은 Chrome과 저장소·쿠키를 공유하므로 문구를 iPhone으로 한정한다. (7) 쿠키 속성·인증 경로는 바꾸지 않는다(정적 파일은 이미 인증 밖).
+- **Reason**: R2-012 인수 기준을 최소 변경으로 채운다. 상태 표시줄 `default`는 상단 레이아웃을 바꾸지 않고, `viewport-fit=cover`는 DESIGN.md가 이미 의도한 `+ safe-area` 값을 실제로 작동시킨다. 비밀번호 화면은 standalone에서 처음 만나는 화면이라 그때만 안내하고, 문서 열기 화면 안내는 추가 전 사용자도 알 수 있게 항상 둔다.
+- **Impact**: `viewport-fit=cover`로 iPhone Safari 탭에서도 하단 독·필·시트가 홈 인디케이터 높이만큼 올라갈 수 있다(T32 K14 ⑨ PO 확인). 문서 열기 화면 안내가 1줄 늘어 DR-05의 첫 화면 수납 높이(DEC-208·209)에 영향이 있을 수 있다(K7 측정). 데스크톱 Chrome은 standalone·safe-area를 재현하지 못해 iOS 동작은 실기기 확인뿐이다.
+- **사용자 결정(2026-12-13)**: `viewport-fit=cover` 넣기 승인("넣기"). Safari 탭에서 독·필이 안전 영역만큼 올라가는 변화는 PO 실기기 확인(K14). 나머지 (1)~(6)은 임시안 유지(확인 대기).
+- **Status**: 확인 대기 (사용자)
+
+### DEC-219 · 홈 화면 아이콘 임시 자산·MIME 등록·설치 가능성 판정 방법 (T32)
+- **Related Requirement**: R2-012, HARNESS §9("디자인 변경은 라운드 파일과 DEC 없이 코드에 넣지 않는다"), DEC-160(R2 새 화면 요소는 기존 토큰만·라운드 없이·PO 화면 확인), DEC-115, QUALITY §0(R 정의)
+- **Issue**: (a) 홈 화면 아이콘(PNG 여러 크기·maskable)은 새 시각 자산인데 디자인 라운드가 없고, DEC-160은 "화면 요소"만 다뤄 아이콘이 들어가는지 분명하지 않다. (b) FastAPI `FileResponse`는 Python `mimetypes` 추정을 쓰는데 `.webmanifest`는 Python 3.11 기본 표·이미지의 `/etc/mime.types` 유무에 따라 결과가 달라질 수 있다(로컬 macOS와 slim 배포 이미지가 다를 수 있음). (c) Lighthouse 같은 새 도구 없이 "매니페스트 유효·설치 가능"을 판정할 방법이 필요하다.
+- **Options**: (a) ① 기존 `BookIcon` 경로 + 기존 토큰 값으로 임시 아이콘(바탕 `--accent` `#2b5fa6`, 선 `#ffffff`)을 만들고 DEC-160 확장 해석 + PO 확인(임시안) ② 반대 배색(바탕 `#ffffff`, 선 `--accent`) ③ 디자인 라운드 DR-07을 받은 뒤 착수. (b) ① `mimetypes.add_type("application/manifest+json", ".webmanifest")` 명시 등록(채택) ② 파일 이름을 `manifest.json`으로(백엔드 변경 0이지만 표준 확장자 아님) ③ 환경 추정에 맡김. (c) ① 시스템 Chrome 영구 프로필 + CDP `Page.getAppManifest`·`Page.getInstallabilityErrors`(채택) ② Lighthouse 설치(새 도구, 범위 밖) ③ 사람 확인만
+- **Decision**: (Planner 임시안, (a)는 착수 전 사용자 선택 필요) (a) ①: 크기 192·512(`any`), 512(`maskable`, 그림이 가운데 지름 80% 안전 원 안), `apple-touch-icon` 180(불투명). 원본 SVG는 `scripts/build_app_icons.py` 안 문자열, Playwright(Python)·시스템 Chrome으로 PNG 생성 후 커밋. 새 색·새 모양 0, 디자이너 라운드는 나중에 별도 작업. (b) ①: `backend/app/main.py` 1줄. 인증·정적 서빙 로직 불변. (c) ①: `launch_persistent_context`(일반 컨텍스트는 시크릿이라 `in-incognito` 오류), 두 CDP 결과 오류 0이면 PASS, 원문 JSON 증거. 서비스 워커를 요구하는 오류가 나오면 FAIL로 멈추고 사용자에게 올린다(서비스 워커는 범위 밖). iOS 설치·표시는 PO 실기기 확인으로만 판정한다.
+- **Reason**: 마감(2026-12-14) 안에 라운드 없이 기준 밖 값을 만들지 않는 DEC-160 취지를 지키고, 배포 환경과 무관하게 같은 `Content-Type`을 내며, 새 설치 없이 Chrome이 실제로 읽은 결과로 판정한다.
+- **Impact**: 아이콘 완성도가 낮을 수 있다. 백엔드 변경이 1줄 생겨 generator-backend를 배정한다. CDP 판정은 데스크톱 Chrome 기준이라 안드로이드 설치 화면과 iOS는 사람 확인으로 남는다. HARNESS §9 문언의 예외이므로 사용자 승인 필요.
+- **사용자 결정(2026-12-13)**: (a) 파란 바탕 `#2b5fa6`(`--accent`) + 흰 BookIcon 선 채택("파란 바탕 + 흰 책"), 디자인 라운드 없이 PO 실기기 확인. 작업 순서 T26 → T32 → T27(사용자 확정). 나머지 (b)~는 임시안 유지(확인 대기).
+- **Status**: 확인 대기 (사용자)
+
+### DEC-220 · IndexedDB 저장 세부 구현 (T26)
+- **Related Requirement**: R2-002, DEC-148·158
+- **Issue**: 저장 시점, 키 형식, 중복 저장, 그림 바이트 확보, 실패 단위, 무효화 범위, IndexedDB가 없는 환경의 동작이 정해지지 않았다.
+- **Options**: ① 그림 바이트를 따로 받아 구간과 한 트랜잭션에 쓰기 ② `<img>`에서 캔버스로 추출 ③ 그림은 저장하지 않기
+- **Decision**: ①. PDF는 업로드 응답 직후 저장(같은 documentId면 Blob은 두고 파일명·쪽수·parserVersion·lastOpenedAt만 갱신). 구간은 준비(캐시 적중 포함)될 때마다 한 세션에서 시작 쪽당 1회, PDF 기록이 성공한 뒤에만. 그림은 같은 `assetUrl`을 한 번 더 GET해 Blob으로 받아 구간과 같은 트랜잭션에 쓰고, 하나라도 못 받으면 그 구간은 저장하지 않음. documents keyPath `documentId`, segments·assets는 배열 키를 값 밖에, segments 값 `{blocks, noTextPages, savedAt}`, assets 값 Blob. 실패는 DOMException name만 결과값에. 시작 때 무효화는 `/api/health` 성공 때만, documents의 parserVersion도 현재 값으로 맞춤. `indexedDB`가 없으면 저장 기능 끔(목록·기기 안내 없음, 1차와 같음).
+- **Reason**: 다시 열 때 그림이 빠지지 않게 하고, 목록에 없는 고아 구간을 만들지 않으며, 기존 Vitest에 영향을 주지 않는다.
+- **Impact**: 그림마다 asset GET 1회 증가(로그 이벤트 아님, 서버 접근 시각 갱신).
+- **Status**: 확인 대기 (사용자)
+
+### DEC-221 · persist 요청 시점과 결과 노출 (T26)
+- **Related Requirement**: DEC-158 (9)
+- **Issue**: "처음 저장할 때 1회"가 문서마다인지 페이지마다인지 정해지지 않았다.
+- **Options**: ① 새 문서 기록을 만들 때마다 ② 페이지 수명당 최대 1회
+- **Decision**: ②. 이 페이지에서 새 문서 기록이 처음 생길 때 1회 요청. `persisted()`가 이미 참이면 요청 없이 granted, 미지원·예외는 unsupported. 결과는 `<html data-storage-persist>`와 모듈 함수 `getPersistState()`로만 노출, 화면에 안 보임.
+- **Reason**: 같은 페이지에서 요청을 반복하지 않는다.
+- **Impact**: 새로고침 뒤 새 문서를 열면 다시 1회 요청. Chrome 자동 실행에서는 `denied`.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-222 · 목록 화면 구성·문구 초안·날짜 형식 (T26)
+- **Related Requirement**: DEC-158 (3)(8), DEC-160, DR-05 K3②
+- **Issue**: 목록 마크업·문구·빈 상태 표시와 문서 열기 화면 높이 기준의 관계가 정해지지 않았다.
+- **Options**: 목록이 비었을 때 ① 항상 "없음" 카드 ② 숨김
+- **Decision**: ②. 목록은 `div[data-testid=library]` 안 `section.open-card.bookmark-panel` + `h3.sheet-title` + `ul`, 항목은 파일명이 보이는 `.bm-go` 열기 버튼(aria-label "열기 · 파일명")·삭제 버튼(aria-label "삭제 · 파일명")·`p.sheet-note` 메타 한 줄 "총 N쪽 · 준비: 범위 · 마지막으로 연 시각 시각"(준비 범위 없으면 생략, 여러 범위는 ", "). 업로드·준비 중 버튼 막음, 삭제 확인 없음(DEC-158), CSS 변경 0. 목록이 비면 카드를 그리지 않고, 마지막 항목을 지운 직후에만 화면을 떠날 때까지 `library.empty`. 기기 안내 `p.open-notice`는 보관 안내 박스 안·보관 안내 앞(간격 0). 날짜 `Intl.DateTimeFormat`(ko-KR/en-US, dateStyle medium + timeStyle short, 기기 시간대), 못 읽는 값은 원문. 문구 초안: `library.title` 이 기기에 저장된 PDF / PDFs saved on this device, `library.pages` 총 {n}쪽 / {n} pages, `library.lastOpened` 마지막으로 연 시각 {time} / Last opened {time}, `library.ready` 준비: {ranges} / Ready: {ranges}, `library.open` 열기 / Open, `library.delete` 삭제 / Delete, `library.deleted` {name} 저장본을 이 기기에서 삭제했습니다. / Deleted the saved copy of {name} from this device., `library.saveFailed` 이 기기에 저장하지 못했습니다. 지금 읽기는 계속할 수 있지만 목록에서 다시 열지 못할 수 있습니다. / Could not save to this device. You can keep reading, but you may not be able to reopen it from the list., `library.empty` 아직 이 기기에 저장된 PDF가 없습니다. / No PDFs are saved on this device yet. `open.notice.device`는 DEC-158 승인 문구 그대로(실제 DOM ko·en 일치 확인).
+- **Reason**: 새 디자인 값 0을 지키고 목록이 비었을 때 DR-05 K3② 기준을 유지한다(빈 카드를 그리면 360×800 ko에서 31px 넘침).
+- **Impact**: 목록이 있으면 보관 안내가 첫 화면 아래로 내려감, 두 안내 사이 간격 없음(PO 확인). 영어 문구는 PRD 작성자 검토 대기.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-223 · 목록에서 열기와 Blob URL 수명 (T26)
+- **Related Requirement**: DEC-158 (4), DEC-156
+- **Issue**: 저장 구간이 일부만 있을 때의 동작, 사용할 parserVersion, Blob URL 해제 시점이 정해지지 않았다.
+- **Options**: 저장된 1–5쪽이 없을 때 ① 저장 PDF로 일반 열기 ② 다른 저장 구간만 보이기
+- **Decision**: ①. 저장된 1–5쪽 구간이 있으면 서버 요청 없이 `restore`로 바로 읽기 화면(cacheHit=false), 없으면 저장 PDF로 일반 열기(업로드 → 1–5쪽). parserVersion은 시작 때 health 값, 없으면 저장 값. 열 때 lastOpenedAt 갱신. 기록을 못 읽으면 `error.generic` 알림과 목록 다시 읽기, 그 사이 다른 문서를 열었으면(stale) 무시. 저장 그림만 Blob URL로 보이고, 다른 문서를 열 때(파일 선택·목록)와 앱을 닫을 때 해제(문서 열기 화면으로 돌아가는 것만으로는 해제 안 함). 같은 세션 되읽기는 기존대로 서버 조회, 404면 메모리 블록(DEC-156).
+- **Reason**: 구조를 단순하게 하고 재변환 0을 유지한다.
+- **Impact**: 1–5쪽만 저장에 실패한 드문 경우 1–5쪽 재변환. 목록에서 연 직후 알림은 "1–5쪽 준비 완료"(PO 확인).
+- **Status**: 확인 대기 (사용자)
+
+### DEC-224 · 저장 실패 안내와 삭제 처리 (T26)
+- **Related Requirement**: DEC-158 (6)(7), Q-NF-A11Y-1
+- **Issue**: "글자 안내 1회"의 위치·단위, 삭제 실패, 읽는 중인 문서를 지웠을 때의 동작이 정해지지 않았다.
+- **Options**: 안내 위치 ① 읽기 화면 머리줄 아래 고정 글자 + 상태 알림 ② 토스트만
+- **Decision**: ①. 문서마다 1회 `p[data-testid=library-save-error]`(role 없음) + 상태 알림 1회(읽기 화면이면 토스트로도 보임). 그림 받기 실패·lastOpenedAt 갱신 실패도 저장 실패. 목록 읽기 실패는 빈 목록으로 조용히. 삭제 성공 `library.deleted`, 실패 `error.generic`. 읽는 중인 문서를 지우면 화면은 그대로, 그 세션에서는 다시 저장하지 않음.
+- **Reason**: 읽기를 막지 않고 알림 영역 1곳을 유지한다.
+- **Impact**: 목록 읽기 실패는 사용자에게 보이지 않는다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-225 · T26 테스트와 실행 구성
+- **Related Requirement**: HARNESS §5·§8, COMPOUND C-06·C-09
+- **Issue**: 서버 재기동 시나리오와 IndexedDB 출처(origin) 유지를 함께 만족해야 하고, Vitest에는 fake-indexeddb가 없다.
+- **Options**: ① 정적 빌드를 서빙하는 전용 백엔드 ② 기본 하네스 재사용
+- **Decision**: ①. e2e는 전용 백엔드를 새 포트 8013에 띄움(`FLOWREADER_STATIC_DIR`로 빌드 서빙, 기동마다 새 TMP, 비밀번호 끔) — 기본 8000 서버를 쓰지 않아 공유 샘플 첫 parse를 가로채지 않음. Vitest는 메모리 저장소(M)·가짜 IDBFactory로 실패 경로만. 지시서 표 밖 파일 `frontend/src/app/Library.test.tsx`. 새 고정 대기 폴링 1곳(`e2e/test_t26_library.py:209`).
+- **Reason**: 같은 출처에서 백엔드만 다시 띄워 "서버가 문서를 잊은 상태"를 만든다.
+- **Impact**: e2e 전 비어 있어야 할 포트에 8013 추가(HARNESS §8). T26 파일은 시작 때 `npm run build`를 1회 돈다.
+- **Status**: 확인 대기 (사용자)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -2343,7 +2426,7 @@
 | DEC-155 | PRD 작성자 확인 대상 아님(보안 구현, 사용자 확인) | HMAC 쿠키, 401 `auth_required`, 비밀번호 화면, 로컬 미설정 시 비활성 | 사용자 승인(2026-12-11) |
 | DEC-156 | PRD 작성자 확인 권장(새 보관 안내 문구) | 마지막 접근 기준 30분 청소, 만료 뒤 자동 재업로드, 문구 초안 | 사용자 승인(2026-12-11) |
 | DEC-157 | PRD 작성자 확인 대상 아님(비용, 사용자 결정) | 알림 $5, 하드 한도 $10 임시안 | 사용자 승인(2026-12-11) |
-| DEC-158 | PRD 작성자 확인 권장(기기 저장 안내 문구, 삭제 시 북마크 처리) | 자동 저장, 삭제는 PDF·결과만, 북마크 유지 | 임시안 (사용자 확인 대기) |
+| DEC-158 | PRD 작성자 확인 권장(기기 저장 안내 문구, 삭제 시 북마크 처리) | 자동 저장, 삭제는 PDF·결과만, 북마크 유지 | 사용자 승인(2026-12-13) |
 | DEC-159 | PRD 작성자 확인 권장("다음 구간" 기준 변경) | 읽던 위치 뒤 첫 미준비 창, 스크롤 자동 요청 없음 | 임시안 (사용자 확인 대기) |
 | DEC-160 | PRD 작성자 확인 대상 아님(디자인 운영) | 라운드 없이 기존 토큰·컴포넌트, 사람 화면 확인을 완료 조건에 | 사용자 승인(2026-12-11) |
 | DEC-161 | PRD 작성자 확인 대상 아님(검증 운영) | 배포 주소 대상 별도 러너, 실기기는 사람 확인 | 임시안 (사용자 확인 대기) |
@@ -2403,10 +2486,22 @@
 | DEC-215 | PRD 작성자 확인 대상 아님(개발 운영) | T31 같은 의미 수정 범위 | 임시안 (사용자 확인 대기) |
 | DEC-216 | PRD 작성자 확인 대상 아님(개발 운영) | T31 측정 방법 | 임시안 (사용자 확인 대기) |
 | DEC-217 | PRD 작성자 확인 대상 아님(개발 운영) | T31 e2e 샘플 사본·DEMO 값 | 임시안 (사용자 확인 대기) |
+| DEC-218 | PRD 작성자 확인 권장(홈 화면 웹앱은 PRD에 없음, 오프라인 제외와의 경계) | 매니페스트 standalone·서비스 워커 없음·상태 표시줄 default·viewport-fit=cover·저장소/로그인 분리 안내 2곳 | 임시안 (사용자 확인 대기) |
+| DEC-219 | PRD 작성자 확인 대상 아님(개발 운영) | 라운드 없는 임시 아이콘(BookIcon·기존 토큰)·MIME 명시 등록·CDP 설치 가능성 판정 | 임시안 (사용자 확인 대기) |
+| DEC-220 | PRD 작성자 확인 대상 아님(개발 운영) | IndexedDB 저장 세부 | 임시안 (사용자 확인 대기) |
+| DEC-221 | PRD 작성자 확인 대상 아님(개발 운영) | persist 요청 시점·노출 | 임시안 (사용자 확인 대기) |
+| DEC-222 | PRD 작성자 확인 대상 아님(개발 운영) | 목록 화면·문구 초안(영어 검토 권장) | 임시안 (사용자 확인 대기) |
+| DEC-223 | PRD 작성자 확인 대상 아님(개발 운영) | 목록에서 열기·Blob URL 수명 | 임시안 (사용자 확인 대기) |
+| DEC-224 | PRD 작성자 확인 대상 아님(개발 운영) | 저장 실패 안내·삭제 | 임시안 (사용자 확인 대기) |
+| DEC-225 | PRD 작성자 확인 대상 아님(개발 운영) | T26 테스트 구성 | 임시안 (사용자 확인 대기) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-13: DEC-220~225 추가(T26 구현 세부, 확인 대기).
+- 2026-12-13: DEC-218 viewport-fit=cover·DEC-219 아이콘 (a)·T32 순서 사용자 결정 기록(나머지 임시안 유지).
+- 2026-12-13: DEC-218·219 추가(T32 지시서, R2-012 홈 화면 웹앱 세부·임시 아이콘·MIME·설치 가능성 판정, Planner, 확인 대기).
+- 2026-12-13: DEC-158 승인 + 보강(persist 요청, 안내 문구에 자동 삭제 가능성), 사용자.
 - 2026-12-12: DEC-216·217 추가(T31 구현 세부, 확인 대기).
 - 2026-12-12: DEC-214 승인(② 단수 키 추가, 사용자).
 - 2026-12-12: DEC-213~215 추가(T31 지시서, DR-06 구현 세부·영어 단수 표기·같은 의미 수정 범위, 확인 대기).
