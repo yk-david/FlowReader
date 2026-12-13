@@ -1552,3 +1552,4 @@ K1~K13은 라운드 1·2 PASS 유지(라운드 2 이후 제품·테스트 코드
 - 2026-12-14: T27 구현 보고 기록(generator-frontend 단독, 전체 e2e 310 passed, Vitest 285). DEC-236~240 확인 대기. HARNESS §8 T27 e2e 명령.
 - 2026-12-14: T27 평가 라운드 1 PARTIAL(FAIL 0, e2e 310, pr-29 배포본 K1·K4·K5 재현 PASS) 기록. K14 PO 화면 확인·DEC-159·237 확인 남음.
 - 2026-12-14: T27 `blocked`(DEC-116 사람 확인 대기 전환, R2 상시 승인). T33 착수(`in_progress`).
+- 2026-12-14: T33 구현 보고 기록(generator-backend 단독, 전체 e2e 310, pytest not real 89, 로컬 실서버 헤더 R PASS). DEC-241 확인 대기. HARNESS §8 T33 명령.
