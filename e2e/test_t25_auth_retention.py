@@ -309,9 +309,12 @@ def test_q_ui_notice_1_real_t25_text_layout_contrast(servers, browser, theme, la
     assert notice.evaluate("e => e.closest('[role=status],[aria-live],[role=alert]') === null && !e.hasAttribute('role') && !e.hasAttribute('aria-live')")
     # 위치 불변: 파일 선택 버튼 아래, 문서 열기 화면 안 마지막 요소
     # T22(DR-03 §4): 안내는 열기 화면 맨 아래 보관 안내 박스 안에 있다 -> 박스가 화면의 마지막 요소이고 안내가 박스의 마지막 요소(DEC-095 같은 의미)
+    # T32(DEC-233 (A), DEC-095 같은 의미): 박스 뒤에는 홈 화면 안내(open-homescreen-notice) 하나만 올 수 있고, 있으면 그것이 .open-stage의 마지막 요소다.
+    # 그 밖의 뒤따르는 형제는 여전히 0(안내가 없으면 기존 단언과 같은 결과).
     assert notice.evaluate(
         "e => { const box = e.parentElement, scr = e.closest('[data-testid=screen-open]'); if (!scr || !box.classList.contains('open-notice-box') || e !== box.lastElementChild) return false;"
-        " let n = box; while (n.parentElement !== scr) { if (n !== n.parentElement.lastElementChild) return false; n = n.parentElement; } return n === scr.lastElementChild; }"
+        " const last = (n) => { const s = n.nextElementSibling; if (!s) return true; return s.dataset.testid === 'open-homescreen-notice' && s === n.parentElement.lastElementChild && n.parentElement.classList.contains('open-stage'); };"
+        " let n = box; while (n.parentElement !== scr) { if (!last(n)) return false; n = n.parentElement; } return n === scr.lastElementChild; }"
     )
     assert notice.evaluate("e => !!(document.querySelector('[data-testid=choose-file]').compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)")
     problems = pg.evaluate(LAYOUT_JS, ["choose-file", "open-retention-notice"])

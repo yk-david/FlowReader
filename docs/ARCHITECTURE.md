@@ -11,6 +11,7 @@
  ├ Reader: 한 열 블록 렌더                 ├ segments: 쪽 범위 → 블록
  ├ SegmentStore: 메모리 상태               ├ SegmentCache: (docId, parserVer, start, end)
  ├ Bookmarks / Settings: localStorage      ├ Parser adapter: Docling → (대안) PyMuPDF
+ ├ 홈 화면 웹앱(R2-012, T32): 매니페스트·아이콘, 서비스 워커 없음
  ├ Library(R2-002, T26): IndexedDB         │
  │   PDF·준비 구간·그림 저장, persist 요청 │
  └ 390px 인수 화면                         └ ConvertLog: JSONL (요청·실제 변환·캐시)
@@ -27,10 +28,13 @@
 
 ## 2. 구간(Segment) 규칙
 
-- 크기 5쪽, 양 끝 포함, 1-기반: `[1–5]`, `[6–10]`, `[11–11]`. 마지막 구간은 총 쪽수에서 자른다.
+- 크기 5쪽 고정 창 `[5k+1, min(5k+5, 총 쪽수)]`, 양 끝 포함, 1-기반: `[1–5]`, `[6–10]`, `[11–11]`. 마지막 창은 총 쪽수에서 자른다.
 - 열기: 파일 업로드·총 쪽수 조회만 한다 (**파서 변환 0쪽**) → 곧바로 `[1–5]` 요청.
-- "다음 구간 읽기": 현재 준비된 마지막 쪽 + 1부터 5쪽. 자동 선처리 없음.
-- 북마크 이동: 문단이 속한 구간이 캐시에 없을 때만 그 구간 하나를 요청.
+- **(T27, DEC-150·159)** 어느 창이든 사용자 조작(다음 구간·구간 칩·빈칸 버튼·검색 결과·북마크)으로만 요청한다. 스크롤·화면 진입만으로는 요청하지 않는다(자동 선처리 없음).
+- "다음 구간 읽기": 읽던 블록이 속한 창 뒤의 첫 미준비 창(DEC-159, DEC-030 ① 대체). 뒤에 미준비 창이 없으면 버튼 대신 "뒤쪽 구간 모두 준비됨". 순서대로만 누르면 이전 규칙(준비된 마지막 쪽 + 1부터 5쪽)과 결과가 같다.
+- 화면은 준비된 창을 쪽 순서로 놓고, 사이의 미준비 창은 빈칸(요청 대기, "N–M쪽 준비 안 됨" + "이 구간 변환")으로 표시한다.
+- 북마크 이동: 문단이 속한 창이 캐시에 없을 때만 그 창 하나를 요청.
+- **(T27, DEC-149)** 본문 검색: 준비 창은 클라이언트에서 블록 정확 검색(변환 0). 미준비 쪽은 브라우저가 PDF.js 텍스트층을 읽어 미리보기("근사치", 서버 요청·`parse` 0). 결과를 누르면 그 창만 요청해 해당 블록으로 이동한다. 검색어는 서버로 보내지 않는다.
 - 캐시 키: `(documentId, parserVersion, startPage, endPage)`. 키가 다르면 결과를 섞지 않는다.
 
 ## 3. 파서 어댑터
@@ -115,6 +119,8 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인. 인증 없이 공개 |
 | `GET /api/session` | – | `200 {authRequired, authenticated}` | 공개(T25, DEC-146·155) |
 | `POST /api/session` | `{password}` | `204` + `flowreader_session` 쿠키(HttpOnly·SameSite=Lax·7일, https면 Secure) | 불일치 1초 뒤 `401 auth_failed`. 비밀번호 미설정이면 `204`·쿠키 없음 |
+
+**정적 파일 MIME(T32)**: `.webmanifest`는 `application/manifest+json`으로 명시 등록한다(이미지의 `/etc/mime.types` 유무와 무관하게). 매니페스트·아이콘은 정적 파일이라 비밀번호 없이 공개.
 
 **접근 제한(T25)**: 환경 변수 `FLOWREADER_PASSWORD`가 있으면 `/api/health`·`/api/session` 밖의 모든 `/api/*`는 유효한 쿠키 없이 `401 auth_required`. 인증 검사는 업로드 크기 검사보다 먼저 한다. 정적 파일은 공개. 비밀번호·쿠키 값은 로그·응답 본문에 남기지 않는다. 미설정이면 1차와 같다(로컬 개발·e2e).
 

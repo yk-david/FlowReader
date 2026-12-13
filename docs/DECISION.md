@@ -247,6 +247,15 @@
 | DEC-223 | 목록에서 열기(저장 1–5쪽 유무)·Blob URL 수명 | DEC-158 (4), DEC-156 | 확인 대기 (사용자) |
 | DEC-224 | 저장 실패 안내·삭제 처리 | DEC-158 (6)(7), Q-NF-A11Y-1 | 확인 대기 (사용자) |
 | DEC-225 | T26 테스트 구성(전용 백엔드 포트 8013, 메모리 저장소 M, 표 밖 테스트 파일) | HARNESS §5·§8, C-06·C-09 | 확인 대기 (사용자) |
+| DEC-226 | T32 백엔드 정적 웹앱 테스트 구성(새 프로세스 MIME 확인) | R2-012, DEC-219 (b) | 확인 대기 (사용자) |
+| DEC-227 | theme-color 메타 2개를 현재 테마 `--surface`로 함께 동기화(T32) | R2-012, UI-001, DEC-218 (4) | 확인 대기 (사용자) |
+| DEC-228 | 홈 화면 아이콘 생성 세부(크기 비율·사각 바탕·RGB PNG·결정적 생성) | DEC-219 (a) | 확인 대기 (사용자) |
+| DEC-229 | 홈 화면 안내 배치·클래스·standalone 판정 시점(T32) | DEC-218 (6), DEC-160 | 확인 대기 (사용자) |
+| DEC-230 | T32 테스트 구성(포트 8014, viewport 비교, standalone 흉내 M) | Q-R2-PWA-1·2 | 확인 대기 (사용자) |
+| DEC-231 | 홈 화면 안내 1줄이 DR-05 첫 화면 수납(en 360)·T26 위치 단언과 충돌 — 상자 밖 아래로 옮김 | R2-012, DEC-208·209·218 (6), T26 K9 | 승인 (사용자, 2026-12-13) |
+| DEC-232 | 3차 PRD용 `docs/product/` 신설(차수별 PRD 정본 + `rounds/round-NN-*.md`), 기존 문서 이동은 3차 후보 | PRD-R2 §3 다음 라운드 후보, DEC-115 | 승인 (사용자, 2026-12-13) |
+| DEC-233 | 홈 화면 안내 새 자리(상자 밖)와 T25 "보관 안내 상자가 화면의 마지막 요소" 단언 충돌 — (A) T25 단언 최소 수정 | R2-012, DEC-218 (6)·231, Q-UI-NOTICE-1, DEC-095 | 승인 (사용자, 2026-12-13) |
+| DEC-234 | 배포 이미지에 `frontend/public` 포함 — `.dockerignore` 허용 목록에 `!frontend/public` 추가 | R2-012, Q-R2-PWA-1, DEC-154 (4) | 승인 (사용자, 2026-12-13) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2213,7 +2222,7 @@
 - **Related Requirement**: R2-012, R2-002(브라우저 저장 목록), R2-003(공유 비밀번호 쿠키), PRD §9.3(오프라인 제외), UI-001(테마), UI-002(언어), DEC-158 (9)(홈 화면 앱은 iOS 7일 삭제 규칙에서 빠짐)
 - **Issue**: R2-012는 "홈 화면에 추가하면 이름·아이콘으로 설치, 주소창 없이 열림, 저장소·로그인 분리 안내"만 정했다. 매니페스트 필드·URL 범위·색, iOS 메타, 상태 표시줄 스타일, safe-area 처리, 안내 위치·문구, 테마와 브라우저 색 연동이 정해지지 않았다. 현재 `index.html`에 `viewport-fit`이 없어 CSS의 `env(safe-area-inset-bottom)`이 모두 0이라, standalone에서 하단 독·원본 필이 홈 인디케이터와 겹칠 수 있다.
 - **Options**: (상태 표시줄) ① `default`, 내용이 상태 표시줄 아래에서 시작(채택) ② `black-translucent`, 내용이 상태 표시줄 밑까지 + 상단 바에 `safe-area-inset-top` 추가(레이아웃 변경 큼). (safe-area) ① viewport에 `viewport-fit=cover`를 넣어 기존 `env()` 값을 살림(채택) ② 그대로 둠(홈 인디케이터 겹침 위험). (안내) ① 문서 열기 항상 + 비밀번호 화면은 standalone일 때만(채택) ② standalone일 때만 ③ 문서 열기에만. (테마 색) ① 정적 `theme-color` 2개 + 앱 테마 선택에 맞춰 동기화(채택) ② 정적 2개만(앱에서 고른 테마와 어긋날 수 있음)
-- **Decision**: (Planner 임시안) (1) 매니페스트 파일 `/manifest.webmanifest`, `name`·`short_name` `FlowReader`, `id`·`start_url`·`scope` `/`(어느 배포·미리보기 출처에서나 루트), `display` `standalone`. (2) `orientation`·`lang`·`description`·`screenshots`·`shortcuts`·`share_target`·`file_handlers`·서비스 워커는 넣지 않는다(원본 보기 가로 회전을 막지 않고, 오프라인 제외 유지). (3) `theme_color` `#ffffff`(`--surface` 라이트, 머리글 바탕), `background_color` `#f7f7f5`(`--bg` 라이트). (4) `index.html`: manifest·`apple-touch-icon` 링크, `theme-color` 라이트 `#ffffff`·다크 `#1c1e21`(`prefers-color-scheme` 미디어), `apple-mobile-web-app-capable`·`mobile-web-app-capable` `yes`, `apple-mobile-web-app-title` `FlowReader`, `apple-mobile-web-app-status-bar-style` `default`. 앱이 `data-theme`를 정할 때 `theme-color` 값을 현재 테마 `--surface`로 맞춘다. (5) viewport에 `viewport-fit=cover`를 더하고 위쪽 `safe-area-inset-top`은 추가하지 않는다(`default`에서는 0). (6) 안내 새 키 2쌍: `open.notice.homeScreen` ko "iPhone에서 홈 화면에 추가한 앱은 Safari와 저장 공간·로그인이 따로라, 목록이 따로 쌓이고 비밀번호를 한 번 더 입력해야 합니다." / en "On iPhone, an app added to the Home Screen keeps its storage and sign-in separate from Safari, so it has its own list and asks for the password again." (문서 열기 안내 상자, 항상). `auth.notice.homeScreen` ko "홈 화면 앱은 Safari와 로그인이 따로라 비밀번호를 한 번 더 입력합니다." / en "The Home Screen app signs in separately from Safari, so enter the password once more." (비밀번호 화면, `display-mode: standalone` 또는 `navigator.standalone`일 때만). 둘 다 `role`/`aria-live` 없음. 안드로이드 Chrome 설치 앱은 Chrome과 저장소·쿠키를 공유하므로 문구를 iPhone으로 한정한다. (7) 쿠키 속성·인증 경로는 바꾸지 않는다(정적 파일은 이미 인증 밖).
+- **Decision**: (Planner 임시안) (1) 매니페스트 파일 `/manifest.webmanifest`, `name`·`short_name` `FlowReader`, `id`·`start_url`·`scope` `/`(어느 배포·미리보기 출처에서나 루트), `display` `standalone`. (2) `orientation`·`lang`·`description`·`screenshots`·`shortcuts`·`share_target`·`file_handlers`·서비스 워커는 넣지 않는다(원본 보기 가로 회전을 막지 않고, 오프라인 제외 유지). (3) `theme_color` `#ffffff`(`--surface` 라이트, 머리글 바탕), `background_color` `#f7f7f5`(`--bg` 라이트). (4) `index.html`: manifest·`apple-touch-icon` 링크, `theme-color` 라이트 `#ffffff`·다크 `#1c1e21`(`prefers-color-scheme` 미디어), `apple-mobile-web-app-capable`·`mobile-web-app-capable` `yes`, `apple-mobile-web-app-title` `FlowReader`, `apple-mobile-web-app-status-bar-style` `default`. 앱이 `data-theme`를 정할 때 `theme-color` 값을 현재 테마 `--surface`로 맞춘다. (5) viewport에 `viewport-fit=cover`를 더하고 위쪽 `safe-area-inset-top`은 추가하지 않는다(`default`에서는 0). (6) 안내 새 키 2쌍: `open.notice.homeScreen` ko "iPhone에서 홈 화면에 추가한 앱은 Safari와 저장 공간·로그인이 따로라, 목록이 따로 쌓이고 비밀번호를 한 번 더 입력해야 합니다." / en "On iPhone, an app added to the Home Screen keeps its storage and sign-in separate from Safari, so it has its own list and asks for the password again." (문서 열기 화면, 항상. 자리는 DEC-231·233으로 대체: 보관 안내 상자 밖 바로 아래, `.open-stage`의 마지막 자식, 간격은 기존 `gap: 14px`). `auth.notice.homeScreen` ko "홈 화면 앱은 Safari와 로그인이 따로라 비밀번호를 한 번 더 입력합니다." / en "The Home Screen app signs in separately from Safari, so enter the password once more." (비밀번호 화면, `display-mode: standalone` 또는 `navigator.standalone`일 때만). 둘 다 `role`/`aria-live` 없음. 안드로이드 Chrome 설치 앱은 Chrome과 저장소·쿠키를 공유하므로 문구를 iPhone으로 한정한다. (7) 쿠키 속성·인증 경로는 바꾸지 않는다(정적 파일은 이미 인증 밖).
 - **Reason**: R2-012 인수 기준을 최소 변경으로 채운다. 상태 표시줄 `default`는 상단 레이아웃을 바꾸지 않고, `viewport-fit=cover`는 DESIGN.md가 이미 의도한 `+ safe-area` 값을 실제로 작동시킨다. 비밀번호 화면은 standalone에서 처음 만나는 화면이라 그때만 안내하고, 문서 열기 화면 안내는 추가 전 사용자도 알 수 있게 항상 둔다.
 - **Impact**: `viewport-fit=cover`로 iPhone Safari 탭에서도 하단 독·필·시트가 홈 인디케이터 높이만큼 올라갈 수 있다(T32 K14 ⑨ PO 확인). 문서 열기 화면 안내가 1줄 늘어 DR-05의 첫 화면 수납 높이(DEC-208·209)에 영향이 있을 수 있다(K7 측정). 데스크톱 Chrome은 standalone·safe-area를 재현하지 못해 iOS 동작은 실기기 확인뿐이다.
 - **사용자 결정(2026-12-13)**: `viewport-fit=cover` 넣기 승인("넣기"). Safari 탭에서 독·필이 안전 영역만큼 올라가는 변화는 PO 실기기 확인(K14). 나머지 (1)~(6)은 임시안 유지(확인 대기).
@@ -2282,6 +2291,87 @@
 - **Reason**: 같은 출처에서 백엔드만 다시 띄워 "서버가 문서를 잊은 상태"를 만든다.
 - **Impact**: e2e 전 비어 있어야 할 포트에 8013 추가(HARNESS §8). T26 파일은 시작 때 `npm run build`를 1회 돈다.
 - **Status**: 확인 대기 (사용자)
+
+### DEC-226 · T32 백엔드 정적 웹앱 테스트 구성
+- **Related Requirement**: R2-012, T32 K2·K13, DEC-219 (b), HARNESS §5
+- **Issue**: 이 PC의 Python 3.11 기본 MIME 표가 이미 `.webmanifest`를 맞게 추정해 HTTP 테스트만으로는 명시 등록 줄의 효과를 가를 수 없다. `mimetypes`는 프로세스 전역이라 같은 프로세스에서 바꾸면 다른 테스트를 오염시킨다.
+- **Options**: ① HTTP 테스트만 ② 같은 프로세스에서 표를 바꾸고 `app.main` 재적재 ③ 새 프로세스에서 다른 값을 주는 가짜 `mime.types`를 먼저 읽힌 뒤 `app.main`을 불러 확인
+- **Decision**: ③. 아이콘은 PNG 시그니처 + 파일 이름의 가짜 바이트(M)로 내용 일치를 보아 폴백이 아님을 가름. 401은 `POST`·`GET /api/documents` 둘 다. Content-Type은 `;` 앞만 비교. 테스트 비밀번호는 `pw-` + 임의 16진수.
+- **Reason**: 등록 줄을 지우면 실제로 실패하는 테스트가 있어야 회귀를 잡는다(stash로 FAIL 확인). 전역 상태를 오염시키지 않는다.
+- **Impact**: 새 프로세스 1회(약 0.2초), 백엔드 테스트 80 → 84. 제품 동작 변화 0.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-227 · theme-color 동기화 방식 (T32)
+- **Related Requirement**: R2-012, UI-001, DEC-218 (4)
+- **Issue**: 앱 테마와 `theme-color` 메타를 어떻게 맞출지 정해지지 않았다.
+- **Options**: ① 메타 2개(라이트·다크 media)를 둘 다 현재 테마 값으로 바꿈 ② 하나로 합침 ③ media 값을 바꿈
+- **Decision**: ①. `media`는 두고 두 메타의 `content`를 현재 테마의 `--surface`(라이트 `#ffffff`, 다크 `#1c1e21`)로 바꾼다. 값은 `webapp.ts` `THEME_COLOR` 상수, Vitest가 `styles.css` 토큰과 같은지 확인. 호출은 `SettingsContext`의 `data-theme` 결정 useLayoutEffect 1곳. JS 전에는 index.html media 기본값.
+- **Reason**: 수동 선택이 기기 설정보다 우선하는 기존 규칙과 같고 head 구조가 안 바뀐다.
+- **Impact**: 상수와 토큰이 둘로 나뉘지만 테스트가 지킨다.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-228 · 홈 화면 아이콘 생성 세부 (T32)
+- **Related Requirement**: DEC-219 (a)
+- **Issue**: 그림 크기, 모서리, 생성 방식이 정해지지 않았다.
+- **Options**: 크기별 비율 달리/같게, 투명 둥근 모서리/꽉 찬 사각
+- **Decision**: 모든 크기에서 BookIcon viewBox 24를 한 변의 0.625로 그림, 바탕은 꽉 찬 사각(투명·둥근 모서리 없음), 화면 캡처로 8비트 RGB PNG, maskable 그림의 가장 먼 점 166.9px < 안전 원 반지름 204.8px, 매니페스트 `purpose` `any` 명시, 같은 입력 → 같은 바이트.
+- **Reason**: 새 색·모양을 만들지 않고 iOS·안드로이드가 모서리를 각자 잘라 쓰게 둔다.
+- **Impact**: `any` 아이콘도 사각. 다듬기는 디자이너 라운드 몫.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-229 · 홈 화면 안내 배치·클래스·판정 시점 (T32)
+- **Related Requirement**: DEC-218 (6), DEC-160
+- **Issue**: 두 안내의 정확한 자리·클래스·standalone 판정 시점이 정해지지 않았다.
+- **Options**: (문서 열기 화면) 보관 안내 상자 안 / 밖
+- **Decision**: (구현 라운드 1) 비밀번호 화면은 `p.open-desc`로 `auth-desc` 바로 뒤·입력 칸 앞, standalone 판정은 첫 렌더 때 1회. 문서 열기 화면은 `p.open-notice`로 항상 보임(목록 기능이 없는 환경 포함). 자리는 구현 라운드 1의 "보관 안내 상자 안, 기기 안내와 보관 안내 사이"에서 DEC-231 (다)·DEC-233 (A)로 대체: 보관 안내 상자 밖 바로 아래, `.open-stage`의 마지막 자식, 간격은 `.open-stage` 기존 `gap: 14px`.
+- **Reason**: (구현 라운드 1) 보관 안내가 상자의 마지막이라는 T25 단언을 지키면서 "기기 안내 아래"를 따랐다. (대체 뒤) 상자 밖 아래는 DR-05 en 360 수납·T26 K9 위치 단언을 지키고 `main` 랜드마크 안에 남는다(DEC-231 (다)·233 (A)).
+- **Impact**: 구현 라운드 1 자리는 T26 K9 위치 단언과 충돌, en 360에서 DR-05 K3② 초과(DEC-231). 대체 뒤 자리에서 T25 단언 1개 최소 수정(DEC-233), 전체 e2e 298 passed.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-230 · T32 테스트 구성
+- **Related Requirement**: Q-R2-PWA-1·2, T32 K3·K4·K6~K8
+- **Issue**: 포트, K8 측정 방법, standalone 흉내 방식, 증거 위치가 정해지지 않았다.
+- **Options**: ① 전용 서버·응답 바꿔치기 비교 ② 기본 하네스 재사용
+- **Decision**: ①. e2e는 8014 전용 서버(실행마다 새 임의 비밀번호, 빌드 정적 서빙). K8은 `page.route`로 index.html 응답의 viewport 값만 기준점 값으로 바꾼 컨텍스트와 비교. K6·K7 standalone은 `add_init_script`로 `navigator.standalone=true`(M). K4 theme-color는 2개로 판정. 배포본 테스트는 비밀번호를 출력하지 않고 증거를 `docs/evidence/T32/deployed/`에. Vitest는 `node:fs`·`node:zlib`로 PNG 직접 해석(tsconfig·패키지 변경 0).
+- **Reason**: 공유 하네스와 격리하고 viewport-fit 하나의 영향만 떼어 본다.
+- **Impact**: K8은 데스크톱 기준, iOS는 K14에서만.
+- **Status**: 확인 대기 (사용자)
+
+### DEC-231 · 홈 화면 안내와 DR-05 첫 화면 수납·T26 위치 단언 충돌 (T32)
+- **Related Requirement**: R2-012, DEC-218 (6), DEC-208·209(DR-05 K3②), T26 K9, DEC-095
+- **Issue**: 문서 열기 화면 보관 안내 상자 안에 홈 화면 안내 1줄을 넣자 영어 360px에서 상자 아래 끝이 856.6px로 한도 784px(innerHeight − 16)를 72.6px 넘고(기준점에서 이미 한도와 같았음), T26 K9의 "기기 안내 바로 다음이 보관 안내" 단언과 어긋난다.
+- **Options**: (가) 안내 문구 단축 (나) standalone 또는 iOS일 때만 표시 (다) 안내를 보관 안내 상자 밖(아래 등)으로 옮김 (라) en 360 수납 기준(DR-05 K3②) 변경
+- **Decision**: (다) (사용자 결정 2026-12-13 "상자 밖 아래로 옮기기"). 문서 열기 화면의 홈 화면 안내 `open-homescreen-notice`는 보관 안내 상자(`.open-notice-box`) 밖, 상자 바로 아래에 기존 `open-notice` 글자 스타일로 둔다(새 색·간격 값 없음, 간격이 필요하면 기존 값 재사용하고 DEC). 상자 안 순서(기기 안내 → 보관 안내, 보관 안내가 마지막)와 DR-05 K3②·T25·T26 K9 단언은 그대로 통과해야 하며 기존 단언 수정 0을 목표로 한다.
+- **Reason**: 기존 인수 기준을 약하게 만들지 않는다.
+- **Impact**: T32 K10 미충족 상태로 구현 라운드 1이 멈춤.
+- **Status**: 승인 (사용자, 2026-12-13)
+
+### DEC-232 · 3차 PRD용 `docs/product/` 신설
+- **Related Requirement**: PRD-R2 §3 다음 라운드 후보(`docs/` 3분할), DEC-115(디자인 폴더 구조), CLAUDE.md 문서 지도
+- **Issue**: 사용자가 3차 PRD 작업을 2차와 병렬로 시작하려 하는데 PRD 초안과 논의 재료를 둘 곳이 없다. `docs/` 3분할 정리 자체는 경로 참조가 많아 3차 후보로 미뤘다.
+- **Options**: ① `docs/product/`만 먼저 만들고 기존 문서는 그대로 ② 3분할을 지금 전부 ③ 3차 시작까지 보류
+- **Decision**: ① (사용자 지시 2026-12-13 "product 폴더를 미리 만들도록 하자, design 폴더와 동일하게"). `docs/product/README.md`(흐름·규칙), `PRD<차수>.md` 정본(3차는 `PRD3.md`), `rounds/round-NN-*.md`(README·_TEMPLATE, 상태 초안/검토 중/채택/일부 채택/보류·폐기). 1차 `PRD.md`·2차 `docs/PRD-R2.md`는 현재 위치 유지. 요구사항 ID는 `R3-nnn`. 첫 라운드 `round-01-candidates.md` 초안(저장소 기록의 후보 8개). PR #25.
+- **Reason**: 진행 중인 개발 작업과 충돌 없이 3차 준비를 시작한다.
+- **Impact**: CLAUDE.md 문서 지도 1줄 추가. 3분할 정리 때 PRD-R2 등의 이동은 따로 정한다.
+- **Status**: 승인 (사용자, 2026-12-13)
+
+### DEC-233 · 홈 화면 안내 새 자리와 T25 보관 안내 위치 단언의 충돌 (T32)
+- **Related Requirement**: R2-012, DEC-218 (6), DEC-231, Q-UI-NOTICE-1(T25), DEC-095
+- **Issue**: DEC-231 (다)대로 홈 화면 안내를 보관 안내 상자 밖 바로 아래(`.open-stage` 마지막)에 두면, T25 `test_q_ui_notice_1`의 311~315행(보관 안내가 상자의 마지막이고 상자부터 `screen-open`까지 모든 조상이 부모의 마지막 요소, T22 주석 "박스가 화면의 마지막 요소")이 16조합에서 실패한다. `main[data-testid=screen-open]` 안에서는 피할 수 없다.
+- **Options**: (A) T25 단언을 DEC-095처럼 최소 수정 — 보관 안내는 상자의 마지막, 상자 뒤 형제는 `open-homescreen-notice` 하나만 허용하고 그 안내가 화면의 마지막(뜻: 보관 안내 상자가 화면 맨 아래 영역) (B) 안내를 `AppShell.tsx`의 `main` 밖으로(문서 열기 화면·잠금 아닐 때만) — 기존 단언 수정 0, 대신 지시서 표 밖 파일·`main` 랜드마크 밖·바탕 `--bg` 대비 재측정
+- **Decision**: (A) 채택(사용자, 2026-12-13). T25 `test_q_ui_notice_1` 311~315행만 같은 뜻 최소 수정: 보관 안내는 상자의 마지막 요소, 상자부터 `screen-open`까지의 조상 사슬에서 뒤따르는 형제는 `open-homescreen-notice` 하나만 허용하고 그 안내가 화면의 마지막 요소. 홈 화면 안내가 없을 때(일반 브라우저)는 기존 단언 그대로. 코드 자리는 (다) 유지(글자 `.open-notice`, 간격 `.open-stage` 기존 `gap: 14px` 재사용).
+- **Reason**: 기존 단언을 임의로 고치지 않는다 → 사용자 결정. (B)는 지시서 표 밖 파일 변경과 `main` 랜드마크 밖 배치로 보조기기 구조가 나빠진다.
+- **Impact**: `e2e/test_t25_auth_retention.py` 1곳 최소 수정(DEC-095 범위, 약화·삭제·건너뛰기 없음). T32 K10 재측정 필요.
+- **Status**: 승인 (사용자, 2026-12-13)
+
+### DEC-234 · 배포 이미지에 `frontend/public` 포함 — `.dockerignore` 허용 목록 확장 (T32)
+- **Related Requirement**: R2-012, Q-R2-PWA-1, T32 K11, DEC-154 (4)
+- **Issue**: T32 평가 라운드 1에서 PR #27 미리보기의 `/manifest.webmanifest`와 아이콘 4개가 `200 text/html`(index.html 폴백)로 나갔다. `.dockerignore`가 허용 목록 방식인데 `frontend/public`이 없어 Docker 빌드에서 빠졌고, Vite 결과 `dist/`에 매니페스트·아이콘이 없었다. `.dockerignore`는 T32 지시서 파일별 담당 표 밖이다.
+- **Options**: (A) `.dockerignore`에 `!frontend/public` 한 줄 추가(+주석) (B) 매니페스트·아이콘을 `frontend/src`로 옮겨 import (C) Dockerfile에서 별도 COPY
+- **Decision**: (A) 승인(사용자, 2026-12-13). 담당은 generator-frontend(재작업 1). 다른 허용 목록 항목은 바꾸지 않는다.
+- **Reason**: 원인을 직접 고치는 최소 변경이다. (B)는 정적 파일 경로·매니페스트 URL이 바뀌고 (C)는 허용 목록 원칙(DEC-154 (4))과 어긋난다.
+- **Impact**: 배포 이미지 정적 폴더에 매니페스트·아이콘 4개 포함. 비밀 파일·샘플·문서는 여전히 빌드 입력 밖. 표 밖 파일 1개(`.dockerignore`) 변경.
+- **Status**: 승인 (사용자, 2026-12-13)
 
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
@@ -2494,10 +2584,26 @@
 | DEC-223 | PRD 작성자 확인 대상 아님(개발 운영) | 목록에서 열기·Blob URL 수명 | 임시안 (사용자 확인 대기) |
 | DEC-224 | PRD 작성자 확인 대상 아님(개발 운영) | 저장 실패 안내·삭제 | 임시안 (사용자 확인 대기) |
 | DEC-225 | PRD 작성자 확인 대상 아님(개발 운영) | T26 테스트 구성 | 임시안 (사용자 확인 대기) |
+| DEC-226 | PRD 작성자 확인 대상 아님(개발 운영) | T32 백엔드 테스트 구성 | 임시안 (사용자 확인 대기) |
+| DEC-227 | PRD 작성자 확인 대상 아님(개발 운영) | theme-color 동기화 | 임시안 (사용자 확인 대기) |
+| DEC-228 | PRD 작성자 확인 대상 아님(개발 운영) | 홈 화면 아이콘 생성 세부 | 임시안 (사용자 확인 대기) |
+| DEC-229 | PRD 작성자 확인 대상 아님(개발 운영) | 홈 화면 안내 배치 | 임시안 (사용자 확인 대기) |
+| DEC-230 | PRD 작성자 확인 대상 아님(개발 운영) | T32 테스트 구성 | 임시안 (사용자 확인 대기) |
+| DEC-231 | PRD 작성자 확인 대상 아님(개발 운영) | 홈 화면 안내와 첫 화면 수납 충돌 | 사용자 승인(2026-12-13) |
+| DEC-232 | PRD 작성자 확인 대상 아님(개발 운영) | 3차 PRD용 docs/product 신설 | 사용자 승인(2026-12-13) |
+| DEC-233 | PRD 작성자 확인 대상 아님(개발 운영) | 홈 화면 안내 자리와 T25 단언 충돌 | 승인 (사용자, 2026-12-13): (A) T25 단언 최소 수정 |
+| DEC-234 | PRD 작성자 확인 대상 아님(배포 구성) | `.dockerignore`에 `frontend/public` 추가 | 승인 (사용자, 2026-12-13) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-13: DEC-233 추가(T32 승인 뒤 재개 1 충돌, 사용자 결정 대기).
+- 2026-12-13: DEC-233 승인(사용자): (A) T25 단언 최소 수정.
+- 2026-12-13: T32 평가 라운드 1 반영 — DEC-218 (6)·DEC-229 본문에 DEC-231·233 대체 자리 기록, DEC-234 추가(`.dockerignore` 범위 확장, 확인 대기).
+- 2026-12-13: DEC-234 승인(사용자), T32 재작업 1 착수.
+- 2026-12-13: DEC-229 Reason·Impact에 대체 뒤 자리 근거 보완(T32 라운드 2 참고 사항).
+- 2026-12-13: DEC-231 승인(홈 화면 안내를 보관 안내 상자 밖 아래로).
+- 2026-12-13: DEC-226~231 추가(T32 구현 세부, DEC-231 사용자 결정 대기), DEC-232 추가(docs/product 신설, 사용자 승인).
 - 2026-12-13: DEC-220~225 추가(T26 구현 세부, 확인 대기).
 - 2026-12-13: DEC-218 viewport-fit=cover·DEC-219 아이콘 (a)·T32 순서 사용자 결정 기록(나머지 임시안 유지).
 - 2026-12-13: DEC-218·219 추가(T32 지시서, R2-012 홈 화면 웹앱 세부·임시 아이콘·MIME·설치 가능성 판정, Planner, 확인 대기).
