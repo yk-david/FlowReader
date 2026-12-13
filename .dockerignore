@@ -15,6 +15,8 @@
 !frontend/tsconfig.json
 !frontend/vite.config.ts
 !frontend/src
+# T32(DEC-234): Vite가 dist/ 루트로 복사하는 정적 파일(웹 앱 매니페스트·홈 화면 아이콘). 빠지면 배포본에서 index.html로 폴백된다
+!frontend/public
 
 # 다시 넣은 폴더 안의 캐시 파일은 뺀다
 **/__pycache__

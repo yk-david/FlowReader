@@ -142,6 +142,46 @@ describe("t32 static web app files", () => {
     expect(outside).toBe(0);
   });
 
+  test("t32_k11 static: Docker build context (.dockerignore allowlist) includes manifest, icons and the other Vite build inputs (C-17)", () => {
+    // 허용 목록 방식(`*` 뒤 `!경로`)을 단순 규칙으로 해석한다: 마지막으로 맞는 줄이 이긴다. 줄은 `*`, `**/이름`, `**/*.확장자`, 경로(폴더면 그 아래 전부)만 쓴다.
+    const rules = text("../.dockerignore")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith("#"));
+    for (const r of rules) expect(/^!?(\*|\*\*\/[\w.*-]+|[\w./-]+)$/.test(r), `unsupported .dockerignore rule: ${r}`).toBe(true);
+    const matches = (pat: string, path: string) => {
+      if (pat === "*") return true;
+      if (pat.startsWith("**/")) {
+        const name = pat.slice(3);
+        const parts = path.split("/");
+        return name.startsWith("*.") ? parts.some((p) => p.endsWith(name.slice(1))) : parts.includes(name);
+      }
+      return path === pat || path.startsWith(pat + "/");
+    };
+    const included = (path: string) => {
+      let inc = true;
+      for (const r of rules) {
+        const neg = r.startsWith("!");
+        if (matches(neg ? r.slice(1) : r, path)) inc = neg;
+      }
+      return inc;
+    };
+    const mustInclude = [
+      "frontend/public/manifest.webmanifest",
+      ...ICON_FILES.map(([f]) => "frontend/public/" + f),
+      "frontend/index.html",
+      "frontend/package.json",
+      "frontend/package-lock.json",
+      "frontend/vite.config.ts",
+      "frontend/tsconfig.json",
+      "frontend/src/main.tsx",
+    ];
+    for (const p of mustInclude) expect(included(p), p).toBe(true);
+    // 허용 목록 원칙은 그대로: 비밀·샘플·문서·테스트·빌드 산출물은 빌드 입력 밖
+    for (const p of [".env", "samples/sample-11p.pdf", "docs/PROGRESS.md", "e2e/conftest.py", "frontend/node_modules/x", "frontend/dist/index.html", "backend/tests/x.py"])
+      expect(included(p), p).toBe(false);
+  });
+
   test("t32_k4 static: index.html head has manifest/apple-touch-icon links, theme-color light/dark, apple/mobile meta, viewport-fit=cover", () => {
     const doc = new DOMParser().parseFromString(text("index.html"), "text/html");
     const one = (sel: string) => {

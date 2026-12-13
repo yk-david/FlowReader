@@ -17,6 +17,7 @@ import os
 import re
 import secrets
 import shutil
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -34,7 +35,12 @@ SAMPLE = ROOT / "samples" / "sample-11p.pdf"
 KEY = json.loads((ROOT / "samples" / "sample-11p.answer.json").read_text(encoding="utf-8"))
 EVID = ROOT / "docs" / "evidence" / "T32" / "e2e"
 SHOTS = EVID / "shots"
-BASELINE = json.loads((ROOT / "docs" / "evidence" / "T32" / "apply" / "baseline.json").read_text(encoding="utf-8"))
+# 착수 기준점(Git 제외 증거). 증거 JSON에 함께 적을 때만 읽고, 없으면 null로 남긴다(C-13: 수집·import 때 필수로 읽지 않는다).
+BASELINE_PATH = ROOT / "docs" / "evidence" / "T32" / "apply" / "baseline.json"
+
+
+def _baseline():
+    return json.loads(BASELINE_PATH.read_text(encoding="utf-8")) if BASELINE_PATH.is_file() else None
 DIST = ROOT / "frontend" / "dist"
 PORT = 8014
 BASE = f"http://127.0.0.1:{PORT}"
@@ -110,7 +116,7 @@ def _evidence():
     EVID.mkdir(parents=True, exist_ok=True)
     out = {
         "contrast.json": EVIDENCE["contrast"] and {"method": "WCAG 2.x relative luminance ratio of getComputedStyle color over composited background (CONTRAST_JS of T14); text 4.5", "results": dict(sorted(EVIDENCE["contrast"].items()))},
-        "layout.json": EVIDENCE["layout"] and {"baseline": BASELINE, "results": dict(sorted(EVIDENCE["layout"].items()))},
+        "layout.json": EVIDENCE["layout"] and {"baseline": _baseline(), "results": dict(sorted(EVIDENCE["layout"].items()))},
         "k8-rects.json": EVIDENCE["k8"],
         "theme-color.json": EVIDENCE["theme"],
     }
@@ -244,11 +250,33 @@ def test_t32_k2_real_manifest_and_icons_public_with_content_type_api_still_locke
         # 없는 파일은 현행대로 index.html 폴백(Content-Type으로 구분)
         r = c.get("/icon-999.png")
         assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
-        # 보호 API는 쿠키 없이 401 auth_required 유지
-        r = c.post("/api/documents/0123456789abcdef/segments", json={"startPage": 1, "endPage": 5})
-        assert r.status_code == 401 and r.json()["error"]["code"] == "auth_required"
-        r = c.post("/api/documents", files={"file": ("a.pdf", b"%PDF-1.4\n", "application/pdf")})
-        assert r.status_code == 401 and r.json()["error"]["code"] == "auth_required"
+    # 보호 API는 쿠키 없이 401 auth_required 유지.
+    # 인증 미들웨어는 본문을 읽지 않고 401 + `connection: close`를 보낸다. 요청 본문이 서버 수신 버퍼에 남은 채 소켓이 닫히면
+    # 커널이 FIN 대신 RST를 보내 클라이언트가 응답을 읽기 전에 `Connection reset by peer`가 날 수 있다(재작업 1 실측: 본문 있는 요청
+    # 600회 중 3회·200 KB 업로드 200회 중 23회, 본문 없는 요청 600회 x3 중 0회). 그래서 본문 없는 요청으로 보호 경로 3개를 보고,
+    # 업로드는 `Expect: 100-continue`로 머리글만 보내 본문을 보내기 전에 401을 받는다(본문을 보내지 않으므로 읽지 않은 바이트 0, 600회 중 reset 0).
+    for method, path in (("POST", "/api/documents/0123456789abcdef/segments"), ("POST", "/api/documents"), ("GET", "/api/documents/0123456789abcdef/log")):
+        with httpx.Client(base_url=BASE, timeout=30) as c:
+            r = c.request(method, path)
+        assert r.status_code == 401 and r.json()["error"]["code"] == "auth_required", (method, path, r.status_code)
+    status, body = _upload_without_cookie_expect_continue()
+    assert status == "HTTP/1.1 401 Unauthorized" and body["error"]["code"] == "auth_required", (status, body)
+
+
+def _upload_without_cookie_expect_continue():
+    """쿠키 없는 멀티파트 PDF 업로드 요청(POST /api/documents)의 머리글만 보내고(`Expect: 100-continue`) 응답을 끝까지 읽는다."""
+    boundary = "t32-k2-boundary"
+    payload = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="a.pdf"\r\nContent-Type: application/pdf\r\n\r\n').encode() + b"%PDF-1.4\n" + f"\r\n--{boundary}--\r\n".encode()
+    head = (f"POST /api/documents HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nContent-Type: multipart/form-data; boundary={boundary}\r\n"
+            f"Content-Length: {len(payload)}\r\nExpect: 100-continue\r\nConnection: close\r\n\r\n").encode()
+    data = b""
+    with socket.create_connection(("127.0.0.1", PORT), timeout=30) as s:
+        s.sendall(head)
+        while chunk := s.recv(65536):
+            data += chunk
+    h, _, b = data.partition(b"\r\n\r\n")
+    assert not h.startswith(b"HTTP/1.1 100"), h  # 앱이 본문을 요청하지 않았다(미들웨어가 먼저 401)
+    return h.split(b"\r\n")[0].decode(), json.loads(b)
 
 
 # ---------- K3 Chrome 매니페스트·설치 가능성 판정 (영구 프로필) ----------
