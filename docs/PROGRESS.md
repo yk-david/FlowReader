@@ -4,11 +4,11 @@
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
 작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-13 (T26 착수, R2-012 추가)
+최종 갱신: 2026-12-13 (T26 done, T32 착수)
 
 ## 현재 작업 (WIP)
 
-T26(R2-002 이전 PDF 다시 열기: 브라우저 IndexedDB 저장·목록·삭제)이 `in_progress`다(2026-12-13 착수, 사용자 지시 "보강안 포함해서 T26 착수", 브랜치 `feat/t26-library`). 방식: 수동 위임(generator-frontend → evaluator 3종). DEC-158 승인 + 보강(`navigator.storage.persist()` 요청, 안내 문구에 자동 삭제 가능성, 지시서 "착수 시 추가" 절). ARCHITECTURE §1·§4.1 갱신. 새 요구사항 R2-012(홈 화면 웹앱 정식 지원, 사용자 2026-12-13) PRD-R2·SPEC §12에 추가 — Planner 작업 정의 예정(T26과 별개, WIP=1 유지). T31 `done`(PR #23 병합 대기).
+T32(R2-012 홈 화면 웹앱: 매니페스트·아이콘·standalone·저장소 분리 안내)가 `in_progress`다(2026-12-13 착수, 사용자 지시 "끝나면 T32 착수해", 브랜치 `feat/t32-webapp`). 방식: 수동 위임, generator-backend(MIME 1줄·pytest)와 generator-frontend(나머지·통합)를 **처음으로 병렬** 실행 → evaluator 3종. 결정: 아이콘 파란 바탕 `#2b5fa6` + 흰 책(DEC-219 (a)), `viewport-fit=cover`(DEC-218), 나머지 DEC-218·219 임시안. 기준점 `docs/evidence/T32/apply/`(HEAD 02cb0c1, e2e 281·pytest 90·Vitest 목록, 비밀번호 화면 넘침 0·scrollHeight = 뷰포트, 문서 열기 scrollHeight 852(390)·808(360), `.open-notice-box` 657–828(390)·613–784(360), viewport 메타 `width=device-width, initial-scale=1.0`, 매니페스트 링크 없음). T26 `done`(2026-12-13, PR #24 병합 — `done` 전 병합).
 
 **R2 일정·범위 (사용자 결정 2026-12-11)**: 2026-12-14(월) 오후까지 PRD-R2 요구사항 완료·배포. 순서 고정: ① Railway 배포(R2-003, Hobby $5 플랜, 서비스 1개·공유 비밀번호·PR 미리보기·유휴 시 재우기·사용량 알림, 디자인 검토를 배포 주소로) ② DR-03 1·2·3단계(T22~T24, DEC-137·138) ③ 이전 PDF 다시 열기(R2-002, 브라우저 저장소 IndexedDB) ④ 본문 검색(R2-001, 준비 구간 정확 검색 + 미준비 구간 텍스트층 미리보기 + 누르면 그 5쪽 창만 변환) + 순서 무관 구간 로드 ⑤ 배포본 최종 인수. 요구사항이 더 추가될 여지는 있으나 미확정. **상시 승인**: R2 기간 동안 자동 검증 모두 PASS이고 디자인 검토(사람 확인)만 남은 작업은 매번 묻지 않고 `blocked`로 옮기고 다음 작업으로 넘어간다(DEC-116 전환, PASS 기록 전 `done` 아님). DR-03 PO 답(2026-12-11): 원본 보기 플로팅 필 높이 52px(§4 기준, 독은 54px), 원본 보기 화면의 테마·언어 메뉴는 디자이너 가이드대로 제거(Q-UI001-2·Q-UI002-2의 원본 화면 전환 흐름 해석 변경 → DEC, PRD 작성자 확인 권장), 문구 키 질문은 재질문 중. 조건부 요구사항(사용자 결정 2026-12-11): R2-009 음성 읽기(Web Speech API), R2-010 DOCX·TXT·MD — T28 뒤 시간이 남으면. EPUB·DOC은 2차에서 아예 제외. 문서 동기화(사용자 지시): PRD-R2·SPEC·작업 지시서(T#)는 서로 같은 요구사항 ID로 맞춘다. 서버 보관(사용자 결정 2026-12-11): 월요일 배포는 읽는 동안만 서버 임시 보관 + 마지막 접근 후 30분 미사용 시 삭제(서버가 잠들 때도 삭제), 영구 볼륨 없음, 보관 안내 문구(DEC-105) 갱신. 서버 무보관(브라우저가 요청 구간만 잘라 전송)은 R2 다음 후보. DEC는 Planner 작업이 끝난 뒤 기록.
 
@@ -65,8 +65,8 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T29 | DR-04: 원본 세로 가운데·문서 없는 원본·상태 알림 시각 숨김·미니 배지 경량 칩 | done | DR-04 완료 조건 + 디자인 검토(PO) | DEC-197~200. `docs/tasks/T29.md`. 라운드 1 PASS(누적 FAIL 0), 디자인 검토 PASS |
 | T30 | DR-05: 문서 열기 다듬기·본문 그림 라이트박스(R2-005 보완·R2-011) | done | DR-05 완료 조건 + 디자인 검토(PO), Q-R2-LIGHTBOX-1 | DEC-204·205~208. `docs/tasks/T30.md`. T26 앞(사용자 선택 2026-12-12), 한 작업(DEC-205). 라운드 2 PASS(누적 FAIL 1), 디자인 검토 PASS |
 | T31 | DR-06: 구간 패널 요청 대기 목록 → 남은 쪽 한 줄 요약(R2-006 보완) | done | DR-06 완료 조건 + 디자인 검토(PO) | DEC-212·213~215. `docs/tasks/T31.md`. T26 앞(사용자 선택 2026-12-12). 선행 T30. 라운드 1 PASS(누적 FAIL 0), 디자인 검토 PASS |
-| T26 | 이전 PDF 다시 열기(R2-002) | in_progress | Q-R2-LIB-1~3 | `docs/tasks/T26.md`, DEC-148·158. 선행 T31 |
-| T32 | 홈 화면 웹앱(R2-012) | todo | Q-R2-PWA-1~3 | `docs/tasks/T32.md`, DEC-218·219. 선행 T26. 순서 T26 → T32 → T27(사용자 확정 2026-12-13). 아이콘 파란 바탕+흰 책, viewport-fit=cover(사용자 결정) |
+| T26 | 이전 PDF 다시 열기(R2-002) | done | Q-R2-LIB-1~3 | `docs/tasks/T26.md`, DEC-148·158. 선행 T31. 라운드 2 PASS(누적 FAIL 0), PO 화면 확인 PASS |
+| T32 | 홈 화면 웹앱(R2-012) | in_progress | Q-R2-PWA-1~3 | `docs/tasks/T32.md`, DEC-218·219. 선행 T26. 순서 T26 → T32 → T27(사용자 확정 2026-12-13). 아이콘 파란 바탕+흰 책, viewport-fit=cover(사용자 결정) |
 | T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | todo | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159 |
 | T28 | 배포본 최종 인수(R2) | todo | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161 |
 
@@ -1010,6 +1010,20 @@ evaluator-e2e가 격리 사본(scratchpad 밖)에서 승인 플래그 `acceptEdi
 
 **판정**: 전체 PASS. `done` 전 확인: 첫 평가는 작업 ID만 받은 최초 평가, 의사결정 기록 점검 PASS, 새 확인 대기 DEC-115·133·134·135·136.
 
+### T26 · 라운드 2 · 전체: PASS (K11 재검증 + K14 PO 확인, 누적 FAIL 0, 2026-12-13)
+
+사용자가 `done` 전에 PR #24를 `main`에 병합(2026-12-13 03:56Z)해 미리보기 pr-24가 내려감 → K11은 같은 코드가 올라간 **운영 주소**에서 판정(운영 커밋 02cb0c1, 평가 커밋 12ca3b5 대비 frontend·backend·e2e diff 0). 사용자가 이 Mac에 `~/.flowreader_pw` 생성. 증거 `docs/evidence/T26/e2e/r2/`(비밀번호 0건 grep 확인).
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K11 배포본 | E2E R | PASS | 운영 출처 IndexedDB: 문서 1(Blob 156,570 = 파일)·구간 [1,5] → +[6,10]·그림 2 → 3, persist 1회 `denied`. (a) 새로고침 뒤 목록에서 열기 + 원본 4쪽 왕복 + 3초 동안 `/api/*` 0건, 블록 39 정답표 일치, 그림 `blob:`. (b) 6–10 요청: 운영 서버가 문서를 기억해 segments 바로 200(재업로드·캐시 적중 아님), 로그 증가분 segment_request·parse(6,10)만, 1–10 블록 73 정답표 일치. 재업로드 경로는 라운드 1 로컬 K4(R) 근거. 실제 변환 2구간 |
+| K14 화면 확인 | 사람 | PASS | 화면 확인: PASS (사용자/PO, 2026-12-13, 운영 주소, 기기 미기재) — "괜찮아". 관찰 3건(목록에서 연 직후 알림 "1–5쪽 준비 완료", 목록이 있을 때 보관 안내 위치, 두 안내 사이 간격 0) 수용 |
+| 나머지 K1~K10·K12·K13 | — | PASS(유지) | 라운드 1 |
+
+**관찰**: 그림 GET이 그림마다 2회(화면 표시·저장용으로 추정, DEC-220 Impact와 일치).
+
+**최종 판정**: 전체 PASS(누적 FAIL 0). 최초 평가는 작업 ID만 준 독립 평가(라운드 1). 의사결정 기록 점검 통과. 이 작업의 `확인 대기`(사용자) DEC: DEC-220~225(DEC-158은 승인). T26 `done` → SPEC §2·§12 갱신.
+
 ### T26 · 라운드 1 · 전체: PARTIAL (FAIL 0, K11 배포본·K14 PO 확인 남음, 누적 FAIL 0, 2026-12-13)
 
 수동 위임. PR #24 미리보기(pr-24) 배포 뒤 세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, HEAD 12ca3b5). 평가 전후 공용 기록 해시 불변. 증거 `docs/evidence/T26/{static,unit,e2e}/`.
@@ -1422,6 +1436,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-13: T32 순서 확정(T26 → T32 → T27), 아이콘 (a)·viewport-fit=cover 사용자 결정(DEC-218·219 일부). PLAN T27 선행 → T32.
 - 2026-12-13: T26 구현 라운드 1 보고 기록(e2e 281 passed, Vitest 241), DEC-220~225 추가. PR 미리보기 준비 후 최초 평가(K11 배포본 포함).
 - 2026-12-13: T26 라운드 1 PARTIAL(FAIL 0). K11 배포본(비밀번호 파일 없음)·K14 PO 확인 남음.
+- 2026-12-13: 사용자가 PR #24 병합(T26 `done` 전), `~/.flowreader_pw` 생성. T26 라운드 2 PASS(K11 운영 주소, K14 PO 확인 PASS) → `done`. T32 착수(백엔드·프런트 병렬).
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).

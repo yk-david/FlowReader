@@ -11,6 +11,7 @@
  ├ Reader: 한 열 블록 렌더                 ├ segments: 쪽 범위 → 블록
  ├ SegmentStore: 메모리 상태               ├ SegmentCache: (docId, parserVer, start, end)
  ├ Bookmarks / Settings: localStorage      ├ Parser adapter: Docling → (대안) PyMuPDF
+ ├ 홈 화면 웹앱(R2-012, T32): 매니페스트·아이콘, 서비스 워커 없음
  ├ Library(R2-002, T26): IndexedDB         │
  │   PDF·준비 구간·그림 저장, persist 요청 │
  └ 390px 인수 화면                         └ ConvertLog: JSONL (요청·실제 변환·캐시)
@@ -115,6 +116,8 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인. 인증 없이 공개 |
 | `GET /api/session` | – | `200 {authRequired, authenticated}` | 공개(T25, DEC-146·155) |
 | `POST /api/session` | `{password}` | `204` + `flowreader_session` 쿠키(HttpOnly·SameSite=Lax·7일, https면 Secure) | 불일치 1초 뒤 `401 auth_failed`. 비밀번호 미설정이면 `204`·쿠키 없음 |
+
+**정적 파일 MIME(T32)**: `.webmanifest`는 `application/manifest+json`으로 명시 등록한다(이미지의 `/etc/mime.types` 유무와 무관하게). 매니페스트·아이콘은 정적 파일이라 비밀번호 없이 공개.
 
 **접근 제한(T25)**: 환경 변수 `FLOWREADER_PASSWORD`가 있으면 `/api/health`·`/api/session` 밖의 모든 `/api/*`는 유효한 쿠키 없이 `401 auth_required`. 인증 검사는 업로드 크기 검사보다 먼저 한다. 정적 파일은 공개. 비밀번호·쿠키 값은 로그·응답 본문에 남기지 않는다. 미설정이면 1차와 같다(로컬 개발·e2e).
 
