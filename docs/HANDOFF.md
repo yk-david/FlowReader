@@ -1,12 +1,13 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-14 T27 done, WIP 없음(PR #29 → #30 병합 대기). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-14 T28 구현 끝, 평가 라운드 1 중단(unit만 PASS). 세션 종료(다른 기기로 이동). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: 없음
+- 현재 작업: T28 (in_progress)
 - 대기: T17 `blocked`(사람 확인 2건, T28 뒤 재개)
-- 목표: 2026-12-14(월) 오후까지 PRD-R2 완료·배포. 남은 순서 PR #29 → #30 병합 → T28 (PRD-R2 §3, SPEC §12)
+- 목표: 2026-12-14(월) 오후까지 PRD-R2 완료·배포. 남은 순서 T28 (PRD-R2 §3, SPEC §12)
 
 ## 마지막으로 한 일
+- T28: PR #29·#30 병합(main 716b852) 뒤 착수. generator-backend가 `e2e_deployed` 확장(e5c66af), 운영 42 passed·K6 30분 삭제 관찰. DEC-244~246 확인 대기. 평가: unit PASS, static·e2e는 세션 종료로 중단.
 - T27 `done`: 라운드 2 FAIL(iOS 입력 확대) → 재작업 1(16px) → 라운드 4 FAIL(시트 스크롤 번짐) → 재작업 2(본문 스크롤 잠금) → 라운드 6 PO 실기기 PASS. 누적 FAIL 2. DEC-159·237 승인, DEC-242·243 확인 대기.
 - T33(R2-012 보완, 정적 캐시 헤더): 구현(e2e 310) → 라운드 1 PASS(pr-30 헤더 확인) → `done`. DEC-241 확인 대기.
 - T32(R2-012 홈 화면 웹앱): DEC-231·233 승인(안내 상자 밖 아래, T25 단언 최소 수정). 라운드 1 FAIL(새 체크아웃 수집·K2 간헐 RST·배포본 `.dockerignore` 누락·DEC 본문) → 재작업 1(DEC-234 승인) → 라운드 2 FAIL 0(e2e 298, pr-27 배포본 PASS) → 라운드 3 K14 PO 실기기 PASS → `done`. 누적 FAIL 1.
@@ -20,11 +21,12 @@
 - T25 `done`: 라운드 4 FAIL(K12 DEC 누락 → DEC-187) → 라운드 5·6. K2(Deploy Logs 모델 다운로드 0)·K12·K9(b)(사용자 운영 화면 확인)·K9(a)(PR #16 미리보기 비밀번호 화면) PASS, 누적 FAIL 2.
 
 ## 바로 다음 할 일
-1. 사용자가 PR #29(T27) → #30(T33·기록) 순서로 병합 → 운영 배포 확인.
-2. T28(배포본 최종 인수, 목표 2026-12-14 오후).
+1. PR(`feat/t28-acceptance`) 병합 여부는 사용자 결정. 병합 전이면 그 브랜치를 체크아웃해 이어 간다.
+2. T28 평가 재개: evaluator-static·evaluator-e2e를 작업 ID만 주고 호출(unit은 PASS 유지). e2e는 로컬 전체 회귀 + 운영 `pytest e2e_deployed` + K6(약 33분). `~/.flowreader_pw` 필요.
+3. 사용자 값: K5 Railway 누적 비용, K8 실기기 체크리스트(T28.md), T17 재개 시점 → 전체 PASS면 T28 `done`(QUALITY 배포본 칸 기록).
 
 ## 열린 PR·브랜치
-- PR #27까지 병합됨. PR #29(`feat/t27-search-segments`, T27 done), PR #30(`feat/t33-cache-headers`, #29 위, T33 done). PR #24까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.
+- PR #27까지 병합됨. PR #30까지 병합됨. 작업 브랜치 `feat/t28-acceptance`. PR #24까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.
 
 ## 사용자에게 받을 것
 - DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)

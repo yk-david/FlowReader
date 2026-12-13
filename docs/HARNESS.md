@@ -133,6 +133,7 @@ T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드
 - T26 e2e만: `backend/.venv/bin/python -m pytest e2e/test_t26_library.py -q`(약 30초, 시작 때 프런트 빌드 1회, 포트 8013이 비어 있어야 함). 전체 e2e 전에는 8000·5173·8011~8014가 비어 있는지 확인한다.
 - T33: 백엔드 `backend/.venv/bin/python -m pytest backend/tests/test_static_cache.py -q`, 로컬 실서버 확인은 빌드 뒤 uvicorn을 `127.0.0.1:8015`로 띄우고(서버·테스트에 같은 임시 `FLOWREADER_PASSWORD`) `FLOWREADER_BASE_URL=http://127.0.0.1:8015 backend/.venv/bin/python -m pytest e2e_deployed/test_deployed_cache_headers.py -rA`, 배포본은 같은 파일을 배포 주소로
 - T27 e2e만: `backend/.venv/bin/python -m pytest e2e/test_t27_search_segments.py -q`(약 70초, 샘플 사본 첫 변환 포함, 포트 8000·5173이 비어 있어야 함)
+- T28 배포본 인수: `backend/.venv/bin/python -m pytest e2e_deployed -rA`(약 2분, 깨어 있을 때, `FLOWREADER_BASE_URL`·`FLOWREADER_PASSWORD` 필요). K6 30분 삭제 관찰 `backend/.venv/bin/python e2e_deployed/t28_retention_watch.py start` → `... check --wait [--keepalive]`(약 33분). `test_deployed_webapp.py`는 `docs/evidence/T32/deployed/cdp-deployed.json`에 고정으로 쓰므로 먼저 백업
 - T32: 아이콘 생성 `backend/.venv/bin/python scripts/build_app_icons.py`, e2e만 `backend/.venv/bin/python -m pytest e2e/test_t32_webapp.py -q`(약 25초, 포트 8014), 백엔드 `backend/.venv/bin/python -m pytest backend/tests/test_static_webapp.py -q`, 배포본 웹앱 확인 `backend/.venv/bin/python -m pytest e2e_deployed/test_deployed_webapp.py -rA`
 
 ## 9. 디자인 라운드와 디자인 검토
