@@ -17,6 +17,11 @@ STATIC_DIR_ENV = "FLOWREADER_STATIC_DIR"
 # `/etc/mime.types` 유무에 따라 달라질 수 있어, 모듈 로드 때 1회 명시 등록한다(정적 서빙 로직은 불변).
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
+# T33(DEC-235): 정적 화면 캐시. 실제로 내보낸 파일(`target`) 기준으로 정한다(요청 경로 아님).
+# 정적 루트 `assets/` 안 실제 파일(Vite 내용 해시 이름)만 길게, 그 밖(index.html·SPA 폴백·매니페스트·아이콘)은 매번 재검증.
+STATIC_IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable"
+STATIC_REVALIDATE_CACHE_CONTROL = "no-cache"
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -59,7 +64,12 @@ class SpaStaticMiddleware:
         if not target.is_file():
             await self.app(scope, receive, send)  # 빌드 결과가 없으면 기존 404 처리
             return
-        await FileResponse(target)(scope, receive, send)
+        cache_control = (  # T33(DEC-235): 폴백한 index.html은 target이 index라 `no-cache`
+            STATIC_IMMUTABLE_CACHE_CONTROL
+            if target.is_relative_to(root / "assets")
+            else STATIC_REVALIDATE_CACHE_CONTROL
+        )
+        await FileResponse(target, headers={"Cache-Control": cache_control})(scope, receive, send)
 
 
 app = FastAPI(title="FlowReader", lifespan=lifespan)
