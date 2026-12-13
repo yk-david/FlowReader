@@ -40,6 +40,7 @@ FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프�
 | `docs/COMPOUND.md` | 교훈 모음. **Generator는 모든 개발 시작 전 먼저 읽는다(필수).** 평가에서 확인한 문제·원인에 Generator가 해결·규칙을 채움. 15개 상한 |
 | `docs/DECISION.md` | 의사결정 기록(DEC-nnn): PRD의 모호·누락·충돌, 임의 결정, PRD 작성자 확인 요청. 형식은 문서 0절 |
 | `docs/design/` | 디자인 기준과 라운드. [`DESIGN.md`](docs/design/DESIGN.md)는 `main`에 구현된 디자인의 단일 기준, `rounds/DR-NN-*.md`는 디자이너가 넘긴 라운드 명세. 외부 디자이너 진입점은 [`docs/design/README.md`](docs/design/README.md) |
+| `docs/product/` | 제품(PO) 문서: 차수별 PRD 정본(`PRD3.md`부터)과 PRD 작성용 라운드(`rounds/round-NN-*.md`). 진입점 [`docs/product/README.md`](docs/product/README.md). 1차 `PRD.md`·2차 `docs/PRD-R2.md`는 현재 위치 유지 |
 | `docs/HARNESS.md`, `.claude/agents/`, `.claude/workflows/task-pipeline.js` | 하네스 절차(CLAUDE.md가 import), 전문 6역할 정의, Generator→Evaluator 루프 workflow |
 | `docs/tasks/` | 작업별 지시서·구현 보고·평가 결과 (Planner가 생성) |
 | `docs/taskmap.html` | PLAN·PROGRESS에서 생성한 작업·상태·선행·검증 연결 지도 (`scripts/build_taskmap.py`) |

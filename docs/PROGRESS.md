@@ -1438,6 +1438,7 @@ evaluator-e2e가 K9(a)만 재검증. PR #16(`chore/t22-done`, head 43d703b)의 R
 - 2026-12-13: T26 라운드 1 PARTIAL(FAIL 0). K11 배포본(비밀번호 파일 없음)·K14 PO 확인 남음.
 - 2026-12-13: 사용자가 PR #24 병합(T26 `done` 전), `~/.flowreader_pw` 생성. T26 라운드 2 PASS(K11 운영 주소, K14 PO 확인 PASS) → `done`. T32 착수(백엔드·프런트 병렬).
 - 2026-12-13: 사용자 제안 `docs/` 3분할 정리(제품·디자인·개발)를 3차 후보로 PRD-R2 §3 다음 라운드 후보에 기록(이름·배치 미확정).
+- 2026-12-13: 3차 PRD 작업을 병렬로 시작하기 위해 `docs/product/` 신설(사용자 지시): README(흐름·규칙), `PRD3.md` 초안 뼈대(기록된 3차 후보 목록), `rounds/`(README·_TEMPLATE, `round-NN-*.md`). CLAUDE.md 문서 지도에 추가. 기존 문서 이동은 하지 않음. DEC는 T32 DEC 번호 정리 뒤 기록.
 - 2026-12-11: T21 done. 수동 위임, 평가 라운드 1 전체 PASS(23개 완료 조건). 외부 디자이너 협업 구조(`docs/design/` README·DESIGN·rounds·handoff, 6역할 지침, HARNESS §9), CLAUDE.md 100→53줄(HARNESS §8·§10으로 이동), 작업 지도 생성기·`docs/taskmap.html`·init_check 검사. 새 확인 대기 DEC: 115·133·134·135·136.
 - 2026-12-11: T20 done. 평가 9라운드(전체 FAIL 5회: 1·3·6·7·8, 사용자가 3회 상한 뒤 계속 진행을 두 번 승인). 최종: 6역할·task-pipeline·HARNESS.md import·CLAUDE.md 100줄, 실제 세션 절차(R) PASS(라운드 7), 판정 루프(M) PASS(라운드 8). Q-NF-HANDOFF-1의 T17 대조는 T17 재개로 이동(DEC-132). 새 확인 대기 DEC: 119·120·122(5 제외)·123·125·127·129·130. 다음: 디자인 구조 묶음(T17보다 먼저).
 - 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
