@@ -269,6 +269,7 @@
 | DEC-245 | T28 배포본 브라우저 테스트 로그인 방식 | T28 K3·K4, Q-R2-AUTH-1 | 확인 대기 |
 | DEC-246 | T28 30분 삭제 관찰 판정과 시간 측정 라벨 | T28 K5·K6, Q-R2-RETENTION-1, Q-NF-PERF-1 | 확인 대기 |
 | DEC-247 | T28 FAIL 원인 수정을 위한 T27 재개와 T28 대기 | T27·T28 K9, HARNESS §2 WIP=1, DEC-116 | 승인 (사용자, 2026-12-14) |
+| DEC-248 | 새 기기(Linux·WSL2)의 독립 uv venv | DEC-023, HARNESS §8 | 승인 (사용자, 2026-12-14) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2503,6 +2504,15 @@
 - **Impact**: T28은 PASS가 아닌 `blocked`. T27 재개 구간 기록은 `재개 1(T28 라운드 1 K9)`로 적는다. DEC-116과 달리 미해결 FAIL이 있는 `blocked`이며, 그 FAIL의 원인 작업이 끝날 때만 재개한다.
 - **Status**: 승인 (사용자, 2026-12-14)
 
+### DEC-248 · 새 기기(Linux·WSL2)의 독립 uv venv (환경)
+- **Related Requirement**: DEC-023(기존 venv 유지, system-site-packages 공유, 재생성 안 함), HARNESS §8
+- **Issue**: 새 기기(WSL2)에는 `backend/.venv`가 없고 시스템 Python이 3.14라 DEC-023의 "시스템 패키지를 공유하는 기존 venv"를 쓸 수 없다. T28 평가가 환경 부재로 K9를 판정하지 못했다.
+- **Options**: ① 시스템에 Python 3.11과 패키지를 설치하고 공유 venv ② `uv`로 Python 3.11을 받아 저장소 안에 독립 venv를 만들고 `requirements-dev.txt` 고정 버전을 설치 ③ 환경이 있는 기기에서만 평가
+- **Decision**: ② (사용자 지시 2026-12-14 "필요한 환경은 로컬로 설치"). 기존 기기의 venv는 DEC-023대로 유지한다.
+- **Reason**: 시스템 Python을 바꾸지 않고, 고정 버전(`requirements.txt`·`requirements-dev.txt`)으로 같은 파서 버전(Docling 2.157.0)을 재현한다. `init_check --parser` OK 77·FAIL 0으로 재현을 확인했다(T28 라운드 1 static).
+- **Impact**: 기기마다 venv 구성이 다를 수 있다(공유형·독립형). 버전 고정은 requirements가 맡는다. HARNESS §8에 준비 명령을 둔다.
+- **Status**: 승인 (사용자, 2026-12-14)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -2736,6 +2746,7 @@
 | DEC-245 | PRD 작성자 확인 대상 아님(개발 검증) | T28 배포본 브라우저 테스트 로그인 방식 | 확인 대기 |
 | DEC-246 | PRD 작성자 확인 대상 아님(개발 검증) | T28 30분 삭제 관찰 판정과 시간 측정 라벨 | 확인 대기 |
 | DEC-247 | PRD 작성자 확인 대상 아님(작업 절차) | T28 FAIL 원인 수정을 위한 T27 재개와 T28 대기 | 승인 (사용자, 2026-12-14) |
+| DEC-248 | PRD 작성자 확인 대상 아님(개발 환경) | 새 기기(Linux·WSL2)의 독립 uv venv | 승인 (사용자, 2026-12-14) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
