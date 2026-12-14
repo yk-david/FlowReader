@@ -11,9 +11,9 @@
 - 작업: T18 (in_progress, 시작 점검과 작업 인계 정리, 브랜치 `docs/t17-close`)
 - 마지막 평가: 없음(이 작업은 아직 평가 전). 직전 작업 T34 라운드 1 PASS → `done`
 - 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: 구현(generator-backend: `init.sh`·`scripts/start_check.py`·`init_check.py` 최소 수정·테스트·README) 미완 — 2026-12-14 세션 종료로 Generator를 중지했다. 부분 작업(검토·평가 전, 테스트·README 없음)은 이 기기의 로컬 브랜치 `wip/t18-init-sh`(push 안 함)에 있다. → 평가 3종. macOS 실측은 사용자(맥미니, 지시서 G7)
+- 남은 항목·확인 주체: 구현 완료(2026-12-14 맥미니, 처음부터, `docs/tasks/T18.md` 구현 보고) → 평가 3종(static·unit·e2e). macOS 실측(K12)은 이 맥미니에서 evaluator-e2e, WSL2 실측(K11)은 WSL2 기기에서 별도
 - 증거: `docs/evidence/T18/`(평가 때 생성)
-- 다음 단계: generator-backend를 다시 호출해 구현을 마친다(`wip/t18-init-sh`의 부분 작업을 이어 쓸지 처음부터 할지는 Generator가 diff를 보고 판단, 검토 전 코드로 취급) → Evaluator 3종(작업 ID만) → 사용자 맥미니 `./init.sh --check` 실측
+- 다음 단계: Evaluator 3종(작업 ID만) 병렬 호출 → 취합 기록 → WSL2 기기에서 K11 실측
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 

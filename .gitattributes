@@ -9,3 +9,6 @@ samples/*.json -text
 samples/source/manuscript.json -text
 spike/out/*.json -text
 scripts/baseline.sha256 -text
+
+# 셸 스크립트(init.sh 등)는 macOS·Linux·WSL2에서 실행되도록 항상 LF로 저장한다 (T18, DEC-259).
+*.sh text eol=lf

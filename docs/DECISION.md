@@ -283,6 +283,7 @@
 | DEC-259 | `./init.sh --check` 시작 점검의 세부 규칙 | T18, DEC-111·248, Q-NF-STARTCHECK-1 | 확인 대기 |
 | DEC-260 | 사람 확인 대기 규칙 보완: 기본 대기 명시, 미수행 수용 경로, R2 상시 승인 만료 | T18, DEC-116·144·253·257, Q-NF-HUMAN-WAIT-1 | 승인 (사용자, 2026-12-14) |
 | DEC-261 | PROGRESS 현재 작업 절의 인계 필드 형식과 낡은 문단 이동 | T18, DEC-111, Q-NF-HANDOFF-1 | 확인 대기 |
+| DEC-262 | `./init.sh --check` 구현 세부값(허용 목록·Chrome 판정·포트 정보 줄 등) | T18, DEC-259, Q-NF-STARTCHECK-1 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2643,6 +2644,15 @@
 - **Impact**: Orchestrator가 착수·평가·대기·재개·종료 때 6줄을 갱신한다. HARNESS §7에 한 줄 추가. 필드 누락은 다른 작업을 막지 않는다.
 - **Status**: 확인 대기
 
+### DEC-262 · `./init.sh --check` 구현 세부값 (T18, DEC-259 보충)
+- **Related Requirement**: T18 G4-A·G4-B, DEC-259, Q-NF-STARTCHECK-1
+- **Issue**: 지시서와 DEC-259에 없는 구현 세부를 Generator가 정해야 했다.
+- **Options**: ① 아래 값으로 임시 확정 ② 항목마다 Planner 확인
+- **Decision**: (Generator 임시안) ①. (1) init.sh가 `FR_START_UNAME`(uname -s)·`FR_START_CLT`(ok/missing/na)를 넘김 (2) CLT가 없고 git 실경로가 `/usr/bin/git`이면 git 호출을 모두 막고 FAIL, 다른 git이면 WARN (3) 허용 목록 밖 명령은 실행하지 않고 rc 98, 재사용 함수 안의 `subprocess.run`도 같은 목록으로 감쌈 (4) 허용 목록: git rev-parse/status/log/cat-file/check-ignore, `node`·`npm --version`, venv python `-c`, Chrome(`google-chrome`·`google-chrome-stable`·`chrome`) `--version`, `ss -ltnH`, `lsof -nP -iTCP -sTCP:LISTEN`, `sw_vers`, `xcode-select -p`, `uname` (5) macOS Chrome 버전은 실행하지 않고 `Info.plist`의 `CFBundleShortVersionString`에서 읽음 (6) 불인정 표시: PATH의 `chromium`·`chromium-browser`, WSL2 `/mnt/c/.../chrome.exe`, `ms-playwright` 폴더(realpath 판정) (7) lsof 종료 코드 1·빈 출력은 리스너 없음, ss 오류는 확인 불가 (8) 포트·현재 작업은 상태 표기 없는 정보 줄, 집계 제외 (9) 머리에 리비전·브랜치 줄 (10) venv 없으면 venv·Docling FAIL 2건 (11) FAIL 안내는 README 절·DEC-248 명령·`npm --prefix frontend ci`·`xcode-select --install`을 글로만 표시 (12) 판정 줄 "시작 가능 (FAIL 없음)" / "준비 덜 됨 또는 기준점 깨짐 (FAIL 있음, 위 안내 참고)" (13) README 새 절 "### 4. 준비 상태 확인 (macOS·Linux·WSL2)"과 Linux·WSL2 블록.
+- **Reason**: "읽기 전용·설치 창 없음"을 가장 엄격하게 해석했다. 재사용 검사 안의 명령까지 같은 허용 목록으로 묶어야 K3·K4를 코드로 보장한다. Chrome을 실행하지 않아 macOS 프로필 쓰기 위험이 없다.
+- **Impact**: 새 명령이 필요하면 `command_allowed`와 이 DEC를 함께 고친다. 배정 밖 파일 변경 없음.
+- **Status**: 확인 대기
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -2890,10 +2900,12 @@
 | DEC-259 | PRD 작성자 확인 대상 아님(개발 운영) | `./init.sh --check` 시작 점검의 세부 규칙 | 확인 대기 |
 | DEC-260 | PRD 작성자 확인 대상 아님(개발 운영) | 사람 확인 대기 규칙 보완, 미수행 수용 경로 명문화 여부(사용자 확인), R2 상시 승인 만료 | 승인 (사용자, 2026-12-14) |
 | DEC-261 | PRD 작성자 확인 대상 아님(개발 운영) | PROGRESS 현재 작업 절의 인계 필드 형식과 낡은 문단 이동 | 확인 대기 |
+| DEC-262 | PRD 작성자 확인 대상 아님(개발 운영) | `./init.sh --check` 구현 세부값 | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-14: DEC-262 추가(T18 구현 보고 DEC 초안, 확인 대기).
 - 2026-12-14: DEC-258~261 추가(T18 지시서 갱신, T17 대조 방법·시작 점검 세부·대기 규칙 보완·현재 인계 형식, Planner, 확인 대기).
 - 2026-12-14: DEC-255 추가(T34 지시서, PLAN 목차화·지시서 정본, Planner, 확인 대기).
 - 2026-12-13: DEC-235 추가(T33 지시서, 정적 화면 캐시 헤더·R2-012 보완 연결, Planner, 확인 대기).

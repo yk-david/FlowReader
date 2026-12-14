@@ -146,6 +146,21 @@ def _section(text, title):
     return m.group(1) if m else ""
 
 
+# PROGRESS `## 현재 작업 (WIP)` 절의 인계 필드 6종(DEC-261). scripts/start_check.py도 읽는다.
+CURRENT_FIELDS = ("작업", "마지막 평가", "누적 전체 FAIL", "남은 항목·확인 주체", "증거", "다음 단계")
+CURRENT_TASK_FIELD = CURRENT_FIELDS[0]
+
+
+def current_work_fields(section_text):
+    """현재 작업 절 본문에서 `- <필드>: 값` 줄(DEC-261 6종)을 {필드: 값}으로 읽는다. 같은 필드가 여럿이면 첫 줄."""
+    out = {}
+    for line in section_text.splitlines():
+        m = re.match(r"^- ([^:]+):[ \t]*(.*)$", line.strip())
+        if m and m.group(1).strip() in CURRENT_FIELDS:
+            out.setdefault(m.group(1).strip(), m.group(2).strip())
+    return out
+
+
 # ---------------------------------------------------------------- 2. git
 def check_git():
     head("2. Git")
@@ -250,10 +265,16 @@ def check_docs():
     status = dict(rows)
     ip = [t for t, s in rows if s == "in_progress"]
     say("OK" if len(ip) <= 1 else "FAIL", f"WIP: in_progress {len(ip)}개 {ip}")
-    cur = _section(prog, "## 현재 작업 (WIP)").strip().splitlines()
-    cur_txt = " ".join(cur)
+    cur_sec = _section(prog, "## 현재 작업 (WIP)")
+    cur = cur_sec.strip().splitlines()
+    fields = current_work_fields(cur_sec)
+    # DEC-261: `- 작업:` 줄이 있으면 그 값으로 대조, 없으면 기존 방식(절 본문 전체)으로 대조(호환)
+    cur_txt = fields[CURRENT_TASK_FIELD] if CURRENT_TASK_FIELD in fields else " ".join(cur)
     if ip:
         say("OK" if ip[0] in cur_txt else "FAIL", f"'현재 작업' 칸이 {ip[0]}와 일치: {cur_txt[:60]}")
+        miss_f = [f for f in CURRENT_FIELDS if f not in fields]
+        if miss_f:
+            say("WARN", f"'현재 작업' 절 인계 필드(DEC-261) 누락: {miss_f}")
     else:
         say("OK" if cur_txt.startswith("없음") else "FAIL", f"in_progress 없음 ↔ '현재 작업' 칸: {cur_txt[:60]}")
     plan_ids = re.findall(r"^### (T\d{2}[a-z]?) ·", plan, re.M)
@@ -370,7 +391,7 @@ RETIRED_RUNNER_COMMIT = "8ab19f3"
 # 퇴역 기록으로 허용하는 문구: "<이름> 퇴역"(조사 허용)과 보존 커밋을 적은 줄
 RETIRED_ALLOWED = re.compile(RETIRED_RUNNER + r"\s*(실행기)?\s*(은|는|을|를|의)?\s*퇴역", re.I)
 ACTIVE_DOCS = ("CLAUDE.md", "README.md", HARNESS_DOC, ".claude/agents", ".claude/workflows",
-               "scripts/init_check.py", "scripts/init.ps1")
+               "scripts/init_check.py", "scripts/init.ps1", "init.sh", "scripts/start_check.py")
 
 
 def _frontmatter(text):
