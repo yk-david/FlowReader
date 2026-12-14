@@ -1652,7 +1652,9 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 | K5 시간·비용 | E2E·사용자 | NOT TESTED | 비용 $0.0954 사용자 값 기록됨. 깨운 직후 측정은 서버가 잠든 뒤 단독 실행 필요(따뜻한 값은 `round2/e2e/deployed-after/timing.json`) |
 | K8 실기기 | 사용자 | NOT TESTED | iPhone Safari 사용자 확인 대기(배포본 c5f189b), Android 미수행(기기 없음) |
 
-`done` 아님: K5·K8 NOT TESTED, 그리고 T27 `blocked`(Mac 확인 또는 미수행 수용 결정, DEC-250). 새 `확인 대기`: DEC-249·251. 증거 `docs/evidence/T28/round2/{static,unit,e2e}/`(테스트 고정 증거 위치 덮어쓰기 전 백업 `round2/e2e/backup/`).
+`done` 아님: K5·K8 NOT TESTED, 그리고 T27 `blocked`(Mac 확인 또는 미수행 수용 결정, DEC-250).
+
+**K8 사람 확인(라운드 2 뒤 접수, 2026-12-14)**: 사용자 실기기 PASS — iPhone 18 Pro Max, 최신 iOS, Safari 탭과 홈 화면 앱(PWA) 둘 다, 12:27(KST) 운영 배포본(c5f189b). 체크리스트 ①~⑨ 전부 됨(사용자 "전부 됨"), 시트·라이트박스 열고 닫을 때 본문 밀림 없음 포함. Android Chrome 미수행(기기 없음, DEC-038 방식). → K8 판정: iOS PASS, Android 미수행. 새 `확인 대기`: DEC-249·251. 증거 `docs/evidence/T28/round2/{static,unit,e2e}/`(테스트 고정 증거 위치 덮어쓰기 전 백업 `round2/e2e/backup/`).
 
 ## 블로커·열린 항목
 
@@ -1754,3 +1756,4 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 - 2026-12-14: T32 재개 1 라운드 4 PASS → `done`. T28 `in_progress` 복귀(병합·배포 뒤 재검증).
 - 2026-12-14: PR #32 사용자 병합(main c5f189b), Railway production 배포 success(02:37Z). T28 재평가 시작.
 - 2026-12-14: T28 라운드 2 PARTIAL(FAIL 0): 운영 42 passed, 로컬 e2e 316 passed·0 failed. 남은 것 K5 깨운 직후, K8 iPhone, T27 Mac.
+- 2026-12-14: T28 K8 사용자 iPhone(Safari·PWA) 체크리스트 전부 PASS, Android 미수행.

@@ -2,7 +2,7 @@
 
 마지막 갱신: 2026-12-14 T28 평가 라운드 1 FAIL(K9 로컬 e2e 회귀), 운영 배포본 PASS. 기기 WSL2. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: T28 (in_progress, 라운드 2 PARTIAL·FAIL 0 — K5 깨운 직후·K8 iPhone·Mac 확인 남음)
+- 현재 작업: T28 (in_progress, 라운드 2 PARTIAL·FAIL 0 — K8 iPhone PASS, K5 깨운 직후·Mac 확인 남음)
 - 대기: T27 `blocked`(Mac 확인), T17 `blocked`(사람 확인 2건)
 - 목표: 2026-12-14(월) 오후까지 PRD-R2 완료·배포. 남은 순서 T28 (PRD-R2 §3, SPEC §12)
 
