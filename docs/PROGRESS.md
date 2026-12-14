@@ -1579,6 +1579,25 @@ DEC-159·237 승인(사용자, 2026-12-14). 관찰(개선 후보, FAIL 아님): 
 
 사용자 결정 필요: ① A를 고칠 곳(T28 범위 밖 조항 → T27 재개 또는 새 작업)과 Linux 데스크톱 Chrome을 회귀 기준 환경으로 볼지 ② B 9개를 Mac 재실행으로 환경 영향 확정할지 ③ T15 증거 파일 복구(`docs/tasks/T15.md:115` 값). 경미 지적: `test_t28_k5_timing.py` env 문구가 "이 Mac"으로 고정. COMPOUND 항목(문제·원인)은 해결·규칙이 정해지면 함께 기록.
 
+### T27 · 재개 1 · 라운드 7 · 전체: PARTIAL (FAIL 0, Mac NOT TESTED, T27 누적 FAIL 2 유지, 2026-12-14)
+
+DEC-247로 재개. generator-frontend 023270e·2bcd5ac(구현 보고 `docs/tasks/T27.md` 재개 1). 세 Evaluator를 작업 ID + 재검증 범위(T28 라운드 1 K9 FAIL A, 변경 파일)만 주고 병렬 호출(Generator 보고 미전달). static은 변경 범위 확인 중 `docs/tasks/T27.md` diff로 구현 보고가 함께 읽혔다고 밝힘(판정 근거는 직접 실행). 평가 뒤 포트 8000·5173 비어 있음.
+
+| 항목 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 변경 범위 | Static | PASS | `7db0be4..HEAD` 제품·테스트 변경은 scrollLock.ts·styles.css·scrollLock.test.tsx·e2e/test_t27_search_segments.py(`gesture()` 터치 분기만)뿐, backend·scripts·samples·spike·PRD 0, 라이트박스 규칙 미변경 |
+| 보호 대상·init_check·빌드 | Static | PASS | baseline 16/16, init_check OK 75·FAIL 0, `tsc -b && vite build` 성공. 증거 `docs/evidence/T27/reopen1/static/` |
+| 의사결정 기록 | Static·Unit·E2E | PASS | DEC-249 7필드·`확인 대기`·목록·부록 B. 경미: DEC-249·구현 보고의 "지시서 담당 표 밖 파일" 표현이 `T27.md:40`(담당 표에 있음)과 다름 → 이번 갱신에서 고침 |
+| K14 단위 | Unit | PASS (M) | scrollLock 7/7(오버레이 gutter 없음, 일반 gutter·중첩 유지, CSS 조건) |
+| Vitest 회귀 | Unit | PASS (M) | 3회 모두 291/292, 유일한 실패 `webapp.test.ts` t32_k1 5000ms 시간 초과는 기준 7db0be4에서도 같음(기존), `--testTimeout=30000`이면 292 passed. pytest not real 89 |
+| T28 K9 FAIL A 10개 | E2E | PASS | 로컬 `pytest e2e` 전체 **9 failed, 307 passed**(1175초, HEAD 9ee8e58), 기준 대비 새 실패 0, A 10개 + album[360] 간헐 통과 |
+| K14 자동 부분 | E2E | PASS | t27 k14 wheel·touch PASS. 독립 스크립트: headless body 354→354·scrollY 변화 0·parse 0, headed(일반 스크롤바 15px) `gutter` 339→339. 음성 대조: ab1ffbf 규칙 주입 시 354→339·+58 재현 |
+| C-02 단언 약화 | E2E | PASS | AST 비교 assert 92=92 문장 동일, 테스트 6개 동일, 잠금 해제 뒤 `scrollY > y0` 대조 단언 유지·통과 |
+| 남은 9개 | E2E | (기존) | test_t15 증거 파일 없음(C-13) 1, test_dr05 figure_lightbox 8(기준과 같은 단언 `chrome` 'hidden' ≠ 'shown'). 라이트박스는 환경 영향이 아니라 같은 gutter 결함(`styles.css` `:root[data-lightbox="open"]`) 추정 |
+| Mac 결과 유지 | E2E | NOT TESTED | 이 기기 Linux. Mac에서 `test_t27_search_segments.py`와 `-k "t14 or t23_k12 or selbm"` 필요(DEC-249 Impact) |
+
+정정: T28 라운드 1 기록의 "일반 스크롤바(Linux Chrome)" 서술은 실제로 **숨김 스크롤바 headless**(폭 0)에서 실패한 것이다(DEC-249 Issue가 맞음). `done` 아님: Mac NOT TESTED.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1673,3 +1692,4 @@ DEC-159·237 승인(사용자, 2026-12-14). 관찰(개선 후보, FAIL 아님): 
 - 2026-12-14: T28 평가 라운드 1 중단 기록(unit PASS, static·e2e 미완 — 사용자 세션 종료). HANDOFF 갱신.
 - 2026-12-14: 새 기기(WSL2)에 로컬 환경 설치(uv Python 3.11 venv, npm ci). T28 라운드 1 재개·완료: FAIL(K9 로컬 e2e 20 failed, 그중 10은 T27 재작업 2 ab1ffbf 회귀 추정), 운영 배포본 K1~K4·K6·K7 PASS. 누적 FAIL 1.
 - 2026-12-14: 사용자 지시로 T27 재개(`in_progress`), T28 `blocked`(DEC-247). 시연용 샘플 URL 안은 사용자가 철회(기록만).
+- 2026-12-14: T27 재개 1 구현(023270e·2bcd5ac, DEC-249) → 라운드 7 PARTIAL(FAIL 0, Mac NOT TESTED). 라이트박스 8건은 같은 gutter 결함 추정.

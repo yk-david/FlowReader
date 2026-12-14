@@ -2518,7 +2518,7 @@
 - **Related Requirement**: T27 K14, T28 K9, DEC-243, DEC-247
 - **Issue**: `:root[data-scroll-lock] { scrollbar-gutter: stable }`이 숨김·오버레이 스크롤바 환경(Linux Playwright Chrome)에서 15px을 비워 시트를 열면 본문이 다시 줄바꿈되고 scrollY가 움직였다(폭 339 < 340, scrollY 1413→1471). 또 e2e K14 터치 입력(`Input.synthesizeScrollGesture` touch)이 Linux Chrome 159에서 잠금 없는 문서도 스크롤하지 못했다.
 - **Options**: A. gutter 제거 B. 잠그기 직전 스크롤바 폭을 재서 0보다 클 때만 gutter C. padding-right 보정
-- **Decision**: (Generator 초안) B. `lockScroll`이 `innerWidth - documentElement.clientWidth > 0`이면 `data-scroll-lock="gutter"`, CSS는 그 값일 때만 `scrollbar-gutter: stable`, 중첩 잠금은 첫 값 유지. e2e K14 터치는 `Input.dispatchTouchEvent` 끌기(15회 이동)로 바꾸고 단언은 바꾸지 않는다(지시서 담당 표 밖 파일).
+- **Decision**: (Generator 초안) B. `lockScroll`이 `innerWidth - documentElement.clientWidth > 0`이면 `data-scroll-lock="gutter"`, CSS는 그 값일 때만 `scrollbar-gutter: stable`, 중첩 잠금은 첫 값 유지. e2e K14 터치는 `Input.dispatchTouchEvent` 끌기(15회 이동)로 바꾸고 단언은 바꾸지 않는다(담당 표의 파일이나 입력 도구 변경이라 기록).
 - **Reason**: A는 일반 스크롤바에서 잠글 때 폭이 15px 늘고, C는 고정 요소 보정까지 필요해 범위가 크다. B는 두 환경 모두 폭 변화 0(숨김 374→374, 일반 359→359). 음성 대조로 바뀐 터치 입력이 잠금 회귀를 잡는 것을 확인했다.
 - **Impact**: 모양 변화 없음. 라이트박스의 같은 규칙(`data-lightbox`)은 그대로라 별도 검토 필요. 터치 입력의 Mac 동작은 재확인 필요.
 - **Status**: 확인 대기
