@@ -270,6 +270,7 @@
 | DEC-246 | T28 30분 삭제 관찰 판정과 시간 측정 라벨 | T28 K5·K6, Q-R2-RETENTION-1, Q-NF-PERF-1 | 확인 대기 |
 | DEC-247 | T28 FAIL 원인 수정을 위한 T27 재개와 T28 대기 | T27·T28 K9, HARNESS §2 WIP=1, DEC-116 | 승인 (사용자, 2026-12-14) |
 | DEC-248 | 새 기기(Linux·WSL2)의 독립 uv venv | DEC-023, HARNESS §8 | 승인 (사용자, 2026-12-14) |
+| DEC-249 | 시트 스크롤 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 | T27 K14, T28 K9, DEC-243·247 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2513,6 +2514,15 @@
 - **Impact**: 기기마다 venv 구성이 다를 수 있다(공유형·독립형). 버전 고정은 requirements가 맡는다. HARNESS §8에 준비 명령을 둔다.
 - **Status**: 승인 (사용자, 2026-12-14)
 
+### DEC-249 · 시트 스크롤 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 (T27 재개 1)
+- **Related Requirement**: T27 K14, T28 K9, DEC-243, DEC-247
+- **Issue**: `:root[data-scroll-lock] { scrollbar-gutter: stable }`이 숨김·오버레이 스크롤바 환경(Linux Playwright Chrome)에서 15px을 비워 시트를 열면 본문이 다시 줄바꿈되고 scrollY가 움직였다(폭 339 < 340, scrollY 1413→1471). 또 e2e K14 터치 입력(`Input.synthesizeScrollGesture` touch)이 Linux Chrome 159에서 잠금 없는 문서도 스크롤하지 못했다.
+- **Options**: A. gutter 제거 B. 잠그기 직전 스크롤바 폭을 재서 0보다 클 때만 gutter C. padding-right 보정
+- **Decision**: (Generator 초안) B. `lockScroll`이 `innerWidth - documentElement.clientWidth > 0`이면 `data-scroll-lock="gutter"`, CSS는 그 값일 때만 `scrollbar-gutter: stable`, 중첩 잠금은 첫 값 유지. e2e K14 터치는 `Input.dispatchTouchEvent` 끌기(15회 이동)로 바꾸고 단언은 바꾸지 않는다(지시서 담당 표 밖 파일).
+- **Reason**: A는 일반 스크롤바에서 잠글 때 폭이 15px 늘고, C는 고정 요소 보정까지 필요해 범위가 크다. B는 두 환경 모두 폭 변화 0(숨김 374→374, 일반 359→359). 음성 대조로 바뀐 터치 입력이 잠금 회귀를 잡는 것을 확인했다.
+- **Impact**: 모양 변화 없음. 라이트박스의 같은 규칙(`data-lightbox`)은 그대로라 별도 검토 필요. 터치 입력의 Mac 동작은 재확인 필요.
+- **Status**: 확인 대기
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -2747,6 +2757,7 @@
 | DEC-246 | PRD 작성자 확인 대상 아님(개발 검증) | T28 30분 삭제 관찰 판정과 시간 측정 라벨 | 확인 대기 |
 | DEC-247 | PRD 작성자 확인 대상 아님(작업 절차) | T28 FAIL 원인 수정을 위한 T27 재개와 T28 대기 | 승인 (사용자, 2026-12-14) |
 | DEC-248 | PRD 작성자 확인 대상 아님(개발 환경) | 새 기기(Linux·WSL2)의 독립 uv venv | 승인 (사용자, 2026-12-14) |
+| DEC-249 | PRD 작성자 확인 대상 아님(개발 구현) | 시트 스크롤 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
