@@ -83,7 +83,7 @@ test("t27_k14_sheet_close_button_and_backdrop_release_lock (mock)", () => {
   expect(root().hasAttribute(SCROLL_LOCK_ATTR)).toBe(false);
 });
 
-// T27 재개 1(T28 라운드 1 K9, DEC-248): 스크롤바 자리는 잠그기 직전 일반 스크롤바가 폭을 차지했을 때만 남긴다
+// T27 재개 1(T28 라운드 1 K9, DEC-249): 스크롤바 자리는 잠그기 직전 일반 스크롤바가 폭을 차지했을 때만 남긴다
 function withClientWidth(w: number, fn: () => void) {
   const d = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth")!;
   Object.defineProperty(root(), "clientWidth", { configurable: true, get: () => w });

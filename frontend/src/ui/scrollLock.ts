@@ -4,7 +4,7 @@
  * - 루트에 `data-scroll-lock`을 달아 `overflow: hidden`(styles.css)으로 문서 스크롤을 막는다. 문서 위치는 바꾸지 않으므로
  *   (body `position: fixed` 방식과 달리) 잠그는 동안에도 `scrollY`가 그대로이고 스크롤 이벤트·읽은 쪽 갱신이 일어나지 않는다.
  *   iOS Safari 16 이상은 루트 `overflow: hidden`을 터치 스크롤에도 적용한다.
- * - 본문 폭 변화 0(T27 재개 1, DEC-248): 잠그기 직전 스크롤바가 실제로 폭을 차지할 때만(`innerWidth - clientWidth > 0`,
+ * - 본문 폭 변화 0(T27 재개 1, DEC-249): 잠그기 직전 스크롤바가 실제로 폭을 차지할 때만(`innerWidth - clientWidth > 0`,
  *   일반 스크롤바) 속성 값 `gutter`로 스크롤바 자리를 남긴다(`scrollbar-gutter: stable`). 오버레이·숨김 스크롤바(모바일·Mac·
  *   헤드리스 Chrome)에서 자리를 남기면 오히려 본문이 좁아져 재줄바꿈·scrollY 이동이 생기므로 값을 비운다.
  * - 더 오래된 iOS를 위해 잠금 중에는 시트·라이트박스 밖(백드롭 등)에서 시작한 touchmove를 막는다(non-passive).
