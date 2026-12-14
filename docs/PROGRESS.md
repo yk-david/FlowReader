@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-T32가 `in_progress`로 재개됐다(2026-12-14, DEC-250, 브랜치 `fix/t27-scroll-lock`): Vitest `webapp.test.ts` `t32_k1`(아이콘 색 검사)이 이 기기 병렬 실행에서 5000ms를 넘는 기존 실패를 정리한다(단언 약화 금지). 다음: T28 `in_progress`로 K9 재검증. T30 `done`(재개 1 라운드 3 PASS). T15 증거는 이 기기에 복구됨. T27 `blocked`(Mac 확인 대기, DEC-250). T28 `blocked`(라운드 1 FAIL, 누적 1; K5 깨운 직후, K8 iPhone 남음). T17 `blocked`(사람 확인 2건, T28 뒤).
+T28이 `in_progress`로 돌아왔다(2026-12-14, DEC-250): 라운드 1 FAIL(K9 로컬 e2e 20 failed)의 원인을 T27 재개 1(시트 잠금, DEC-249)·T30 재개 1(라이트박스 잠금·저장 fetch, DEC-251·252)·T32 재개 1(Vitest 시간 초과)·T15 증거 복구로 고쳤다(로컬 e2e 316 passed, Vitest 299/299). 수정은 브랜치 `fix/t27-scroll-lock`에 있고 배포본에는 아직 없음 → PR 병합·Railway 배포 뒤 K1(배포 커밋)·K3·K4(배포본 브라우저)·K9(로컬 회귀)를 다시 판정한다. 남은 사용자 몫: K5 깨운 직후(서버가 잠든 뒤), K8 iPhone(배포 뒤), T27 Mac 확인 또는 미수행 수용 결정. T27 `blocked`(Mac). T17 `blocked`(사람 확인 2건, T28 뒤).
 
 **R2 일정·범위 (사용자 결정 2026-12-11)**: 2026-12-14(월) 오후까지 PRD-R2 요구사항 완료·배포. 순서 고정: ① Railway 배포(R2-003, Hobby $5 플랜, 서비스 1개·공유 비밀번호·PR 미리보기·유휴 시 재우기·사용량 알림, 디자인 검토를 배포 주소로) ② DR-03 1·2·3단계(T22~T24, DEC-137·138) ③ 이전 PDF 다시 열기(R2-002, 브라우저 저장소 IndexedDB) ④ 본문 검색(R2-001, 준비 구간 정확 검색 + 미준비 구간 텍스트층 미리보기 + 누르면 그 5쪽 창만 변환) + 순서 무관 구간 로드 ⑤ 배포본 최종 인수. 요구사항이 더 추가될 여지는 있으나 미확정. **상시 승인**: R2 기간 동안 자동 검증 모두 PASS이고 디자인 검토(사람 확인)만 남은 작업은 매번 묻지 않고 `blocked`로 옮기고 다음 작업으로 넘어간다(DEC-116 전환, PASS 기록 전 `done` 아님). DR-03 PO 답(2026-12-11): 원본 보기 플로팅 필 높이 52px(§4 기준, 독은 54px), 원본 보기 화면의 테마·언어 메뉴는 디자이너 가이드대로 제거(Q-UI001-2·Q-UI002-2의 원본 화면 전환 흐름 해석 변경 → DEC, PRD 작성자 확인 권장), 문구 키 질문은 재질문 중. 조건부 요구사항(사용자 결정 2026-12-11): R2-009 음성 읽기(Web Speech API), R2-010 DOCX·TXT·MD — T28 뒤 시간이 남으면. EPUB·DOC은 2차에서 아예 제외. 문서 동기화(사용자 지시): PRD-R2·SPEC·작업 지시서(T#)는 서로 같은 요구사항 ID로 맞춘다. 서버 보관(사용자 결정 2026-12-11): 월요일 배포는 읽는 동안만 서버 임시 보관 + 마지막 접근 후 30분 미사용 시 삭제(서버가 잠들 때도 삭제), 영구 볼륨 없음, 보관 안내 문구(DEC-105) 갱신. 서버 무보관(브라우저가 요청 구간만 잘라 전송)은 R2 다음 후보. DEC는 Planner 작업이 끝난 뒤 기록.
 
@@ -66,10 +66,10 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T30 | DR-05: 문서 열기 다듬기·본문 그림 라이트박스(R2-005 보완·R2-011) | done | DR-05 완료 조건 + 디자인 검토(PO), Q-R2-LIGHTBOX-1 | DEC-204·205~208. `docs/tasks/T30.md`. T26 앞(사용자 선택 2026-12-12), 한 작업(DEC-205). 라운드 2 PASS(누적 FAIL 1), 디자인 검토 PASS. 2026-12-14 재개 1(DEC-250~252): 라이트박스 잠금 gutter·K12 저장 fetch 캐시 간섭, 라운드 3 PASS → `done` |
 | T31 | DR-06: 구간 패널 요청 대기 목록 → 남은 쪽 한 줄 요약(R2-006 보완) | done | DR-06 완료 조건 + 디자인 검토(PO) | DEC-212·213~215. `docs/tasks/T31.md`. T26 앞(사용자 선택 2026-12-12). 선행 T30. 라운드 1 PASS(누적 FAIL 0), 디자인 검토 PASS |
 | T26 | 이전 PDF 다시 열기(R2-002) | done | Q-R2-LIB-1~3 | `docs/tasks/T26.md`, DEC-148·158. 선행 T31. 라운드 2 PASS(누적 FAIL 0), PO 화면 확인 PASS |
-| T32 | 홈 화면 웹앱(R2-012) | in_progress | Q-R2-PWA-1~3 | `docs/tasks/T32.md`, DEC-218·219·226~234. 선행 T26. 라운드 3 PASS(누적 FAIL 1), PO 실기기 확인 PASS(pr-27). 2026-12-14 재개 1(DEC-250): Vitest `webapp.test.ts` t32_k1 5000ms 시간 초과(Linux 병렬 부하) |
+| T32 | 홈 화면 웹앱(R2-012) | done | Q-R2-PWA-1~3 | `docs/tasks/T32.md`, DEC-218·219·226~234. 선행 T26. 라운드 3 PASS(누적 FAIL 1), PO 실기기 확인 PASS(pr-27). 2026-12-14 재개 1(DEC-250): Vitest `webapp.test.ts` t32_k1 5000ms 시간 초과(Linux 병렬 부하), 라운드 4 PASS → `done` |
 | T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | blocked | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159·236~240·242·243. 라운드 6 PASS(K14 PO), 누적 FAIL 2, PR #29. 2026-12-14 재개(DEC-247): T28 라운드 1 K9 스크롤 잠금 회귀(ab1ffbf), 브랜치 `fix/t27-scroll-lock`. 라운드 7 PARTIAL(FAIL 0, Mac NOT TESTED) → `blocked`(DEC-250, Mac 확인 대기) |
 | T33 | 정적 화면 캐시 헤더(R2-012 보완) | done | Q-R2-PWA-4 | `docs/tasks/T33.md`, DEC-235·241. 라운드 1 PASS(누적 FAIL 0), PR #30 |
-| T28 | 배포본 최종 인수(R2) | blocked | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33(done). 2026-12-14 착수. 라운드 1 FAIL(누적 1) → T27 재개 대기(DEC-247), T27 `done` 뒤 K9 재검증 |
+| T28 | 배포본 최종 인수(R2) | in_progress | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33(done). 2026-12-14 착수. 라운드 1 FAIL(누적 1) → T27·T30·T32 재개로 원인 수정(DEC-247·250) → 2026-12-14 `in_progress` 복귀, 브랜치 `fix/t27-scroll-lock` 병합·배포 뒤 재검증 |
 
 ## Must 요구사항 상태
 
@@ -1617,6 +1617,21 @@ DEC-250으로 재개. 구현 b109c5f(라이트박스 잠금 gutter 조건화, DE
 
 관찰(FAIL 아님): `createFetchBlob.keep()`이 `Image` onload/onerror를 시간 제한 없이 기다림(두 이벤트가 모두 안 오면 그 저장이 끝나지 않음, 위험 낮음). Mac·Safari 미측정(DEC-251·252 Impact). dr05 고정 증거 위치(`docs/evidence/T30/`)는 이번 실행으로 덮였고 이전 것은 `reopen1/e2e/prior-evidence-backup/`. 화면 모양 변화 없음 → 디자인 검토 불필요(기존 PASS 유지). 최초 평가는 작업 ID + 범위만 받은 평가였음. 새 `확인 대기`: DEC-251. 전체 PASS → `done`.
 
+### T32 · 재개 1 · 라운드 4 · 전체: PASS (T32 누적 FAIL 1 유지, 2026-12-14)
+
+DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사를 모아서 한 번 단언, 테스트 파일만). static·unit을 작업 ID + 재검증 범위만 주고 병렬 호출(Generator 보고 미전달). 테스트 파일 하나만 바뀌어 화면·서버 영향이 없으므로 e2e는 부르지 않음(아이콘 R 인수는 기존 `test_t32_webapp.py`, 직전 T30 라운드 3 로컬 e2e 316 passed에 포함).
+
+| 항목 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 변경 범위 | Static | PASS | `e56b1cd..HEAD` 제품·테스트 변경은 `webapp.test.ts` 하나(+13/−2), 제품 경로 0 |
+| 단언 약화(C-01·C-02) | Static·Unit | PASS | diff 대조: 같은 픽셀(전부)·식·오차 2·NaN 실패, `checked == size*size*3` 단언 추가, 테스트 목록·시간 제한 불변. 변형 8종 × 수정 전·후 16회 판정 일치(바탕·선 색 틀림·오차 0·0.5 실패, 오차 1·무변형 통과) |
+| 보호 대상·init_check·빌드 | Static | PASS | baseline OK, init_check OK 75·FAIL 0, `tsc -b`·vite build 성공 |
+| Vitest 전체 | Unit | PASS (M) | 4회 모두 34 files/299 passed, 해당 테스트 468ms(전체)·248ms(단독, 수정 전 4403ms) |
+| pytest not real | Unit | PASS (M) | 89 passed |
+| 의사결정 기록 | Static·Unit | PASS | 새 결정 없음, DEC-250 형식 정상 |
+
+최초 평가는 작업 ID + 범위만 받은 평가였음. 새 `확인 대기` 없음. 전체 PASS → `done`. 교훈(C-08 보충 후보: 큰 루프에서 원소마다 `expect` 금지, 모아서 한 번 + 검사 수 단언)은 FAIL 라운드가 아니어서 COMPOUND에 넣지 않음.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1714,3 +1729,4 @@ DEC-250으로 재개. 구현 b109c5f(라이트박스 잠금 gutter 조건화, DE
 - 2026-12-14: T27 재개 1 구현(023270e·2bcd5ac, DEC-249) → 라운드 7 PARTIAL(FAIL 0, Mac NOT TESTED). 라이트박스 8건은 같은 gutter 결함 추정.
 - 2026-12-14: 사용자(Mac 없음) 지시로 T27 `blocked`, T30 재개(`in_progress`), 순서 T30 → T32 테스트 시간 → T15 증거 복구(DEC-250). T15 `before-height.json` 로컬 복구(6,765px·37·26, C-13).
 - 2026-12-14: T30 재개 1 라운드 3 PASS(dr05 3회 32 passed, 로컬 e2e 316 passed·0 failed) → `done`. T32 재개 1(`in_progress`, Vitest 시간 초과).
+- 2026-12-14: T32 재개 1 라운드 4 PASS → `done`. T28 `in_progress` 복귀(병합·배포 뒤 재검증).
