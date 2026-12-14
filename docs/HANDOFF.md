@@ -23,7 +23,7 @@
 
 ## 바로 다음 할 일
 1. 이 브랜치(`docs/t28-round2`, T28 기록·T27 종결) PR → 사용자 병합(문서만, 병합 시 재배포됨).
-2. T28 뒤 정리(사용자 승인 2026-12-14): `scripts/T20-claude.patch`·`T20-common.patch`·`T20-apply.md` 삭제(DEC 한 줄), 병합된 원격 브랜치 삭제(chore/t17-workflow-followup, docs/dr03-adopt, docs/product-round-01, docs/round-02-opinion, feat/t27-search-segments, feat/t28-acceptance, feat/t32-webapp, feat/t33-cache-headers, fix/t27-scroll-lock). 미병합 `claude/project-thread-pol9qi`는 내용 확인 뒤 판단. PLAN·지시서 중복 정리: ① 원래 의도 복원 또는 ② PLAN 목차·지시서 정본 중 사용자 결정, DEC와 HARNESS·CLAUDE.md·init_check 함께.
+2. T28 뒤 정리(사용자 승인 2026-12-14): T20 패치 3개 삭제 끝(DEC-254), 병합된 원격 브랜치 삭제(chore/t17-workflow-followup, docs/dr03-adopt, docs/product-round-01, docs/round-02-opinion, feat/t27-search-segments, feat/t28-acceptance, feat/t32-webapp, feat/t33-cache-headers, fix/t27-scroll-lock). 미병합 `claude/project-thread-pol9qi`는 내용 확인 뒤 판단. PLAN·지시서 중복 정리: ① 원래 의도 복원 또는 ② PLAN 목차·지시서 정본 중 사용자 결정, DEC와 HARNESS·CLAUDE.md·init_check 함께.
 3. T17 재개(사람 확인 2건) → T18. 조건부 R2-009·010은 시간이 남으면.
 
 ## 열린 PR·브랜치
