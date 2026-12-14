@@ -167,6 +167,75 @@ REQUIRED = ["CLAUDE.md", "docs/PRD.pdf", "flow_reader.pdf", "docs/ARCHITECTURE.m
 MUSTS = ["FR-001", "FR-002", "FR-003", "FR-004", "UI-001", "UI-002", "UI-003", "UI-004", "UI-005"]
 
 
+PLAN_INDEX_MARKERS = ("요약", "선행", "연결", "지시서")
+PLAN_SUMMARY_MAX = 200
+_CIRCLED = re.compile("[\u2460-\u2473]")  # ①~⑳
+
+
+def plan_index_problems(plan_text, progress_ids, tasks_dir):
+    """PLAN §2 작업 목차 형식과 지시서 존재를 점검한다(T34, DEC-255). 문제 문장 목록을 돌려주며 빈 목록이면 OK.
+
+    - §2 작업 항목(`### <ID> · 제목`부터 다음 `### `/`## ` 전까지)의 비어 있지 않은 줄은
+      `- 요약:` `- 선행:` `- 연결:` `- 지시서:` 넷뿐이어야 한다(옛 `- 완료 조건:` 등 그 밖의 줄은 문제).
+    - `- 요약:`·`- 연결:`·`- 지시서:`는 정확히 1개, `- 선행:`은 0~1개.
+    - 요약은 200자 이하이고 ①~⑳와 "완료 조건"을 포함하지 않는다.
+    - 지시서 줄의 `tasks/<ID>.md` 링크가 제목 ID와 같고 그 파일이 `tasks_dir`에 있다.
+    - `progress_ids`의 작업(T00 제외)마다 `tasks_dir/<ID>.md`가 있다.
+    파일은 읽기만 하며(존재 확인) 아무것도 쓰지 않는다.
+    """
+    tasks_dir = Path(tasks_dir)
+    probs = []
+    m = re.search(r"^## 2\. 작업 순서[^\n]*\n", plan_text, re.M)
+    if not m:
+        return ["PLAN: '## 2. 작업 순서' 절이 없음"]
+    rest = plan_text[m.end():]
+    n = re.search(r"^## ", rest, re.M)
+    sec = rest[:n.start()] if n else rest
+    items, cur = [], None
+    for line in sec.splitlines():
+        if line.startswith("### "):
+            hm = re.match(r"^### (T\d{2}[a-z]?) · ", line)
+            cur = {"id": hm.group(1), "lines": []} if hm else None  # `### 조건부` 등은 작업이 아니다
+            if cur:
+                items.append(cur)
+            continue
+        if cur is not None and line.strip():
+            cur["lines"].append(line)
+    if not items:
+        probs.append("PLAN §2에 작업 항목이 없음")
+    for it in items:
+        tid, cnt, vals = it["id"], {k: 0 for k in PLAN_INDEX_MARKERS}, {}
+        for line in it["lines"]:
+            lm = re.match(r"^- (요약|선행|연결|지시서):[ \t]*(.*)$", line)
+            if not lm:
+                probs.append(f"{tid}: 허용 표지(요약·선행·연결·지시서) 밖 줄: {line.strip()[:40]!r}")
+                continue
+            cnt[lm.group(1)] += 1
+            vals.setdefault(lm.group(1), lm.group(2).strip())
+        for k in ("요약", "연결", "지시서"):
+            if cnt[k] != 1:
+                probs.append(f"{tid}: '- {k}:' 줄이 {cnt[k]}개 (정확히 1개여야 함)")
+        if cnt["선행"] > 1:
+            probs.append(f"{tid}: '- 선행:' 줄이 {cnt['선행']}개 (0~1개여야 함)")
+        summ = vals.get("요약", "")
+        if len(summ) > PLAN_SUMMARY_MAX:
+            probs.append(f"{tid}: 요약 {len(summ)}자 ({PLAN_SUMMARY_MAX}자 초과)")
+        if _CIRCLED.search(summ) or "완료 조건" in summ:
+            probs.append(f"{tid}: 요약에 완료 조건 번호(①~⑳)나 '완료 조건' 낱말이 있음")
+        if cnt["지시서"]:
+            link_ids = re.findall(r"\]\((?:[^)]*/)?tasks/(T\d{2}[a-z]?)\.md\)", vals["지시서"])
+            if not link_ids:
+                probs.append(f"{tid}: 지시서 줄에 tasks/<ID>.md 링크가 없음")
+            elif any(x != tid for x in link_ids):
+                probs.append(f"{tid}: 지시서 링크 ID {link_ids}가 제목 ID와 다름")
+            elif not (tasks_dir / f"{tid}.md").is_file():
+                probs.append(f"{tid}: 지시서 링크 파일 docs/tasks/{tid}.md 없음")
+    miss = [t for t in progress_ids if t != "T00" and not (tasks_dir / f"{t}.md").is_file()]
+    if miss:
+        probs.append(f"PROGRESS 작업 중 지시서(docs/tasks/<ID>.md) 없음: {miss}")
+    return probs
+
+
 def check_docs():
     head("3. 파일 존재 · 문서 정합성")
     missing = [p for p in REQUIRED if not (ROOT / p).exists()]
@@ -189,6 +258,8 @@ def check_docs():
         say("OK" if cur_txt.startswith("없음") else "FAIL", f"in_progress 없음 ↔ '현재 작업' 칸: {cur_txt[:60]}")
     plan_ids = re.findall(r"^### (T\d{2}[a-z]?) ·", plan, re.M)
     say("OK" if set(plan_ids) == set(status) - {"T00"} else "FAIL", f"PLAN 작업 {len(plan_ids)}개 ↔ PROGRESS 표 {len(status) - ('T00' in status)}개 일치")
+    probs = plan_index_problems(plan, list(status), ROOT / "docs" / "tasks")
+    say("FAIL" if probs else "OK", "PLAN 목차 형식·지시서 존재(DEC-255): " + ("; ".join(probs) if probs else f"작업 항목 {len(plan_ids)}개 모두 맞음, PROGRESS 작업(T00 제외) 지시서 모두 있음"))
     done = [t for t, s in rows if s == "done"]
     say("OK", f"done: {done}")
     ev = _section(prog, "## 평가 기록 (Evaluator)")
@@ -212,7 +283,6 @@ def check_docs():
     stale = []
     if "T02" in done:
         if re.search(r"Docling / PyMuPDF \| 미설치", plan): stale.append("PLAN.md: Docling 미설치로 표시됨")
-        if "### T02 ·" in plan and "완료" not in re.search(r"### T02 ·[^\n]*", plan).group(0): stale.append("PLAN.md: T02 제목에 완료 표시 없음")
         if re.search(r"Docling[^\n]*아직 \*\*미설치\*\*|Docling·PyMuPDF·Playwright는 \*\*아직 미설치\*\*", arch): stale.append("ARCHITECTURE.md §8: Docling 미설치로 표시됨")
     if "T01" in done and "samples/sample-11p.pdf" in plan and re.search(r"11쪽 2단 예제 PDF[^\n]*\*\*없음\*\*", plan): stale.append("PLAN.md: 샘플 없음으로 표시됨")
     say("WARN" if stale else "OK", "낡은 서술: " + ("; ".join(stale) if stale else "없음"))
@@ -226,7 +296,7 @@ def check_docs():
         say("WARN", "docs/tasks/ 폴더 없음")
     else:
         files = [p.name for p in (ROOT / "docs/tasks").glob("*.md")]
-        say("OK", f"docs/tasks/ 지시서 {len(files)}개 (T03 이전이므로 0개가 정상)")
+        say("OK", f"docs/tasks/ 지시서 {len(files)}개")
     check_decisions(dec)
 
 
