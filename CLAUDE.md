@@ -50,7 +50,7 @@ FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프�
 | `docs/HANDOFF.md` | 세션 인수인계 요약(이 파일이 import, 정본은 PROGRESS) |
 | `docs/DECISION_SUMMARY.md` | 1차 제출용 DECISION 요약, 2026-12-10·DEC-109까지 고정 |
 | `docs/taskmap.html` | PLAN·PROGRESS에서 생성한 작업·상태·선행·검증 연결 지도 (`scripts/build_taskmap.py`) |
-| `scripts/` | `init_check.py`·`init.ps1`(초기 상태 점검, 읽기 전용), `baseline.sha256`(보호 대상 해시 기준점), `parser_repro.py` |
+| `scripts/` | 루트 `init.sh --check`(macOS·WSL2 시작 점검, 읽기 전용), `init_check.py`·`init.ps1`(초기 상태 점검, 읽기 전용), `baseline.sha256`(보호 대상 해시 기준점), `parser_repro.py` |
 | `samples/` | 검증 입력: 11쪽 2단 샘플 PDF(가상 본문), 독립 정답표, 보조·오류 입력. `samples/README.md` 참고 |
 
 ## Harness

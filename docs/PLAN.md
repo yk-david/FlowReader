@@ -122,7 +122,7 @@ PRD 7쪽의 튜링 테스트 슬라이드, 11쪽의 "강변의 아침"은 **화�
 - 지시서: [docs/tasks/T17.md](tasks/T17.md)
 
 ### T18 · 시작 점검과 작업 인계 정리
-- 요약: macOS·WSL2 공통 시작 점검, 사람 확인 대기·재개 규칙, 현재 인계 정리를 다룬다.
+- 요약: macOS·WSL2 공통 읽기 전용 `./init.sh --check`, 사람 확인 대기·재개 규칙 보완, 현재 인계 형식 정리, Q-NF-HANDOFF-1의 T17 기록 대조(DEC-257)를 다룬다.
 - 연결: Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 (개발 운영)
 - 지시서: [docs/tasks/T18.md](tasks/T18.md)
 
