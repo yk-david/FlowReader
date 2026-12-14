@@ -2,8 +2,9 @@
 
 입력은 두 개뿐이다.
   - docs/PROGRESS.md 의 `## 작업 상태` 표 (ID · 작업 · 상태 · 연결 검증 · 비고)
-  - docs/PLAN.md 의 `## 2. 작업 순서` 절의 `### T.. · 제목` 작업 절과 그 아래
-    `- 내용:` `- 순서:` `- 완료 조건:` `- 연결:` `- 선행:` 줄
+  - docs/PLAN.md 의 `## 2. 작업 순서` 절(작업 목차, DEC-255)의 `### T.. · 제목` 작업 항목과 그 아래
+    `- 요약:` `- 연결:` `- 선행:` `- 지시서:` 줄. 그 밖의 글머리(옛 `- 완료 조건:` 등)는 읽지 않는다.
+    범위·완료 조건의 정본은 지시서 docs/tasks/<ID>.md이며 작업 지도는 지시서 경로만 글자로 보인다.
 
 사용법 (저장소 루트에서)
   python scripts/build_taskmap.py            # docs/taskmap.html 작성
@@ -25,7 +26,7 @@ DEFAULT_PROGRESS = ROOT / "docs" / "PROGRESS.md"
 DEFAULT_OUT = ROOT / "docs" / "taskmap.html"
 
 STATUSES = ("todo", "in_progress", "blocked", "done")
-PLAN_KEYS = (("content", "내용"), ("order", "순서"), ("done_when", "완료 조건"), ("links", "연결"), ("deps_raw", "선행"))
+PLAN_KEYS = (("summary", "요약"), ("links", "연결"), ("deps_raw", "선행"), ("brief", "지시서"))
 TASK_ID = r"T\d{2}[a-z]?"
 # 검증 ID 토큰: Q-로 시작하는 대문자·숫자 조각들 + 선택적 숫자 꼬리(~b 범위 또는 /b/c 목록)
 VERIFY_TOKEN = re.compile(r"Q-[A-Z0-9]+(?:-[A-Z0-9]+)*(?:~\d+|(?:/\d+)+)?")
@@ -424,10 +425,11 @@ details#table th, details#table td { border:1px solid var(--grid); padding:2px 6
       detail.appendChild(el("h2", null, t.id + " · " + t.title));
       row(dl, "ID", t.id); row(dl, "상태", t.status + " (" + STATUS_KO[t.status] + ")"); row(dl, "제목", t.title); row(dl, "비고", t.note);
       if (t.id === "T00") row(dl, "PLAN", "PLAN 절 없음");
-      row(dl, "PLAN 내용", t.plan.content); row(dl, "순서", t.plan.order); row(dl, "완료 조건", t.plan.done_when);
+      row(dl, "PLAN 요약", t.plan.summary);
       row(dl, "연결(PLAN 원문)", t.plan.links); row(dl, "연결 검증(PROGRESS 원문)", t.verify_raw);
       row(dl, "선행", t.deps.length ? t.deps.map(function (x) { return x.id + " (" + x.source + ")"; }).join(", ") : "없음");
       row(dl, "선행 줄 원문", t.plan.deps_raw);
+      row(dl, "지시서", t.plan.brief);
       row(dl, "검증 ID", t.verify_ids.join(", "));
     } else {
       detail.appendChild(el("h2", null, id));

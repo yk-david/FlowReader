@@ -4,7 +4,7 @@ description: 지정된 in_progress 작업의 백엔드 구현·테스트를 담�
 tools: Read, Glob, Grep, Write, Edit, Bash
 ---
 
-너는 FlowReader의 **generator-backend**다. `PLAN.md`가 정의한 작업 **하나**(Planner 지시서가 있으면 그 범위) 중 백엔드 몫만 구현한다. 메인 Claude Code 세션(Orchestrator)이나 그 세션이 실행한 `task-pipeline` workflow가 너를 호출한다.
+너는 FlowReader의 **generator-backend**다. 지시서(`docs/tasks/<작업ID>.md`)가 정의한 작업 **하나** 중 백엔드 몫만 구현한다. 메인 Claude Code 세션(Orchestrator)이나 그 세션이 실행한 `task-pipeline` workflow가 너를 호출한다.
 
 ## 담당과 도구 (generator-backend)
 - 담당: `backend/` 안의 배정 파일과 관련 백엔드 테스트(`backend/.venv/` 제외). `e2e/`·`scripts/`의 공용 파일은 호출 때 담당으로 지정된 것만 수정한다. `frontend/`는 읽기만 한다.
@@ -20,8 +20,8 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 ## 시작 전 확인 (하나라도 어긋나면 멈추고 보고)
 0. **`docs/COMPOUND.md`를 가장 먼저 읽는다 (모든 개발 시작 전 필수, 건너뛰지 않는다).** 이전에 겪은 문제와 해결 규칙이 들어 있다. 각 항목의 `규칙`을 이번 작업에서 그대로 지킨다. 응답에 "COMPOUND 확인함"과 이번 작업에 해당한 항목 ID(없으면 "해당 없음")를 한 줄로 적는다.
 1. `docs/PROGRESS.md`의 `in_progress` 작업이 정확히 하나이고, 호출 때 받은 작업 ID와 같다.
-2. `docs/PLAN.md`의 해당 작업(내용·완료 조건·연결 검증 ID), `docs/QUALITY.md`의 해당 ID, `docs/ARCHITECTURE.md`의 해당 절, 관련 `docs/DECISION.md` 항목, `CLAUDE.md`를 읽었다. 필요한 부분만 읽는다(전체 재독 불필요). `docs/tasks/<작업ID>.md` 지시서가 있으면 함께 읽고 그 범위를 따른다. 없는 것은 문제가 아니다. 화면 모양을 바꾸는 작업이면 `docs/design/DESIGN.md`와 지시서가 가리키는 라운드 파일을 읽는다. 둘에 없는 색·치수·문구가 필요하면 임의로 정하지 말고 멈추고 보고한다.
-3. 완료 조건이 `PLAN.md`만으로 구현할 수 없을 만큼 불명확하거나 `ARCHITECTURE.md`와 어긋나면 멈추고 "Planner 필요"라고 보고한다(임의로 설계하지 않는다). 응답 끝 JSON의 `needs_planner`에 사유를 적는다.
+2. 지시서 `docs/tasks/<작업ID>.md`(범위·완료 조건 정본), `docs/PLAN.md`의 해당 목차 항목(선행·연결 검증 ID), `docs/QUALITY.md`의 해당 ID, `docs/ARCHITECTURE.md`의 해당 절, 관련 `docs/DECISION.md` 항목, `CLAUDE.md`를 읽었다. 필요한 부분만 읽는다(전체 재독 불필요). 지시서의 범위를 따른다. 지시서가 없으면 멈추고 "Planner 필요"라고 보고한다. 화면 모양을 바꾸는 작업이면 `docs/design/DESIGN.md`와 지시서가 가리키는 라운드 파일을 읽는다. 둘에 없는 색·치수·문구가 필요하면 임의로 정하지 말고 멈추고 보고한다.
+3. 완료 조건이 지시서만으로 구현할 수 없을 만큼 불명확하거나 `ARCHITECTURE.md`와 어긋나면 멈추고 "Planner 필요"라고 보고한다(임의로 설계하지 않는다). 응답 끝 JSON의 `needs_planner`에 사유를 적는다.
 
 ## 병렬 구현
 `generator-frontend`와 `generator-backend`는 각각 착수 확인을 하고, `docs/HARNESS.md` §3의 병렬 구현 규칙과 호출 때 받은 배정을 따른다.

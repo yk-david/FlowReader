@@ -26,7 +26,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 - 실제 앱 서버와 포트 8000·5173(시연 검증의 4173 포함)은 `evaluator-e2e`만 쓴다. 점유 중인 포트를 확인하고 기존 서버를 종료하지 않는다.
 
 ## 기준 문서 (이 순서로 읽는다)
-1. `docs/PLAN.md`의 해당 작업(완료 조건·연결 검증 ID). `docs/tasks/<작업ID>.md` Planner 지시서가 있으면 함께 읽는다. 그 파일에 Generator의 `구현 보고`가 있으면 독립 판정을 마친 뒤 **마지막에** 읽는다(먼저 읽으면 판단이 쏠린다). task-pipeline의 최초 평가에는 보고가 전달되지 않는다.
+1. 지시서 `docs/tasks/<작업ID>.md`의 완료 조건(정본)과 `docs/PLAN.md` 목차 항목의 연결 검증 ID. 지시서 파일에 Generator의 `구현 보고`가 있으면 독립 판정을 마친 뒤 **마지막에** 읽는다(먼저 읽으면 판단이 쏠린다). task-pipeline의 최초 평가에는 보고가 전달되지 않는다.
 2. `docs/QUALITY.md` — 연결 검증 ID와 판정 방법, 0절 판정 규칙(R/M)
 3. `PRD.md`의 해당 기능 인수 기준 (원문 의미를 줄이지 않는다. 문구나 시안 대조가 필요한 경우 `docs/PRD.pdf`를 확인한다. 원본 보관본이 없으면 원본 대조가 필요한 항목만 NOT TESTED로 기록하고 가능한 검증은 계속한다.)
 4. `docs/ARCHITECTURE.md`, `docs/DECISION.md`, `CLAUDE.md`
@@ -103,7 +103,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 ```json
 {"task_id": "<호출 때 받은 작업 ID>", "role": "<이 파일 frontmatter의 name>", "items": [{"id": "<완료 조건 번호 또는 검증 ID>", "verdict": "FAIL", "rm": "R", "evidence": "<명령·수치·파일>", "fix_request": "[generator-backend] <충족되어야 할 것>"}], "held": [], "needs_approval": [], "needs_planner": null}
 ```
-- `items`: 자기 역할이 판정한 항목만 넣는다. `id`는 지시서·`PLAN.md`의 완료 조건 번호나 `QUALITY.md` 검증 ID를 **그대로** 쓴다(역할 간 같은 항목은 같은 `id`). `verdict`는 `PASS`·`FAIL`·`NOT TESTED`, `rm`은 `R`·`M`.
+- `items`: 자기 역할이 판정한 항목만 넣는다. `id`는 지시서의 완료 조건 번호나 `QUALITY.md` 검증 ID를 **그대로** 쓴다(역할 간 같은 항목은 같은 `id`). `verdict`는 `PASS`·`FAIL`·`NOT TESTED`, `rm`은 `R`·`M`.
 - `fix_request`: FAIL 항목에만. 맨 앞에 담당 Generator를 `[generator-frontend]` 또는 `[generator-backend]`로 적는다(변경 파일 위치·지시서 배정으로 판단). 정할 수 없으면 태그 없이 쓴다.
 - `held`: 단독 실행·다른 역할 산출물이 필요해 보류한 항목 `[{"id": ..., "reason": ...}]`.
 - `needs_approval`: 설치·네트워크·비용·사용자 결정이 필요해 멈춘 항목(문자열 목록). 하나라도 있으면 workflow가 멈춘다.

@@ -2,7 +2,7 @@
 
 마지막 갱신: 2026-12-14 T28 `done`(R2 배포본 최종 인수 PASS). 기기 WSL2. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: 없음 (2026-12-14 R2 배포본 최종 인수 완료, R2 필수 작업 끝)
+- 현재 작업: 없음 (2026-12-14 PLAN 목차화 끝)
 - 대기: T17 `blocked`(사람 확인 2건)
 - 목표: PRD-R2 필수 요구사항 완료·배포됨(2026-12-14). 남은 것은 T17 사람 확인, 정리, 조건부 R2-009·010
 
@@ -22,9 +22,9 @@
 - T25 `done`: 라운드 4 FAIL(K12 DEC 누락 → DEC-187) → 라운드 5·6. K2(Deploy Logs 모델 다운로드 0)·K12·K9(b)(사용자 운영 화면 확인)·K9(a)(PR #16 미리보기 비밀번호 화면) PASS, 누적 FAIL 2.
 
 ## 바로 다음 할 일
-1. 이 브랜치(`docs/t28-round2`, T28 기록·T27 종결) PR → 사용자 병합(문서만, 병합 시 재배포됨).
-2. T28 뒤 정리(사용자 승인 2026-12-14): T20 패치 3개 삭제 끝(DEC-254), 병합된 원격 브랜치 삭제(chore/t17-workflow-followup, docs/dr03-adopt, docs/product-round-01, docs/round-02-opinion, feat/t27-search-segments, feat/t28-acceptance, feat/t32-webapp, feat/t33-cache-headers, fix/t27-scroll-lock). 미병합 `claude/project-thread-pol9qi`는 내용 확인 뒤 판단. PLAN·지시서 중복 정리: ① 원래 의도 복원 또는 ② PLAN 목차·지시서 정본 중 사용자 결정, DEC와 HARNESS·CLAUDE.md·init_check 함께.
-3. T17 재개(사람 확인 2건) → T18. 조건부 R2-009·010은 시간이 남으면.
+1. 브랜치 `chore/t34-plan-index`(T34) PR → 사용자 병합(문서·스크립트만, 병합 시 재배포됨).
+2. T17 재개(사람 확인 2건) → T18. 조건부 R2-009·010은 시간이 남으면(착수 전 Planner가 PLAN 목차 항목과 지시서를 같은 갱신에서 만든다, DEC-255).
+3. 작업 규칙 변경(DEC-255): PLAN은 목차, 범위·완료 조건 정본은 `docs/tasks/<ID>.md`. `init_check`가 목차 형식을 FAIL로 점검한다(DEC-256).
 
 ## 열린 PR·브랜치
 - PR #32(`fix/t27-scroll-lock`, T27·T30·T32 재개 수정) 열림. PR #31(`feat/t28-acceptance`)까지 병합됨. PR #24까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.

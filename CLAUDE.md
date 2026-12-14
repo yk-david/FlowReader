@@ -18,7 +18,7 @@ FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프�
 ## 핵심 규칙
 
 - 보호 대상(어느 역할도 임의 변경 금지): `PRD.md` 요구사항 본문, `docs/PRD.pdf`, `flow_reader.pdf`, `samples/sample-11p.answer.json`, `samples/source/manuscript.json`, `spike/out/`, 검증된 Docling 설정(DEC-001·014·019~021). 바꾸려면 새 검증·DEC·사용자 확인이 먼저다.
-- 작업은 Generator → Evaluator, **WIP=1**. Generator는 `PLAN.md` 작업 정의를 직접 읽고, Planner는 추가 설계가 필요할 때만 먼저 불러 지시서를 만든다(HARNESS §2). 같은 작업에서 전체 판정이 3회 FAIL이면 멈추고 사용자에게 보고한다. 모든 완료 조건이 PASS일 때, PASS 이후에만 `done`.
+- 작업은 Generator → Evaluator, **WIP=1**. Generator는 지시서 `docs/tasks/<ID>.md`(범위·완료 조건 정본)를 읽고, Planner는 새 작업·추가 설계 때 PLAN 목차 항목과 지시서를 만든다(HARNESS §2, DEC-255). 같은 작업에서 전체 판정이 3회 FAIL이면 멈추고 사용자에게 보고한다. 모든 완료 조건이 PASS일 때, PASS 이후에만 `done`.
 - PRD와 충돌하거나 애매하면 임의로 판단하지 말고 `DECISION.md`에 기록하고, 가장 엄격한 해석을 따른다. 핵심 기능·보안·비용에 중대한 영향을 주는 사항은 임의로 확정하지 않는다(기록 규칙 세부는 HARNESS §10).
 - 모든 Must는 `PLAN.md`의 작업과 `QUALITY.md`의 검증 ID에 연결되어 있어야 한다. 불필요한 기능·과도한 아키텍처 금지.
 - **전체 PDF 선변환 금지.** 같은 세션 되읽기·북마크·설정 변경·원본 왕복은 추가 변환 0회.
@@ -35,7 +35,7 @@ FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프�
 | `docs/PRD.pdf`, `flow_reader.pdf` | 원본 대조용 보관본 (바이트 동일) |
 | [docs/SPEC.md](docs/SPEC.md) | 사용자 흐름별 동작, 구현·검증 상태 및 시안과의 차이 |
 | `docs/ARCHITECTURE.md` | 시스템 구조, 데이터 모델, API 계약, 구간 규칙 |
-| `docs/PLAN.md` | 작업 정의, 순서, 완료 조건, Must↔작업↔검증 추적 |
+| `docs/PLAN.md` | 작업 목차: 순서·선행·연결 ID·지시서 링크, Must↔작업↔검증 추적 |
 | `docs/QUALITY.md` | FR/UI/비기능 검증 기준, Real/Mock 구분, 결과 기록 |
 | `docs/PROGRESS.md` | 작업 상태 (WIP=1) |
 | `docs/COMPOUND.md` | 교훈 모음. **Generator는 모든 개발 시작 전 먼저 읽는다(필수).** 평가에서 확인한 문제·원인에 Generator가 해결·규칙을 채움. 15개 상한 |
@@ -43,7 +43,7 @@ FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프�
 | `docs/design/` | 디자인 기준과 라운드. [`DESIGN.md`](docs/design/DESIGN.md)는 `main`에 구현된 디자인의 단일 기준, `rounds/DR-NN-*.md`는 디자이너가 넘긴 라운드 명세. 외부 디자이너 진입점은 [`docs/design/README.md`](docs/design/README.md) |
 | `docs/product/` | 제품(PO) 문서: 차수별 PRD 정본(`PRD3.md`부터)과 PRD 작성용 라운드(`rounds/round-NN-*.md`). 진입점 [`docs/product/README.md`](docs/product/README.md). 1차 `PRD.md`·2차 `docs/PRD-R2.md`는 현재 위치 유지 |
 | `docs/HARNESS.md`, `.claude/agents/`, `.claude/workflows/task-pipeline.js` | 하네스 절차(CLAUDE.md가 import), 전문 6역할 정의, Generator→Evaluator 루프 workflow |
-| `docs/tasks/` | 작업별 지시서·구현 보고·평가 결과 (Planner가 생성) |
+| `docs/tasks/` | 작업별 지시서(범위·완료 조건 정본)·구현 보고·평가 결과 (Planner가 생성) |
 | `docs/PRD-R2.md` | 2차 요구사항 정본(R2-nnn). SPEC §12·PLAN·지시서와 같은 ID로 맞춘다 |
 | `docs/DEPLOY.md`, `e2e_deployed/` | Railway 배포·운영 절차, 배포본 확인 테스트(`FLOWREADER_BASE_URL`·`FLOWREADER_PASSWORD`) |
 | `docs/DEMO.md` | 1차 로컬 시연·터널 체험 행사 절차(배포본 시연은 DEPLOY.md) |

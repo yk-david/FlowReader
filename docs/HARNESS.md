@@ -1,22 +1,22 @@
 # 개발 하네스 (메인 세션 Orchestrator · Planner · Generator · Evaluator)
 
-`CLAUDE.md`가 `@docs/HARNESS.md`로 불러오므로 세션이 시작될 때 자동으로 로드된다(DEC-124·125). 메인 Claude Code 세션이 곧 Orchestrator다. 평소에는 제약 없이 일하고, 작업(T-ID)을 진행할 때 이 절차를 따른다. 이 문서와 `docs/PLAN.md`가 다르면 PLAN이 우선하며 차이를 사용자에게 알린다.
+`CLAUDE.md`가 `@docs/HARNESS.md`로 불러오므로 세션이 시작될 때 자동으로 로드된다(DEC-124·125). 메인 Claude Code 세션이 곧 Orchestrator다. 평소에는 제약 없이 일하고, 작업(T-ID)을 진행할 때 이 절차를 따른다. 범위·완료 조건은 지시서 `docs/tasks/<ID>.md`, 순서·선행·연결은 `docs/PLAN.md` 목차가 정본이며, 이 문서와 그 둘이 다르면 그 둘이 우선하고 차이를 사용자에게 알린다(DEC-255).
 
 ## 1. 역할
 
 | 역할 | 정의 파일 | 호출 시점 | 하는 일 | 하지 않는 일 |
 |---|---|---|---|---|
 | Orchestrator | 메인 세션 | 항상 | 작업 선택·착수, 승인 질문, 위임, 취합, 공용 기록, `done` 판단 | 제품 구현 코드 작성(소규모 환경 확인 제외), 완료 조건 완화 |
-| Planner | `.claude/agents/planner.md` | 추가 설계가 필요할 때만 | 작업 정의·분할, `docs/tasks/<ID>.md` 지시서, 새 DEC | 구현 코드 수정, 완료 조건 완화, `done` 처리 |
-| Generator | `generator-frontend.md`·`generator-backend.md` | 모든 작업 | `PLAN.md` 작업 정의대로 구현 + 테스트, 결과를 응답으로 보고 | 범위 확장, 검증된 파서 변경, 합격 선언 |
+| Planner | `.claude/agents/planner.md` | 새 작업 정의·분할·추가 설계가 필요할 때 | PLAN 목차 항목과 `docs/tasks/<ID>.md` 지시서(범위·완료 조건 정본), 새 DEC | 구현 코드 수정, 완료 조건 완화, `done` 처리 |
+| Generator | `generator-frontend.md`·`generator-backend.md` | 모든 작업 | 지시서대로 구현 + 테스트, 결과를 응답으로 보고 | 범위 확장, 검증된 파서 변경, 합격 선언 |
 | Evaluator | `evaluator-static.md`·`evaluator-unit.md`·`evaluator-e2e.md` | 모든 작업 | 해당 작업 관련 검증, PASS/FAIL/NOT TESTED 판정 | 구현 코드 수정, 실행 안 한 것을 PASS 처리 |
 
-전문 역할 6개에는 모델을 지정하지 않고 `Agent` 도구를 주지 않는다(재위임 금지). 공용 기록(`docs/PROGRESS.md`·`QUALITY.md`·`COMPOUND.md`·`DECISION.md`·`docs/tasks/<ID>.md`·`CLAUDE.md`·이 문서)은 메인 세션만 쓴다. 예외로 Planner는 지시서·새 DEC·PLAN 작업 정의를 쓴다.
+전문 역할 6개에는 모델을 지정하지 않고 `Agent` 도구를 주지 않는다(재위임 금지). 공용 기록(`docs/PROGRESS.md`·`QUALITY.md`·`COMPOUND.md`·`DECISION.md`·`docs/tasks/<ID>.md`·`CLAUDE.md`·이 문서)은 메인 세션만 쓴다. 예외로 Planner는 지시서·새 DEC·PLAN 목차 항목을 쓴다.
 
-## 2. 작업 흐름 (Planner → Generator → Evaluator, WIP=1 — Planner는 추가 설계가 필요할 때만, 보통은 Generator가 PLAN을 직접 읽음)
-0. **정본**: `PLAN.md`의 작업 순서와 완료 조건. 비용 절감을 이유로 줄이거나 바꾸지 않는다.
+## 2. 작업 흐름 (Planner → Generator → Evaluator, WIP=1 — Planner는 새 작업·추가 설계 때만, 보통은 Generator가 기존 지시서를 읽음)
+0. **정본**: 지시서의 범위·완료 조건과 `PLAN.md` 목차의 순서·선행·연결. 비용 절감을 이유로 줄이거나 바꾸지 않는다.
 1. **착수**: `PROGRESS.md`에서 선행 작업이 `done`인 다음 `todo` 하나를 고른다. 설치·네트워크·비용·미확정 핵심 결정처럼 승인이 필요한 것이 보이면 먼저 묻는다. 착수할 수 있으면 메인 세션이 `in_progress`와 "현재 작업" 칸을 갱신한다. 이미 `in_progress`인 작업의 재설계·재작업은 상태를 유지한다.
-2. **Generator**: 가장 먼저 `docs/COMPOUND.md`를 읽는다(필수). 그다음 `PLAN.md`의 해당 작업, `QUALITY.md`의 해당 ID, `ARCHITECTURE.md`의 해당 절, 관련 DEC만 읽고 구현한다. 지시서가 있으면 그 범위를 따른다. 승인 필요 항목을 발견하면 멈추고 보고한다. 화면 모양을 바꾸는 작업이면 `docs/design/DESIGN.md`와 라운드 파일도 읽는다(§9).
+2. **Generator**: 가장 먼저 `docs/COMPOUND.md`를 읽는다(필수). 그다음 지시서 `docs/tasks/<ID>.md`(범위·완료 조건 정본), `PLAN.md` 목차 항목(선행·연결), `QUALITY.md`의 해당 ID, `ARCHITECTURE.md`의 해당 절, 관련 DEC만 읽고 구현한다. 지시서가 없으면 멈추고 Planner 필요로 보고한다. 승인 필요 항목을 발견하면 멈추고 보고한다. 화면 모양을 바꾸는 작업이면 `docs/design/DESIGN.md`와 라운드 파일도 읽는다(§9).
 3. **Evaluator**: 구현이 끝나면 독립 검증을 시작한다. 최초 호출에는 Generator 보고 없이 작업 ID만 준다.
 4. **FAIL이면 수정·재검증 루프**(상태 `in_progress` 유지): Evaluator의 FAIL 항목과 수정 요구를 담당 Generator에 그대로 전달하고, Generator는 그 항목만 고친다. Evaluator는 FAIL 항목과 영향받는 회귀만 다시 판정한다. 같은 작업에서 **전체 FAIL 라운드가 3회**(3회 FAIL)면 멈추고 원인·선택지를 사용자에게 보고한다. 설계 오류가 의심되면 Planner를 부른다.
 5. **PASS 이후에만 `done`**: 모든 완료 조건이 PASS일 때만 전체 PASS다. FAIL이나 NOT TESTED가 하나라도 있으면 `done`이 아니다(NOT TESTED는 사용자에게 알린다). `done` 직전에 평가 기록을 읽어 ① 전체 PASS ② 의사결정 기록 점검 통과를 확인하고 ③ 새 `확인 대기` 항목을 알린다. 테스트·`init_check`·e2e를 다시 돌리지 않는다(구체적 의심이 있으면 이유를 말하고 예외로 한다). 디자인 라운드 작업은 §9의 디자인 검토 PASS 기록 전에는 `done`이 아니다.
@@ -102,8 +102,9 @@ Generator → Evaluator 3종 병렬 → 판정 → FAIL 재작업 루프를 코�
 - `init_check --parser`는 파서·변환 코드가 바뀐 작업 직후와 T12에서만 돌린다.
 - **경계(DEC-118)**: 역할별 쓰기 경로·민감 파일 읽기·Bash 범위는 지시문 수준의 경계이며 실행기가 강제하지 않는다. 강제되는 것은 각 역할의 `tools` 노출과 사용자의 Claude Code 기본 권한 확인뿐이다. 그래서 workflow 전후 해시 대조와 Evaluator의 변경 범위 점검을 빠뜨리지 않는다.
 - 인수인계(`docs/HANDOFF.md`, CLAUDE.md가 import, 40줄 이내): 메인 세션이 **세션을 마칠 때와 작업 상태가 바뀔 때** 같은 갱신 안에서 고친다. 담는 것: 현재 작업 ID·상태(PROGRESS와 같게), 마지막으로 한 일, 바로 다음 할 일, 열린 PR·브랜치, 사용자에게 받아야 할 것, 그 기기에만 있던 것(비밀 파일·브라우저·Git 제외 증거). 세부·이력은 PROGRESS에 두고 HANDOFF에는 요약만. `init_check`가 HANDOFF의 현재 작업 줄과 PROGRESS `in_progress`가 다르면 경고한다.
-- 요구사항 동기화: 2차 요구사항은 `docs/PRD-R2.md` §3의 ID(R2-nnn)를 기준으로 `docs/SPEC.md` §12, `docs/PLAN.md` 작업 절의 연결, `docs/tasks/<ID>.md` 근거 줄을 같은 갱신 안에서 함께 고친다. 작업이 `done`이 되면 SPEC §12 행의 동작을 해당 화면 절로 옮긴다.
-- 작업 상태 표(PROGRESS)나 PLAN 작업 절을 바꾸면 같은 갱신 안에서 `scripts/build_taskmap.py`로 `docs/taskmap.html`을 다시 만든다(DEC-134).
+- 요구사항 동기화: 2차 요구사항은 `docs/PRD-R2.md` §3의 ID(R2-nnn)를 기준으로 `docs/SPEC.md` §12, `docs/PLAN.md` 목차 항목의 연결, `docs/tasks/<ID>.md` 근거 줄을 같은 갱신 안에서 함께 고친다. 작업이 `done`이 되면 SPEC §12 행의 동작을 해당 화면 절로 옮긴다.
+- PLAN 목차 규칙(DEC-255): §2 작업 항목은 제목·`- 요약:`(200자 이하, 완료 조건 문장·번호 금지)·`- 선행:`·`- 연결:`·`- 지시서:`만 둔다. 범위·완료 조건은 지시서에만 쓴다. 새 작업은 Planner가 목차 항목과 지시서를 같은 갱신에서 만들고, 지시서 없는 작업은 착수하지 않는다. `init_check`가 형식을 점검한다.
+- 작업 상태 표(PROGRESS)나 PLAN 목차 항목을 바꾸면 같은 갱신 안에서 `scripts/build_taskmap.py`로 `docs/taskmap.html`을 다시 만든다(DEC-134).
 
 ## 8. 실행 명령 (Run commands)
 
@@ -124,6 +125,7 @@ T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드
 - pytest: `backend/.venv/Scripts/python.exe -m pytest backend` / vitest: `npm --prefix frontend test`
 - Playwright(Python+pytest, 시스템 Chrome 390x844): `backend/.venv/Scripts/python.exe -m pytest e2e` — 백엔드와 프런트 dev 서버를 **자동 기동·종료**하므로 두 포트(8000, 5173)가 비어 있어야 한다(사전 기동 서버가 있으면 먼저 끈다).
 - 의존성 고정: `backend/requirements.txt`, `backend/requirements-dev.txt`(문서화용. 기존 기기의 venv는 system-site-packages를 공유하며 재생성하지 않는다, D-023. 새 Linux·WSL2 기기는 독립 uv venv에 이 파일로 설치, DEC-248), `frontend/package-lock.json`.
+- T34 스크립트 테스트: `backend/.venv/bin/python -m pytest scripts/test_build_taskmap.py scripts/test_init_check_plan_index.py -q`(약 1초)
 - 작업 지도(T21, DEC-134): 생성 `backend/.venv/bin/python scripts/build_taskmap.py`, 낡음 확인 `backend/.venv/bin/python scripts/build_taskmap.py --check`(일치 0·불일치 1·해석 오류 2), 테스트 `backend/.venv/bin/python -m pytest scripts/test_build_taskmap.py -q`
 - 배포(T25, `docs/DEPLOY.md`): 배포본 확인 `backend/.venv/bin/python -m pytest e2e_deployed -rA`(`FLOWREADER_BASE_URL`·`FLOWREADER_PASSWORD` 환경 변수 필요, 둘 다 없으면 skip). T25 로컬 e2e `backend/.venv/bin/python -m pytest e2e/test_t25_auth_retention.py -q`(포트 8000·5173·8011·8012가 비어 있어야 함). Linux·macOS에서는 e2e 뒤 5173에 vite가 남을 수 있으니 `ss -ltnp | grep 5173`(macOS `lsof -iTCP:5173 -sTCP:LISTEN`)으로 확인하고 자기가 띄운 것만 끈다.
 - T23 e2e만: `backend/.venv/bin/python -m pytest e2e/test_dr03_immersive.py -q -k t23`

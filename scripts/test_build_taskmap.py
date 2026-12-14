@@ -53,21 +53,20 @@ PLAN = """# PLAN
 ## 2. 작업 순서
 
 ### T01 · 샘플 — 완료
-- 내용: 샘플을 만든다 </script><!-- 주석
-- 완료 조건: ① 쪽수 11
+- 요약: 샘플을 만든다 </script><!-- 주석
 - 연결: Q-FR001-1
+- 지시서: [docs/tasks/T01.md](tasks/T01.md)
 
 ### T02 · 열기
-- 내용: 열기 API
-- 순서: T01 뒤
-- 완료 조건: 업로드 성공
+- 요약: 열기 API
 - 연결: Q-FR001-1/3
+- 지시서: [docs/tasks/T02.md](tasks/T02.md)
 
 ### T02a · 후속
-- 내용: 후속
+- 요약: 후속
 
 ### T03 · 구간
-- 내용: 구간 변환
+- 요약: 구간 변환
 - 선행: T01, T02
 
 ### T04 · 설정
@@ -84,7 +83,7 @@ PLAN = """# PLAN
 - 선행: T05 T07
 
 ### 조건부 (작업 아님)
-- 내용: 무시
+- 요약: 무시
 
 ## 3. 추적
 ### T97 · 무시
@@ -167,8 +166,8 @@ def test_c2_t00_has_no_plan_section_and_no_deps(data):
 
 def test_c2_plan_fields(data):
     t02 = _task(data, "T02")
-    assert t02["plan"] == {"content": "열기 API", "order": "T01 뒤", "done_when": "업로드 성공", "links": "Q-FR001-1/3",
-                           "deps_raw": ""}
+    assert t02["plan"] == {"summary": "열기 API", "links": "Q-FR001-1/3", "deps_raw": "",
+                           "brief": "[docs/tasks/T02.md](tasks/T02.md)"}
     assert _task(data, "T04")["plan"]["deps_raw"] == "없음 (독립)"
 
 
@@ -200,7 +199,7 @@ def test_c2_edges_and_verify_ids(data):
 def test_c2_task_keys_match_contract(data):
     t = data["tasks"][1]
     assert list(t) == ["id", "title", "status", "verify_raw", "verify_ids", "note", "plan", "deps"]
-    assert list(t["plan"]) == ["content", "order", "done_when", "links", "deps_raw"]
+    assert list(t["plan"]) == ["summary", "links", "deps_raw", "brief"]
     assert list(data) == ["tasks", "verify_ids", "edges"]
 
 
@@ -260,7 +259,7 @@ def test_c2_json_escaping(data):
     raw = m.group(1)
     assert "</" not in raw and "<!--" not in raw and "<\\/script>" in raw
     assert _data_of(html) == data
-    assert _task(_data_of(html), "T01")["plan"]["content"] == "샘플을 만든다 </script><!-- 주석"
+    assert _task(_data_of(html), "T01")["plan"]["summary"] == "샘플을 만든다 </script><!-- 주석"
 
 
 EXTERNAL = [r"https?://", r"""(?:src|href)\s*=\s*["']?//""", r"<link\b", r"@import", r"url\((?!\s*['\"]?data:)", r"fetch\(",
@@ -289,3 +288,36 @@ def test_c2_real_inputs_build_on_copies(tmp_path):
     plan_ids = re.findall(r"^### (T\d{2}[a-z]?) ·", (tmp_path / "PLAN.md").read_text(encoding="utf-8"), re.M)
     assert {t["id"] for t in d["tasks"]} == set(plan_ids) | {"T00"}
     assert d["tasks"][0]["id"] == "T00"
+
+
+# ---------------------------------------------------------------- T34 (DEC-255): PLAN 목차 표지
+def test_t34_old_markers_are_ignored():
+    """옛 표지(`- 완료 조건:` `- 내용:` `- 순서:`)가 작업 항목에 남아 있어도 plan 필드·선행·작업 집합에 영향이 없다."""
+    old = PLAN.replace("- 연결: Q-FR001-1/3\n", "- 연결: Q-FR001-1/3\n- 내용: 옛 내용\n- 순서: T01 뒤\n- 완료 조건: ① 업로드 성공\n")
+    assert old != PLAN
+    a, b = btm.build_data(PLAN, PROGRESS), btm.build_data(old, PROGRESS)
+    assert a == b
+    t02 = _task(b, "T02")
+    assert list(t02["plan"]) == ["summary", "links", "deps_raw", "brief"]
+    assert "① 업로드 성공" not in json.dumps(b, ensure_ascii=False) and "옛 내용" not in json.dumps(b, ensure_ascii=False)
+
+
+def test_t34_real_plan_every_task_has_brief(tmp_path):
+    """실제 PLAN 사본에서 모든 작업의 plan.brief가 비어 있지 않고 같은 ID의 지시서 경로를 가리킨다(T00 제외)."""
+    shutil.copy(ROOT / "docs/PLAN.md", tmp_path / "PLAN.md")
+    shutil.copy(ROOT / "docs/PROGRESS.md", tmp_path / "PROGRESS.md")
+    d = btm.build_data((tmp_path / "PLAN.md").read_text(encoding="utf-8"), (tmp_path / "PROGRESS.md").read_text(encoding="utf-8"))
+    tasks = [t for t in d["tasks"] if t["id"] != "T00"]
+    assert tasks
+    for t in tasks:
+        assert t["plan"]["brief"], t["id"]
+        assert f"docs/tasks/{t['id']}.md" in t["plan"]["brief"], (t["id"], t["plan"]["brief"])
+
+
+def test_t34_detail_panel_rows():
+    """상세 패널: 지시서 행이 있고 '순서'·'완료 조건' 행은 없다. 지시서는 글자로만(textContent) 넣는다."""
+    html = btm.build_html(PLAN, PROGRESS)
+    for label in ("PLAN 요약", "연결(PLAN 원문)", "연결 검증(PROGRESS 원문)", "선행", "선행 줄 원문", "지시서"):
+        assert f'row(dl, "{label}"' in html, label
+    assert 'row(dl, "순서"' not in html and 'row(dl, "완료 조건"' not in html
+    assert "plan.done_when" not in html and "plan.order" not in html and "plan.content" not in html
