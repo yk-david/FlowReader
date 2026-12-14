@@ -11,9 +11,9 @@
 - 작업: T18 (in_progress, 시작 점검과 작업 인계 정리, 브랜치 `docs/t17-close`)
 - 마지막 평가: 없음(이 작업은 아직 평가 전). 직전 작업 T34 라운드 1 PASS → `done`
 - 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: 구현(generator-backend: `init.sh`·`scripts/start_check.py`·테스트·README) → 평가 3종. macOS 실측은 사용자(맥미니, 지시서 G7)
+- 남은 항목·확인 주체: 구현(generator-backend: `init.sh`·`scripts/start_check.py`·`init_check.py` 최소 수정·테스트·README) 미완 — 2026-12-14 세션 종료로 Generator를 중지했다. 부분 작업(검토·평가 전, 테스트·README 없음)은 이 기기의 로컬 브랜치 `wip/t18-init-sh`(push 안 함)에 있다. → 평가 3종. macOS 실측은 사용자(맥미니, 지시서 G7)
 - 증거: `docs/evidence/T18/`(평가 때 생성)
-- 다음 단계: generator-backend 구현 → Evaluator 3종(작업 ID만) → 사용자 맥미니 `./init.sh --check` 실측
+- 다음 단계: generator-backend를 다시 호출해 구현을 마친다(`wip/t18-init-sh`의 부분 작업을 이어 쓸지 처음부터 할지는 Generator가 diff를 보고 판단, 검토 전 코드로 취급) → Evaluator 3종(작업 ID만) → 사용자 맥미니 `./init.sh --check` 실측
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -1791,6 +1791,7 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 - 2026-12-14: PR #34 병합(44ec3b1). 사용자 결정으로 T17 사람 확인 2건 미수행 수용(DEC-257) → T17 `done`, T18 착수 가능.
 - 2026-12-14: T18 착수(`in_progress`), 지시서 갱신을 위해 Planner 호출.
 - 2026-12-14: Planner가 T18 지시서 갱신(G1~G12, DEC-258~261). 사용자 DEC-260 승인. 현재 작업 절을 DEC-261 형식으로 바꾸고 지난 문단을 이력 절로 이동. HARNESS §2(미수행 수용·기본 대기)·§7(현재 인계 형식)·§8, CLAUDE.md 문서 지도.
+- 2026-12-14: T18 generator-backend 구현 중 사용자 세션 종료 → Generator 중지, 부분 작업은 로컬 브랜치 `wip/t18-init-sh`(검토·평가 전). HANDOFF 갱신.
 
 ## 지난 현재 작업 문단 (이력, T18에서 이동)
 

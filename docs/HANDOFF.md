@@ -1,12 +1,13 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-14 T28 `done`(R2 배포본 최종 인수 PASS). 기기 WSL2. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-14 15:45 T18 구현 중 세션 종료(WSL2 기기). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: T18 (in_progress, 시작 점검과 작업 인계 정리, Planner 지시서 갱신 중)
+- 현재 작업: T18 (in_progress, 구현 미완 — Generator 중지, 부분 작업은 이 기기 로컬 `wip/t18-init-sh`)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
 - 목표: PRD-R2 필수 요구사항 완료·배포됨(2026-12-14). 남은 것은 T18(시작 점검·인계 정리), 조건부 R2-009·010
 
 ## 마지막으로 한 일
+- 2026-12-14 오후: T28 `done`(운영 42 passed, 로컬 e2e 316/0, K5·K8 iPhone), T27(Mac 미수행 수용 DEC-253)·T30·T32 재개 수정 `done`, T34 PLAN 목차화 `done`(PR #34), T17 미수행 수용 `done`(DEC-257), T18 착수·Planner 지시서 갱신(DEC-258~261, DEC-260 승인)·HARNESS 대기 규칙 보완. 정리: T20 패치 삭제, 병합 브랜치 10개 삭제.
 - T28 라운드 1 FAIL(누적 1): 운영 K1~K4·K6·K7 PASS, static·unit PASS, 로컬 e2e 20 failed(10은 T27 재작업 2 ab1ffbf 스크롤 잠금이 Linux Chrome에서 폭 1px 축소 추정, 9는 환경 추정, 1은 T15 증거 파일 없음). 이 기기에 uv Python 3.11 venv·npm ci 설치.
 - T28: PR #29·#30 병합(main 716b852) 뒤 착수. generator-backend가 `e2e_deployed` 확장(e5c66af), 운영 42 passed·K6 30분 삭제 관찰. DEC-244~246 확인 대기. 평가: unit PASS, static·e2e는 세션 종료로 중단.
 - T27 `done`: 라운드 2 FAIL(iOS 입력 확대) → 재작업 1(16px) → 라운드 4 FAIL(시트 스크롤 번짐) → 재작업 2(본문 스크롤 잠금) → 라운드 6 PO 실기기 PASS. 누적 FAIL 2. DEC-159·237 승인, DEC-242·243 확인 대기.
@@ -22,9 +23,9 @@
 - T25 `done`: 라운드 4 FAIL(K12 DEC 누락 → DEC-187) → 라운드 5·6. K2(Deploy Logs 모델 다운로드 0)·K12·K9(b)(사용자 운영 화면 확인)·K9(a)(PR #16 미리보기 비밀번호 화면) PASS, 누적 FAIL 2.
 
 ## 바로 다음 할 일
-1. 브랜치 `chore/t34-plan-index`(T34) PR → 사용자 병합(문서·스크립트만, 병합 시 재배포됨).
-2. T18 착수 가능(T17 `done`, DEC-257; Q-NF-HANDOFF-1 T17 대조 포함). 조건부 R2-009·010은 시간이 남으면(착수 전 Planner가 PLAN 목차 항목과 지시서를 같은 갱신에서 만든다, DEC-255).
-3. 작업 규칙 변경(DEC-255): PLAN은 목차, 범위·완료 조건 정본은 `docs/tasks/<ID>.md`. `init_check`가 목차 형식을 FAIL로 점검한다(DEC-256).
+1. T18 구현 이어 가기: generator-backend 재호출(지시서 `docs/tasks/T18.md` `## 갱신` 절 G1~G12가 정본). 부분 작업은 이 WSL2 기기의 로컬 브랜치 `wip/t18-init-sh`(push 안 함, 검토 전) — 다른 기기면 처음부터.
+2. 평가 3종(작업 ID만) → 사용자 맥미니에서 지시서 G7 절차로 `./init.sh --check` 실측(출력 전체를 대화에 붙임). macOS 실측 없으면 `done` 아님.
+3. T18 `done` 뒤 브랜치 `docs/t17-close`(T17 종결 + T18) PR 하나로 → 사용자 병합. 조건부 R2-009·010은 그다음(시간이 남으면).
 
 ## 열린 PR·브랜치
 - 브랜치 `docs/t17-close`(T17 종결 기록, push됨·PR 전): 다음 작업 기록과 묶어 PR 하나로 올린다(사용자 2026-12-14). PR #34까지 병합됨.
