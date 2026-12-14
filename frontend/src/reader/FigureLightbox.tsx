@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useT } from "../i18n";
 import type { Entry } from "../original/roundtrip";
 import { CloseIcon, ExternalIcon } from "../ui/icons";
+import { scrollbarWidth } from "../ui/scrollLock";
 
 /** 앨범의 그림 하나. 본문에 이미 그려진 그림과 같은 `src`(assetUrl)를 쓴다(새 요청 0, DR-05 §6). */
 export interface AlbumFigure {
@@ -20,6 +21,9 @@ export const nextZoom = (z: Zoom): Zoom => ZOOMS[(ZOOMS.indexOf(z) + 1) % ZOOMS.
 
 /** 열려 있는 동안 문서 스크롤을 잠그는 루트 속성(styles.css `:root[data-lightbox="open"]`). */
 export const LOCK_ATTR = "data-lightbox";
+/** 열 때 일반 스크롤바가 폭을 차지했으면 함께 다는 루트 속성. styles.css가 이때만 스크롤바 자리를 남긴다(T30 재개 1, DEC-251).
+ *  오버레이·숨김 스크롤바에서 자리를 남기면 본문이 좁아져 재줄바꿈·scrollY 이동이 생긴다(시트 잠금 DEC-249와 같은 방식). */
+export const LOCK_GUTTER_ATTR = "data-lightbox-gutter";
 
 /** 현재 그림이 앨범에서 빠졌을 때 갈 곳(DEC-206): 같은 자리의 다음 그림, 없으면 이전(마지막) 그림, 하나도 없으면 null(닫기). */
 export function fallbackIndex(lastIndex: number, total: number): number | null {
@@ -79,6 +83,9 @@ export function FigureLightbox({ figures, startId, onClose, onOpenOriginal }: Pr
     const d = dialog.current;
     if (!d) return;
     const root = document.documentElement;
+    // 속성을 달기 전에 잰다(잠근 뒤에는 overflow: hidden이라 스크롤바가 사라진다)
+    if (scrollbarWidth() > 0) root.setAttribute(LOCK_GUTTER_ATTR, "");
+    else root.removeAttribute(LOCK_GUTTER_ATTR);
     root.setAttribute(LOCK_ATTR, "open");
     if (!d.open) {
       if (typeof d.showModal === "function") d.showModal();
@@ -88,6 +95,7 @@ export function FigureLightbox({ figures, startId, onClose, onOpenOriginal }: Pr
       // 다시 연 뒤에 도착한 이전 close 이벤트(StrictMode의 effect 재실행)는 무시한다
       if (d.open || closedOnce.current) return;
       root.removeAttribute(LOCK_ATTR);
+      root.removeAttribute(LOCK_GUTTER_ATTR);
       closedOnce.current = true;
       const then = after.current;
       onClose(restore.current);
@@ -97,6 +105,7 @@ export function FigureLightbox({ figures, startId, onClose, onOpenOriginal }: Pr
     return () => {
       d.removeEventListener("close", onCloseEvt);
       root.removeAttribute(LOCK_ATTR);
+      root.removeAttribute(LOCK_GUTTER_ATTR);
       if (d.open) d.close();
     };
     // 마운트 1회. onClose는 닫힘 시점의 최신 값을 쓰지 않아도 된다(부모가 상태만 지운다).
