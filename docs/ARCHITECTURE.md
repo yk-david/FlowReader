@@ -167,4 +167,4 @@ backend/
 ## 8. 개발·실행 환경 (확인된 값)
 
 - Python 3.11.9, Node v26.14.0, npm 11.21.3 (이 PC 확인). Docling 2.157.0은 `backend/.venv`에 설치됨(T02). PyMuPDF는 쓰지 않음(D-002 보류). Playwright 브라우저 바이너리와 프런트엔드 의존성은 **미구축**(T03). 현재 상태는 `scripts/init_check.py`로 재점검한다.
-- 실행 명령은 구현 시 `CLAUDE.md`와 `PLAN.md`의 해당 작업 완료 시점에 채운다.
+- 실행 명령은 `docs/HARNESS.md` §8에 둔다(DEC-255).
