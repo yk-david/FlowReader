@@ -4,16 +4,16 @@
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
 작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-13 (T26 done, T32 착수)
+최종 갱신: 2026-12-14 (T18 라운드 1 PARTIAL, FAIL 0, WSL2 실측 남음)
 
 ## 현재 작업 (WIP)
 
 - 작업: T18 (in_progress, 시작 점검과 작업 인계 정리, 브랜치 `docs/t17-close`)
-- 마지막 평가: 없음(이 작업은 아직 평가 전). 직전 작업 T34 라운드 1 PASS → `done`
+- 마지막 평가: T18 라운드 1 · 전체 PARTIAL (FAIL 0, K11 WSL2 NOT TESTED, 2026-12-14 맥미니)
 - 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: 구현 완료(2026-12-14 맥미니, 처음부터, `docs/tasks/T18.md` 구현 보고) → 평가 3종(static·unit·e2e). macOS 실측(K12)은 이 맥미니에서 evaluator-e2e, WSL2 실측(K11)은 WSL2 기기에서 별도
-- 증거: `docs/evidence/T18/`(평가 때 생성)
-- 다음 단계: Evaluator 3종(작업 ID만) 병렬 호출 → 취합 기록 → WSL2 기기에서 K11 실측
+- 남은 항목·확인 주체: K11 Q-NF-STARTCHECK-1 WSL2 실측(evaluator-e2e, WSL2 기기, 같은 커밋). 나머지 K1~K10·K12~K16 PASS
+- 증거: `docs/evidence/T18/{static,unit,e2e/macos}/` (이 맥미니, Git 제외)
+- 다음 단계: T18 브랜치 push(사용자 승인) → WSL2 기기에서 evaluator-e2e `recheck` K11 → PASS면 `done` → `docs/t17-close` PR
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -1683,6 +1683,33 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 
 라운드 4(자동 검증 전부 PASS, 미해결 FAIL 없음) 뒤 `blocked`로 남은 사람 확인 2건 — ① 휴대폰 외부망 터널 접속 ② PRD 작성자의 DEC-105 영어 안내문 검토 — 을 사용자 결정으로 "미수행(2차 Railway 배포로 대체)" 수용(DEC-257). 근거: 공유 경로가 T25·T28 배포 주소로 바뀜, 안내 문구가 DEC-156으로 바뀌어 DEC-105 영어 문장은 현재 화면에 없음, 30MB 상한·안내 표시는 T28 K8 iPhone 실기기 PASS. DEC-132의 Q-NF-HANDOFF-1 T17 증거 대조는 T18로 이동. 새 `확인 대기` 없음.
 
+### T18 · 라운드 1 · 전체: PARTIAL (FAIL 0, 누적 FAIL 0, 2026-12-14)
+
+세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, Generator 보고 미전달). 기기: 사용자 맥미니(macOS 27.3 arm64), HEAD 843c78c. 증거 `docs/evidence/T18/static/`·`unit/`·`e2e/macos/`.
+
+| 항목 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 init.sh 형식·사용법 | Static | PASS | 100755, CR 0, `bash -n` 0, bash 4 구문 0, bash 3.2.57에서 인자 없음·`--foo`·`--check --foo` 모두 사용법·exit 2·검사 없음 |
+| K2 출력 항목·종료 코드 | E2E (R) | PASS | exit 0, OK 56·WARN 1·FAIL 0, G4-B 1~8 전부. 빈 `HF_HUB_CACHE` → FAIL 1·exit 1·안내 |
+| K3 금지 호출·허용 목록 | Static | PASS | 금지 호출 0, 설치 문자열은 안내 문구에만, 외부 명령은 `command_allowed`, 재사용 함수 안 `subprocess.run`도 감쌈, `build_taskmap.check` 읽기 전용 |
+| K4 읽기 전용 | E2E (R) | PASS | 단독 실행 2회 `find -newer` 0(.git 포함)·`git status --ignored` SAME·npm 로그·HF·ms-playwright 새 파일 0. 첫 회 1건은 병렬 unit 증거 파일 |
+| K5 포트 | E2E (R) | PASS | lsof 독립 조회 일치, 5173 시험 리스너 → 5173만 사용 중, exit 동일, 리스너 생존·접속 0 |
+| K6 Chrome | Unit (M)·E2E (R) | PASS | 불인정 테스트 5개(M), `/Applications/Google Chrome.app` 159.0.8154.59가 PlistBuddy·`--version`과 일치, ms-playwright 인정 안 함(R) |
+| K7 보호 해시·문서 정합성 | Static·E2E (R) | PASS | `shasum -c` 16/16, init_check 3·3b·4절과 start_check 5절 diff 동일(두 역할 독립) |
+| K8 현재 작업 표시 | Unit (M) | PASS | WIP 없음 문구 테스트, 실제 PROGRESS 대상 추출이 독립 대조·HANDOFF와 일치 |
+| K9 테스트·init_check | Unit | PASS (M) | `pytest scripts` 143 passed(test_start_check 64), init_check FAIL 0, 필드 대조·WARN 테스트 6개 |
+| K10 문서 연결 | Static | PASS | README Linux·WSL2 블록 = HARNESS §8 DEC-248, README §4 안내, HARNESS §8·CLAUDE.md `scripts/` 행, `.gitattributes` 추가만 |
+| K11 Q-NF-STARTCHECK-1 WSL2 | E2E (R) | NOT TESTED | 이 기기는 macOS. WSL2 기기에서 같은 커밋으로 필요 |
+| K12 Q-NF-STARTCHECK-1 macOS | E2E (R) | PASS | 실제 맥미니·같은 커밋에서 K4·K5·K6·K7 기준 충족(사용자 G7 대신 evaluator-e2e가 이 기기에서 직접 실측) |
+| K13 Q-NF-HUMAN-WAIT-1 | Static (R) | PASS | HARNESS §2에 DEC-260 항목 전부, WIP 1·blocked 0, T17 종결(DEC-257)·T27 미수행 수용(DEC-253)이 규칙과 맞음 |
+| K14 Q-NF-HANDOFF-1 | Static (R) | PASS | 6필드 있음·값 일치, 이동 문단 원문 그대로, 평가 기록 바이트 동일 |
+| K15 T17 대조(DEC-258) | Static (R) | PASS | G8 1~5 일치, 라운드 4 증거 실물이 이 맥미니에 모두 있음 |
+| K16 범위·보호·결정 | Static | PASS | 변경 파일 G5+T18.md·DECISION·PLAN 안, 제품·테스트·보호 대상 0, DEC-258~262 |
+| 빠른 회귀 | Unit | PASS (M) | pytest not real 89, Vitest 299 |
+| 빌드 | Static | NOT TESTED (영향 없음) | frontend·backend 변경 0, 빌드가 `frontend/dist`에 써 K4 감사를 깨뜨릴 수 있어 생략 |
+
+관찰(FAIL 아님, 과거 기록은 고치지 않음): ① T27 `blocked` 전환(DEC-250)은 남은 항목이 사람 확인이 아닌 Mac 회귀였고 T28과 동시에 `blocked` 2개 — DEC-116 문언과 다르나 사용자 명시 지시로 기록됨 ② T17 라운드 4 문장 "in_progress 유지" 뒤 `blocked` 전환은 이력 절에만 남음 ③ start_check 5절에 재사용한 init_check 제목("== 3.", "== 4.")이 그대로 나와 번호가 겹쳐 보임 ④ HARNESS §8 "이 PC 확인값 Node v26"은 다른 기기 값(맥미니는 v22.23.1) ⑤ 구현 보고의 "M 72개"는 실제 수집 64개(전체 143은 일치). 경미 지적 반영: HANDOFF 낡은 줄·PROGRESS 최종 갱신 줄 고침, DEC-262에 (14) 그 밖 환경 WARN 대체 동작 추가. 최초 평가는 작업 ID만 받은 평가였음. 새 `확인 대기`: DEC-258·259·261·262. `done` 아님(K11).
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1792,6 +1819,7 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 - 2026-12-14: T18 착수(`in_progress`), 지시서 갱신을 위해 Planner 호출.
 - 2026-12-14: Planner가 T18 지시서 갱신(G1~G12, DEC-258~261). 사용자 DEC-260 승인. 현재 작업 절을 DEC-261 형식으로 바꾸고 지난 문단을 이력 절로 이동. HARNESS §2(미수행 수용·기본 대기)·§7(현재 인계 형식)·§8, CLAUDE.md 문서 지도.
 - 2026-12-14: T18 generator-backend 구현 중 사용자 세션 종료 → Generator 중지, 부분 작업은 로컬 브랜치 `wip/t18-init-sh`(검토·평가 전). HANDOFF 갱신.
+- 2026-12-14: 맥미니에서 T18 처음부터 구현(843c78c, DEC-262) → 라운드 1 PARTIAL(FAIL 0, K12 macOS PASS, K11 WSL2 NOT TESTED).
 
 ## 지난 현재 작업 문단 (이력, T18에서 이동)
 
