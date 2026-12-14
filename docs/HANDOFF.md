@@ -22,13 +22,13 @@
 - T25 `done`: 라운드 4 FAIL(K12 DEC 누락 → DEC-187) → 라운드 5·6. K2(Deploy Logs 모델 다운로드 0)·K12·K9(b)(사용자 운영 화면 확인)·K9(a)(PR #16 미리보기 비밀번호 화면) PASS, 누적 FAIL 2.
 
 ## 바로 다음 할 일
-1. `fix/t27-scroll-lock` PR → 사용자 병합 → Railway 배포 확인 → T28 재평가(K1·K3·K4 배포본, K9 로컬 회귀; 작업 ID + 범위만). T27·T30·T32 재개는 끝남(T30·T32 `done`, T27 Mac 대기).
+1. PR #32(`fix/t27-scroll-lock`) → 사용자 병합 → Railway 배포 확인 → T28 재평가(K1·K3·K4 배포본, K9 로컬 회귀; 작업 ID + 범위만). T27·T30·T32 재개는 끝남(T30·T32 `done`, T27 Mac 대기).
 2. 남은 확인: K5 깨운 직후 측정(서버 잠든 뒤 `test_t28_k5_timing.py` 먼저)·누적 비용, K8 iPhone Safari(Android 미수행).
 3. 전체 PASS면 T28 `done`(QUALITY 배포본 칸 기록) → T17 재개.
 4. T28 `done` 뒤 정리(사용자 승인 2026-12-14): `scripts/T20-claude.patch`·`T20-common.patch`·`T20-apply.md` 삭제(DEC 한 줄), 병합된 원격 브랜치 8개 삭제(chore/t17-workflow-followup, docs/dr03-adopt, docs/product-round-01, docs/round-02-opinion, feat/t27-search-segments, feat/t28-acceptance, feat/t32-webapp, feat/t33-cache-headers). 미병합 `claude/project-thread-pol9qi`는 내용 확인 뒤 판단. PLAN·지시서 중복 정리(사용자 2026-12-14): PLAN 작업 절과 `docs/tasks/<ID>.md` 완료 조건이 두 벌 → ① 원래 의도 복원(지시서는 필요할 때만, 완료 조건은 PLAN) 또는 ② PLAN은 목차·지시서가 정본 중 그때 결정, DEC와 HARNESS·CLAUDE.md·init_check 함께 고침.
 
 ## 열린 PR·브랜치
-- PR #31(`feat/t28-acceptance`)까지 병합됨. 지금은 `main`에서 작업. PR #24까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.
+- PR #32(`fix/t27-scroll-lock`, T27·T30·T32 재개 수정) 열림. PR #31(`feat/t28-acceptance`)까지 병합됨. PR #24까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.
 
 ## 사용자에게 받을 것
 - DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
