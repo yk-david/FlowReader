@@ -25,6 +25,7 @@
 1. T27 재개 1: generator-frontend로 스크롤 잠금 수정 → 평가(e2e 해당 테스트+회귀, unit, static) → `done` → T28 `in_progress`로 K9 재검증. 미정: B 9개 Mac 재실행 / T15 증거 복구.
 2. 남은 확인: K5 깨운 직후 측정(서버 잠든 뒤 `test_t28_k5_timing.py` 먼저)·누적 비용, K8 iPhone Safari(Android 미수행).
 3. 전체 PASS면 T28 `done`(QUALITY 배포본 칸 기록) → T17 재개.
+4. T28 `done` 뒤 정리(사용자 승인 2026-12-14): `scripts/T20-claude.patch`·`T20-common.patch`·`T20-apply.md` 삭제(DEC 한 줄), 병합된 원격 브랜치 8개 삭제(chore/t17-workflow-followup, docs/dr03-adopt, docs/product-round-01, docs/round-02-opinion, feat/t27-search-segments, feat/t28-acceptance, feat/t32-webapp, feat/t33-cache-headers). 미병합 `claude/project-thread-pol9qi`는 내용 확인 뒤 판단.
 
 ## 열린 PR·브랜치
 - PR #31(`feat/t28-acceptance`)까지 병합됨. 지금은 `main`에서 작업. PR #24까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.
