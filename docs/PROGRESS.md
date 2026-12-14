@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-T28(R2 배포본 최종 인수)이 `in_progress`다(2026-12-14 착수, PR #29·#30 병합 뒤). 브랜치 `feat/t28-acceptance`. 남은 `blocked`는 T17뿐(사람 확인 2건, T28 뒤 재개).
+T27이 `in_progress`로 재개됐다(2026-12-14, DEC-247, 브랜치 `fix/t27-scroll-lock`): T28 라운드 1 K9 FAIL 10개의 원인인 시트 스크롤 잠금 회귀(ab1ffbf, 일반 스크롤바 환경에서 본문 폭 1px 축소·scrollY 이동)를 고친다. T28은 `blocked`(라운드 1 FAIL, 누적 1) — T27 `done` 뒤 `in_progress`로 되돌려 K9 재검증, K5 깨운 직후·비용, K8 iPhone(Android 미수행)이 남음. T17 `blocked`(사람 확인 2건, T28 뒤 재개).
 
 **R2 일정·범위 (사용자 결정 2026-12-11)**: 2026-12-14(월) 오후까지 PRD-R2 요구사항 완료·배포. 순서 고정: ① Railway 배포(R2-003, Hobby $5 플랜, 서비스 1개·공유 비밀번호·PR 미리보기·유휴 시 재우기·사용량 알림, 디자인 검토를 배포 주소로) ② DR-03 1·2·3단계(T22~T24, DEC-137·138) ③ 이전 PDF 다시 열기(R2-002, 브라우저 저장소 IndexedDB) ④ 본문 검색(R2-001, 준비 구간 정확 검색 + 미준비 구간 텍스트층 미리보기 + 누르면 그 5쪽 창만 변환) + 순서 무관 구간 로드 ⑤ 배포본 최종 인수. 요구사항이 더 추가될 여지는 있으나 미확정. **상시 승인**: R2 기간 동안 자동 검증 모두 PASS이고 디자인 검토(사람 확인)만 남은 작업은 매번 묻지 않고 `blocked`로 옮기고 다음 작업으로 넘어간다(DEC-116 전환, PASS 기록 전 `done` 아님). DR-03 PO 답(2026-12-11): 원본 보기 플로팅 필 높이 52px(§4 기준, 독은 54px), 원본 보기 화면의 테마·언어 메뉴는 디자이너 가이드대로 제거(Q-UI001-2·Q-UI002-2의 원본 화면 전환 흐름 해석 변경 → DEC, PRD 작성자 확인 권장), 문구 키 질문은 재질문 중. 조건부 요구사항(사용자 결정 2026-12-11): R2-009 음성 읽기(Web Speech API), R2-010 DOCX·TXT·MD — T28 뒤 시간이 남으면. EPUB·DOC은 2차에서 아예 제외. 문서 동기화(사용자 지시): PRD-R2·SPEC·작업 지시서(T#)는 서로 같은 요구사항 ID로 맞춘다. 서버 보관(사용자 결정 2026-12-11): 월요일 배포는 읽는 동안만 서버 임시 보관 + 마지막 접근 후 30분 미사용 시 삭제(서버가 잠들 때도 삭제), 영구 볼륨 없음, 보관 안내 문구(DEC-105) 갱신. 서버 무보관(브라우저가 요청 구간만 잘라 전송)은 R2 다음 후보. DEC는 Planner 작업이 끝난 뒤 기록.
 
@@ -67,9 +67,9 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T31 | DR-06: 구간 패널 요청 대기 목록 → 남은 쪽 한 줄 요약(R2-006 보완) | done | DR-06 완료 조건 + 디자인 검토(PO) | DEC-212·213~215. `docs/tasks/T31.md`. T26 앞(사용자 선택 2026-12-12). 선행 T30. 라운드 1 PASS(누적 FAIL 0), 디자인 검토 PASS |
 | T26 | 이전 PDF 다시 열기(R2-002) | done | Q-R2-LIB-1~3 | `docs/tasks/T26.md`, DEC-148·158. 선행 T31. 라운드 2 PASS(누적 FAIL 0), PO 화면 확인 PASS |
 | T32 | 홈 화면 웹앱(R2-012) | done | Q-R2-PWA-1~3 | `docs/tasks/T32.md`, DEC-218·219·226~234. 선행 T26. 라운드 3 PASS(누적 FAIL 1), PO 실기기 확인 PASS(pr-27) |
-| T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | done | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159·236~240·242·243. 라운드 6 PASS(K14 PO), 누적 FAIL 2, PR #29 |
+| T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | in_progress | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159·236~240·242·243. 라운드 6 PASS(K14 PO), 누적 FAIL 2, PR #29. 2026-12-14 재개(DEC-247): T28 라운드 1 K9 스크롤 잠금 회귀(ab1ffbf), 브랜치 `fix/t27-scroll-lock` |
 | T33 | 정적 화면 캐시 헤더(R2-012 보완) | done | Q-R2-PWA-4 | `docs/tasks/T33.md`, DEC-235·241. 라운드 1 PASS(누적 FAIL 0), PR #30 |
-| T28 | 배포본 최종 인수(R2) | in_progress | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33(done). 2026-12-14 착수, 브랜치 `feat/t28-acceptance` |
+| T28 | 배포본 최종 인수(R2) | blocked | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33(done). 2026-12-14 착수. 라운드 1 FAIL(누적 1) → T27 재개 대기(DEC-247), T27 `done` 뒤 K9 재검증 |
 
 ## Must 요구사항 상태
 
@@ -1550,18 +1550,32 @@ PO 실기기(iPhone, Safari 탭, pr-29 ab1ffbf, 2026-12-14 07:46). 라운드 5�
 
 DEC-159·237 승인(사용자, 2026-12-14). 관찰(개선 후보, FAIL 아님): 긴 문서에서 멀리 건너뛰면 5쪽 빈칸이 연달아 쌓임(132쪽 문서 1–10 → 126쪽이면 약 23개) → 이어진 빈칸 묶기 검토. `.segment-panel select` 14px iOS 확대 여부 미확인(DEC-242 Impact). 최초 평가(라운드 1)는 작업 ID만 받은 평가였음. 확인 대기 DEC: DEC-236·238~240·242·243. 전체 PASS → `done`.
 
-### T28 · 라운드 1 · 전체: PARTIAL (중단, FAIL 0, static·e2e 미완, 누적 FAIL 0, 2026-12-14)
+### T28 · 라운드 1 · 전체: FAIL (K9 로컬 e2e 회귀, 누적 FAIL 1, 2026-12-14)
 
-세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가). unit만 끝난 상태에서 사용자가 세션 종료(다른 기기로 이동)를 요청해 static·e2e를 중단함. 중단 뒤 포트 8000·5173·4173·8011~8015 비어 있음, 남은 프로세스 없음.
+세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가). unit만 끝난 뒤 세션 종료로 중단 → 새 기기(WSL2 Linux, 시스템 Chrome)에서 static·e2e를 작업 ID만 주고 다시 호출(같은 라운드 이어서). 이 기기에 `backend/.venv`·`frontend/node_modules`가 없어 static 1차가 K9(S)를 NOT TESTED로 보류 → 사용자 지시로 로컬 설치(uv Python 3.11.18 독립 venv에 `requirements-dev.txt`, `npm --prefix frontend ci`; 시스템 Python 3.14라 D-023의 system-site-packages 공유 없음) 뒤 static에 K9(S)만 재판정 요청. e2e는 지시서를 읽다 끝의 구현 보고도 읽었다고 밝힘(판정 근거는 자기 실행 결과만). 평가 뒤 포트 8000·5173·4173·8011~8015 비어 있음.
 
 | 항목 | 종류 | 판정 | 근거 |
 |---|---|---|---|
 | K9 회귀(unit 몫) | Unit | PASS | pytest not real 89, Vitest 289, pytest `-m real` 10(실제 Docling), e2e_deployed 환경 변수 없으면 42 skipped, taskmap 46·`--check` 일치. 증거 `docs/evidence/T28/unit/` |
-| K1~K4·K6·K7·K9(e2e 몫) | E2E | NOT TESTED | 평가 중단(이 기기 Git 제외 증거 `docs/evidence/T28/e2e/`에 일부만 남았을 수 있음, 판정 근거 아님) |
-| K2(S 몫)·K7(S)·K9(build·`init_check --parser`)·K10·K11 | Static | NOT TESTED | 평가 중단 |
-| K5 비용·K8 실기기 | 사용자 | NOT TESTED | 사용자 값·확인 대기 |
+| K11 범위 | Static | PASS | `716b852..bb3b2a4`: Generator 커밋 e5c66af는 `e2e_deployed/` 6개 + `docs/DEPLOY.md`만, 나머지는 메인 세션 공용 기록. backend·frontend·e2e·samples·spike·PRD 차이 0, baseline 16/16 |
+| K7 보안(S 몫) | Static | PASS | 허용 로그 키 13, 비밀번호 `Secret` 가림, 증거 기록기에 비밀·쿠키 없음, diff 비밀 패턴 grep 0 |
+| K10 기록 초안 | Static | PASS | K별 결과·FAIL 재현 절차·K3 로컬 R 대응·남은 blocked 있음. 지적(경미): 배포본 칸 초안이 Q-ID별 표가 아님 |
+| K9 회귀(S 몫) | Static | PASS | `npm run build`(tsc -b 포함) 0 오류, 린트 미구성, init_check OK 75·FAIL 0, `init_check --parser` OK 77·FAIL 0(1–5쪽 37/37·그림 2/2, 11쪽 3/3). 증거 `docs/evidence/T28/static/` |
+| 의사결정 기록 | Static·E2E | PASS | DEC-244~246 7필드·`확인 대기`·목록·부록 B, 코드 정책 값 모두 DEC에 있음 |
+| K1 배포 일치 | E2E | PASS | GitHub deployment production sha bb3b2a4 success = `origin/main` HEAD, `/api/health` `docling-2.157.0` |
+| K2 정답표 전수 | E2E | PASS | 독립 stdlib 스크립트 29점검(순서·개수·글자, 그림쌍 3, 76블록 중복 0, parse 3회 = 요청 범위, 업로드 open만, 되읽기 cache_hit, [12–15] 400) + e2e_deployed K2 7개. `docs/evidence/T28/e2e/k2_k7_result.json` |
+| K3 Must 브라우저 | E2E | PASS | `test_t28_browser_must` 15 PASS(390·360). 배포본에 옮기지 못한 부분은 같은 커밋 로컬 e2e에서 PASS(mock 부분은 M) |
+| K4 R2 기능 | E2E | PASS | `test_t28_r2_features` 5 PASS + 쿠키 없는 보호 API 401·set-cookie 0 + pr-31·production 배포 기록 |
+| K6 30분 삭제 | E2E | PASS | 문서 3778c024c5fbdd1a 마지막 접근 23:46:29Z → 32.1분 뒤 404 `document_not_found`(잠듦/청소 경로 미구분, 기준 "하나 이상" 충족) |
+| K7 보안(E 몫) | E2E | PASS | 로그 키 13 이내, 본문 조각·파일 이름·비밀번호·쿠키 0, `test_t28_k7` PASS |
+| `pytest e2e_deployed` | E2E | PASS | 운영 42 passed(139.6초) |
+| **K9 회귀(E 몫, 로컬 `pytest e2e` 전체)** | E2E | **FAIL** | **20 failed, 296 passed**(1110초). A) 제품 회귀 10: `reader-body clientWidth 339 < 340`(test_t14_design ×4, test_dr03 t23_k12 ×2, test_t16 selbm_1 ×2), test_t27 k14 wheel·touch 시트 열 때 scrollY 1413→1471. 커밋별 실행으로 014d083 PASS / **ab1ffbf(T27 재작업 2) FAIL**. 추정 원인 `styles.css` `:root[data-scroll-lock] { overflow: hidden; scrollbar-gutter: stable; }`가 일반 스크롤바(Linux Chrome)에서 폭 1px 축소 → 재줄바꿈. T27 PASS는 Mac(오버레이 스크롤바). B) 환경 추정 9: test_dr05 figure_lightbox 8(af2ec25에서도 같은 환경 FAIL), album[360] 간헐. C) test_t15 page_entry: Git 제외 증거 `docs/evidence/T15/before-height.json` 없음(C-13). 증거 `docs/evidence/T28/e2e/local_e2e_full.txt`, `bisect_*.txt` |
+| K5 시간·비용 | E2E·사용자 | NOT TESTED | 따뜻한 상태만(첫 문단 4.53초, 첫 parse 3961ms, 다음 3.79초, 되읽기 0.49초). 깨운 직후 미측정(K6 확인이 먼저 깨움), 누적 비용 사용자 값 없음 |
+| K8 실기기 | 사용자 | NOT TESTED | iPhone Safari 사용자 확인 예정, Android Chrome 미수행(기기 없음, 사용자 2026-12-14) |
 
-재개: 새 기기에서 evaluator-static·evaluator-e2e를 작업 ID만 주고 다시 호출(라운드 1 이어서; unit PASS는 변경 없으면 유지). Generator 운영 실행 결과(42 passed, K6 관찰)는 구현 보고에 있음(평가 근거 아님).
+수정 요구(Evaluator 원문, A): [generator-frontend] (T27 재개) 시트 열림 스크롤 잠금이 오버레이가 아닌 일반 스크롤바 환경(Linux 데스크톱 Chrome)에서도 reader-body 폭(≥340 @390)과 본문 scrollY를 바꾸지 않아야 한다. test_t14_design·test_dr03 t23_k12·test_t16 selbm_1·test_t27 k14가 Linux 시스템 Chrome에서 PASS하고 Mac 결과도 유지되어야 한다.
+
+사용자 결정 필요: ① A를 고칠 곳(T28 범위 밖 조항 → T27 재개 또는 새 작업)과 Linux 데스크톱 Chrome을 회귀 기준 환경으로 볼지 ② B 9개를 Mac 재실행으로 환경 영향 확정할지 ③ T15 증거 파일 복구(`docs/tasks/T15.md:115` 값). 경미 지적: `test_t28_k5_timing.py` env 문구가 "이 Mac"으로 고정. COMPOUND 항목(문제·원인)은 해결·규칙이 정해지면 함께 기록.
 
 ## 블로커·열린 항목
 
@@ -1655,3 +1669,5 @@ DEC-159·237 승인(사용자, 2026-12-14). 관찰(개선 후보, FAIL 아님): 
 - 2026-12-14: PR #29·#30 병합(main 716b852). T28 착수(`in_progress`).
 - 2026-12-14: T28 구현 보고 기록(e2e_deployed 확장, 운영 42 passed, K6 관찰). DEC-244~246 확인 대기. HARNESS §8 T28 명령.
 - 2026-12-14: T28 평가 라운드 1 중단 기록(unit PASS, static·e2e 미완 — 사용자 세션 종료). HANDOFF 갱신.
+- 2026-12-14: 새 기기(WSL2)에 로컬 환경 설치(uv Python 3.11 venv, npm ci). T28 라운드 1 재개·완료: FAIL(K9 로컬 e2e 20 failed, 그중 10은 T27 재작업 2 ab1ffbf 회귀 추정), 운영 배포본 K1~K4·K6·K7 PASS. 누적 FAIL 1.
+- 2026-12-14: 사용자 지시로 T27 재개(`in_progress`), T28 `blocked`(DEC-247). 시연용 샘플 URL 안은 사용자가 철회(기록만).
