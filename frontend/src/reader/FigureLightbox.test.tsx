@@ -1,11 +1,13 @@
 // M(jsdom): T30 · DR-05 본문 그림 라이트박스(앨범 뷰). 인수 증거 아님 — 인수는 e2e/test_dr05_open_lightbox.py(R).
 // jsdom에는 <dialog>의 showModal·close가 없어 아래에서 최소 동작(open 속성 + close 이벤트)만 채운다. Top Layer·inert·Escape 기본 동작은 e2e에서 본다.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { Block, Segment } from "../api/types";
 import { DICTS } from "../i18n";
 import { SettingsProvider } from "../settings/SettingsContext";
-import { fallbackIndex, fitWidth, nextZoom } from "./FigureLightbox";
+import { fallbackIndex, fitWidth, LOCK_ATTR, LOCK_GUTTER_ATTR, nextZoom } from "./FigureLightbox";
 import { ReaderView } from "./ReaderView";
 
 const D = "doc0000000000001";
@@ -273,4 +275,51 @@ test("t30_k9 mock: without onOpenOriginal the original button is not rendered", 
   fireEvent.click(trigger("d:p2:b0"));
   expect(screen.queryByTestId("lightbox-original")).toBeNull();
   expect(screen.getByTestId("lightbox-zoom")).toBeTruthy();
+});
+
+// T30 재개 1(T28 라운드 1 K9 B, DEC-251): 스크롤바 자리는 열기 직전 일반 스크롤바가 폭을 차지했을 때만 남긴다(시트 DEC-249와 같은 방식)
+function withClientWidth(w: number, fn: () => void) {
+  const root = document.documentElement;
+  Object.defineProperty(root, "clientWidth", { configurable: true, get: () => w });
+  try {
+    fn();
+  } finally {
+    delete (root as unknown as Record<string, unknown>).clientWidth;
+  }
+}
+
+test("t30_k10 mock: overlay or hidden scrollbar (width 0) -> lock without gutter attribute; close removes both", () => {
+  withClientWidth(window.innerWidth, () => {
+    draw();
+    fireEvent.click(trigger("d:p2:b0"));
+    expect(document.documentElement.getAttribute(LOCK_ATTR)).toBe("open");
+    expect(document.documentElement.hasAttribute(LOCK_GUTTER_ATTR)).toBe(false);
+    fireEvent.click(screen.getByTestId("lightbox-close"));
+    expect(document.documentElement.hasAttribute(LOCK_ATTR)).toBe(false);
+    expect(document.documentElement.hasAttribute(LOCK_GUTTER_ATTR)).toBe(false);
+  });
+});
+
+test("t30_k10 mock: classic scrollbar taking width -> gutter attribute while open; close (and unmount) removes it", () => {
+  withClientWidth(window.innerWidth - 15, () => {
+    draw();
+    fireEvent.click(trigger("d:p2:b0"));
+    expect(document.documentElement.getAttribute(LOCK_ATTR)).toBe("open");
+    expect(document.documentElement.hasAttribute(LOCK_GUTTER_ATTR)).toBe(true);
+    fireEvent.click(screen.getByTestId("lightbox-close"));
+    expect(document.documentElement.hasAttribute(LOCK_GUTTER_ATTR)).toBe(false);
+    fireEvent.click(trigger("d:p2:b0"));
+    expect(document.documentElement.hasAttribute(LOCK_GUTTER_ATTR)).toBe(true);
+    cleanup(); // 열린 채 언마운트
+    expect(document.documentElement.hasAttribute(LOCK_ATTR)).toBe(false);
+    expect(document.documentElement.hasAttribute(LOCK_GUTTER_ATTR)).toBe(false);
+  });
+});
+
+test("t30_k10 mock: css reserves the scrollbar gutter only with the gutter attribute", () => {
+  const css = readFileSync(resolve(import.meta.dirname, "../styles.css"), "utf-8");
+  const base = css.match(/:root\[data-lightbox="open"\]\s*\{([^}]*)\}/);
+  expect(base?.[1]).toMatch(/overflow:\s*hidden/);
+  expect(base?.[1]).not.toMatch(/scrollbar-gutter/);
+  expect(css).toMatch(/:root\[data-lightbox="open"\]\[data-lightbox-gutter\]\s*\{[^}]*scrollbar-gutter:\s*stable/);
 });

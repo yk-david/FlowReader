@@ -532,15 +532,22 @@ SHEET_SCROLL_JS = "(t) => { const e = document.querySelector(`[data-testid=\"${t
 
 
 def gesture(pg, cdp, kind, x, y, dy):
-    """(x, y)에서 dy만큼 아래(+)/위(-)로 스크롤 입력: wheel은 마우스 휠, touch는 CDP 터치 스크롤 제스처(손가락 끌기)."""
+    """(x, y)에서 dy만큼 아래(+)/위(-)로 스크롤 입력: wheel은 마우스 휠, touch는 CDP 터치 이벤트로 손가락 끌기(touchStart→touchMove 15회→touchEnd).
+    T27 재개 1(DEC-249): `Input.synthesizeScrollGesture`(touch)는 Linux 시스템 Chrome(헤드리스·헤드 모두)에서 문서·시트 어느 쪽도
+    스크롤하지 않아(잠금 없는 문서도 scrollY 변화 0, 확인됨) 실제 touchstart/touchmove를 보내는 `Input.dispatchTouchEvent`로 바꿨다.
+    touchmove 가드(scrollLock.ts)도 실제 이벤트로 지나간다. 단언은 그대로다."""
     if kind == "wheel":
         pg.mouse.move(x, y)
         pg.mouse.wheel(0, dy)
         settle_frames(pg, 12)
     else:
-        # yDistance 양수 = 위로 스크롤(손가락을 아래로 끎). 제스처가 끝날 때까지 기다린다
-        cdp.send("Input.synthesizeScrollGesture", {"x": x, "y": y, "yDistance": -dy, "gestureSourceType": "touch", "speed": 3000, "repeatCount": 0})
-        settle_frames(pg, 6)
+        # 손가락을 위로 끌면(dy 양수) 내용이 아래로 스크롤된다
+        n = 15
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+        for i in range(1, n + 1):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y - dy * i / n}]})
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        settle_frames(pg, 12)
 
 
 def check_sheet_keeps_body(pg, cdp, kind, tid, y0, label):

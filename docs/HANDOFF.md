@@ -1,12 +1,13 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-14 T28 구현 끝, 평가 라운드 1 중단(unit만 PASS). 세션 종료(다른 기기로 이동). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-14 T28 평가 라운드 1 FAIL(K9 로컬 e2e 회귀), 운영 배포본 PASS. 기기 WSL2. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: T28 (in_progress)
-- 대기: T17 `blocked`(사람 확인 2건, T28 뒤 재개)
+- 현재 작업: T28 (in_progress, 원인 수정 끝 — 브랜치 `fix/t27-scroll-lock` 병합·배포 뒤 재검증)
+- 대기: T27 `blocked`(Mac 확인), T17 `blocked`(사람 확인 2건)
 - 목표: 2026-12-14(월) 오후까지 PRD-R2 완료·배포. 남은 순서 T28 (PRD-R2 §3, SPEC §12)
 
 ## 마지막으로 한 일
+- T28 라운드 1 FAIL(누적 1): 운영 K1~K4·K6·K7 PASS, static·unit PASS, 로컬 e2e 20 failed(10은 T27 재작업 2 ab1ffbf 스크롤 잠금이 Linux Chrome에서 폭 1px 축소 추정, 9는 환경 추정, 1은 T15 증거 파일 없음). 이 기기에 uv Python 3.11 venv·npm ci 설치.
 - T28: PR #29·#30 병합(main 716b852) 뒤 착수. generator-backend가 `e2e_deployed` 확장(e5c66af), 운영 42 passed·K6 30분 삭제 관찰. DEC-244~246 확인 대기. 평가: unit PASS, static·e2e는 세션 종료로 중단.
 - T27 `done`: 라운드 2 FAIL(iOS 입력 확대) → 재작업 1(16px) → 라운드 4 FAIL(시트 스크롤 번짐) → 재작업 2(본문 스크롤 잠금) → 라운드 6 PO 실기기 PASS. 누적 FAIL 2. DEC-159·237 승인, DEC-242·243 확인 대기.
 - T33(R2-012 보완, 정적 캐시 헤더): 구현(e2e 310) → 라운드 1 PASS(pr-30 헤더 확인) → `done`. DEC-241 확인 대기.
@@ -21,12 +22,13 @@
 - T25 `done`: 라운드 4 FAIL(K12 DEC 누락 → DEC-187) → 라운드 5·6. K2(Deploy Logs 모델 다운로드 0)·K12·K9(b)(사용자 운영 화면 확인)·K9(a)(PR #16 미리보기 비밀번호 화면) PASS, 누적 FAIL 2.
 
 ## 바로 다음 할 일
-1. PR(`feat/t28-acceptance`) 병합 여부는 사용자 결정. 병합 전이면 그 브랜치를 체크아웃해 이어 간다.
-2. T28 평가 재개: evaluator-static·evaluator-e2e를 작업 ID만 주고 호출(unit은 PASS 유지). e2e는 로컬 전체 회귀 + 운영 `pytest e2e_deployed` + K6(약 33분). `~/.flowreader_pw` 필요.
-3. 사용자 값: K5 Railway 누적 비용, K8 실기기 체크리스트(T28.md), T17 재개 시점 → 전체 PASS면 T28 `done`(QUALITY 배포본 칸 기록).
+1. PR #32(`fix/t27-scroll-lock`) → 사용자 병합 → Railway 배포 확인 → T28 재평가(K1·K3·K4 배포본, K9 로컬 회귀; 작업 ID + 범위만). T27·T30·T32 재개는 끝남(T30·T32 `done`, T27 Mac 대기).
+2. 남은 확인: K5 깨운 직후 측정(서버 잠든 뒤 `test_t28_k5_timing.py` 먼저)·누적 비용, K8 iPhone Safari(Android 미수행).
+3. 전체 PASS면 T28 `done`(QUALITY 배포본 칸 기록) → T17 재개.
+4. T28 `done` 뒤 정리(사용자 승인 2026-12-14): `scripts/T20-claude.patch`·`T20-common.patch`·`T20-apply.md` 삭제(DEC 한 줄), 병합된 원격 브랜치 8개 삭제(chore/t17-workflow-followup, docs/dr03-adopt, docs/product-round-01, docs/round-02-opinion, feat/t27-search-segments, feat/t28-acceptance, feat/t32-webapp, feat/t33-cache-headers). 미병합 `claude/project-thread-pol9qi`는 내용 확인 뒤 판단. PLAN·지시서 중복 정리(사용자 2026-12-14): PLAN 작업 절과 `docs/tasks/<ID>.md` 완료 조건이 두 벌 → ① 원래 의도 복원(지시서는 필요할 때만, 완료 조건은 PLAN) 또는 ② PLAN은 목차·지시서가 정본 중 그때 결정, DEC와 HARNESS·CLAUDE.md·init_check 함께 고침.
 
 ## 열린 PR·브랜치
-- PR #27까지 병합됨. PR #30까지 병합됨. 작업 브랜치 `feat/t28-acceptance`. PR #24까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.
+- PR #32(`fix/t27-scroll-lock`, T27·T30·T32 재개 수정) 열림. PR #31(`feat/t28-acceptance`)까지 병합됨. PR #24까지 병합됨. PR #21까지 모두 병합됨. PR #19까지 모두 병합됨. 병합된 옛 브랜치는 지워도 된다.
 
 ## 사용자에게 받을 것
 - DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)

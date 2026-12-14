@@ -371,11 +371,42 @@ export interface Library {
   now(): string;
 }
 
-const browserFetchBlob = async (url: string): Promise<Blob> => {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`http_${res.status}`);
-  return res.blob();
-};
+/** 그림 하나를 다시 받아 끝날 때까지 기다리는 최소 모양(브라우저 `Image`). 테스트는 가짜를 넣는다. */
+export type ImageLike = Pick<HTMLImageElement, "src" | "onload" | "onerror">;
+
+/** 주소에서 문서 부분(`/api/documents/<id>/`)만 뗀다. 다른 문서 그림을 붙잡지 않기 위한 키. */
+const docPrefix = (url: string) => url.slice(0, url.indexOf("/assets/") + 1);
+
+/**
+ * 그림 바이트를 받는 함수를 만든다(T30 재개 1, DEC-252).
+ * 본문 `<img>`가 먼저 받은 같은 주소를 `fetch`로 다시 받으면 Chrome 메모리 캐시의 이미지 항목이 그 응답으로 바뀌어,
+ * 그 뒤 같은 주소의 새 `<img>`(라이트박스·원본 왕복 뒤 본문)가 다시 요청한다(디스크 캐시 응답이지만 요청은 생긴다).
+ * 그래서 받은 직후 같은 주소를 `Image`로 한 번 더 불러(디스크 캐시, 서버 요청 0) 이미지 항목을 되돌리고,
+ * 그 `Image`를 붙잡아 둔다(놓으면 GC 뒤 항목이 사라져 다시 요청한다). 붙잡는 것은 마지막으로 받은 문서의 그림만이다.
+ */
+export function createFetchBlob(fetchFn: (url: string) => Promise<Response> = (u) => fetch(u), makeImage: () => ImageLike = () => new Image()) {
+  const kept = new Map<string, ImageLike>();
+  const keep = (url: string) =>
+    new Promise<void>((resolve) => {
+      const prefix = docPrefix(url);
+      for (const k of [...kept.keys()]) if (docPrefix(k) !== prefix) kept.delete(k);
+      const im = makeImage();
+      kept.set(url, im);
+      im.onload = im.onerror = () => resolve();
+      im.src = url;
+    });
+  const fetchBlob = async (url: string): Promise<Blob> => {
+    const res = await fetchFn(url);
+    if (!res.ok) throw new Error(`http_${res.status}`);
+    const blob = await res.blob();
+    await keep(url);
+    return blob;
+  };
+  return { fetchBlob, keptUrls: () => [...kept.keys()] };
+}
+
+let sharedFetchBlob: ReturnType<typeof createFetchBlob> | null = null; // 브라우저 저장소에서 처음 쓸 때 만든다
+const browserFetchBlob = (url: string): Promise<Blob> => (sharedFetchBlob ??= createFetchBlob()).fetchBlob(url);
 
 const browserParserVersion = async (): Promise<string | null> => {
   try {

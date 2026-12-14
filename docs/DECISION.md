@@ -268,6 +268,12 @@
 | DEC-244 | T28 배포본 첫 변환 관찰용 샘플 사본 | T28 K2·K4, Q-R2-ACCEPT-1 | 확인 대기 |
 | DEC-245 | T28 배포본 브라우저 테스트 로그인 방식 | T28 K3·K4, Q-R2-AUTH-1 | 확인 대기 |
 | DEC-246 | T28 30분 삭제 관찰 판정과 시간 측정 라벨 | T28 K5·K6, Q-R2-RETENTION-1, Q-NF-PERF-1 | 확인 대기 |
+| DEC-247 | T28 FAIL 원인 수정을 위한 T27 재개와 T28 대기 | T27·T28 K9, HARNESS §2 WIP=1, DEC-116 | 승인 (사용자, 2026-12-14) |
+| DEC-248 | 새 기기(Linux·WSL2)의 독립 uv venv | DEC-023, HARNESS §8 | 승인 (사용자, 2026-12-14) |
+| DEC-249 | 시트 스크롤 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 | T27 K14, T28 K9, DEC-243·247 | 확인 대기 |
+| DEC-250 | T27 Mac 확인 대기 `blocked`와 T28 전 정리 순서(T30 재개·T32 테스트 시간·T15 증거 복구) | T27·T28·T30·T32·T15, DEC-116·247 | 승인 (사용자, 2026-12-14) |
+| DEC-251 | 라이트박스 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 | T30 K10, T28 K9 B, DEC-249·250 | 확인 대기 |
+| DEC-252 | 라이트박스 K12 요청 0과 T26 라이브러리 저장 fetch의 캐시 간섭 | T30 K12(Q-UI-CACHE-1), T26 R2-002, T28 K9 | 승인 (사용자, 2026-12-14) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2493,6 +2499,60 @@
 - **Impact**: 이번 관찰은 두 경로를 구분하지 못함. 3초 기준이 2.96초 측정을 warm으로 잘못 분류함(첫 parse 17.4초로 보아 깨운 직후로 추정, 확정 아님).
 - **Status**: 확인 대기
 
+### DEC-247 · T28 FAIL 원인 수정을 위한 T27 재개와 T28 대기 (T27·T28)
+- **Related Requirement**: T28 K9(로컬 e2e 회귀), T27 재작업 2(ab1ffbf), HARNESS §2 WIP=1, DEC-116
+- **Issue**: T28 라운드 1 K9 FAIL 중 10개가 T27 재작업 2의 시트 스크롤 잠금(`:root[data-scroll-lock]` `overflow: hidden; scrollbar-gutter: stable`) 회귀로 좁혀졌다. T28 지시서는 제품 코드를 고치지 않고 해당 작업을 재개하라고 하나, T28에 미해결 FAIL이 있어 DEC-116의 `blocked` 전환 조건(미해결 FAIL 없음)에 맞지 않는다. 일반 스크롤바 환경(Linux 데스크톱 Chrome)을 회귀 기준으로 볼지도 정해지지 않았다.
+- **Options**: ① T27 재개(`in_progress`), T28은 `blocked`(원인 작업 수정 대기, FAIL 이력 유지) ② T28 안에서 제품 코드 수정 ③ Linux 데스크톱 Chrome을 회귀 기준에서 제외
+- **Decision**: ① (사용자 지시 2026-12-14 "T27 재개해서 스크롤 잠금 회귀 고쳐"). 일반 스크롤바 환경도 회귀 기준으로 본다(가장 엄격한 해석). T27 수정·재평가가 PASS면 T27을 다시 `done`, T28을 `in_progress`로 되돌려 K9를 재검증한다. T28 누적 FAIL 1은 유지한다.
+- **Reason**: T28 범위 밖 조항(제품 코드는 원인 작업에서 고침)을 지키고 WIP=1을 유지한다.
+- **Impact**: T28은 PASS가 아닌 `blocked`. T27 재개 구간 기록은 `재개 1(T28 라운드 1 K9)`로 적는다. DEC-116과 달리 미해결 FAIL이 있는 `blocked`이며, 그 FAIL의 원인 작업이 끝날 때만 재개한다.
+- **Status**: 승인 (사용자, 2026-12-14)
+
+### DEC-248 · 새 기기(Linux·WSL2)의 독립 uv venv (환경)
+- **Related Requirement**: DEC-023(기존 venv 유지, system-site-packages 공유, 재생성 안 함), HARNESS §8
+- **Issue**: 새 기기(WSL2)에는 `backend/.venv`가 없고 시스템 Python이 3.14라 DEC-023의 "시스템 패키지를 공유하는 기존 venv"를 쓸 수 없다. T28 평가가 환경 부재로 K9를 판정하지 못했다.
+- **Options**: ① 시스템에 Python 3.11과 패키지를 설치하고 공유 venv ② `uv`로 Python 3.11을 받아 저장소 안에 독립 venv를 만들고 `requirements-dev.txt` 고정 버전을 설치 ③ 환경이 있는 기기에서만 평가
+- **Decision**: ② (사용자 지시 2026-12-14 "필요한 환경은 로컬로 설치"). 기존 기기의 venv는 DEC-023대로 유지한다.
+- **Reason**: 시스템 Python을 바꾸지 않고, 고정 버전(`requirements.txt`·`requirements-dev.txt`)으로 같은 파서 버전(Docling 2.157.0)을 재현한다. `init_check --parser` OK 77·FAIL 0으로 재현을 확인했다(T28 라운드 1 static).
+- **Impact**: 기기마다 venv 구성이 다를 수 있다(공유형·독립형). 버전 고정은 requirements가 맡는다. HARNESS §8에 준비 명령을 둔다.
+- **Status**: 승인 (사용자, 2026-12-14)
+
+### DEC-249 · 시트 스크롤 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 (T27 재개 1)
+- **Related Requirement**: T27 K14, T28 K9, DEC-243, DEC-247
+- **Issue**: `:root[data-scroll-lock] { scrollbar-gutter: stable }`이 숨김·오버레이 스크롤바 환경(Linux Playwright Chrome)에서 15px을 비워 시트를 열면 본문이 다시 줄바꿈되고 scrollY가 움직였다(폭 339 < 340, scrollY 1413→1471). 또 e2e K14 터치 입력(`Input.synthesizeScrollGesture` touch)이 Linux Chrome 159에서 잠금 없는 문서도 스크롤하지 못했다.
+- **Options**: A. gutter 제거 B. 잠그기 직전 스크롤바 폭을 재서 0보다 클 때만 gutter C. padding-right 보정
+- **Decision**: (Generator 초안) B. `lockScroll`이 `innerWidth - documentElement.clientWidth > 0`이면 `data-scroll-lock="gutter"`, CSS는 그 값일 때만 `scrollbar-gutter: stable`, 중첩 잠금은 첫 값 유지. e2e K14 터치는 `Input.dispatchTouchEvent` 끌기(15회 이동)로 바꾸고 단언은 바꾸지 않는다(담당 표의 파일이나 입력 도구 변경이라 기록).
+- **Reason**: A는 일반 스크롤바에서 잠글 때 폭이 15px 늘고, C는 고정 요소 보정까지 필요해 범위가 크다. B는 두 환경 모두 폭 변화 0(숨김 374→374, 일반 359→359). 음성 대조로 바뀐 터치 입력이 잠금 회귀를 잡는 것을 확인했다.
+- **Impact**: 모양 변화 없음. 라이트박스의 같은 규칙(`data-lightbox`)은 그대로라 별도 검토 필요. 터치 입력의 Mac 동작은 재확인 필요.
+- **Status**: 확인 대기
+
+### DEC-250 · T27 Mac 확인 대기 `blocked`와 T28 전 정리 순서 (T27·T28·T30·T32·T15)
+- **Related Requirement**: T27 재개 1 라운드 7(Mac 결과 유지 NOT TESTED), T28 K9(Linux 로컬 e2e 회귀, DEC-247), DEC-116, DEC-249
+- **Issue**: T27 재개 1은 FAIL 0이지만 Mac(오버레이 스크롤바) 결과 유지가 NOT TESTED이고 사용자에게 지금 Mac이 없다. T28 K9를 Linux에서 통과하려면 라이트박스 8건(같은 gutter 결함 추정), T32 Vitest 시간 초과 1건, T15 Git 제외 증거 파일 1건을 먼저 정리해야 한다.
+- **Options**: ① Mac 확인을 "미수행"으로 적고 T27 `done` ② T27을 `blocked`(Mac 확인만 남음, 미해결 FAIL 없음)로 두고 다음 정리로 진행 ③ Mac이 생길 때까지 대기
+- **Decision**: ② (사용자 지시 2026-12-14 "Mac 없어. 세 가지 순서대로 진행해"). T27은 `blocked`(누적 FAIL 2, 재개 조건: Mac에서 `test_t27_search_segments.py`와 `-k "t14 or t23_k12 or selbm"` PASS, 또는 사용자가 미수행 수용을 따로 결정). 정리 순서: T30 재개 1(라이트박스 gutter) → T32 Vitest 시간 초과 → T15 증거 복구(기록값 6,765px·37·26, C-13 선례, 테스트·기준값 불변). 셋이 끝나면 T28 `in_progress`로 K9 재검증. T15 복구는 메인 세션이 먼저 해 두었다(Git 제외 입력 파일).
+- **Reason**: NOT TESTED를 PASS로 바꾸지 않으면서(가장 엄격한 해석) 마감 안에 Linux 회귀를 정리한다. ①은 사용자가 미수행 수용을 명시하지 않았으므로 택하지 않았다.
+- **Impact**: T27·T28은 `done`이 아니다. T28 최종 `done` 전에 T27 Mac 확인 또는 미수행 수용 결정이 필요하다.
+- **Status**: 승인 (사용자, 2026-12-14)
+
+### DEC-251 · 라이트박스 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 (T30 재개 1)
+- **Related Requirement**: T30 K10, T28 K9 B, DEC-249, DEC-250
+- **Issue**: `:root[data-lightbox="open"] { scrollbar-gutter: stable }`이 숨김 스크롤바 환경(Linux headless Chrome 159)에서 15px을 비워 본문 354→339 재줄바꿈, scrollY 962→991, 몰입형 바 숨김 → dr05 figure_lightbox 8건 실패.
+- **Options**: A. gutter 제거(일반 스크롤바에서 폭 15px 늘어남) B. 열기 직전 스크롤바 폭을 재서 0보다 클 때만 gutter C. padding 보정
+- **Decision**: (Generator 초안) B. `scrollbarWidth()`(scrollLock.ts) 재사용, 폭 > 0이면 별도 속성 `data-lightbox-gutter`, CSS는 그 속성이 있을 때만 `scrollbar-gutter: stable`. `data-lightbox="open"` 값은 e2e 단언 때문에 유지(DEC-249의 속성 값 방식과 다름).
+- **Reason**: 숨김·일반 두 환경 모두 폭·scrollY 변화 0(진단 실측). 시트 잠금(DEC-249)과 같은 방식.
+- **Impact**: 모양 변화 없음. Mac(오버레이)은 숨김과 같은 경로이나 실측 안 함.
+- **Status**: 확인 대기
+
+### DEC-252 · 라이트박스 K12 요청 0과 T26 라이브러리 저장 fetch의 캐시 간섭 (T30 재개 1)
+- **Related Requirement**: T30 K12(Q-UI-CACHE-1), T26(R2-002 이전 PDF 다시 열기), T28 K9, DEC-250
+- **Issue**: T26 라이브러리 저장(`saveSegment` → `library.fetchBlob` → `fetch(assetUrl)`)이 본문 `<img>`와 같은 그림 URL을 따로 받는다. `<img>` 요청이 먼저 나가면 이후 라이트박스·원본 왕복 뒤 `<img>`가 같은 URL을 다시 요청해(디스크 캐시 응답, 서버 미도달) K12 "`/api/` 요청 0" e2e가 간헐 실패한다. 서버 변환 로그 증가는 0이다.
+- **Options**: ① 저장용 그림 바이트를 받는 방식을 바꿔 재요청이 생기지 않게 함(T26 동작 변경, 판정 기준 유지) ② K12를 "서버 도달 요청 0"으로 재정의(기준 완화) ③ 기존 간헐 실패로 기록만
+- **Decision**: ① (사용자 지시 2026-12-14 "저장 방식 수정으로 진행해"). T26을 따로 재개하지 않고 T30 재개 1 안에서 고친다(실패가 T30 K12에서 나므로). 저장 동작(구간·그림이 IndexedDB에 저장되고 다시 열기 때 재변환 0)은 그대로 유지하고, T26 e2e·Vitest로 회귀를 확인한다. 효과가 없으면 ②를 다시 사용자에게 묻는다.
+- **Reason**: 판정 기준을 낮추지 않는다(가장 엄격한 해석). 사용자 영향은 없지만 테스트 안정성이 T28 K9 판정에 필요하다.
+- **Impact**: T26 저장 경로 코드 변경. 구체 방식은 구현 보고·이 항목 보충으로 기록한다. 보충(커밋 b0c4f18): 저장 fetch 직후 같은 URL을 `Image`로 다시 불러 메모리 캐시 이미지 항목을 되돌리고 그 `Image`를 붙잡아 둠(마지막 문서 그림만). Chrome 메모리 캐시 동작에 기대는 방식이라 Safari 등 다른 엔진에서는 효과가 없을 수 있으나 해는 없음(디스크 캐시 재요청은 서버 미도달). 세부(T30 라운드 3 지적): 저장은 `Image` 로드(onload·onerror)가 끝날 때까지 기다리고, `Image` 오류는 무시하고 저장 성공으로 둔다(바이트는 이미 받음). 같은 문서의 받은 그림 `Image`를 모두 메모리에 붙잡아 둔다. 기다림에 시간 제한이 없어 두 이벤트가 모두 오지 않으면 그 구간 저장이 끝나지 않는다(위험 낮음, 후속 후보).
+- **Status**: 승인 (사용자, 2026-12-14)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -2725,6 +2785,12 @@
 | DEC-244 | PRD 작성자 확인 대상 아님(개발 검증) | T28 배포본 첫 변환 관찰용 샘플 사본 | 확인 대기 |
 | DEC-245 | PRD 작성자 확인 대상 아님(개발 검증) | T28 배포본 브라우저 테스트 로그인 방식 | 확인 대기 |
 | DEC-246 | PRD 작성자 확인 대상 아님(개발 검증) | T28 30분 삭제 관찰 판정과 시간 측정 라벨 | 확인 대기 |
+| DEC-247 | PRD 작성자 확인 대상 아님(작업 절차) | T28 FAIL 원인 수정을 위한 T27 재개와 T28 대기 | 승인 (사용자, 2026-12-14) |
+| DEC-248 | PRD 작성자 확인 대상 아님(개발 환경) | 새 기기(Linux·WSL2)의 독립 uv venv | 승인 (사용자, 2026-12-14) |
+| DEC-249 | PRD 작성자 확인 대상 아님(개발 구현) | 시트 스크롤 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 | 확인 대기 |
+| DEC-250 | PRD 작성자 확인 대상 아님(작업 절차) | T27 Mac 확인 대기 `blocked`와 T28 전 정리 순서 | 승인 (사용자, 2026-12-14) |
+| DEC-251 | PRD 작성자 확인 대상 아님(개발 구현) | 라이트박스 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 | 확인 대기 |
+| DEC-252 | PRD 작성자 확인 대상 아님(개발 구현) | 라이트박스 K12 요청 0과 T26 라이브러리 저장 fetch의 캐시 간섭 | 승인 (사용자, 2026-12-14) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그

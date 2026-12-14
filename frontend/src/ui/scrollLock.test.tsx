@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { SettingsProvider } from "../settings/SettingsContext";
 import { BottomSheet } from "./BottomSheet";
-import { lockScroll, SCROLL_LOCK_ATTR, scrollLockCount } from "./scrollLock";
+import { lockScroll, SCROLL_LOCK_ATTR, SCROLL_LOCK_GUTTER, scrollLockCount } from "./scrollLock";
 
 const root = () => document.documentElement;
 
@@ -81,4 +81,46 @@ test("t27_k14_sheet_close_button_and_backdrop_release_lock (mock)", () => {
   expect(open).toBe(false);
   rerender(<SettingsProvider storage={null}>{null}</SettingsProvider>);
   expect(root().hasAttribute(SCROLL_LOCK_ATTR)).toBe(false);
+});
+
+// T27 재개 1(T28 라운드 1 K9, DEC-249): 스크롤바 자리는 잠그기 직전 일반 스크롤바가 폭을 차지했을 때만 남긴다
+function withClientWidth(w: number, fn: () => void) {
+  const d = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth")!;
+  Object.defineProperty(root(), "clientWidth", { configurable: true, get: () => w });
+  try {
+    fn();
+  } finally {
+    delete (root() as unknown as Record<string, unknown>).clientWidth;
+    expect(Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth")).toEqual(d);
+  }
+}
+
+test("t27_k14_overlay_or_hidden_scrollbar_lock_reserves_no_gutter (mock)", () => {
+  withClientWidth(window.innerWidth, () => {
+    const release = lockScroll();
+    expect(root().getAttribute(SCROLL_LOCK_ATTR)).toBe("");
+    release();
+    expect(root().hasAttribute(SCROLL_LOCK_ATTR)).toBe(false);
+  });
+});
+
+test("t27_k14_classic_scrollbar_lock_reserves_gutter (mock)", () => {
+  withClientWidth(window.innerWidth - 15, () => {
+    const release = lockScroll();
+    expect(root().getAttribute(SCROLL_LOCK_ATTR)).toBe(SCROLL_LOCK_GUTTER);
+    // 중첩 잠금은 첫 잠금의 값을 바꾸지 않는다(잠긴 뒤에는 스크롤바가 없어 다시 재면 틀린다)
+    const inner = lockScroll();
+    expect(root().getAttribute(SCROLL_LOCK_ATTR)).toBe(SCROLL_LOCK_GUTTER);
+    inner();
+    release();
+    expect(root().hasAttribute(SCROLL_LOCK_ATTR)).toBe(false);
+  });
+});
+
+test("t27_k14_css_reserves_gutter_only_for_gutter_value (mock)", () => {
+  const css = readFileSync(resolve(import.meta.dirname, "../styles.css"), "utf-8");
+  const base = css.match(/:root\[data-scroll-lock\]\s*\{([^}]*)\}/);
+  expect(base?.[1]).toMatch(/overflow:\s*hidden/);
+  expect(base?.[1]).not.toMatch(/scrollbar-gutter/);
+  expect(css).toMatch(/:root\[data-scroll-lock="gutter"\]\s*\{[^}]*scrollbar-gutter:\s*stable/);
 });

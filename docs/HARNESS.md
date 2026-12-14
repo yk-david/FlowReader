@@ -13,7 +13,7 @@
 
 전문 역할 6개에는 모델을 지정하지 않고 `Agent` 도구를 주지 않는다(재위임 금지). 공용 기록(`docs/PROGRESS.md`·`QUALITY.md`·`COMPOUND.md`·`DECISION.md`·`docs/tasks/<ID>.md`·`CLAUDE.md`·이 문서)은 메인 세션만 쓴다. 예외로 Planner는 지시서·새 DEC·PLAN 작업 정의를 쓴다.
 
-## 2. 작업 흐름 (Planner → Generator → Evaluator, WIP=1)
+## 2. 작업 흐름 (Planner → Generator → Evaluator, WIP=1 — Planner는 추가 설계가 필요할 때만, 보통은 Generator가 PLAN을 직접 읽음)
 0. **정본**: `PLAN.md`의 작업 순서와 완료 조건. 비용 절감을 이유로 줄이거나 바꾸지 않는다.
 1. **착수**: `PROGRESS.md`에서 선행 작업이 `done`인 다음 `todo` 하나를 고른다. 설치·네트워크·비용·미확정 핵심 결정처럼 승인이 필요한 것이 보이면 먼저 묻는다. 착수할 수 있으면 메인 세션이 `in_progress`와 "현재 작업" 칸을 갱신한다. 이미 `in_progress`인 작업의 재설계·재작업은 상태를 유지한다.
 2. **Generator**: 가장 먼저 `docs/COMPOUND.md`를 읽는다(필수). 그다음 `PLAN.md`의 해당 작업, `QUALITY.md`의 해당 ID, `ARCHITECTURE.md`의 해당 절, 관련 DEC만 읽고 구현한다. 지시서가 있으면 그 범위를 따른다. 승인 필요 항목을 발견하면 멈추고 보고한다. 화면 모양을 바꾸는 작업이면 `docs/design/DESIGN.md`와 라운드 파일도 읽는다(§9).
@@ -114,7 +114,8 @@ CLAUDE.md에서 옮긴 기술 환경 세부와 실행 명령이다(DEC-133).
 - 테스트: pytest · vitest · Playwright(시스템 Chrome, 390px). 이 PC에 pytest·playwright(Python)·fastapi·reportlab·pypdfium2는 설치됨, Docling은 `backend/.venv`에 설치됨, vitest는 `frontend/`에 설치(T03). Playwright는 번들 Chromium을 받지 않고 시스템 Chrome(`channel="chrome"`)을 쓴다(D-022), 러너는 Python playwright+pytest(D-024).
 - 외부 LLM API 사용 금지(파서 설치·모델 다운로드용 네트워크만 별도 의존성). 이 PC 확인값: Python 3.11.9, Node v26.14.0, npm 11.21.3.
 
-저장소 루트에서 실행한다. macOS에서는 아래의 `backend/.venv/Scripts/python.exe`를 `backend/.venv/bin/python`으로 바꾼다. 로컬 설치와 실행은 `README.md` 참고.
+저장소 루트에서 실행한다. macOS·Linux(WSL2 포함)에서는 아래의 `backend/.venv/Scripts/python.exe`를 `backend/.venv/bin/python`으로 바꾼다.
+- 새 기기 준비(Linux·WSL2, DEC-248): 시스템 Python이 3.11이 아니면 `uv python install 3.11` → `uv venv --python 3.11 backend/.venv` → `uv pip install --python backend/.venv/bin/python -r backend/requirements-dev.txt`(독립 venv, 시스템 패키지 공유 없음) → `npm --prefix frontend ci`. Docling 모델은 첫 변환(또는 `init_check --parser`) 때 내려받는다. 확인은 `backend/.venv/bin/python scripts/init_check.py`. 로컬 설치와 실행은 `README.md` 참고.
 - 초기 상태 점검(읽기 전용): `powershell -ExecutionPolicy Bypass -File scripts/init.ps1` 또는 `backend/.venv/Scripts/python.exe scripts/init_check.py`
 - 파서 검증 재현 포함: 위 명령에 `-Parser` / `--parser` 추가 (모델이 있으면 약 30초)
 T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드 `127.0.0.1:8000`, 프런트 dev `127.0.0.1:5173`이며 `/api`는 8000으로 프록시):
@@ -122,7 +123,7 @@ T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드
 - 프런트 실행(최초 1회 `npm --prefix frontend ci`): `npm --prefix frontend run dev`
 - pytest: `backend/.venv/Scripts/python.exe -m pytest backend` / vitest: `npm --prefix frontend test`
 - Playwright(Python+pytest, 시스템 Chrome 390x844): `backend/.venv/Scripts/python.exe -m pytest e2e` — 백엔드와 프런트 dev 서버를 **자동 기동·종료**하므로 두 포트(8000, 5173)가 비어 있어야 한다(사전 기동 서버가 있으면 먼저 끈다).
-- 의존성 고정: `backend/requirements.txt`, `backend/requirements-dev.txt`(문서화용. venv는 system-site-packages를 공유하며 재생성하지 않는다, D-023), `frontend/package-lock.json`.
+- 의존성 고정: `backend/requirements.txt`, `backend/requirements-dev.txt`(문서화용. 기존 기기의 venv는 system-site-packages를 공유하며 재생성하지 않는다, D-023. 새 Linux·WSL2 기기는 독립 uv venv에 이 파일로 설치, DEC-248), `frontend/package-lock.json`.
 - 작업 지도(T21, DEC-134): 생성 `backend/.venv/bin/python scripts/build_taskmap.py`, 낡음 확인 `backend/.venv/bin/python scripts/build_taskmap.py --check`(일치 0·불일치 1·해석 오류 2), 테스트 `backend/.venv/bin/python -m pytest scripts/test_build_taskmap.py -q`
 - 배포(T25, `docs/DEPLOY.md`): 배포본 확인 `backend/.venv/bin/python -m pytest e2e_deployed -rA`(`FLOWREADER_BASE_URL`·`FLOWREADER_PASSWORD` 환경 변수 필요, 둘 다 없으면 skip). T25 로컬 e2e `backend/.venv/bin/python -m pytest e2e/test_t25_auth_retention.py -q`(포트 8000·5173·8011·8012가 비어 있어야 함). Linux·macOS에서는 e2e 뒤 5173에 vite가 남을 수 있으니 `ss -ltnp | grep 5173`(macOS `lsof -iTCP:5173 -sTCP:LISTEN`)으로 확인하고 자기가 띄운 것만 끈다.
 - T23 e2e만: `backend/.venv/bin/python -m pytest e2e/test_dr03_immersive.py -q -k t23`
