@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-T27이 `in_progress`로 재개됐다(2026-12-14, DEC-247, 브랜치 `fix/t27-scroll-lock`): T28 라운드 1 K9 FAIL 10개의 원인인 시트 스크롤 잠금 회귀(ab1ffbf, 일반 스크롤바 환경에서 본문 폭 1px 축소·scrollY 이동)를 고친다. T28은 `blocked`(라운드 1 FAIL, 누적 1) — T27 `done` 뒤 `in_progress`로 되돌려 K9 재검증, K5 깨운 직후·비용, K8 iPhone(Android 미수행)이 남음. T17 `blocked`(사람 확인 2건, T28 뒤 재개).
+T30이 `in_progress`로 재개됐다(2026-12-14, DEC-250, 브랜치 `fix/t27-scroll-lock`): 라이트박스 잠금 `:root[data-lightbox="open"]`의 무조건 `scrollbar-gutter: stable`을 시트와 같은 방식(DEC-249)으로 고쳐 test_dr05 figure_lightbox 8건(T28 K9 B)을 해소한다. 다음: T32 Vitest `t32_k1` 시간 초과 → (T15 증거 복구는 완료) → T28 `in_progress`로 K9 재검증. T27 `blocked`(라운드 7 FAIL 0, Mac 확인 대기, DEC-250). T28 `blocked`(라운드 1 FAIL, 누적 1; K5 깨운 직후, K8 iPhone 남음). T17 `blocked`(사람 확인 2건, T28 뒤).
 
 **R2 일정·범위 (사용자 결정 2026-12-11)**: 2026-12-14(월) 오후까지 PRD-R2 요구사항 완료·배포. 순서 고정: ① Railway 배포(R2-003, Hobby $5 플랜, 서비스 1개·공유 비밀번호·PR 미리보기·유휴 시 재우기·사용량 알림, 디자인 검토를 배포 주소로) ② DR-03 1·2·3단계(T22~T24, DEC-137·138) ③ 이전 PDF 다시 열기(R2-002, 브라우저 저장소 IndexedDB) ④ 본문 검색(R2-001, 준비 구간 정확 검색 + 미준비 구간 텍스트층 미리보기 + 누르면 그 5쪽 창만 변환) + 순서 무관 구간 로드 ⑤ 배포본 최종 인수. 요구사항이 더 추가될 여지는 있으나 미확정. **상시 승인**: R2 기간 동안 자동 검증 모두 PASS이고 디자인 검토(사람 확인)만 남은 작업은 매번 묻지 않고 `blocked`로 옮기고 다음 작업으로 넘어간다(DEC-116 전환, PASS 기록 전 `done` 아님). DR-03 PO 답(2026-12-11): 원본 보기 플로팅 필 높이 52px(§4 기준, 독은 54px), 원본 보기 화면의 테마·언어 메뉴는 디자이너 가이드대로 제거(Q-UI001-2·Q-UI002-2의 원본 화면 전환 흐름 해석 변경 → DEC, PRD 작성자 확인 권장), 문구 키 질문은 재질문 중. 조건부 요구사항(사용자 결정 2026-12-11): R2-009 음성 읽기(Web Speech API), R2-010 DOCX·TXT·MD — T28 뒤 시간이 남으면. EPUB·DOC은 2차에서 아예 제외. 문서 동기화(사용자 지시): PRD-R2·SPEC·작업 지시서(T#)는 서로 같은 요구사항 ID로 맞춘다. 서버 보관(사용자 결정 2026-12-11): 월요일 배포는 읽는 동안만 서버 임시 보관 + 마지막 접근 후 30분 미사용 시 삭제(서버가 잠들 때도 삭제), 영구 볼륨 없음, 보관 안내 문구(DEC-105) 갱신. 서버 무보관(브라우저가 요청 구간만 잘라 전송)은 R2 다음 후보. DEC는 Planner 작업이 끝난 뒤 기록.
 
@@ -63,11 +63,11 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T23 | DR-03 2단계: 안 C 몰입형 읽기·하단 독·바텀시트 | done | DR-03 2단계 완료 조건 + 디자인 검토(PO) | DEC-137·139~142. `docs/tasks/T23.md`. 라운드 1 PASS(누적 FAIL 0), 디자인 검토 PASS |
 | T24 | DR-03 3단계: 원본 보기 상단 1줄·플로팅 필 | done | DR-03 3단계 완료 조건 + 디자인 검토(PO) | DEC-137·139~142. `docs/tasks/T24.md`. 라운드 1 PASS(누적 FAIL 0), 디자인 검토 PASS |
 | T29 | DR-04: 원본 세로 가운데·문서 없는 원본·상태 알림 시각 숨김·미니 배지 경량 칩 | done | DR-04 완료 조건 + 디자인 검토(PO) | DEC-197~200. `docs/tasks/T29.md`. 라운드 1 PASS(누적 FAIL 0), 디자인 검토 PASS |
-| T30 | DR-05: 문서 열기 다듬기·본문 그림 라이트박스(R2-005 보완·R2-011) | done | DR-05 완료 조건 + 디자인 검토(PO), Q-R2-LIGHTBOX-1 | DEC-204·205~208. `docs/tasks/T30.md`. T26 앞(사용자 선택 2026-12-12), 한 작업(DEC-205). 라운드 2 PASS(누적 FAIL 1), 디자인 검토 PASS |
+| T30 | DR-05: 문서 열기 다듬기·본문 그림 라이트박스(R2-005 보완·R2-011) | in_progress | DR-05 완료 조건 + 디자인 검토(PO), Q-R2-LIGHTBOX-1 | DEC-204·205~208. `docs/tasks/T30.md`. T26 앞(사용자 선택 2026-12-12), 한 작업(DEC-205). 라운드 2 PASS(누적 FAIL 1), 디자인 검토 PASS. 2026-12-14 재개 1(DEC-250): 라이트박스 잠금 gutter(T28 K9 B, dr05 lightbox 8) |
 | T31 | DR-06: 구간 패널 요청 대기 목록 → 남은 쪽 한 줄 요약(R2-006 보완) | done | DR-06 완료 조건 + 디자인 검토(PO) | DEC-212·213~215. `docs/tasks/T31.md`. T26 앞(사용자 선택 2026-12-12). 선행 T30. 라운드 1 PASS(누적 FAIL 0), 디자인 검토 PASS |
 | T26 | 이전 PDF 다시 열기(R2-002) | done | Q-R2-LIB-1~3 | `docs/tasks/T26.md`, DEC-148·158. 선행 T31. 라운드 2 PASS(누적 FAIL 0), PO 화면 확인 PASS |
 | T32 | 홈 화면 웹앱(R2-012) | done | Q-R2-PWA-1~3 | `docs/tasks/T32.md`, DEC-218·219·226~234. 선행 T26. 라운드 3 PASS(누적 FAIL 1), PO 실기기 확인 PASS(pr-27) |
-| T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | in_progress | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159·236~240·242·243. 라운드 6 PASS(K14 PO), 누적 FAIL 2, PR #29. 2026-12-14 재개(DEC-247): T28 라운드 1 K9 스크롤 잠금 회귀(ab1ffbf), 브랜치 `fix/t27-scroll-lock` |
+| T27 | 본문 검색·순서 무관 구간 로드(R2-001·008) | blocked | Q-R2-SEG-1, Q-R2-SEARCH-1/2 | `docs/tasks/T27.md`, DEC-149·150·159·236~240·242·243. 라운드 6 PASS(K14 PO), 누적 FAIL 2, PR #29. 2026-12-14 재개(DEC-247): T28 라운드 1 K9 스크롤 잠금 회귀(ab1ffbf), 브랜치 `fix/t27-scroll-lock`. 라운드 7 PARTIAL(FAIL 0, Mac NOT TESTED) → `blocked`(DEC-250, Mac 확인 대기) |
 | T33 | 정적 화면 캐시 헤더(R2-012 보완) | done | Q-R2-PWA-4 | `docs/tasks/T33.md`, DEC-235·241. 라운드 1 PASS(누적 FAIL 0), PR #30 |
 | T28 | 배포본 최종 인수(R2) | blocked | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33(done). 2026-12-14 착수. 라운드 1 FAIL(누적 1) → T27 재개 대기(DEC-247), T27 `done` 뒤 K9 재검증 |
 
@@ -1693,3 +1693,4 @@ DEC-247로 재개. generator-frontend 023270e·2bcd5ac(구현 보고 `docs/tasks
 - 2026-12-14: 새 기기(WSL2)에 로컬 환경 설치(uv Python 3.11 venv, npm ci). T28 라운드 1 재개·완료: FAIL(K9 로컬 e2e 20 failed, 그중 10은 T27 재작업 2 ab1ffbf 회귀 추정), 운영 배포본 K1~K4·K6·K7 PASS. 누적 FAIL 1.
 - 2026-12-14: 사용자 지시로 T27 재개(`in_progress`), T28 `blocked`(DEC-247). 시연용 샘플 URL 안은 사용자가 철회(기록만).
 - 2026-12-14: T27 재개 1 구현(023270e·2bcd5ac, DEC-249) → 라운드 7 PARTIAL(FAIL 0, Mac NOT TESTED). 라이트박스 8건은 같은 gutter 결함 추정.
+- 2026-12-14: 사용자(Mac 없음) 지시로 T27 `blocked`, T30 재개(`in_progress`), 순서 T30 → T32 테스트 시간 → T15 증거 복구(DEC-250). T15 `before-height.json` 로컬 복구(6,765px·37·26, C-13).
