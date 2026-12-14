@@ -125,10 +125,21 @@ describe("t32 static web app files", () => {
       expect(hex(pixels[size * size - 1]), file).toBe(bg);
       expect(pixels.some((p) => hex(p) === fg), file).toBe(true); // 책 선
       // 모든 픽셀이 바탕과 선 두 색의 혼합(가장자리 안티에일리어싱)뿐: 같은 비율 t로 세 채널이 설명된다(오차 2)
-      for (const p of pixels) {
+      // 픽셀·채널마다 expect를 부르면(약 178만 회) 병렬 실행에서 5000ms를 넘으므로(T32 재개 1), 같은 대상·식·기준으로
+      // 어긋난 픽셀·채널을 모은 뒤 한 번에 단언한다. `!(차이 <= 2)`는 NaN도 어긋남으로 센다(원래 toBeLessThanOrEqual과 같음).
+      let checked = 0, badCount = 0;
+      const badSamples: string[] = []; // 실패 메시지용 앞 20개
+      for (let i = 0; i < pixels.length; i++) {
+        const p = pixels[i];
         const t = (p[0] - B[0]) / (F[0] - B[0]);
-        for (let c = 0; c < 3; c++) expect(Math.abs(B[c] + t * (F[c] - B[c]) - p[c])).toBeLessThanOrEqual(2);
+        for (let c = 0; c < 3; c++) {
+          checked++;
+          const d = Math.abs(B[c] + t * (F[c] - B[c]) - p[c]);
+          if (!(d <= 2) && ++badCount <= 20) badSamples.push(`px ${i} ch ${c} ${hex(p)} diff ${d}`);
+        }
       }
+      expect({ badCount, badSamples }, file).toEqual({ badCount: 0, badSamples: [] });
+      expect(checked, file).toBe(size * size * 3); // 대상 픽셀·채널 수 불변(전 픽셀 × 3채널)
     }
   });
 
