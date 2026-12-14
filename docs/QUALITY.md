@@ -198,3 +198,20 @@
 관찰(실패 아님): ① 한 열 보기에서 스크롤해 읽는 중에는 머리글의 테마·언어 버튼이 화면 밖이라 위로 올라가야 누를 수 있다(설정 3종은 떠 있는 버튼). 테스트는 `dispatch_event`로 눌렀다. ② 원본 보기에서 돌아오면 같은 블록은 뷰포트 안이지만 위치 오차가 약 6px(테마·언어 변경 포함 흐름 6.0, 설정 변경 후 흐름 1.0)다. ③ 영어 UI에서 쪽 범위는 "Pages 1–5"이고 쪽 1개는 "Page 1"이다.
 
 미수행: 실제 모바일 기기(Q-NF-COMPAT-1), 실제 핀치 확대, 실제 보조기기(스크린 리더) 청취, reduced-motion 정지 줄무늬의 사람 검토.
+
+### T28 R2 배포본 최종 인수 결과 (2026-12-14, 운영 c5f189b, Q-R2-ACCEPT-1)
+
+| ID | R/M | 해상도 | 결과 | 근거 | 비고 |
+|---|---|---|---|---|---|
+| Q-R2-ACCEPT-1 (K1 배포 일치) | R | - | PASS | docs/evidence/T28/round2/e2e/k1-deploy-status.txt | production c5f189b = main, 자산 해시 일치, `docling-2.157.0` |
+| Q-FR002-1·Q-FR003-1~4·Q-NF-SCALE-1 (배포본 정답표 전수, K2) | R | - | PASS | docs/evidence/T28/round2/e2e/k2_k7_result.json | [1–5]·[6–10]·[11] 76블록·그림 3 정확 일치, processedPages = 요청, 되읽기 cache_hit, [11–15]→11 |
+| Must 9개 브라우저 회귀 (K3) | R | 390·360 | PASS | docs/evidence/T28/round2/e2e/e2e_deployed.txt | `test_t28_browser_must` 15, 배포본에 못 옮긴 부분은 같은 커밋 로컬 e2e 316 passed(mock 부분 M) |
+| R2-001~008 기능 (K4) | R | 390 | PASS | 같은 파일 | `test_t28_r2_features` 5 + smoke 9 |
+| Q-NF-PERF-1 (K5, 기록) | R | 390 | 기록 | docs/evidence/T28/round2/k5/, round2/e2e/deployed-after/timing.json | 깨운 직후 깨우기 4.98초·첫 문단 27.89초·다음 3.60초 / 따뜻함 첫 문단 약 4.5초. 비용 $0.0954(사용자). 측정 환경 Linux WSL2 시스템 Chrome |
+| Q-R2-RETENTION-1 (K6) | R | - | PASS | docs/evidence/T28/e2e/k6_result.json | 마지막 접근 32.1분 뒤 404 `document_not_found`(잠듦/청소 경로 미구분) |
+| Q-NF-SEC-1·Q-R2-AUTH-1 (K7) | R | - | PASS | docs/evidence/T28/round2/e2e/k2_k7_result.json | 로그 키 허용 목록 안, 본문·파일 이름·비밀번호·쿠키 0, 쿠키 없는 401 |
+| Q-NF-COMPAT-1 (K8 실기기, 사람 확인) | R(사람) | 실기기 | PASS / 미수행 | 사용자 보고 2026-12-14 12:27 | iPhone 18 Pro Max 최신 iOS Safari·PWA 체크리스트 ①~⑨ 전부 PASS. Android Chrome 미수행(기기 없음) |
+| 로컬 회귀 (K9) | R | 390·360 | PASS | docs/evidence/T28/round2/e2e/local_e2e_full.txt | 로컬 e2e 316 passed·0 failed, Vitest 299/299, pytest not real 89, init_check(--parser 라운드 1) FAIL 0 |
+
+미수행: Android 실기기, Mac 데스크톱(DEC-253). 배포본 FAIL 재현 절차 없음(배포본 FAIL 0). 라운드 1 로컬 회귀 FAIL(20건)은 T27·T30·T32 재개로 해소(DEC-247·249~252).
+
