@@ -2,7 +2,7 @@
 // 동작은 같은 인터페이스의 메모리 구현으로, IndexedDB 구현은 열기 실패 경로만 가짜 IDBFactory로 확인한다. 실제 IndexedDB 저장은 e2e(R)가 판정한다.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Block } from "../api/types";
-import { createIdbStore, createMemoryStore, defaultLibrary, getPersistState, mergeRanges, requestPersist, resetPersistStateForTest, type StoredDoc, type StoredSegment } from "./store";
+import { createFetchBlob, createIdbStore, createMemoryStore, defaultLibrary, type ImageLike, getPersistState, mergeRanges, requestPersist, resetPersistStateForTest, type StoredDoc, type StoredSegment } from "./store";
 
 const pdf = (n = 4) => new Blob(["%PDF".padEnd(n, "x")], { type: "application/pdf" });
 const doc = (id: string, at: string, over: Partial<StoredDoc> = {}): StoredDoc => ({ documentId: id, fileName: `${id}.pdf`, totalPages: 11, parserVersion: "v1", lastOpenedAt: at, pdf: pdf(), size: 4, ...over });
@@ -130,4 +130,65 @@ test("q_r2_lib_1 unit: mergeRanges joins adjacent segments and keeps gaps", () =
   expect(mergeRanges([{ startPage: 6, endPage: 10 }, { startPage: 1, endPage: 5 }, { startPage: 11, endPage: 11 }])).toEqual([{ start: 1, end: 11 }]);
   expect(mergeRanges([{ startPage: 1, endPage: 5 }, { startPage: 11, endPage: 11 }])).toEqual([{ start: 1, end: 5 }, { start: 11, end: 11 }]);
   expect(mergeRanges([])).toEqual([]);
+});
+
+// T30 재개 1(DEC-252): 저장용 fetch 뒤 같은 주소를 Image로 다시 불러 붙잡는다(메모리 캐시 이미지 항목 복구, 서버 요청 0은 e2e R)
+describe("t30_k12 library fetchBlob keeps the figure image cached (M)", () => {
+  const A = (doc: string, a: string) => `/api/documents/${doc}/assets/${a}`;
+  function fakes() {
+    const images: ImageLike[] = [];
+    const makeImage = () => {
+      const im: ImageLike = { src: "", onload: null, onerror: null };
+      images.push(im);
+      return im;
+    };
+    const fetchFn = vi.fn(async (u: string) => new Response(u, { status: u.endsWith("bad") ? 404 : 200 }));
+    return { images, makeImage, fetchFn };
+  }
+  const settle = async (images: ImageLike[], how: "load" | "error" = "load") => {
+    for (let i = 0; i < 20 && images.length === 0; i++) await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 0));
+    for (const im of images) (how === "load" ? im.onload : im.onerror)?.call(window, new Event(how));
+  };
+
+  test("after the fetch the same url is loaded by an Image, and fetchBlob waits for it", async () => {
+    const { images, makeImage, fetchFn } = fakes();
+    const f = createFetchBlob(fetchFn, makeImage);
+    let done = false;
+    const p = f.fetchBlob(A("d1", "p2f0")).then((b) => ((done = true), b));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fetchFn).toHaveBeenCalledWith(A("d1", "p2f0"));
+    expect(images.map((i) => i.src)).toEqual([A("d1", "p2f0")]);
+    expect(done).toBe(false); // Image가 끝날 때까지 기다린다
+    await settle(images);
+    expect(await (await p).text()).toBe(A("d1", "p2f0"));
+    expect(f.keptUrls()).toEqual([A("d1", "p2f0")]); // 붙잡아 둔다(GC 뒤 항목이 사라지지 않게)
+  });
+
+  test("an image error still resolves with the blob", async () => {
+    const { images, makeImage, fetchFn } = fakes();
+    const f = createFetchBlob(fetchFn, makeImage);
+    const p = f.fetchBlob(A("d1", "p4f0"));
+    await settle(images, "error");
+    expect((await p).size).toBeGreaterThan(0);
+  });
+
+  test("a failed fetch rejects and loads no Image", async () => {
+    const { images, makeImage, fetchFn } = fakes();
+    const f = createFetchBlob(fetchFn, makeImage);
+    await expect(f.fetchBlob(A("d1", "bad"))).rejects.toThrow("http_404");
+    expect(images).toHaveLength(0);
+    expect(f.keptUrls()).toEqual([]);
+  });
+
+  test("only the latest document's images are kept", async () => {
+    const { images, makeImage, fetchFn } = fakes();
+    const f = createFetchBlob(fetchFn, makeImage);
+    for (const u of [A("d1", "p2f0"), A("d1", "p4f0"), A("d2", "p2f0")]) {
+      const p = f.fetchBlob(u);
+      await settle(images);
+      await p;
+    }
+    expect(f.keptUrls()).toEqual([A("d2", "p2f0")]);
+  });
 });
