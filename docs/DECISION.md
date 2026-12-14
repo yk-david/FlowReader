@@ -272,6 +272,7 @@
 | DEC-248 | 새 기기(Linux·WSL2)의 독립 uv venv | DEC-023, HARNESS §8 | 승인 (사용자, 2026-12-14) |
 | DEC-249 | 시트 스크롤 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 | T27 K14, T28 K9, DEC-243·247 | 확인 대기 |
 | DEC-250 | T27 Mac 확인 대기 `blocked`와 T28 전 정리 순서(T30 재개·T32 테스트 시간·T15 증거 복구) | T27·T28·T30·T32·T15, DEC-116·247 | 승인 (사용자, 2026-12-14) |
+| DEC-251 | 라이트박스 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 | T30 K10, T28 K9 B, DEC-249·250 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2533,6 +2534,15 @@
 - **Impact**: T27·T28은 `done`이 아니다. T28 최종 `done` 전에 T27 Mac 확인 또는 미수행 수용 결정이 필요하다.
 - **Status**: 승인 (사용자, 2026-12-14)
 
+### DEC-251 · 라이트박스 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 (T30 재개 1)
+- **Related Requirement**: T30 K10, T28 K9 B, DEC-249, DEC-250
+- **Issue**: `:root[data-lightbox="open"] { scrollbar-gutter: stable }`이 숨김 스크롤바 환경(Linux headless Chrome 159)에서 15px을 비워 본문 354→339 재줄바꿈, scrollY 962→991, 몰입형 바 숨김 → dr05 figure_lightbox 8건 실패.
+- **Options**: A. gutter 제거(일반 스크롤바에서 폭 15px 늘어남) B. 열기 직전 스크롤바 폭을 재서 0보다 클 때만 gutter C. padding 보정
+- **Decision**: (Generator 초안) B. `scrollbarWidth()`(scrollLock.ts) 재사용, 폭 > 0이면 별도 속성 `data-lightbox-gutter`, CSS는 그 속성이 있을 때만 `scrollbar-gutter: stable`. `data-lightbox="open"` 값은 e2e 단언 때문에 유지(DEC-249의 속성 값 방식과 다름).
+- **Reason**: 숨김·일반 두 환경 모두 폭·scrollY 변화 0(진단 실측). 시트 잠금(DEC-249)과 같은 방식.
+- **Impact**: 모양 변화 없음. Mac(오버레이)은 숨김과 같은 경로이나 실측 안 함.
+- **Status**: 확인 대기
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -2769,6 +2779,7 @@
 | DEC-248 | PRD 작성자 확인 대상 아님(개발 환경) | 새 기기(Linux·WSL2)의 독립 uv venv | 승인 (사용자, 2026-12-14) |
 | DEC-249 | PRD 작성자 확인 대상 아님(개발 구현) | 시트 스크롤 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 | 확인 대기 |
 | DEC-250 | PRD 작성자 확인 대상 아님(작업 절차) | T27 Mac 확인 대기 `blocked`와 T28 전 정리 순서 | 승인 (사용자, 2026-12-14) |
+| DEC-251 | PRD 작성자 확인 대상 아님(개발 구현) | 라이트박스 잠금의 스크롤바 자리는 일반 스크롤바일 때만 남김 | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
