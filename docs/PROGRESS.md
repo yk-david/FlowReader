@@ -1573,6 +1573,8 @@ DEC-159·237 승인(사용자, 2026-12-14). 관찰(개선 후보, FAIL 아님): 
 | K5 시간·비용 | E2E·사용자 | NOT TESTED | 따뜻한 상태만(첫 문단 4.53초, 첫 parse 3961ms, 다음 3.79초, 되읽기 0.49초). 깨운 직후 미측정(K6 확인이 먼저 깨움), 누적 비용 사용자 값 없음 |
 | K8 실기기 | 사용자 | NOT TESTED | iPhone Safari 사용자 확인 예정, Android Chrome 미수행(기기 없음, 사용자 2026-12-14) |
 
+**사용자 제공 값(T28 `blocked` 중 접수, 증거 보관, 재개 때 K5 판정에 사용)**: K5 Railway 누적 비용(사용자 화면 캡처, 2026-12-14 제공, 프로젝트 `invigorating-magic` Current Cost) **$0.0954** = Memory 334.93 minutely GB × $0.000231 = $0.0775 + CPU 38.61 minutely vCPU × $0.000463 = $0.0179 + Egress 0.00 GB = $0.0000, Volume 0. 그래프 범위 최고 RAM 약 4.15 GB·CPU 약 0.1 vCPU. Hobby $5 플랜 안. 캡처 시각·집계 기간은 화면에 없음(가장 이른 눈금 2026-12-11 07:00).
+
 수정 요구(Evaluator 원문, A): [generator-frontend] (T27 재개) 시트 열림 스크롤 잠금이 오버레이가 아닌 일반 스크롤바 환경(Linux 데스크톱 Chrome)에서도 reader-body 폭(≥340 @390)과 본문 scrollY를 바꾸지 않아야 한다. test_t14_design·test_dr03 t23_k12·test_t16 selbm_1·test_t27 k14가 Linux 시스템 Chrome에서 PASS하고 Mac 결과도 유지되어야 한다.
 
 사용자 결정 필요: ① A를 고칠 곳(T28 범위 밖 조항 → T27 재개 또는 새 작업)과 Linux 데스크톱 Chrome을 회귀 기준 환경으로 볼지 ② B 9개를 Mac 재실행으로 환경 영향 확정할지 ③ T15 증거 파일 복구(`docs/tasks/T15.md:115` 값). 경미 지적: `test_t28_k5_timing.py` env 문구가 "이 Mac"으로 고정. COMPOUND 항목(문제·원인)은 해결·규칙이 정해지면 함께 기록.
