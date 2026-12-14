@@ -1632,6 +1632,28 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 
 최초 평가는 작업 ID + 범위만 받은 평가였음. 새 `확인 대기` 없음. 전체 PASS → `done`. 교훈(C-08 보충 후보: 큰 루프에서 원소마다 `expect` 금지, 모아서 한 번 + 검사 수 단언)은 FAIL 라운드가 아니어서 COMPOUND에 넣지 않음.
 
+### T28 · 라운드 2 · 전체: PARTIAL (FAIL 0, K5·K8 NOT TESTED, 누적 FAIL 1, 2026-12-14)
+
+라운드 1 FAIL(K9)의 원인을 T27·T30·T32 재개와 T15 증거 복구로 고친 뒤 PR #32를 사용자가 병합(main c5f189b), Railway production 배포 success(deployment 8523883708, 02:37:11Z). 세 Evaluator를 작업 ID + 재검증 범위만 주고 병렬 호출(Generator 보고 미전달). 평가 뒤 포트 8000·5173·4173·8011~8015 비어 있음.
+
+| 항목 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 배포 일치 | E2E | PASS | production sha c5f189b = `origin/main` HEAD, 운영 `index.html` 자산 해시(`index-CC45Tq-D.js`·`index-Cc6jgPkO.css`) = c5f189b 로컬 빌드, `/api/health` `docling-2.157.0` |
+| K2 정답표 전수 | E2E | PASS | 독립 스크립트 29/29(parse 1–5·6–10·11, [11–15]→11, 되읽기 cache_hit·parse 0, 76블록·그림 3) + e2e_deployed K2 |
+| K3 Must 브라우저 | E2E | PASS | `test_t28_browser_must` 15 passed(390·360), 나머지는 같은 커밋 로컬 e2e(mock 부분 M) |
+| K4 R2 기능 | E2E | PASS | `test_t28_r2_features` 5 + smoke 9, pr-32 미리보기·production 배포 기록 |
+| `pytest e2e_deployed` | E2E | PASS | 운영 42 passed(406.8초) |
+| K6 30분 삭제 | E2E | PASS(라운드 1 유지) | `bb3b2a4..c5f189b` backend diff 0(보관 코드 불변), 라운드 1 관찰 근거 |
+| K7 보안 | Static·E2E | PASS | 로그 키 허용 목록 안, 본문 조각 249개 유출 0, 비밀번호·쿠키 grep 0 |
+| **K9 회귀** | Static·Unit·E2E | **PASS** | 로컬 `pytest e2e` **316 passed, 0 failed**(라운드 1 실패 20개 모두 통과), Vitest 34 files 299/299, pytest not real 89, `-m real`·`init_check --parser`는 backend·파서 diff 0으로 라운드 1 근거 유지, 빌드 OK, init_check FAIL 0, taskmap 46·`--check` 일치 |
+| K10 기록 초안 | Static | PASS(라운드 1 유지) | T28 경로 변경 없음 |
+| K11 범위 | Static | PASS | `bb3b2a4..c5f189b` 제품·테스트 변경 9개 모두 DEC-249~252 범위, T28 경로 불변, baseline 16/16 |
+| 의사결정 기록 | 전 역할 | PASS | DEC-247~252 7필드·목록·부록 B, 기록 안 된 결정 없음 |
+| K5 시간·비용 | E2E·사용자 | NOT TESTED | 비용 $0.0954 사용자 값 기록됨. 깨운 직후 측정은 서버가 잠든 뒤 단독 실행 필요(따뜻한 값은 `round2/e2e/deployed-after/timing.json`) |
+| K8 실기기 | 사용자 | NOT TESTED | iPhone Safari 사용자 확인 대기(배포본 c5f189b), Android 미수행(기기 없음) |
+
+`done` 아님: K5·K8 NOT TESTED, 그리고 T27 `blocked`(Mac 확인 또는 미수행 수용 결정, DEC-250). 새 `확인 대기`: DEC-249·251. 증거 `docs/evidence/T28/round2/{static,unit,e2e}/`(테스트 고정 증거 위치 덮어쓰기 전 백업 `round2/e2e/backup/`).
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1730,3 +1752,5 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 - 2026-12-14: 사용자(Mac 없음) 지시로 T27 `blocked`, T30 재개(`in_progress`), 순서 T30 → T32 테스트 시간 → T15 증거 복구(DEC-250). T15 `before-height.json` 로컬 복구(6,765px·37·26, C-13).
 - 2026-12-14: T30 재개 1 라운드 3 PASS(dr05 3회 32 passed, 로컬 e2e 316 passed·0 failed) → `done`. T32 재개 1(`in_progress`, Vitest 시간 초과).
 - 2026-12-14: T32 재개 1 라운드 4 PASS → `done`. T28 `in_progress` 복귀(병합·배포 뒤 재검증).
+- 2026-12-14: PR #32 사용자 병합(main c5f189b), Railway production 배포 success(02:37Z). T28 재평가 시작.
+- 2026-12-14: T28 라운드 2 PARTIAL(FAIL 0): 운영 42 passed, 로컬 e2e 316 passed·0 failed. 남은 것 K5 깨운 직후, K8 iPhone, T27 Mac.

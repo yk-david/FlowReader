@@ -2,7 +2,7 @@
 
 마지막 갱신: 2026-12-14 T28 평가 라운드 1 FAIL(K9 로컬 e2e 회귀), 운영 배포본 PASS. 기기 WSL2. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: T28 (in_progress, 원인 수정 끝 — 브랜치 `fix/t27-scroll-lock` 병합·배포 뒤 재검증)
+- 현재 작업: T28 (in_progress, 라운드 2 PARTIAL·FAIL 0 — K5 깨운 직후·K8 iPhone·T27 Mac 남음)
 - 대기: T27 `blocked`(Mac 확인), T17 `blocked`(사람 확인 2건)
 - 목표: 2026-12-14(월) 오후까지 PRD-R2 완료·배포. 남은 순서 T28 (PRD-R2 §3, SPEC §12)
 
@@ -22,7 +22,7 @@
 - T25 `done`: 라운드 4 FAIL(K12 DEC 누락 → DEC-187) → 라운드 5·6. K2(Deploy Logs 모델 다운로드 0)·K12·K9(b)(사용자 운영 화면 확인)·K9(a)(PR #16 미리보기 비밀번호 화면) PASS, 누적 FAIL 2.
 
 ## 바로 다음 할 일
-1. PR #32(`fix/t27-scroll-lock`) → 사용자 병합 → Railway 배포 확인 → T28 재평가(K1·K3·K4 배포본, K9 로컬 회귀; 작업 ID + 범위만). T27·T30·T32 재개는 끝남(T30·T32 `done`, T27 Mac 대기).
+1. PR #32 병합·배포(c5f189b) 끝. T28 라운드 2: 운영 42 passed, 로컬 e2e 316 passed·0 failed, static·unit PASS.
 2. 남은 확인: K5 깨운 직후 측정(서버 잠든 뒤 `test_t28_k5_timing.py` 먼저)·누적 비용, K8 iPhone Safari(Android 미수행).
 3. 전체 PASS면 T28 `done`(QUALITY 배포본 칸 기록) → T17 재개.
 4. T28 `done` 뒤 정리(사용자 승인 2026-12-14): `scripts/T20-claude.patch`·`T20-common.patch`·`T20-apply.md` 삭제(DEC 한 줄), 병합된 원격 브랜치 8개 삭제(chore/t17-workflow-followup, docs/dr03-adopt, docs/product-round-01, docs/round-02-opinion, feat/t27-search-segments, feat/t28-acceptance, feat/t32-webapp, feat/t33-cache-headers). 미병합 `claude/project-thread-pol9qi`는 내용 확인 뒤 판단. PLAN·지시서 중복 정리(사용자 2026-12-14): PLAN 작업 절과 `docs/tasks/<ID>.md` 완료 조건이 두 벌 → ① 원래 의도 복원(지시서는 필요할 때만, 완료 조건은 PLAN) 또는 ② PLAN은 목차·지시서가 정본 중 그때 결정, DEC와 HARNESS·CLAUDE.md·init_check 함께 고침.
