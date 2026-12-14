@@ -13,7 +13,7 @@
 - 누적 전체 FAIL: 0
 - 남은 항목·확인 주체: K11 Q-NF-STARTCHECK-1 WSL2 실측(evaluator-e2e, WSL2 기기, 같은 커밋). 나머지 K1~K10·K12~K16 PASS
 - 증거: `docs/evidence/T18/{static,unit,e2e/macos}/` (이 맥미니, Git 제외)
-- 다음 단계: T18 브랜치 push(사용자 승인) → WSL2 기기에서 evaluator-e2e `recheck` K11 → PASS면 `done` → `docs/t17-close` PR
+- 다음 단계: (push 완료) 2026-12-15 Windows 기기 WSL2에서 `docs/t17-close` pull → evaluator-e2e `recheck` K11 → PASS면 `done` → `docs/t17-close` PR
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 

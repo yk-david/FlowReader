@@ -24,11 +24,11 @@
 - T25 `done`: 라운드 4 FAIL(K12 DEC 누락 → DEC-187) → 라운드 5·6. K2(Deploy Logs 모델 다운로드 0)·K12·K9(b)(사용자 운영 화면 확인)·K9(a)(PR #16 미리보기 비밀번호 화면) PASS, 누적 FAIL 2.
 
 ## 바로 다음 할 일
-1. `docs/t17-close` push(사용자 승인) → WSL2 기기에서 pull 후 evaluator-e2e에 K11만 `recheck`(같은 커밋 `./init.sh --check` + K4·K5·K6·K7 대조, 증거 `docs/evidence/T18/e2e/wsl2/`).
+1. (2026-12-15 사용자 Windows 기기의 WSL2) `git fetch && git switch docs/t17-close && git pull --ff-only`(push 완료, 5e09cfc 이후) 후 evaluator-e2e에 K11만 `recheck`(같은 커밋 `./init.sh --check` + K4·K5·K6·K7 대조, 증거 `docs/evidence/T18/e2e/wsl2/`).
 2. K11 PASS면 T18 `done` → `docs/t17-close`(T17 종결 + T18) PR 하나로 → 사용자 병합. 조건부 R2-009·010은 그다음(시간이 남으면).
 
 ## 열린 PR·브랜치
-- 브랜치 `docs/t17-close`(T17 종결 + T18 구현·라운드 1, 원격보다 커밋 앞섬·PR 전): 다음 작업 기록과 묶어 PR 하나로 올린다(사용자 2026-12-14). PR #34까지 병합됨.
+- 브랜치 `docs/t17-close`(T17 종결 + T18 구현·라운드 1, push됨·PR 전, 병합은 T18 `done` 뒤): 다음 작업 기록과 묶어 PR 하나로 올린다(사용자 2026-12-14). PR #34까지 병합됨.
 
 ## 사용자에게 받을 것
 - DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
