@@ -22,6 +22,19 @@ backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
 npm --prefix frontend ci
 ```
 
+**Linux·WSL2**
+
+시스템 Python이 3.11이 아니면 [uv](https://docs.astral.sh/uv/)로 3.11을 받아 시스템 패키지를 공유하지 않는 독립 venv를 만듭니다. Docling 모델은 첫 변환 때 내려받습니다(아래 2절).
+
+```bash
+uv python install 3.11
+uv venv --python 3.11 backend/.venv
+uv pip install --python backend/.venv/bin/python -r backend/requirements-dev.txt
+npm --prefix frontend ci
+```
+
+WSL2에서는 WSL 안에 설치한 Linux용 Google Chrome을 사용합니다. WSL 바깥 Windows의 Chrome은 브라우저 테스트에 쓰지 않습니다.
+
 <details>
 <summary>Windows PowerShell</summary>
 
@@ -58,6 +71,18 @@ npm --prefix frontend run dev
 ```
 
 화면이 열렸는데 파일을 읽지 못하면 [API 상태](http://127.0.0.1:5173/api/health)에서 `status: "ok"`가 나오는지 먼저 확인하세요. 작업을 마치면 두 터미널에서 `Ctrl+C`로 종료합니다.
+
+### 4. 준비 상태 확인 (macOS·Linux·WSL2)
+
+작업을 시작하기 전에 저장소 루트에서 다음 명령으로 준비 상태를 확인할 수 있습니다.
+
+```bash
+./init.sh --check
+```
+
+환경 종류(macOS·Linux·WSL2), `backend/.venv` Python과 Docling 버전, Node·npm, `frontend/node_modules`, 시스템 Google Chrome, Docling 모델 캐시, 보호 파일 해시와 문서 정합성, 포트 8000·5173·4173·8011~8015의 사용 여부, 현재 작업과 다음 단계를 보여 줍니다. 모델 캐시는 설치 여부만 확인하며 변환 성공을 뜻하지 않습니다. 번들 Chromium과 WSL 바깥 Windows Chrome은 시스템 Chrome으로 인정하지 않습니다.
+
+이 명령은 **읽기 전용**입니다. 파일을 쓰거나 패키지·모델을 설치하지 않고, 네트워크·테스트·서버를 사용하지 않으며, 포트를 열거나 프로세스를 끄지 않습니다. 빠진 것이 있으면 준비 방법을 글로만 안내합니다. 종료 코드는 `0` 문제 없음, `1` 준비가 덜 되었거나 보호 파일·문서 점검 실패(FAIL 1개 이상), `2` 사용법 오류(`--check` 외 인자, 점검하지 않음)입니다. 포트 사용 여부는 정보로만 표시하며 종료 코드에 영향을 주지 않습니다.
 
 ## 샘플로 사용해 보기
 

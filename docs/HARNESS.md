@@ -24,6 +24,8 @@
 
 **사람 확인 대기 전환(DEC-116)**: 필수 자동 검증이 모두 PASS이고 미해결 FAIL 없이 지정된 사람 확인만 남았을 때, 사용자가 명시 승인하면 이전 작업을 `blocked`로 옮기고 독립 작업 하나를 진행할 수 있다. `PROGRESS.md`에 마지막 평가·근거 위치·누적 FAIL·남은 항목·확인 주체·재개 조건을 남긴다. `blocked`는 PASS도 선행 조건 충족도 아니다. 활성 작업 중 들어온 사람 확인은 증거만 보관하고, WIP가 비면 같은 ID로 재개해 변경 영향이 있는 항목만 재검증한다.
 
+**사람 확인 기본 대기·재개·미수행 수용(DEC-111·260)**: 기본은 `blocked` 전환 없이 같은 `in_progress`에서 NOT TESTED 항목·이유·확인 주체·증거를 보존하고 대기하는 것이다. 재개 때 기존 PASS의 적용 범위와 변경 영향을 검토하고 새 증거·영향받은 검증·필요한 회귀를 평가한다. 새 결함은 기존 FAIL 절차를 따르고, 필수 조건이 모두 PASS이고 필요한 결정이 해소된 뒤에만 `done`이다. R2 기간 상시 전환 승인(DEC-144)은 2026-12-14로 끝났으므로 이후 `blocked` 전환은 매번 사용자 명시 승인이 필요하다. **미수행 수용**은 예외다: 사용자가 그 작업의 특정 사람 확인을 "미수행"으로 받아들이겠다고 명시 결정한 경우에만, 작업마다 DEC(대체 근거·남는 위험 포함)를 남기고 평가 기록에 PASS가 아닌 "미수행"으로 적은 뒤 `done`할 수 있다(예: DEC-253·257). Orchestrator와 전문 역할은 수용을 스스로 적용하지 않는다(선택지로 제시할 수는 있다).
+
 **Planner 호출 조건**(해당하지 않으면 부르지 않는다. task-pipeline 안에서는 부르지 않는다): `PLAN.md`에 없는 새 작업·분할 / `ARCHITECTURE.md`와 어긋나는 API·데이터 모델·UI 동작 / 임시안 없는 PRD 모호·충돌 / 같은 작업 3회 FAIL 또는 지시서·설계 오류 의심 / 사용자의 새 방향 / 승인된 디자인 라운드(`docs/design/rounds/DR-NN-*.md`, 상태 `승인`) 구현(§9).
 
 ## 3. 병렬 구현
@@ -102,6 +104,7 @@ Generator → Evaluator 3종 병렬 → 판정 → FAIL 재작업 루프를 코�
 - `init_check --parser`는 파서·변환 코드가 바뀐 작업 직후와 T12에서만 돌린다.
 - **경계(DEC-118)**: 역할별 쓰기 경로·민감 파일 읽기·Bash 범위는 지시문 수준의 경계이며 실행기가 강제하지 않는다. 강제되는 것은 각 역할의 `tools` 노출과 사용자의 Claude Code 기본 권한 확인뿐이다. 그래서 workflow 전후 해시 대조와 Evaluator의 변경 범위 점검을 빠뜨리지 않는다.
 - 인수인계(`docs/HANDOFF.md`, CLAUDE.md가 import, 40줄 이내): 메인 세션이 **세션을 마칠 때와 작업 상태가 바뀔 때** 같은 갱신 안에서 고친다. 담는 것: 현재 작업 ID·상태(PROGRESS와 같게), 마지막으로 한 일, 바로 다음 할 일, 열린 PR·브랜치, 사용자에게 받아야 할 것, 그 기기에만 있던 것(비밀 파일·브라우저·Git 제외 증거). 세부·이력은 PROGRESS에 두고 HANDOFF에는 요약만. `init_check`가 HANDOFF의 현재 작업 줄과 PROGRESS `in_progress`가 다르면 경고한다.
+- 현재 인계 형식(DEC-261): `PROGRESS.md` `## 현재 작업 (WIP)` 절 맨 앞에 `- 작업:` `- 마지막 평가:` `- 누적 전체 FAIL:` `- 남은 항목·확인 주체:` `- 증거:` `- 다음 단계:` 6줄을 두고(WIP가 없으면 `- 작업: 없음`), 메인 세션이 착수·평가·대기·재개·종료 때 갱신한다. `init_check`는 `- 작업:`을 `in_progress`와 대조하고, `./init.sh --check`는 `- 작업:`·`- 다음 단계:`를 보여 준다. 지난 문단은 지우지 않고 `## 지난 현재 작업 문단 (이력, T18에서 이동)`으로 옮긴다.
 - 요구사항 동기화: 2차 요구사항은 `docs/PRD-R2.md` §3의 ID(R2-nnn)를 기준으로 `docs/SPEC.md` §12, `docs/PLAN.md` 목차 항목의 연결, `docs/tasks/<ID>.md` 근거 줄을 같은 갱신 안에서 함께 고친다. 작업이 `done`이 되면 SPEC §12 행의 동작을 해당 화면 절로 옮긴다.
 - PLAN 목차 규칙(DEC-255): §2 작업 항목은 제목·`- 요약:`(200자 이하, 완료 조건 문장·번호 금지)·`- 선행:`·`- 연결:`·`- 지시서:`만 둔다. 범위·완료 조건은 지시서에만 쓴다. 새 작업은 Planner가 목차 항목과 지시서를 같은 갱신에서 만들고, 지시서 없는 작업은 착수하지 않는다. `init_check`가 형식을 점검한다.
 - 작업 상태 표(PROGRESS)나 PLAN 목차 항목을 바꾸면 같은 갱신 안에서 `scripts/build_taskmap.py`로 `docs/taskmap.html`을 다시 만든다(DEC-134).
@@ -117,6 +120,7 @@ CLAUDE.md에서 옮긴 기술 환경 세부와 실행 명령이다(DEC-133).
 
 저장소 루트에서 실행한다. macOS·Linux(WSL2 포함)에서는 아래의 `backend/.venv/Scripts/python.exe`를 `backend/.venv/bin/python`으로 바꾼다.
 - 새 기기 준비(Linux·WSL2, DEC-248): 시스템 Python이 3.11이 아니면 `uv python install 3.11` → `uv venv --python 3.11 backend/.venv` → `uv pip install --python backend/.venv/bin/python -r backend/requirements-dev.txt`(독립 venv, 시스템 패키지 공유 없음) → `npm --prefix frontend ci`. Docling 모델은 첫 변환(또는 `init_check --parser`) 때 내려받는다. 확인은 `backend/.venv/bin/python scripts/init_check.py`. 로컬 설치와 실행은 `README.md` 참고.
+- 시작 점검(macOS·WSL2 공통, 읽기 전용, T18·DEC-111·259): `./init.sh --check`
 - 초기 상태 점검(읽기 전용): `powershell -ExecutionPolicy Bypass -File scripts/init.ps1` 또는 `backend/.venv/Scripts/python.exe scripts/init_check.py`
 - 파서 검증 재현 포함: 위 명령에 `-Parser` / `--parser` 추가 (모델이 있으면 약 30초)
 T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드 `127.0.0.1:8000`, 프런트 dev `127.0.0.1:5173`이며 `/api`는 8000으로 프록시):

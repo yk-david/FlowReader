@@ -4,30 +4,18 @@
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
 작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-13 (T26 done, T32 착수)
+최종 갱신: 2026-12-14 (T18 라운드 1 PARTIAL, FAIL 0, WSL2 실측 남음)
 
 ## 현재 작업 (WIP)
 
-없음(2026-12-14 T34 `done`). PLAN은 목차, 범위·완료 조건 정본은 `docs/tasks/<ID>.md`(DEC-255). 다음 후보: T17 재개(`blocked`, 사람 확인 2건: 휴대폰 외부 터널 접속, PRD 작성자 DEC-105 영어 검토) → T18, 조건부 R2-009·010(시간이 남으면, 착수 전 Planner가 PLAN 목차 항목과 지시서를 만든다).
+- 작업: 없음
+- 마지막 평가: T18 라운드 2(재검증 K11) PASS → `done` (2026-12-15, WSL2)
+- 누적 전체 FAIL: 0 (T18)
+- 남은 항목·확인 주체: 없음. 사용자 확인 대기 DEC-258·259·261·262
+- 증거: `docs/evidence/T18/{static,unit,e2e/macos}/`(맥미니), `docs/evidence/T18/e2e/wsl2/`(WSL2), 모두 Git 제외
+- 다음 단계: `docs/t17-close`(T17 종결 + T18) PR 하나로 → 사용자 병합. 그다음 조건부 R2-009·010(시간이 남으면)
 
-**R2 일정·범위 (사용자 결정 2026-12-11)**: 2026-12-14(월) 오후까지 PRD-R2 요구사항 완료·배포. 순서 고정: ① Railway 배포(R2-003, Hobby $5 플랜, 서비스 1개·공유 비밀번호·PR 미리보기·유휴 시 재우기·사용량 알림, 디자인 검토를 배포 주소로) ② DR-03 1·2·3단계(T22~T24, DEC-137·138) ③ 이전 PDF 다시 열기(R2-002, 브라우저 저장소 IndexedDB) ④ 본문 검색(R2-001, 준비 구간 정확 검색 + 미준비 구간 텍스트층 미리보기 + 누르면 그 5쪽 창만 변환) + 순서 무관 구간 로드 ⑤ 배포본 최종 인수. 요구사항이 더 추가될 여지는 있으나 미확정. **상시 승인**: R2 기간 동안 자동 검증 모두 PASS이고 디자인 검토(사람 확인)만 남은 작업은 매번 묻지 않고 `blocked`로 옮기고 다음 작업으로 넘어간다(DEC-116 전환, PASS 기록 전 `done` 아님). DR-03 PO 답(2026-12-11): 원본 보기 플로팅 필 높이 52px(§4 기준, 독은 54px), 원본 보기 화면의 테마·언어 메뉴는 디자이너 가이드대로 제거(Q-UI001-2·Q-UI002-2의 원본 화면 전환 흐름 해석 변경 → DEC, PRD 작성자 확인 권장), 문구 키 질문은 재질문 중. 조건부 요구사항(사용자 결정 2026-12-11): R2-009 음성 읽기(Web Speech API), R2-010 DOCX·TXT·MD — T28 뒤 시간이 남으면. EPUB·DOC은 2차에서 아예 제외. 문서 동기화(사용자 지시): PRD-R2·SPEC·작업 지시서(T#)는 서로 같은 요구사항 ID로 맞춘다. 서버 보관(사용자 결정 2026-12-11): 월요일 배포는 읽는 동안만 서버 임시 보관 + 마지막 접근 후 30분 미사용 시 삭제(서버가 잠들 때도 삭제), 영구 볼륨 없음, 보관 안내 문구(DEC-105) 갱신. 서버 무보관(브라우저가 요청 구간만 잘라 전송)은 R2 다음 후보. DEC는 Planner 작업이 끝난 뒤 기록.
-
-T17 재개: 이 PC(WSL2)에 Google Chrome 설치 완료(2026-12-11, 159.0.8154.58) → T17 라운드 4 자동 검증을 다시 돌려 대체 증거 생성 → **Q-NF-HANDOFF-1의 T17 증거 대조**(DEC-132, T20에서 이동) 판정. 사람 확인 2건은 별도.
-
-DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 `blocked`, 아래 **T17 라운드 4**의 증거 경로와 판정 `PARTIAL`을 유지한다(필수 자동 검증 PASS, 누적 전체 FAIL 2회, 미해결 FAIL 없음). 사용자의 휴대폰 외부 터널 접속과 PRD 작성자의 DEC-105 영어 안내문 검토가 남았다. T20 중에는 새 증거만 수집하고, WIP가 비면 T17로 재개해 기존 PASS의 적용 범위와 대조한다. T18은 T17 `done` 뒤에만 착수한다.
-
-## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
-
-- **현재 상태**: T00~T08 완료(T04a 포함), 진행 중인 작업 없음. **T09는 사용자가 지시하지 않아 착수하지 않았다.**
-- **새 세션 시작 순서**: `CLAUDE.md` → 이 파일 → `docs/COMPOUND.md`(Generator는 모든 개발 시작 전 필수) → `PLAN.md`의 T09. 규칙은 `CLAUDE.md` Harness 절(Planner 조건부, Generator가 PLAN 직접 참조, Evaluator는 관련 검증만, Orchestrator는 PASS 후 테스트 재실행 안 함, 전체 통합은 T12).
-- **T09 시작 전 사용자 결정 (PRD 작성자와 연락할 수 없으므로 개발자가 정한다)**:
-  - **DEC-029 앞 구간으로 돌아가는 조작**: PRD 화면 시안에 없는 UI다. 임시안 ③은 준비된 구간을 이어서 보이되 "구간 이동" 컨트롤을 추가해 이동 시 서버를 조회하고 `cache_hit`을 기록하는 것(서버 로그로 Q-FR003-3을 판정하려면 필요). 대안 ①은 스크롤로만 되돌아가고 적중 기록은 클라이언트 로그로 남기는 것(UI 추가 없음, 서버 로그 판정 불가).
-  - **DEC-030 "다음 구간"의 기준**: 임시안 ① 준비된 마지막 쪽 + 1(`ARCHITECTURE.md` §2). 북마크로 11쪽에 먼저 점프하면 6–10쪽이 "요청 대기"로 남는다.
-  - 시안을 보고 결정하기로 했다. 그 전에 Planner를 부르거나 임시안으로 바로 진행할지도 사용자가 정한다.
-- **사용자 확인 대기**: DEC-069(`pdfjs-dist`와 함께 설치된 `@napi-rs/canvas` 선택 의존성·네이티브 바이너리 37MB 허용 여부), Evaluator의 "경미 지적"도 `COMPOUND.md`에 한 줄 남길지(미답변), 360px·실기기 검증 범위(DEC-038).
-- **PRD 작성자에게 전달할 질문**: `DECISION.md` 부록 B(DEC-001~069 중 확인 대기 약 55건). 우선순위는 `DECISION.md` 1절 목록 아래 문단 참고(DEC-028·004·029·011·027 등). 연락이 될 때 부록 B를 그대로 건넨다.
-- **알아둘 점**: 아직 NOT TESTED로 남은 것 — 구간 재사용·북마크(T09·T10), 읽기 설정 조합 잘림과 읽던 블록 앵커(T11), 360px·실기기·핀치(T12). 설정 버튼이 머리글에만 있어 스크롤된 상태의 앵커 유지는 T11에서 판정한다. 전체 통합과 최종 종료 판단은 T12·T13.
-
+T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
 ## 작업 상태
 
@@ -54,8 +42,8 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 | T15 | 원본 진입 쪽 단위 정리 + 북마크 토글 정리 (동결 이후 변경) | done | Q-UI-PAGEENTRY-1, Q-UI-BMCOMPACT-1 (+Q-FR001-2, Q-FR002-4, Q-FR004-1~3, Q-UI-CACHE-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 후). 지시서 `docs/tasks/T15.md`, DEC-091~095. 동결 14:10 이후 변경이므로 완료 때 T13 동결 기록 절에 변경 사유 추가 |
 
 | T16 | 대기 표시 동작 줄이기 보정 + 선택 북마크 (T15 done 뒤 실행) | done | Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (+Q-FR003-1~4, Q-FR004-1~3, Q-UI-CACHE-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 중). 지시서 `docs/tasks/T16.md`, DEC-096~100. 선택 기반 북마크의 접근성·PRD 인수 영향은 사용자 확인 필요(DEC-097) |
-| T17 | 체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차) | blocked | Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀) | 사람 확인 2건 대기. 재개 때 증거 재생성과 Q-NF-HANDOFF-1 T17 대조(DEC-132). 현재 작업 절 및 라운드 4 참조. |
-| T18 | 시작 점검과 작업 인계 정리 | todo | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 | T17 `done` 후 착수. `docs/tasks/T18.md`, DEC-111. 실제 macOS·WSL2 검증 필요. |
+| T17 | 체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차) | done | Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀) | 라운드 4 자동 검증 PASS(누적 FAIL 2). 사람 확인 2건 미수행 수용(2차 배포로 대체, DEC-257) → `done`. Q-NF-HANDOFF-1 T17 대조는 T18로 이동. |
+| T18 | 시작 점검과 작업 인계 정리 | done | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 | T17 `done`(2026-12-14) → 착수 가능. Q-NF-HANDOFF-1의 T17 증거 대조 포함(DEC-132→257). `docs/tasks/T18.md`, DEC-111. 실제 macOS·WSL2 검증 필요. |
 | T20 | Claude Code 개발 하네스 변환 | done | 작업 지시서의 역할·위임·workflow·기록 검증 | 라운드 9 PASS(누적 FAIL 5). DEC-118~132. Q-NF-HANDOFF-1 T17 대조는 T17 재개로 이동(DEC-132). |
 | T21 | 디자인 문서 구조·CLAUDE.md 얇은 층·작업 지도 | done | 지시서 전용 검사(A·B·C) + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀 | 라운드 1 PASS. DEC-115·133~136. `docs/tasks/T21.md` |
 | T25 | Railway 배포(R2-003) | done | Q-R2-DEPLOY-1, Q-R2-AUTH-1, Q-R2-RETENTION-1, Q-UI-NOTICE-1 | R2 순서 1. `docs/tasks/T25.md`, DEC-145~147·154~157. 라운드 6 PASS(누적 FAIL 2). 사용자 단계 포함 |
@@ -1691,6 +1679,53 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 
 참고(FAIL 아님): PLAN이 직접 참조하는 Q-ID 58 → 57(Q-FR003-4는 옛 T27 완료 조건 본문에만 있었고 지금도 `Q-FR003-1~4` 범위 표기로 연결, 원문은 T27 지시서). 구현 보고 보충: `test_build_taskmap.py` 픽스처 T02에서 `- 순서: T01 뒤`·`- 완료 조건:` 줄을 지움(옛 표지 무시는 새 테스트가 별도 확인). DEC-247~256은 DECISION 변경 로그 줄이 없음(기존 관행). 최초 평가는 작업 ID만 받은 평가였음. 새 `확인 대기`: DEC-256. 전체 PASS → `done`.
 
+### T17 · 종결 (2026-12-14): `done` (사람 확인 미수행 수용, 누적 FAIL 2)
+
+라운드 4(자동 검증 전부 PASS, 미해결 FAIL 없음) 뒤 `blocked`로 남은 사람 확인 2건 — ① 휴대폰 외부망 터널 접속 ② PRD 작성자의 DEC-105 영어 안내문 검토 — 을 사용자 결정으로 "미수행(2차 Railway 배포로 대체)" 수용(DEC-257). 근거: 공유 경로가 T25·T28 배포 주소로 바뀜, 안내 문구가 DEC-156으로 바뀌어 DEC-105 영어 문장은 현재 화면에 없음, 30MB 상한·안내 표시는 T28 K8 iPhone 실기기 PASS. DEC-132의 Q-NF-HANDOFF-1 T17 증거 대조는 T18로 이동. 새 `확인 대기` 없음.
+
+### T18 · 라운드 1 · 전체: PARTIAL (FAIL 0, 누적 FAIL 0, 2026-12-14)
+
+세 Evaluator를 작업 ID만 주고 병렬 호출(최초 평가, Generator 보고 미전달). 기기: 사용자 맥미니(macOS 27.3 arm64), HEAD 843c78c. 증거 `docs/evidence/T18/static/`·`unit/`·`e2e/macos/`.
+
+| 항목 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K1 init.sh 형식·사용법 | Static | PASS | 100755, CR 0, `bash -n` 0, bash 4 구문 0, bash 3.2.57에서 인자 없음·`--foo`·`--check --foo` 모두 사용법·exit 2·검사 없음 |
+| K2 출력 항목·종료 코드 | E2E (R) | PASS | exit 0, OK 56·WARN 1·FAIL 0, G4-B 1~8 전부. 빈 `HF_HUB_CACHE` → FAIL 1·exit 1·안내 |
+| K3 금지 호출·허용 목록 | Static | PASS | 금지 호출 0, 설치 문자열은 안내 문구에만, 외부 명령은 `command_allowed`, 재사용 함수 안 `subprocess.run`도 감쌈, `build_taskmap.check` 읽기 전용 |
+| K4 읽기 전용 | E2E (R) | PASS | 단독 실행 2회 `find -newer` 0(.git 포함)·`git status --ignored` SAME·npm 로그·HF·ms-playwright 새 파일 0. 첫 회 1건은 병렬 unit 증거 파일 |
+| K5 포트 | E2E (R) | PASS | lsof 독립 조회 일치, 5173 시험 리스너 → 5173만 사용 중, exit 동일, 리스너 생존·접속 0 |
+| K6 Chrome | Unit (M)·E2E (R) | PASS | 불인정 테스트 5개(M), `/Applications/Google Chrome.app` 159.0.8154.59가 PlistBuddy·`--version`과 일치, ms-playwright 인정 안 함(R) |
+| K7 보호 해시·문서 정합성 | Static·E2E (R) | PASS | `shasum -c` 16/16, init_check 3·3b·4절과 start_check 5절 diff 동일(두 역할 독립) |
+| K8 현재 작업 표시 | Unit (M) | PASS | WIP 없음 문구 테스트, 실제 PROGRESS 대상 추출이 독립 대조·HANDOFF와 일치 |
+| K9 테스트·init_check | Unit | PASS (M) | `pytest scripts` 143 passed(test_start_check 64), init_check FAIL 0, 필드 대조·WARN 테스트 6개 |
+| K10 문서 연결 | Static | PASS | README Linux·WSL2 블록 = HARNESS §8 DEC-248, README §4 안내, HARNESS §8·CLAUDE.md `scripts/` 행, `.gitattributes` 추가만 |
+| K11 Q-NF-STARTCHECK-1 WSL2 | E2E (R) | NOT TESTED | 이 기기는 macOS. WSL2 기기에서 같은 커밋으로 필요 |
+| K12 Q-NF-STARTCHECK-1 macOS | E2E (R) | PASS | 실제 맥미니·같은 커밋에서 K4·K5·K6·K7 기준 충족(사용자 G7 대신 evaluator-e2e가 이 기기에서 직접 실측) |
+| K13 Q-NF-HUMAN-WAIT-1 | Static (R) | PASS | HARNESS §2에 DEC-260 항목 전부, WIP 1·blocked 0, T17 종결(DEC-257)·T27 미수행 수용(DEC-253)이 규칙과 맞음 |
+| K14 Q-NF-HANDOFF-1 | Static (R) | PASS | 6필드 있음·값 일치, 이동 문단 원문 그대로, 평가 기록 바이트 동일 |
+| K15 T17 대조(DEC-258) | Static (R) | PASS | G8 1~5 일치, 라운드 4 증거 실물이 이 맥미니에 모두 있음 |
+| K16 범위·보호·결정 | Static | PASS | 변경 파일 G5+T18.md·DECISION·PLAN 안, 제품·테스트·보호 대상 0, DEC-258~262 |
+| 빠른 회귀 | Unit | PASS (M) | pytest not real 89, Vitest 299 |
+| 빌드 | Static | NOT TESTED (영향 없음) | frontend·backend 변경 0, 빌드가 `frontend/dist`에 써 K4 감사를 깨뜨릴 수 있어 생략 |
+
+관찰(FAIL 아님, 과거 기록은 고치지 않음): ① T27 `blocked` 전환(DEC-250)은 남은 항목이 사람 확인이 아닌 Mac 회귀였고 T28과 동시에 `blocked` 2개 — DEC-116 문언과 다르나 사용자 명시 지시로 기록됨 ② T17 라운드 4 문장 "in_progress 유지" 뒤 `blocked` 전환은 이력 절에만 남음 ③ start_check 5절에 재사용한 init_check 제목("== 3.", "== 4.")이 그대로 나와 번호가 겹쳐 보임 ④ HARNESS §8 "이 PC 확인값 Node v26"은 다른 기기 값(맥미니는 v22.23.1) ⑤ 구현 보고의 "M 72개"는 실제 수집 64개(전체 143은 일치). 경미 지적 반영: HANDOFF 낡은 줄·PROGRESS 최종 갱신 줄 고침, DEC-262에 (14) 그 밖 환경 WARN 대체 동작 추가. 최초 평가는 작업 ID만 받은 평가였음. 새 `확인 대기`: DEC-258·259·261·262. `done` 아님(K11).
+
+### T18 · 라운드 2 (재검증 K11) · 전체: PASS → `done` (누적 FAIL 0, 2026-12-15)
+
+라운드 1에서 NOT TESTED였던 K11만 evaluator-e2e에 다시 맡겼다. 기기는 사용자 Windows 기기의 WSL2(Ubuntu 26.04.1), HEAD는 e304d15다. `git diff 843c78c HEAD -- init.sh scripts/`가 0이라 라운드 1의 다른 PASS는 변경 영향이 없어 그대로 유지한다. 증거는 `docs/evidence/T18/e2e/wsl2/`(22개)에 있다.
+
+| 항목 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K11 Q-NF-STARTCHECK-1 WSL2 | E2E (R) | PASS | `./init.sh --check` exit 0, OK 57·WARN 1·FAIL 0. K4: G7 순서대로 `find -newer` 0줄, `git status --ignored` 전후 같음, 캐시 3곳 새 파일 0(5173 리스너가 있을 때 포함 2회). K5: `ss` 독립 조회 8개 포트 일치, 5173 점유 시 "사용 중"이고 exit 0 그대로, 리스너도 살아 있음. K6: `/usr/bin/google-chrome`·`/opt/google/chrome/chrome` 159.0.8154.58이 독립 확인과 같고, `/mnt/c` chrome.exe·ms-playwright는 "인정 안 함". K7: `sha256sum -c` 16/16, `init_check` 3·3b·4절 49줄과 diff 0 |
+
+`done` 전 확인:
+- ① K1~K16이 모두 PASS다. K12는 라운드 1 맥미니 실측, K11은 이번 라운드다.
+- ② 의사결정 기록 점검을 통과했다. 라운드 1 static에서 OK였고, 이번에는 DEC-262 (14) 한 줄만 더해졌으며 init_check DECISION 형식 OK.
+- ③ 새 `확인 대기`: DEC-258·259·261·262.
+- 최초 평가는 작업 ID만 받은 평가였다(라운드 1).
+
+참고: 2026-12-15 WSL2 세션이 원격을 fetch하지 않은 채 T18을 다시 구현하고 평가했다(e09ae4c·9febbab). 이 중복분은 채택하지 않았다. 커밋은 로컬 `backup/t18-wsl2-dup`에, 증거는 `docs/evidence/T18/_dup-e09ae4c/`에 두었고 둘 다 push하지 않았다. 이 라운드 판정에는 쓰지 않았다.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -1796,3 +1831,34 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 - 2026-12-14: T28 K5 깨운 직후 단독 측정(after-wake 4.98초, 첫 문단 27.89초) → T28 전체 PASS → `done`. QUALITY §5 T28 결과 기록.
 - 2026-12-14: 정리: T20 패치 삭제(DEC-254), 병합된 원격 브랜치 10개 삭제, PR #33 병합(379e203). Planner가 T34 정의(PLAN 목차화) → 사용자 4가지 권장안 승인(DEC-255) → T34 착수(`in_progress`).
 - 2026-12-14: T34 단계 A(46dda09)·B(b2331bd·43676f0) → 라운드 1 PASS → `done`. DEC-256 확인 대기.
+- 2026-12-14: PR #34 병합(44ec3b1). 사용자 결정으로 T17 사람 확인 2건 미수행 수용(DEC-257) → T17 `done`, T18 착수 가능.
+- 2026-12-14: T18 착수(`in_progress`), 지시서 갱신을 위해 Planner 호출.
+- 2026-12-14: Planner가 T18 지시서 갱신(G1~G12, DEC-258~261). 사용자 DEC-260 승인. 현재 작업 절을 DEC-261 형식으로 바꾸고 지난 문단을 이력 절로 이동. HARNESS §2(미수행 수용·기본 대기)·§7(현재 인계 형식)·§8, CLAUDE.md 문서 지도.
+- 2026-12-14: T18 generator-backend 구현 중 사용자 세션 종료 → Generator 중지, 부분 작업은 로컬 브랜치 `wip/t18-init-sh`(검토·평가 전). HANDOFF 갱신.
+- 2026-12-14: 맥미니에서 T18 처음부터 구현(843c78c, DEC-262) → 라운드 1 PARTIAL(FAIL 0, K12 macOS PASS, K11 WSL2 NOT TESTED).
+
+## 지난 현재 작업 문단 (이력, T18에서 이동)
+
+T18(DEC-261)에서 `## 현재 작업 (WIP)` 절과 `## 다음 세션 인수인계 (2026-12-09 …)` 절에 있던 문단을 원문 그대로 옮겼다.
+
+### 옮긴 `## 현재 작업 (WIP)` 문단 (2026-12-14 시점)
+
+T18(시작 점검과 작업 인계 정리)이 `in_progress`다(2026-12-14 착수, 브랜치 `docs/t17-close`에 이어서, DEC-111). 지시서가 12/10(T20 하네스·HANDOFF.md·DEC-116 HARNESS 반영·T34 이전)에 쓰여 현재 구조와 어긋나 Planner가 지시서를 갱신한다. Q-NF-HANDOFF-1의 T17 증거 대조 포함(DEC-257). 실제 macOS 확인은 사용자 맥미니에서 필요.
+
+**R2 일정·범위 (사용자 결정 2026-12-11)**: 2026-12-14(월) 오후까지 PRD-R2 요구사항 완료·배포. 순서 고정: ① Railway 배포(R2-003, Hobby $5 플랜, 서비스 1개·공유 비밀번호·PR 미리보기·유휴 시 재우기·사용량 알림, 디자인 검토를 배포 주소로) ② DR-03 1·2·3단계(T22~T24, DEC-137·138) ③ 이전 PDF 다시 열기(R2-002, 브라우저 저장소 IndexedDB) ④ 본문 검색(R2-001, 준비 구간 정확 검색 + 미준비 구간 텍스트층 미리보기 + 누르면 그 5쪽 창만 변환) + 순서 무관 구간 로드 ⑤ 배포본 최종 인수. 요구사항이 더 추가될 여지는 있으나 미확정. **상시 승인**: R2 기간 동안 자동 검증 모두 PASS이고 디자인 검토(사람 확인)만 남은 작업은 매번 묻지 않고 `blocked`로 옮기고 다음 작업으로 넘어간다(DEC-116 전환, PASS 기록 전 `done` 아님). DR-03 PO 답(2026-12-11): 원본 보기 플로팅 필 높이 52px(§4 기준, 독은 54px), 원본 보기 화면의 테마·언어 메뉴는 디자이너 가이드대로 제거(Q-UI001-2·Q-UI002-2의 원본 화면 전환 흐름 해석 변경 → DEC, PRD 작성자 확인 권장), 문구 키 질문은 재질문 중. 조건부 요구사항(사용자 결정 2026-12-11): R2-009 음성 읽기(Web Speech API), R2-010 DOCX·TXT·MD — T28 뒤 시간이 남으면. EPUB·DOC은 2차에서 아예 제외. 문서 동기화(사용자 지시): PRD-R2·SPEC·작업 지시서(T#)는 서로 같은 요구사항 ID로 맞춘다. 서버 보관(사용자 결정 2026-12-11): 월요일 배포는 읽는 동안만 서버 임시 보관 + 마지막 접근 후 30분 미사용 시 삭제(서버가 잠들 때도 삭제), 영구 볼륨 없음, 보관 안내 문구(DEC-105) 갱신. 서버 무보관(브라우저가 요청 구간만 잘라 전송)은 R2 다음 후보. DEC는 Planner 작업이 끝난 뒤 기록.
+
+T17 재개: 이 PC(WSL2)에 Google Chrome 설치 완료(2026-12-11, 159.0.8154.58) → T17 라운드 4 자동 검증을 다시 돌려 대체 증거 생성 → **Q-NF-HANDOFF-1의 T17 증거 대조**(DEC-132, T20에서 이동) 판정. 사람 확인 2건은 별도.
+
+DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 `blocked`, 아래 **T17 라운드 4**의 증거 경로와 판정 `PARTIAL`을 유지한다(필수 자동 검증 PASS, 누적 전체 FAIL 2회, 미해결 FAIL 없음). 사용자의 휴대폰 외부 터널 접속과 PRD 작성자의 DEC-105 영어 안내문 검토가 남았다. T20 중에는 새 증거만 수집하고, WIP가 비면 T17로 재개해 기존 PASS의 적용 범위와 대조한다. T18은 T17 `done` 뒤에만 착수한다.
+
+### 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
+
+- **현재 상태**: T00~T08 완료(T04a 포함), 진행 중인 작업 없음. **T09는 사용자가 지시하지 않아 착수하지 않았다.**
+- **새 세션 시작 순서**: `CLAUDE.md` → 이 파일 → `docs/COMPOUND.md`(Generator는 모든 개발 시작 전 필수) → `PLAN.md`의 T09. 규칙은 `CLAUDE.md` Harness 절(Planner 조건부, Generator가 PLAN 직접 참조, Evaluator는 관련 검증만, Orchestrator는 PASS 후 테스트 재실행 안 함, 전체 통합은 T12).
+- **T09 시작 전 사용자 결정 (PRD 작성자와 연락할 수 없으므로 개발자가 정한다)**:
+  - **DEC-029 앞 구간으로 돌아가는 조작**: PRD 화면 시안에 없는 UI다. 임시안 ③은 준비된 구간을 이어서 보이되 "구간 이동" 컨트롤을 추가해 이동 시 서버를 조회하고 `cache_hit`을 기록하는 것(서버 로그로 Q-FR003-3을 판정하려면 필요). 대안 ①은 스크롤로만 되돌아가고 적중 기록은 클라이언트 로그로 남기는 것(UI 추가 없음, 서버 로그 판정 불가).
+  - **DEC-030 "다음 구간"의 기준**: 임시안 ① 준비된 마지막 쪽 + 1(`ARCHITECTURE.md` §2). 북마크로 11쪽에 먼저 점프하면 6–10쪽이 "요청 대기"로 남는다.
+  - 시안을 보고 결정하기로 했다. 그 전에 Planner를 부르거나 임시안으로 바로 진행할지도 사용자가 정한다.
+- **사용자 확인 대기**: DEC-069(`pdfjs-dist`와 함께 설치된 `@napi-rs/canvas` 선택 의존성·네이티브 바이너리 37MB 허용 여부), Evaluator의 "경미 지적"도 `COMPOUND.md`에 한 줄 남길지(미답변), 360px·실기기 검증 범위(DEC-038).
+- **PRD 작성자에게 전달할 질문**: `DECISION.md` 부록 B(DEC-001~069 중 확인 대기 약 55건). 우선순위는 `DECISION.md` 1절 목록 아래 문단 참고(DEC-028·004·029·011·027 등). 연락이 될 때 부록 B를 그대로 건넨다.
+- **알아둘 점**: 아직 NOT TESTED로 남은 것 — 구간 재사용·북마크(T09·T10), 읽기 설정 조합 잘림과 읽던 블록 앵커(T11), 360px·실기기·핀치(T12). 설정 버튼이 머리글에만 있어 스크롤된 상태의 앵커 유지는 T11에서 판정한다. 전체 통합과 최종 종료 판단은 T12·T13.
