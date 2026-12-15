@@ -8,12 +8,12 @@
 
 ## 현재 작업 (WIP)
 
-- 작업: T18 (in_progress, 시작 점검과 작업 인계 정리, 브랜치 `docs/t17-close`)
-- 마지막 평가: T18 라운드 1 · 전체 PARTIAL (FAIL 0, K11 WSL2 NOT TESTED, 2026-12-14 맥미니)
-- 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: K11 Q-NF-STARTCHECK-1 WSL2 실측(evaluator-e2e, WSL2 기기, 같은 커밋). 나머지 K1~K10·K12~K16 PASS
-- 증거: `docs/evidence/T18/{static,unit,e2e/macos}/` (이 맥미니, Git 제외)
-- 다음 단계: (push 완료) 2026-12-15 Windows 기기 WSL2에서 `docs/t17-close` pull → evaluator-e2e `recheck` K11 → PASS면 `done` → `docs/t17-close` PR
+- 작업: 없음
+- 마지막 평가: T18 라운드 2(재검증 K11) PASS → `done` (2026-12-15, WSL2)
+- 누적 전체 FAIL: 0 (T18)
+- 남은 항목·확인 주체: 없음. 사용자 확인 대기 DEC-258·259·261·262
+- 증거: `docs/evidence/T18/{static,unit,e2e/macos}/`(맥미니), `docs/evidence/T18/e2e/wsl2/`(WSL2), 모두 Git 제외
+- 다음 단계: `docs/t17-close`(T17 종결 + T18) PR 하나로 → 사용자 병합. 그다음 조건부 R2-009·010(시간이 남으면)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -43,7 +43,7 @@ T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12
 
 | T16 | 대기 표시 동작 줄이기 보정 + 선택 북마크 (T15 done 뒤 실행) | done | Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (+Q-FR003-1~4, Q-FR004-1~3, Q-UI-CACHE-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 중). 지시서 `docs/tasks/T16.md`, DEC-096~100. 선택 기반 북마크의 접근성·PRD 인수 영향은 사용자 확인 필요(DEC-097) |
 | T17 | 체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차) | done | Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀) | 라운드 4 자동 검증 PASS(누적 FAIL 2). 사람 확인 2건 미수행 수용(2차 배포로 대체, DEC-257) → `done`. Q-NF-HANDOFF-1 T17 대조는 T18로 이동. |
-| T18 | 시작 점검과 작업 인계 정리 | in_progress | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 | T17 `done`(2026-12-14) → 착수 가능. Q-NF-HANDOFF-1의 T17 증거 대조 포함(DEC-132→257). `docs/tasks/T18.md`, DEC-111. 실제 macOS·WSL2 검증 필요. |
+| T18 | 시작 점검과 작업 인계 정리 | done | Q-NF-STARTCHECK-1, Q-NF-HUMAN-WAIT-1, Q-NF-HANDOFF-1 | T17 `done`(2026-12-14) → 착수 가능. Q-NF-HANDOFF-1의 T17 증거 대조 포함(DEC-132→257). `docs/tasks/T18.md`, DEC-111. 실제 macOS·WSL2 검증 필요. |
 | T20 | Claude Code 개발 하네스 변환 | done | 작업 지시서의 역할·위임·workflow·기록 검증 | 라운드 9 PASS(누적 FAIL 5). DEC-118~132. Q-NF-HANDOFF-1 T17 대조는 T17 재개로 이동(DEC-132). |
 | T21 | 디자인 문서 구조·CLAUDE.md 얇은 층·작업 지도 | done | 지시서 전용 검사(A·B·C) + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀 | 라운드 1 PASS. DEC-115·133~136. `docs/tasks/T21.md` |
 | T25 | Railway 배포(R2-003) | done | Q-R2-DEPLOY-1, Q-R2-AUTH-1, Q-R2-RETENTION-1, Q-UI-NOTICE-1 | R2 순서 1. `docs/tasks/T25.md`, DEC-145~147·154~157. 라운드 6 PASS(누적 FAIL 2). 사용자 단계 포함 |
@@ -1709,6 +1709,22 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 | 빌드 | Static | NOT TESTED (영향 없음) | frontend·backend 변경 0, 빌드가 `frontend/dist`에 써 K4 감사를 깨뜨릴 수 있어 생략 |
 
 관찰(FAIL 아님, 과거 기록은 고치지 않음): ① T27 `blocked` 전환(DEC-250)은 남은 항목이 사람 확인이 아닌 Mac 회귀였고 T28과 동시에 `blocked` 2개 — DEC-116 문언과 다르나 사용자 명시 지시로 기록됨 ② T17 라운드 4 문장 "in_progress 유지" 뒤 `blocked` 전환은 이력 절에만 남음 ③ start_check 5절에 재사용한 init_check 제목("== 3.", "== 4.")이 그대로 나와 번호가 겹쳐 보임 ④ HARNESS §8 "이 PC 확인값 Node v26"은 다른 기기 값(맥미니는 v22.23.1) ⑤ 구현 보고의 "M 72개"는 실제 수집 64개(전체 143은 일치). 경미 지적 반영: HANDOFF 낡은 줄·PROGRESS 최종 갱신 줄 고침, DEC-262에 (14) 그 밖 환경 WARN 대체 동작 추가. 최초 평가는 작업 ID만 받은 평가였음. 새 `확인 대기`: DEC-258·259·261·262. `done` 아님(K11).
+
+### T18 · 라운드 2 (재검증 K11) · 전체: PASS → `done` (누적 FAIL 0, 2026-12-15)
+
+라운드 1에서 NOT TESTED였던 K11만 evaluator-e2e에 다시 맡겼다. 기기는 사용자 Windows 기기의 WSL2(Ubuntu 26.04.1), HEAD는 e304d15다. `git diff 843c78c HEAD -- init.sh scripts/`가 0이라 라운드 1의 다른 PASS는 변경 영향이 없어 그대로 유지한다. 증거는 `docs/evidence/T18/e2e/wsl2/`(22개)에 있다.
+
+| 항목 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| K11 Q-NF-STARTCHECK-1 WSL2 | E2E (R) | PASS | `./init.sh --check` exit 0, OK 57·WARN 1·FAIL 0. K4: G7 순서대로 `find -newer` 0줄, `git status --ignored` 전후 같음, 캐시 3곳 새 파일 0(5173 리스너가 있을 때 포함 2회). K5: `ss` 독립 조회 8개 포트 일치, 5173 점유 시 "사용 중"이고 exit 0 그대로, 리스너도 살아 있음. K6: `/usr/bin/google-chrome`·`/opt/google/chrome/chrome` 159.0.8154.58이 독립 확인과 같고, `/mnt/c` chrome.exe·ms-playwright는 "인정 안 함". K7: `sha256sum -c` 16/16, `init_check` 3·3b·4절 49줄과 diff 0 |
+
+`done` 전 확인:
+- ① K1~K16이 모두 PASS다. K12는 라운드 1 맥미니 실측, K11은 이번 라운드다.
+- ② 의사결정 기록 점검을 통과했다. 라운드 1 static에서 OK였고, 이번에는 DEC-262 (14) 한 줄만 더해졌으며 init_check DECISION 형식 OK.
+- ③ 새 `확인 대기`: DEC-258·259·261·262.
+- 최초 평가는 작업 ID만 받은 평가였다(라운드 1).
+
+참고: 2026-12-15 WSL2 세션이 원격을 fetch하지 않은 채 T18을 다시 구현하고 평가했다(e09ae4c·9febbab). 이 중복분은 채택하지 않았다. 커밋은 로컬 `backup/t18-wsl2-dup`에, 증거는 `docs/evidence/T18/_dup-e09ae4c/`에 두었고 둘 다 push하지 않았다. 이 라운드 판정에는 쓰지 않았다.
 
 ## 블로커·열린 항목
 
