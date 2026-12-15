@@ -7,7 +7,7 @@
 - 목표: PRD-R2 필수 요구사항 완료·배포됨(2026-12-14), T18 완료(2026-12-15). 남은 것은 조건부 R2-009·010
 
 ## 마지막으로 한 일
-- 2026-12-15(WSL2): T18 라운드 2 재검증 K11 PASS → `done`. 이 세션은 처음에 fetch를 하지 않아 T18을 중복 구현했다. 그 결과는 채택하지 않았고 로컬 `backup/t18-wsl2-dup`(push 안 함)과 `docs/evidence/T18/_dup-e09ae4c/`에 남겼다. 필요 없으면 지워도 된다.
+- 2026-12-15(WSL2): T18 라운드 2 재검증 K11 PASS → `done`. 이 세션은 처음에 fetch를 하지 않아 T18을 중복 구현했다. 그 결과는 채택하지 않았고 로컬 백업 브랜치와 증거 폴더도 사용자 지시로 지웠다(2026-12-15).
 - 2026-12-14 저녁(맥미니): T18 처음부터 구현(843c78c, DEC-262 확인 대기) → 라운드 1 PARTIAL: K1~K10·K12~K16 PASS(K12 macOS 실측은 이 맥미니에서 evaluator-e2e), K11 WSL2 NOT TESTED. WSL2 `wip/t18-init-sh`는 쓰지 않음(버려도 됨).
 - 2026-12-14 오후: T28 `done`(운영 42 passed, 로컬 e2e 316/0, K5·K8 iPhone), T27(Mac 미수행 수용 DEC-253)·T30·T32 재개 수정 `done`, T34 PLAN 목차화 `done`(PR #34), T17 미수행 수용 `done`(DEC-257), T18 착수·Planner 지시서 갱신(DEC-258~261, DEC-260 승인)·HARNESS 대기 규칙 보완. 정리: T20 패치 삭제, 병합 브랜치 10개 삭제.
 - T28 라운드 1 FAIL(누적 1): 운영 K1~K4·K6·K7 PASS, static·unit PASS, 로컬 e2e 20 failed(10은 T27 재작업 2 ab1ffbf 스크롤 잠금이 Linux Chrome에서 폭 1px 축소 추정, 9는 환경 추정, 1은 T15 증거 파일 없음). 이 기기에 uv Python 3.11 venv·npm ci 설치.
