@@ -329,6 +329,15 @@
 | DEC-305 | T37 규칙·모델 단계 표기 계약(C8)과 경로 필드 위치 | PRD3 K10, T37 C8 | 확인 대기 |
 | DEC-306 | T37 모델 서빙·WebGPU 실행 인자·모델 해시 재현 | PRD3 K6·K9, T37 C5·C7 | 확인 대기 |
 | DEC-307 | T37 경로 비교표(C2) 형식: `score.py --compare` | PRD3 K1·K2, T37 C2, Q-R3-G1-QUALITY-1 | 확인 대기 |
+| DEC-308 | 모델 경로 쪽 번호 환산 | PRD3 K1·K3, T37 C1·C3, DEC-293 (5) | 확인 대기 |
+| DEC-309 | 모델 경로 오류 코드 | FR-001, PRD3 K3, DEC-294 | 확인 대기 |
+| DEC-310 | 단계 이름과 경계 | PRD3 K10, T37 C8, DEC-305 | 확인 대기 |
+| DEC-311 | 추론 출력 해시 | T37 C5·C7 | 확인 대기 |
+| DEC-312 | 래스터 세부 | DEC-299, T37 C7 | 확인 대기 |
+| DEC-313 | 모델 받기와 세션 옵션 | PRD3 K6·K8, DEC-297·300·302·304 | 확인 대기 |
+| DEC-314 | vendor·모델 받기 스크립트 | DEC-297·298·299, C-13 | 확인 대기 |
+| DEC-315 | T37 WebGPU 어댑터·백엔드 폴백 판정과 추론 출력 해시 필드(실행기) | PRD3 K6, T37 C5, DEC-300·302·305 | 확인 대기 |
+| DEC-316 | WSL2 SwiftShader FP32 실행 범위: 11쪽 샘플 3구간만, 이 경로만 구간당 시간 상한 900초 | PRD3 K6, T37 C1·C5, DEC-292·300 | 승인 (사용자, 2026-12-16) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -3128,6 +3137,87 @@
 - **Impact**: 판정은 각 score.json을 따른다.
 - **Status**: 확인 대기
 
+### DEC-308 · 모델 경로 쪽 번호 환산
+- **Related Requirement**: PRD3 K1·K3, T37 C1·C3, DEC-293 (5)
+- **Issue**: DigitalConverter는 원본 쪽을 넣어도 출력 쪽 번호를 넣은 순서대로 1..n으로 매긴다(실측: 6–7쪽 → "1","2", 본문은 6·7쪽).
+- **Options**: ① 넣은 쪽 목록으로 환산하고 엄격히 검사 ② 쪽마다 따로 변환 ③ 환산하지 않음
+- **Decision**: (Generator 임시안) - 출력 쪽 집합이 정확히 1..n이 아니거나 항목의 쪽이 그 밖이면 `range_mismatch`로 멈춘다. - pdf.js 쪽 크기와 0.5 pt 넘게 다르면 멈추지 않고 `sizeMismatches`로만 남긴다. - 끝 쪽은 엔진 총 쪽수로 자르고, 시작 쪽이 총 쪽수보다 크면 `range_invalid`.
+- **Reason**: 문서 조립(쪽을 넘는 문단 합치기)은 한 번의 변환 안에서만 일어난다.
+- **Impact**: 엔진 버전이 바뀌어 동작이 달라지면 `model.real` 테스트가 알린다.
+- **Status**: 확인 대기
+
+### DEC-309 · 모델 경로 오류 코드
+- **Related Requirement**: FR-001, PRD3 K3, DEC-294
+- **Issue**: 엔진 생성자가 손상·암호화·PDF 아님·텍스트층 없음 네 경우에 같은 문구를 낸다.
+- **Options**: ① 문구대로 `no_text_layer` ② nomodel 엔진으로 따로 분류(변환 1회 추가)
+- **Decision**: (Generator 임시안) 원문은 `engineMessage`로 남긴다. 벤치 전용 코드: - 변환 쪽: `model_not_loaded`, `raster_failed`, `model_page_failed` - 세션 쪽: `session_failed`, `model_io_mismatch` - 내려받기 쪽: `model_not_found`, `model_fetch_failed`, `model_hash_mismatch` - 경로·WebGPU: `unknown_path`, `webgpu_unavailable`, `no_adapter`
+- **Reason**: 엔진 능력을 부풀리지 않는다(DEC-294와 같은 원칙).
+- **Impact**: K3 오류 분류에서 모델 경로는 3개 파일이 제품과 다른 코드로 기록된다.
+- **Status**: 확인 대기
+
+### DEC-310 · 단계 이름과 경계
+- **Related Requirement**: PRD3 K10, T37 C8, DEC-305
+- **Issue**: 단계 이름과 경계의 세부가 정해지지 않았다.
+- **Options**: ① 아래 안 ② 다른 구현 방식
+- **Decision**: (Generator 임시안) - 모델 경로 6단계: `textLayerParse`(rule, 엔진 생성자), `rasterize`(rule, pdf.js 열기와 그리기), `layoutInference`(model, `session.run` 시간 합), `pageAssembly`(rule, 쪽 추가 전체에서 추론을 뺀 시간: 엔진 안 전처리·조립 포함), `documentAssembly`(rule, finish), `adapter`(rule) - nomodel: `engineConvert`·`adapter` - 캐시 적중 결과는 원래 변환의 단계를 그대로 두고 `stagesFrom`에 그 사실을 적는다. - nomodel `settings.path`를 "nomodel"로 바꾸고 옛 문구는 `settings.mode`로 옮긴다.
+- **Reason**: 상류 엔진 동작과 재현성에 맞춘다.
+- **Impact**: 엔진 안의 전처리(크기 조정·정규화)는 규칙 단계로 들어간다.
+- **Status**: 확인 대기
+
+### DEC-311 · 추론 출력 해시
+- **Related Requirement**: T37 C5·C7
+- **Issue**: 추론 출력 해시의 세부가 정해지지 않았다.
+- **Options**: ① 아래 안 ② 다른 구현 방식
+- **Decision**: (Generator 임시안) 추론 1회마다 logits 바이트와 pred_boxes 바이트를 이어 SHA-256을 잰다. 구간 해시는 회별 해시를 이어 붙인 것의 SHA-256이다. 결과 `inference`에 `runs`, `outputSha256`, `perRunSha256`, `outputDims`, `requestedPages`를 넣는다.
+- **Reason**: 상류 엔진 동작과 재현성에 맞춘다.
+- **Impact**: 벤치 구현이 이 정의를 따른다.
+- **Status**: 확인 대기
+
+### DEC-312 · 래스터 세부
+- **Related Requirement**: DEC-299, T37 C7
+- **Issue**: 래스터 세부의 세부가 정해지지 않았다.
+- **Options**: ① 아래 안 ② 다른 구현 방식
+- **Decision**: (Generator 임시안) - canvas 크기는 viewport 크기의 내림값, 흰색으로 채운 뒤 그림, alpha 끔 - cMaps·standard fonts·wasm·iccs는 같은 패키지에서 복사해 쓴다(추가 내려받기 0) - 그리기는 메인 스레드, PDF 해석은 pdf.js 자체 Worker - 변환할 때마다 문서를 열고 끝나면 닫는다
+- **Reason**: 상류 엔진 동작과 재현성에 맞춘다.
+- **Impact**: 벤치 구현이 이 정의를 따른다.
+- **Status**: 확인 대기
+
+### DEC-313 · 모델 받기와 세션 옵션
+- **Related Requirement**: PRD3 K6·K8, DEC-297·300·302·304
+- **Issue**: 모델 받기와 세션 옵션의 세부가 정해지지 않았다.
+- **Options**: ① 아래 안 ② 다른 구현 방식
+- **Decision**: (Generator 임시안) - 모델은 `fetch(cache:"no-store")`로 받고 페이지가 크기와 SHA-256을 대조한다. - fp32-webgpu는 받기 전에 어댑터부터 확인한다. 없으면 172 MB를 받지 않고 끝낸다. - 세션 옵션: `graphOptimizationLevel "all"`, `logSeverityLevel 2`. - 세션을 만드는 동안 ORT가 남기는 콘솔 줄을 최대 60줄 `sessionLog`로 남긴다. - `env.webgpu.adapter`에 기록한 어댑터를 넘긴다(기록과 실제 사용 어댑터를 같게). - `downloadModel`을 다시 부르면 받은 결과를 재사용한다. 다른 경로를 고르면 받은 모델과 Worker를 버린다. - `downloadInfo`의 모델 크기는 정해 둔 값(원본 바이트)으로 표시하고 모델 파일에 HEAD를 보내지 않는다.
+- **Reason**: 상류 엔진 동작과 재현성에 맞춘다.
+- **Impact**: 벤치 구현이 이 정의를 따른다.
+- **Status**: 확인 대기
+
+### DEC-314 · vendor·모델 받기 스크립트
+- **Related Requirement**: DEC-297·298·299, C-13
+- **Issue**: vendor·모델 받기 스크립트의 세부가 정해지지 않았다.
+- **Options**: ① 아래 안 ② 다른 구현 방식
+- **Decision**: (Generator 임시안) - vendor 스크립트가 ORT 6파일과 pdf.js 파일을 복사하고 패키지마다 `vendor.json`을 쓴다. - `fetch-models.mjs`는 결과를 `fetch-manifest.json`에 쓴다. 상류의 `models.json`과 이름이 겹치지 않게 했다. - 스냅샷 이름 접미사가 SHA256SUMS 해시 앞 12자와 같은지 확인한다. - 다시 설치할 때는 `ci --ignore-scripts --omit=optional`을 쓴다. lock 파일에 `@napi-rs/canvas`가 선택 의존성 항목으로 남기 때문이다.
+- **Reason**: 상류 엔진 동작과 재현성에 맞춘다.
+- **Impact**: ORT npm 패키지에는 LICENSE 파일이 없다(고지 공백).
+- **Status**: 확인 대기
+
+### DEC-315 · T37 WebGPU 어댑터·백엔드 폴백 판정과 추론 출력 해시 필드(실행기)
+- **Related Requirement**: PRD3 K6, T37 C5, DEC-300·302·305
+- **Issue**: 대체 어댑터 실행, WebGPU 실패로 wasm으로 돈 결과, 추론 출력 해시를 manifest에서 어떻게 판정·기록할지 정해지지 않았다.
+- **Options**: ① 실행기가 envInfo·결과 backend를 기대값과 대조, 추론 해시는 모델 단계 `outputSha256` ② 페이지가 판정해 보고
+- **Decision**: (Generator 임시안) ①. `webgpu_summary`는 envInfo 안 `isFallbackAdapter` 키가 있는 dict(깊이 4 이내)를 어댑터로 보고 vendor·architecture·device·description 기록. `hardwareAdapter`는 isFallbackAdapter===false일 때만 참. `path_checks`는 기대 backend(int8-cpu=wasm, fp32-webgpu=webgpu)와 다른 성공 결과를 `backendMismatch`로 남기고 `backendOk=false`. stages가 없거나 틀리면 `stagesOk=false`. 증거 요약에는 모델 단계 `outputSha256`만.
+- **Reason**: API가 있다는 것만으로 통과가 아니다(K6). 소프트웨어 어댑터·wasm 폴백을 GPU 실행으로 세지 않는다(DEC-300·302).
+- **Impact**: 프런트 envInfo·stages가 이 키를 내야 한다(통합 때 맞춤).
+- **Status**: 확인 대기
+
+### DEC-316 · WSL2 SwiftShader FP32 실행 범위: 11쪽 샘플 3구간만, 이 경로만 구간당 시간 상한 900초
+- **Related Requirement**: PRD3 K6, T37 C1·C5, DEC-292·300
+- **Issue**: WSL2 SwiftShader FP32 추론이 쪽당 약 65초라 5쪽 구간이 약 325초로 DEC-292 변환 상한 180초를 넘는다. 172 MB 모델 적재 중 브라우저가 닫힌 사례가 있다(Playwright route 방식, 메모리 7 GB 의심).
+- **Options**: ① 11쪽 샘플 3구간만, 이 경로만 별도 상한 900초 ② 상한 180초 그대로 전 구간, 초과는 시간 초과 실패 ③ WSL2 SwiftShader 생략
+- **Decision**: ①(사용자 결정 2026-12-16). WSL2 SwiftShader FP32는 11쪽 샘플 1–5·6–10·11 세 구간만 실행하고, 이 경로(대체 어댑터)에만 구간당 900초 상한을 둔다. 결과에는 fallback·성능 무의미를 표시한다. T35 6문서의 FP32 품질·시간은 맥미니 하드웨어 GPU에서 확인한다(사람·다른 기기 확인 대기). 실제 정적 서버에서도 브라우저가 닫히면 그대로 실패로 기록한다.
+- **Reason**: SwiftShader 결과는 연산 정확성 증거일 뿐이라(DEC-300) 정답표가 있는 11쪽으로 충분하다. 상한 180초는 다른 경로에서 그대로 유지한다.
+- **Impact**: T37 C1·C2의 FP32 T35 세트와 C5 하드웨어 GPU는 맥미니 확인 전까지 NOT TESTED다.
+- **Status**: 승인 (사용자, 2026-12-16)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -3421,10 +3511,20 @@
 | DEC-305 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 규칙·모델 단계 표기 계약(C8)과 경로 필드 위치 | 확인 대기 |
 | DEC-306 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 모델 서빙·WebGPU 실행 인자·모델 해시 재현 | 확인 대기 |
 | DEC-307 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 경로 비교표(C2) 형식: `score.py --compare` | 확인 대기 |
+| DEC-308 | PRD 작성자 확인 대상 아님(G1 벤치) | 모델 경로 쪽 번호 환산 | 확인 대기 |
+| DEC-309 | PRD 작성자 확인 대상 아님(G1 벤치) | 모델 경로 오류 코드 | 확인 대기 |
+| DEC-310 | PRD 작성자 확인 대상 아님(G1 벤치) | 단계 이름과 경계 | 확인 대기 |
+| DEC-311 | PRD 작성자 확인 대상 아님(G1 벤치) | 추론 출력 해시 | 확인 대기 |
+| DEC-312 | PRD 작성자 확인 대상 아님(G1 벤치) | 래스터 세부 | 확인 대기 |
+| DEC-313 | PRD 작성자 확인 대상 아님(G1 벤치) | 모델 받기와 세션 옵션 | 확인 대기 |
+| DEC-314 | PRD 작성자 확인 대상 아님(G1 벤치) | vendor·모델 받기 스크립트 | 확인 대기 |
+| DEC-315 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 WebGPU 어댑터·백엔드 폴백 판정과 추론 출력 해시 필드(실행기) | 확인 대기 |
+| DEC-316 | PRD 작성자 확인 대상 아님(G1 벤치) | WSL2 SwiftShader FP32 실행 범위: 11쪽 샘플 3구간만, 이 경로만 구간당 시간 상한 900초 | 승인 (사용자, 2026-12-16) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-16: DEC-308~316 추가(T37 승인 뒤 재개 1: 프런트 초안 308~314, 백엔드 초안 308 → 315, 사용자 결정 316 SwiftShader 범위). 316 승인, 나머지 확인 대기.
 - 2026-12-16: DEC-297~307 추가(T37 초안, 프런트 297~302·백엔드 초안 297~301 → 303~307로 조정). DEC-297~301 승인(사용자: ORT·모델 스냅샷 df257987·pdf.js bench 설치·WebGPU ③·GPU 상한 실측 기록), 302~307 확인 대기.
 - 2026-12-16: DEC-293~295(T36 프런트 초안: 어댑터 매핑·엔진 오류 코드·쪽 정의), DEC-296(백엔드 초안: 전송량 측정 원천, DEC-291 대체) 추가, 확인 대기.
 - 2026-12-16: DEC-285~292 추가(T36 Generator 초안, 번호는 프런트 285·286, 백엔드 287~292로 조정). DEC-285(엔진 설치)·DEC-290(동률 규칙 수정, DEC-282 §3 대체) 승인(사용자).

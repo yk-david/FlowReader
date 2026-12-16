@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T37 G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 (in_progress, 2026-12-16 착수, task-pipeline 사용자 지시)
-- 마지막 평가: 없음. 구현 1 뒤 STOPPED_APPROVAL(평가 전) → 사용자 승인
+- 마지막 평가: 없음. 승인 뒤 재개 1 구현 뒤 STOPPED_APPROVAL(평가 전) → DEC-316 사용자 결정
 - 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: 승인 완료(DEC-297~301). 승인 뒤 재개 1(설치·모델 받기·모델 경로 구현·통합 실행). 맥미니 하드웨어 WebGPU 실행은 사람·다른 기기 확인(DEC-300)
+- 남은 항목·확인 주체: 설치·구현 끝. 통합 실행(nomodel 회귀, int8-cpu, SwiftShader fp32 11쪽만 DEC-316)과 최초 평가. 맥미니 하드웨어 WebGPU·T35 FP32는 사람·다른 기기 확인(DEC-300·316)
 - 증거: `docs/evidence/T37/` (예정)
-- 다음 단계: task-pipeline 승인 뒤 재개 1(generators만)
+- 다음 단계: task-pipeline 승인 뒤 재개 2(generators만, 통합 실행부터)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -1860,6 +1860,15 @@ task-pipeline wf_4bf33dc9-d8f(사용자 지시). 평가 단계 전에 승인 대
 - generator-frontend: 조사만 했다(설치·내려받기·코드 변경 0). 모델 경로는 설치된 docling.rs-wasm 2.100.1의 `DigitalConverter` + ONNX Runtime Web이고, 쪽 래스터화에 pdf.js가 필요하다(목록 밖). WSL2 Chrome 159 WebGPU는 기본 어댑터 null이고, 플래그를 주면 SwiftShader 대체 어댑터만 나온다(`docs/evidence/T37/generator-frontend/webgpu-probe-wsl2.json`). GPU 경로 추정 전송량은 압축 전 약 218 MB다.
 - generator-backend: `run_quality.py --path`, `score.py --compare`, README, `tests/test_t37_paths.py`(14), `.gitignore`의 `bench/r3/models/`를 만들었다. fast 51·real 1 passed, init_check FAIL 0. T36 결과 재채점이 동일했다.
 - 사용자 결정(2026-12-16): ORT 1.30.0·Heron INT8·FP32·고지 파일(스냅샷 df257987d1fc) 승인(DEC-297·298), pdf.js bench 설치(DEC-299), WebGPU ③ WSL2 미지원 + SwiftShader 대체 기록 + 맥미니 하드웨어 GPU(DEC-300), GPU 상한 실측 후 기록(DEC-301). DEC-302~307 확인 대기(백엔드 초안 번호 조정).
+- 공용 기록 해시: workflow 전후 변경 0.
+
+### T37 · 승인 뒤 재개 1 (구현) → STOPPED_APPROVAL (평가 전, 누적 FAIL 0, 2026-12-16)
+
+task-pipeline wf_4635fbf5-7cf(사용자 지시). 통합 실행과 평가 전에 승인 대기로 멈췄다.
+- generator-frontend: 승인된 것만 설치·내려받기 했다. ORT 1.30.0(+17), pdfjs-dist 6.5.438(@napi-rs/canvas 제외), 모델 5개(INT8·FP32 SHA-256이 승인값·SHA256SUMS와 일치, 약 30초). 이어 `bench/r3/web/`(paths.js, model-worker.js, raster.js, fetch-models.mjs, bench.js·index.html·vendor 확장)을 만들었다. node 테스트 25 pass.
+  - 브라우저 확인(Playwright route 방식): INT8 CPU 1스레드는 변환까지 성공했고 범위 11–15 → [11], 재요청 캐시 적중이었다. 스레드 8은 세션 생성 중 멈췄고, FP32 172 MB 적재 중에는 브라우저가 닫혔다(원인 미확인, 실제 서버에서 재확인 필요). SwiftShader WebGPU 추론은 쪽당 약 65초다. 모델 경로 오류 4종은 모두 `no_text_layer`로 나왔다(DEC-309).
+- generator-backend: `run_quality.py` 어댑터·백엔드 폴백 판정(`webgpu_summary`·`path_checks`), README K9 표에 승인값, 단위 테스트 3개 추가(fast 54 passed). 통합 실행은 아직이다.
+- 사용자 결정(2026-12-16): WSL2 SwiftShader FP32는 11쪽 샘플 3구간만, 이 경로만 구간 상한 900초(DEC-316). DEC-308~315 확인 대기(백엔드 초안 308 → 315).
 - 공용 기록 해시: workflow 전후 변경 0.
 
 ## 블로커·열린 항목
