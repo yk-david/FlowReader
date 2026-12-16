@@ -294,8 +294,8 @@
 | DEC-270 | K2 추가 시험 PDF: 자체 제작, 정답은 원고에서 파서 실행 전 작성 | R3-001·002, K2, DEC-010, SPEC §13.6 | 승인 (사용자, 2026-12-16) |
 | DEC-271 | 3차 시험 환경: iPhone 18 Pro Max(Safari·홈 화면 웹앱)와 데스크톱 Chrome·Safari | R3-001·002·004, K5·K6·K16·K17, SPEC §13.6 | 승인 (사용자, 2026-12-16) |
 | DEC-272 | R3 작업 분할·순서(T35~T51)와 G2 축소안·미채택 분기 | R3-001~011, PRD3 §5 G1~G5, K23, DEC-263 | 승인 (사용자, 2026-12-16) |
-| DEC-273 | G1 선택 모델(Heron INT8 CPU·FP32 WebGPU) 평가를 조건부가 아닌 필수로 | R3-001, PRD3 §5 G1, K10 | 확인 대기 |
-| DEC-274 | G1 품질 기준선은 로컬 동일 버전·설정 Docling, 시간·비용은 Railway 실측 | R3-001, K1·K2·K5·K10, DEC-269 | 확인 대기 |
+| DEC-273 | G1 선택 모델(Heron INT8 CPU·FP32 WebGPU) 평가를 조건부가 아닌 필수로 | R3-001, PRD3 §5 G1, K10 | 승인 (사용자, 2026-12-16) |
+| DEC-274 | G1 품질 기준선은 로컬 동일 버전·설정 Docling, 시간·비용은 Railway 실측 | R3-001, K1·K2·K5·K10, DEC-269 | 승인 (사용자, 2026-12-16) |
 | DEC-275 | K2 평가 산식·정규화 규칙 임시안과 30 MiB 경계 시험 파일 생성 방식 | R3-001·002, K2·K3, DEC-270 | 승인 (사용자, 2026-12-16) |
 | DEC-276 | R3 화면 변경은 디자인 라운드 필수(DEC-160 예외 미적용), DR-07 요청 범위 | R3-002·004·005·006·007·008~011, K32, DEC-160, HARNESS §9 | 확인 대기 |
 | DEC-277 | 한 문서 안 엔진 혼합·같은 범위 중복 결과·북마크 엔진 간 대응 | R3-003, K12·K13, DEC-267·004 | 확인 대기 |
@@ -306,6 +306,18 @@
 | DEC-282 | K2 산식 세부: 후보 구성·동률·순서쌍 정의·대응 실패 0.5·캡션 연결·회전 좌표·미지원 제외 | R3-001·002, K2·K4, DEC-275, T35 | 승인 (사용자, 2026-12-16) |
 | DEC-283 | 생성 의심 판정(cov < 0.9)·판정 보류와 실패 문서 처리 | K2, DEC-275, T35 | 승인 (사용자, 2026-12-16) |
 | DEC-284 | T35 시험 세트 구성·제작 방식 세부 | K2·K3·K4, DEC-270·275·281, T35 | 확인 대기 |
+| DEC-285 | T36 브라우저 엔진 패키지: npm `docling.rs-wasm@2.100.1` `/web`, bench/r3 전용 | R3-001, PRD3 K8·K9, DEC-268, T36 | 승인 (사용자, 2026-12-16) |
+| DEC-286 | 모델 없는 WASM 경로의 쪽 범위 입력: 엔진 `pages:"A-B"` 옵션 | R3-001, PRD3 K3, T36 | 확인 대기 |
+| DEC-287 | G1 서버 Docling 기준선 실행 방식: 제품 어댑터 직접 import | R3-001, K1·K2·K9, DEC-274·014, T36 | 확인 대기 |
+| DEC-288 | 11쪽 K1 전수 대조 규칙(블록 수가 다를 때) | PRD3 K1, T36 C1·C4, Q-FR002-1 | 확인 대기 |
+| DEC-289 | RULES §4·§6·§7·§8 적용 세부 해석 | RULES §4·§6·§7·§8, DEC-275·282, T36 | 확인 대기 |
+| DEC-290 | RULES §3 동률 규칙 결함 수정: 이어 붙인 수가 적은 후보 → 시작 번호 순 | DEC-275·282, RULES §3·§4, PRD3 K2·§5, T35·T36 | 승인 (사용자, 2026-12-16) |
+| DEC-291 | G1 전송량·정적 서버 정의 | PRD3 K8, T36 C5·C6 | 확인 대기 |
+| DEC-292 | 벤치 자동화 계약 `window.flowBench`와 C3 판정 정의 | T36 C3·C5, 두 Generator 계약 | 확인 대기 |
+| DEC-293 | WASM 경로 형식 어댑터 대응 규칙 (docling.rs `to:"json"` → 제품 Block) | R3-001, PRD3 K1·K2, DEC-021·286, T36 | 확인 대기 |
+| DEC-294 | WASM 경로 엔진 오류 → 제품 오류 코드 매핑과 벤치 전용 코드 | PRD3 K3, DEC-104·292, T36 | 확인 대기 |
+| DEC-295 | WASM 경로 inputPages·processedPages·noTextPages 정의와 no_text_layer 판정 | PRD3 K3·K9, DEC-286·292, T36 | 확인 대기 |
+| DEC-296 | G1 전송량 측정 원천 변경: Playwright 컨텍스트 요청 이벤트(DEC-291 측정 방식 대체) | PRD3 K8, T36 C5, DEC-291 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -2769,19 +2781,19 @@
 - **Related Requirement**: R3-001, PRD3 §5 G1 아래 문단, §6.3 K10, §6.2 K6
 - **Issue**: PRD3 §5는 "복잡한 배치에서 품질이 부족하면 선택 모델을 시험한다"(조건부)고, K10은 "Heron INT8 CPU 및 FP32 WebGPU는 실행 가능한 기기에서 추가로 평가한다"(조건 없음)고 한다.
 - **Options**: ① 필수: 무모델 결과와 무관하게 실행 가능한 환경에서 두 모델 경로를 평가(T37) ② 조건부: 무모델 경로가 K1·K2를 통과하면 모델 평가 생략
-- **Decision**: (Planner 임시안) ①. 가장 엄격한 해석(인수 기준 K10 문언). 사용자가 ②를 고르고 T36에서 무모델 경로가 K1·K2를 모두 통과하면 T37을 미착수로 기록하고 T39 비교표에 사유를 적는다.
+- **Decision**: (Planner 임시안 → 사용자 승인 2026-12-16) ①. 가장 엄격한 해석(인수 기준 K10 문언). 사용자가 ②를 고르고 T36에서 무모델 경로가 K1·K2를 모두 통과하면 T37을 미착수로 기록하고 T39 비교표에 사유를 적는다.
 - **Reason**: K10이 인수 기준이고 §5 문장은 순서 안내로도 읽힌다. 모델 경로 데이터가 없으면 "모델 배포 여부"(PRD3 §9 G1 결정)를 판단할 근거가 없다.
 - **Impact**: ①이면 모델 내려받기(약 240 MB)·라이선스 확인·측정 시간이 늘어난다(DEC-268 승인 필요).
-- **Status**: 확인 대기
+- **Status**: 승인 (사용자, 2026-12-16)
 
 ### DEC-274 · G1 품질 기준선은 로컬 동일 버전·설정 Docling, 시간·비용은 Railway 실측
 - **Related Requirement**: R3-001, K1·K2·K5·K10, DEC-269
 - **Issue**: K10은 "기존 Railway Docling"과 비교하라고 한다. 품질(정답 대조)을 Railway에서 매번 돌리면 T35 세트 전 구간 × 반복으로 Railway 사용량이 늘어난다(한도 $10).
 - **Options**: ① 품질은 같은 Docling 2.157.0·같은 검증된 설정의 로컬 실행(`backend/.venv`, 기존 어댑터)으로, 시간·깨우기·비용은 Railway 실측 ② 품질도 Railway에서 ③ 둘 다 로컬
-- **Decision**: (Planner 임시안) ①. 품질 결과는 "서버 Docling(로컬 동일 설정)"으로 표기해 Railway 실측과 구분한다. 같은 입력 일부(11쪽 샘플 3구간)는 T38 Railway 측정 때 출력 블록 해시를 로컬과 대조해 동일성을 확인한다.
+- **Decision**: (Planner 임시안 → 사용자 승인 2026-12-16) ①. 품질 결과는 "서버 Docling(로컬 동일 설정)"으로 표기해 Railway 실측과 구분한다. 같은 입력 일부(11쪽 샘플 3구간)는 T38 Railway 측정 때 출력 블록 해시를 로컬과 대조해 동일성을 확인한다.
 - **Reason**: 파서 버전·설정·입력이 같으면 출력은 실행 위치와 무관하다는 가정을 표본 대조로 확인하면서 비용을 줄인다. 시간은 위치에 따라 달라 Railway에서 재야 한다(DEC-269).
 - **Impact**: 표본 대조에서 해시가 다르면 이 결정을 다시 올리고 Railway 품질 측정이 필요해진다(비용 승인).
-- **Status**: 확인 대기
+- **Status**: 승인 (사용자, 2026-12-16)
 
 ### DEC-275 · K2 평가 산식·정규화 규칙 임시안과 30 MiB 경계 시험 파일 생성 방식
 - **Related Requirement**: R3-001·002, K2·K3, DEC-270
@@ -2859,6 +2871,7 @@
   - §6 캡션: 명시 연결이 있으면 쓰고, 없으면 그림 바로 앞 또는 바로 뒤 글 블록을 캡션으로 본다. 공백을 모두 지운 문자열이 같아야 하고, 원본 쪽도 같아야 한다.
   - §7 좌표: 보이는 쪽 기준이다. `/Rotate 90`은 (u,v)=(y, W−x), `/Rotate 270`은 (u,v)=(H−y, x)로 바꾼다. 비율은 좌표나 픽셀로 구하고, 상대 오차 0.01 이하여야 한다. 원점은 출력 형식의 정의를 따르고 보고에 적는다.
   - §8: 미지원 요소의 원래 글자가 출력에 나와도 허용한다. 그 요소가 어떻게 나왔는지는 따로 보고한다.
+  - (2026-12-16 대체) §3 동률 규칙은 DEC-290으로 바뀌었다: 이어 붙인 수가 적은 후보 → 시작 번호가 작은 후보.
 - **Reason**: 정해지지 않은 부분을 파서 실행 전에 하나로 고정해야 결과를 본 뒤 규칙을 바꾸는 일을 막을 수 있다(PRD3 §5). 이웃 쌍은 칸 넘김·쪽 넘김 오류를 쌍 수에 비례해 드러낸다. 모든 쌍 조합은 문서 길이에 따라 오류 하나의 무게가 달라진다. 0.5는 블록 분할 차이는 허용하고 다른 문단에 잘못 대응한 경우는 실패로 처리하려는 값이다. 미지원 요소는 읽기 보기에서 다시 만들 대상이 아니다(PRD 범위 밖: 고급 표·수식).
 - **Impact**: 바꾸면 T36~T39 결과를 모두 다시 계산한다. 0.5 임계는 순서쌍 정확도에 직접 영향을 준다. 미지원 제외 때문에 표·수식 처리 품질은 재현율에 드러나지 않고 별도 보고에만 남는다.
 - **Status**: 승인 (사용자, 2026-12-16)
@@ -2893,6 +2906,116 @@
 - **Reason**: 설치·네트워크 없이 기존 venv만으로 만들 수 있다. K2·K4가 요구하는 배치 다양성(회전, 쪽 크기, 캡션 위치, 미지원 요소)을 구간 12개 이상 안에 모두 넣었다. 바이트를 재현할 수 있어야 정답과 PDF가 같은 원고에서 나왔음을 다시 확인할 수 있다.
   - 검증 도구 허용치: `verify_r3.py`는 MediaBox 대조에 ±0.5pt(`TOL_PT`)를 쓴다. 정답 값이 아니라 PDF–정답 정합 검사의 허용치다(T35 라운드 3 static 참고 사항 반영).
 - **Impact**: malgunbd.ttf가 없는 기기에서도 재생성할 수 없다(DEC-281 Impact와 같고, 재생성 테스트는 skip). 가상 문서라 실제 출판물보다 단순해 품질을 과대평가할 수 있다. 이 한계는 T39에 적는다(DEC-270 Impact). Pillow·pypdfium2 이용은 "reportlab만" 같은 제한이 지시서에 없어 기존 설치분으로 판단했다.
+- **Status**: 확인 대기
+
+### DEC-285 · T36 브라우저 엔진 패키지: npm `docling.rs-wasm@2.100.1` `/web`, bench/r3 전용
+- **Related Requirement**: R3-001, PRD3 K8·K9, DEC-268, T36
+- **Issue**: docling.rs는 Node 네이티브(npm `docling.rs`, 플랫폼 바이너리 5종)와 브라우저 WASM(npm `docling.rs-wasm`), GitHub 릴리스 산출물로 나뉘어 배포된다.
+- **Options**: ① `docling.rs-wasm@2.100.1` `/web` 대상 ② Rust·wasm-pack 직접 빌드 ③ 릴리스 산출물 내려받기
+- **Decision**: ①(사용자 설치 승인 2026-12-16). `npm --prefix bench/r3 install --save-exact --ignore-scripts docling.rs-wasm@2.100.1`, `bench/r3/package.json`·`package-lock.json` 생성. 출처 github.com/docling-project/docling.rs 태그 v2.100.1 `crates/docling-wasm`, 2026-12-05 GitHub Actions OIDC 출처 증명, integrity sha512-gtyABhUMUgaJ/+0MoDwW+bC4HD5vqx33J1TuXbeGt7L0er/QgIwZATaHn3T292TUiv3h7fxWChUnlNkrzym9/A==. MIT(+Adobe 글리프·CMap 자료 BSD형 고지 유지). 의존성·선택 의존성 0. tarball 11,114,684 B, wasm 17,575,232 B(gzip 약 5,555,551 B). 제품 `frontend/` 변경 0.
+- **Reason**: 공식 빌드이고 의존성이 없어 딸려 오는 바이너리가 없다(C-10). Rust 툴체인 설치가 필요 없다.
+- **Impact**: README 수치(약 3.4 MB)와 달리 gzip 약 5.6 MB라 K8 15 MB 상한 안이지만 실측(C5)으로 확인한다. 모델 없는 경로는 텍스트층만 추출해 제목·표·그림을 만들지 못한다(상류 README) → K1 제목 종류·그림–캡션, K4 그림 판정은 미달로 기록되고 제목·그림은 T37(레이아웃 모델)에서 본다.
+- **Status**: 승인 (사용자, 2026-12-16)
+
+### DEC-286 · 모델 없는 WASM 경로의 쪽 범위 입력: 엔진 `pages:"A-B"` 옵션
+- **Related Requirement**: R3-001, PRD3 K3, T36
+- **Issue**: 지시서는 엔진의 쪽 범위 옵션 또는 브라우저 부분 PDF 중 하나를 허용한다.
+- **Options**: ① 엔진 `convert_with_options(..., {"to":"json","pages":"A-B"})` ② pdf-lib로 부분 PDF 생성
+- **Decision**: (Generator 임시안) ①. 실제 처리 쪽을 출력 JSON의 쪽 출처와 대조하고, 어긋나면 멈추고 ②의 설치 승인을 따로 요청한다.
+- **Reason**: 추가 의존성이 없다.
+- **Impact**: C3 판정이 엔진 자체 옵션에 의존한다.
+- **Status**: 확인 대기
+
+### DEC-287 · G1 서버 Docling 기준선 실행 방식: 제품 어댑터 직접 import
+- **Related Requirement**: R3-001, K1·K2·K9, DEC-274·014, T36
+- **Issue**: 로컬 기준선(DEC-274)의 구현 방식이 정해지지 않았다.
+- **Options**: ① 제품 API 서버 경유 ② `DoclingAdapter`와 `segments._build_blocks`를 직접 import ③ 새 Docling 호출 코드
+- **Decision**: (Generator 임시안) ②. `HF_HUB_OFFLINE=1` 기본, 결과 이름 `<docId>__<s>-<e>.json`(정답 구간 기준)에 `requestedRange` 추가, 실패 구간은 `error:{code}`와 빈 blocks, K3 판정 순서는 제품과 같음(크기 → 시그니처 → 쪽수 → 구간 변환), manifest에는 해시·건수·시간만.
+- **Reason**: 검증된 설정과 블록 조립을 그대로 재사용하고 서버를 띄우지 않는다.
+- **Impact**: 어댑터가 바뀌면 기준선도 바뀐다.
+- **Status**: 확인 대기
+
+### DEC-288 · 11쪽 K1 전수 대조 규칙(블록 수가 다를 때)
+- **Related Requirement**: PRD3 K1, T36 C1·C4, Q-FR002-1
+- **Issue**: 출력 블록 수가 정답과 다를 때 대응 방법이 정해지지 않았다.
+- **Options**: ① 위치 순 대응 ② LCS 최대 단일 블록 대응
+- **Decision**: (Generator 임시안) ②. 글 블록은 같은 구간에서 LCS가 가장 큰 출력 글 블록 하나(동률이면 앞 블록)에 대응, 그림은 같은 쪽 그림 순서로 짝지음. 텍스트는 공백을 모두 지운 완전 일치(Q-FR002-1), 순서는 대응 위치가 엄격히 증가하는지. 대응 안 된 출력 수를 따로 적고, 정답에 없는 원본 그림 비율은 pypdfium2 그림 객체 경계로 재며, 11쪽에도 생성 의심(§9)을 적용한다.
+- **Reason**: 정답표를 고치지 않고 경로별 일치·불일치 수를 낸다.
+- **Impact**: 블록 분할 출력은 텍스트 불일치로 센다(엄격).
+- **Status**: 확인 대기
+
+### DEC-289 · RULES §4·§6·§7·§8 적용 세부 해석
+- **Related Requirement**: RULES §4·§6·§7·§8, DEC-275·282, T36
+- **Issue**: 규칙 문구만으로 구현 세부가 정해지지 않는다.
+- **Options**: 항목마다 엄격안·완화안
+- **Decision**: (Generator 임시안, 가장 엄격) 같은 쪽 출력 그림 수가 정답과 다르면 그 쌍 실패. 그림에 `captionBlockId`가 있으면 그 연결만, 없으면 바로 앞·뒤 글 블록 중 하나가 맞으면 연결. 좌표 비율·픽셀 비율이 둘 다 있으면 둘 다 ±1% 안. bbox는 그림 블록만 검사. 위치의 블록 번호는 글 블록 순번, 이음 공백은 다음 블록 0번 글자. 가장 앞쪽 정렬은 최적 정렬 중 첫 일치 위치가 가장 앞인 것. 미지원 요소는 셀 글자 포함 수로 생략·원문·부분을 자동 분류(대체 표시는 사람 확인).
+- **Reason**: 가장 엄격한 해석.
+- **Impact**: 서버 기준선 en-a fig1이 픽셀 오차 1.24%로 비율 미달이다.
+- **Status**: 확인 대기
+
+### DEC-290 · RULES §3 동률 규칙 결함 수정: 이어 붙인 수가 적은 후보 → 시작 번호 순
+- **Related Requirement**: DEC-275·282, RULES §3·§4, PRD3 K2·§5, T35·T36
+- **Issue**: RULES §3(DEC-282)의 동률 규칙 '시작 출력 블록 번호가 작은 것 우선'이 §4 '가장 앞쪽 정렬'과 겹쳐, 대상 블록을 끝에 품은 앞쪽 2·3블록 후보가 선택된다. 그 결과 출력 순서가 정답과 같아도 순서쌍이 틀림으로 나온다(서버 Docling 기준선 ko-b p01 '1. 요구 사항' → 다음 문단 (2,0) > (1,18)).
+- **Options**: ① 규칙 유지, 결함은 결과 해석에만 기록 ② 동률 규칙을 '이어 붙인 수가 적은 것 → 시작 번호가 작은 것'으로 바꾸고 RULES.md 갱신, T36 이후 재계산 ③ 다른 위치 정의
+- **Decision**: ②(사용자 결정 2026-12-16). DEC-282 §3 동률 항목을 이 DEC로 대체한다. 98% 등 합격 기준·0.5·0.9 임계는 바꾸지 않는다. RULES.md §3 문장과 `bench/r3/score.py`를 같은 갱신에서 고치고, 기준선 결과를 다시 계산한다.
+- **Reason**: 정상 순서를 틀림으로 세는 측정 버그이며 목표 하향이 아니다. 후보 엔진(WASM·모델)을 한 번도 실행하기 전, 비교 기준선 실행에서 발견해 고치므로 후보 결과를 본 뒤 기준을 바꾸는 것(PRD3 §5 금지)에 해당하지 않는다. 바꾼 뒤 참고값: 서버 기준선 ko-a·ko-b·ko-c 100%, en-a 94.8%, en-b 98.0%, en-c 96.0%.
+- **Impact**: T35에서 '파서 실행 전 고정'한 RULES.md가 서버 기준선 실행 뒤 한 번 바뀐다(이력은 이 DEC와 커밋으로 남김). 수정 뒤에도 서버 Docling 자체가 자체 제작 문서 일부(en-a 94.8%, en-c 96.0%)에서 98%에 못 미친다는 점은 G1 비교표(T39)에 적는다.
+  - 변경 파일: `samples/r3/RULES.md` §3 한 문장, `bench/r3/score.py`(T36 승인 뒤 재개 1).
+- **Status**: 승인 (사용자, 2026-12-16)
+
+### DEC-291 · G1 전송량·정적 서버 정의
+- **Related Requirement**: PRD3 K8, T36 C5·C6
+- **Issue**: 추가 전송량을 무엇으로 세는지, 벤치 정적 서버 설정이 정해지지 않았다.
+- **Options**: MiB 기준 또는 제외 범위를 넓히는 안 / 아래 엄격안
+- **Decision**: (Generator 임시안) 추가 전송량은 CDP `encodedDataLength` 합에서 입력 PDF(`/samples/`·`/extra/`)만 빼고 벤치 페이지 파일까지 모두 센다. 상한 15 MB = 15,000,000 B. `bench/r3/serve.py`는 gzip 수준 9·mtime 0·`no-store`, CDP 캐시 끔·측정마다 새 컨텍스트, COOP·COEP 기본 켬, 포트 8020 loopback만.
+  - (2026-12-16 대체) 측정 원천 'CDP `encodedDataLength`'는 DEC-296(Playwright 컨텍스트 요청 이벤트, 본문+헤더)으로 바뀌었다. 상한·serve 설정은 유지.
+- **Reason**: 엄격한 쪽.
+- **Impact**: 실제 배포의 압축 수준과 다를 수 있다.
+- **Status**: 확인 대기
+
+### DEC-292 · 벤치 자동화 계약 `window.flowBench`와 C3 판정 정의
+- **Related Requirement**: T36 C3·C5, 두 Generator 계약
+- **Issue**: 벤치 페이지를 자동화로 부를 계약과 C3 판정 세부가 정해지지 않았다.
+- **Options**: ① `window.flowBench` 함수 계약 ② 페이지 DOM 조작
+- **Decision**: (Generator 임시안) ①. `convert({url,start,end,docId})` 필수, `init/checkFile/stats/downloadInfo` 선택(없으면 `not_available`, 통과로 세지 않음). 기대 구간은 총 쪽수로 자름(11–15 → 11). 재요청 추가 변환 0은 `stats().convertCalls` 차이, 중복 블록은 첫 바퀴 blockId 중복 수. 첫 바퀴 입력 쪽·처리 쪽이 요청과 다르면 '출시 제외 후보'. 변환 시간 초과 180초.
+- **Reason**: 재현성과 판정 근거를 남기기 쉽다.
+- **Impact**: generator-frontend 구현이 이 계약을 따라야 한다.
+- **Status**: 확인 대기
+
+### DEC-293 · WASM 경로 형식 어댑터 대응 규칙 (docling.rs `to:"json"` → 제품 Block)
+- **Related Requirement**: R3-001, PRD3 K1·K2, T36 C1·C11, DEC-021·008·051·054·286, ARCHITECTURE §4
+- **Issue**: docling.rs-wasm은 DoclingDocument JSON을 낸다. 이것을 제품 Segment·Block 형식으로 바꾸는 규칙이 정해져 있지 않았다(지시서 "형식 차이" 절).
+- **Options**: ① 서버 어댑터(`docling_adapter.py`·`segments._build_blocks`)와 같은 규칙을 JS로 옮긴다. ② 엔진 출력에 맞춘 별도 규칙을 둔다. ③ 문서별로 조정한다(지시서가 금지).
+- **Decision**: (Generator 임시안) ①. (1) 라벨 표 `LABEL_KIND`는 서버 `_LABEL_KIND`와 같다: section_header·title→heading, text·paragraph·list_item→paragraph, caption→caption, picture→figure. 표에 없는 라벨(table·formula·page_header·page_footer·footnote·code 등)은 건너뛰고 `skippedItems`로 센다. 라벨은 마지막 `.` 뒤 소문자로 비교한다. (2) 순회는 docling-core `iterate_items()` 기본값과 같다. body 루트에서 깊이 우선으로 돌고, groups는 내보내지 않고 자식만 돈다. content_layer가 body가 아니면 내보내지 않는다. 그림의 자식은 돌지 않는다. 같은 노드는 한 번만 본다. (3) prov가 없거나, 글 항목의 trim 텍스트가 비었거나, bbox를 정규화할 수 없으면 건너뛰고 센다. prov는 첫 번째만 쓴다. (4) bbox는 서버 `_norm_bbox`와 같은 식을 쓴다. coord_origin이 TOPLEFT가 아니면 좌하단 원점으로 보고 y를 뒤집는다. 0~1로 자르고 소수 4자리로 반올림한다(DEC-008). (5) 쪽 번호: `pages:"A-B"` 출력의 page_no는 원본 쪽 번호이므로 환산하지 않는다. 엔진 `pages`의 쪽이 [start,end] 밖에 있거나, 쪽이 0개이거나, 항목 prov 쪽이 범위 밖 또는 엔진 쪽 목록 밖이면 `RangeMismatch`(code `range_mismatch`, detail에 enginePages·itemPage·start·end)를 던진다. 블록 결과를 내지 않고 멈춘다(DEC-286의 "어긋나면 멈추고 보고"). (6) blockId는 `{documentId}:p{쪽}:b{쪽 안 순번}`, readingOrder는 구간 안 순번이다(DEC-051). documentId는 원본 바이트 SHA-256 앞 16자로 제품과 같다. (7) 그림 자산 assetId는 `p{쪽}f{쪽 안 그림 순번}`이다(DEC-054). `image.uri`가 `data:image/png;base64,`일 때만 자산을 만든다. 크기는 PNG IHDR에서, 해시는 SHA-256으로 얻는다. 그 밖의 uri는 assetId 없는 figure로 둔다. 그림 순번은 자산이 없어도 늘린다. (8) 그림–캡션 연결: 그림 `captions` 참조 순서대로 보고, 아직 연결되지 않은 첫 caption 블록 하나만 `captionBlockId`↔`figureBlockId`로 잇는다.
+- **Reason**: 서버 기준선과 같은 규칙이어야 경로 간 품질 비교(K1·K2)가 공정하다. 정답에 맞추려고 규칙을 바꾸지 않는다.
+- **Impact**: docling.rs가 서버 Docling과 다른 라벨을 내면(예: 문단을 다른 라벨로 냄) 그 블록이 빠지고 품질 미달로 잡힌다(엄격). 결과에는 skippedItems 수만 남는다. 서버 어댑터 규칙이 바뀌면 이 표도 함께 바꿔야 한다.
+- **Status**: 확인 대기
+
+### DEC-294 · WASM 경로 엔진 오류 → 제품 오류 코드 매핑과 벤치 전용 코드
+- **Related Requirement**: PRD3 K3, FR-001 오류 처리, T36 C3·C11, DEC-104(열기 판정 순서), DEC-292
+- **Issue**: 엔진은 오류를 문구로만 돌려준다. 이것을 제품 오류 코드로 어떻게 옮길지, 벤치에만 있는 실패를 어떤 코드로 부를지가 정해지지 않았다. 암호화 PDF는 엔진이 손상 PDF와 같은 문구를 낸다.
+- **Options**: ① 문구 정규식 매핑에, 구분할 수 없는 경우를 더 일반적인 코드로 두고 원문을 보존한다. ② 엔진 호출 전에 암호화(`/Encrypt`)를 따로 검사해 `encrypted_pdf`를 만든다. ③ 모두 `parse_failed`로 둔다.
+- **Decision**: (Generator 임시안) ①. `mapEngineError`: "no embedded text layer"→`no_text_layer`, "outside the document|inverted|^pages:"→`range_invalid`, "not a readable PDF|damaged|could not be parsed"→`corrupt_pdf`, 그 밖은 `parse_failed`. 원문은 앞 300자까지 `engineMessage`로 따로 남긴다. 엔진 호출 전 검사는 제품 순서를 따른다(DEC-104). 크기가 30 MiB(31,457,280 B)를 넘으면 `file_too_large`, 앞 1024바이트에 `%PDF-`가 없거나 0바이트면 `unsupported_file`이다. 암호화 검사는 넣지 않는다. 그래서 `samples/invalid/encrypted.pdf`는 엔진 문구대로 `corrupt_pdf`가 된다(`docs/evidence/T36/e2e/wasm-run2.log` 실측, 제품은 `encrypted_pdf`). 벤치 전용 코드: 입력 fetch 비정상 응답은 `input_not_found`, fetch 예외는 `input_fetch_failed`, start·end가 정수가 아니거나 1 미만이거나 뒤집혔으면 `range_invalid`(엔진 호출 전), 처리 쪽 불일치는 `range_mismatch`(DEC-293 (5)), 어댑터 예외는 `adapter_failed`다.
+- **Reason**: 엔진 문구만으로는 암호화와 손상을 가를 수 없다. 벤치에서 제품 검사를 덧붙이면 엔진 자체 능력이 부풀려 보인다. 차이를 그대로 드러내는 쪽이 엄격하다.
+- **Impact**: K3 오류 분류에서 WASM 경로의 암호화 PDF는 제품과 다른 코드(`corrupt_pdf`)로 기록된다. 이것을 K3 미달로 셀지, 출시 때 사전 `/Encrypt` 검사로 메울지는 G1 비교(T39)에서 사람이 판단해야 한다. 엔진 버전이 바뀌어 문구가 달라지면 `parse_failed`로 떨어진다(원문은 남는다).
+- **Status**: 확인 대기
+
+### DEC-295 · WASM 경로 inputPages·processedPages·noTextPages 정의와 no_text_layer 판정
+- **Related Requirement**: PRD3 K3·K9(요청 쪽 = 처리 쪽), T36 C3·C11, DEC-286·292, Q-R3-G1-QUALITY-1
+- **Issue**: 서버 경로의 inputPages(구간 임시 PDF 쪽 수)는 WASM 경로에 그대로 대응하는 값이 없다. 엔진은 원본 전체를 받고 `pages:"A-B"`로 고른다. 텍스트층 없는 쪽의 정의도 정해지지 않았다.
+- **Options**: ① 엔진 출력 `pages` 키에서 모두 끌어낸다. ② 입력 PDF를 따로 파싱해 쪽 수를 센다(PDF.js 등 추가 의존성 필요). ③ 요청 범위를 그대로 inputPages로 적는다.
+- **Decision**: (Generator 임시안) ①. processedPages는 엔진 JSON `pages`의 page_no를 오름차순으로 정렬한 것이다. inputPages는 그 개수다. 둘은 같은 출처이므로 inputPages는 "엔진이 실제로 처리한 쪽 수"를 뜻하고 독립 측정값이 아니다. noTextPages는 processedPages 중 `doc.texts`에서 비어 있지 않은 글 항목(라벨·content_layer와 무관)의 prov가 하나도 없는 쪽이다. provPages는 그런 글 항목의 prov 쪽 집합으로, 참고용이다. 구간의 모든 처리 쪽이 noTextPages이면 결과에 `error:{code:"no_text_layer"}`를 붙이고 캐시하지 않는다(서버와 같은 판정). 엔진이 끝을 잘라 마지막 처리 쪽이 요청 end보다 작으면 그 값을 총 쪽수로 기억한다(`knownTotal`). 같은 문서의 이후 요청은 그 값으로 끝을 잘라 캐시 키를 맞춘다.
+- **Reason**: 추가 의존성·내려받기 없이(승인 목록 밖 설치 0) 엔진이 실제로 처리한 쪽을 가장 직접 드러낸다.
+- **Impact**: WASM 경로에서는 inputPages = processedPages 수가 늘 성립한다. 따라서 DEC-292의 "첫 바퀴 입력 쪽·처리 쪽이 요청과 다르면 출시 제외 후보" 판정은 사실상 processedPages와 요청 범위(총 쪽수로 자른 값)의 비교로만 작동한다. 엔진이 구간 밖 쪽을 내부에서 읽었는지는 이 값으로 알 수 없다. 서버 경로 inputPages와 숫자는 같아도 뜻이 다르다는 점을 비교표(T39)에 적어야 한다.
+- **Status**: 확인 대기
+
+### DEC-296 · G1 전송량 측정 원천 변경: Playwright 컨텍스트 요청 이벤트(DEC-291 측정 방식 대체)
+- **Related Requirement**: PRD3 K8, T36 C5, DEC-291
+- **Issue**: DEC-291은 CDP `encodedDataLength`로 세기로 했으나, 페이지 CDP 세션은 Web Worker 안의 요청(엔진 WASM)을 보지 못해 통합 실행에서 전송량이 14,369 B로 과소 측정됐다. 구현은 Playwright 요청 이벤트로 바뀌었고 DEC-291 본문과 어긋났다(T36 라운드 1 static C11).
+- **Options**: ① CDP 자식 타깃 자동 연결 ② Playwright 컨텍스트 요청 이벤트 ③ 서버 쪽 전송 바이트
+- **Decision**: (Generator 임시안) ②. 전송 바이트 = 응답 본문 압축 전송 크기(`responseBodySize`) + 응답 헤더 크기(`responseHeadersSize`). 입력 PDF(`/samples/`·`/extra/`)만 빼고 벤치 파일은 모두 센다. 상한·serve 설정 등 DEC-291의 나머지는 유지.
+- **Reason**: Playwright 1.65에서 Worker 요청이 컨텍스트 이벤트로 잡히는 것을 실측했다. 브라우저 쪽 측정 요구를 유지한다.
+- **Impact**: C5 값 5,513,884 B(15,000,000 B 안). `worker.js` 본문이 0으로 보고되어 1~3 KB 덜 셀 수 있다. T38이 재사용한다.
 - **Status**: 확인 대기
 
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
@@ -3153,8 +3276,8 @@
 | DEC-270 | PRD 작성자 확인 대상 아님(검증 자료 준비) | K2 시험 PDF는 자체 제작, 정답은 원고에서 파서 실행 전 작성 | 승인 (사용자, 2026-12-16) |
 | DEC-271 | PRD 작성자 확인 대상 아님(검증 환경) | 3차 실측은 iPhone 18 Pro Max와 데스크톱, 나머지는 미지원 | 승인 (사용자, 2026-12-16) |
 | DEC-272 | PRD 작성자 확인 대상 아님(개발 운영) | R3를 T35~T51로 분할, G2 축소안·G4 미채택은 PO 승인 DEC로만 분기 | 승인 (사용자, 2026-12-16) |
-| DEC-273 | PRD3 §5와 K10 중 어느 쪽이 맞는가(선택 모델 평가가 조건부인가 필수인가)? | 필수(T37), 사용자가 조건부를 고르면 미착수 기록 | 확인 대기 |
-| DEC-274 | G1 품질 대조의 'Railway Docling'을 같은 버전·설정의 로컬 실행으로 대신해도 되는가? | 품질은 로컬, 시간·비용은 Railway 실측 | 확인 대기 |
+| DEC-273 | PRD3 §5와 K10 중 어느 쪽이 맞는가(선택 모델 평가가 조건부인가 필수인가)? | 필수(T37), 사용자가 조건부를 고르면 미착수 기록 | 승인 (사용자, 2026-12-16) |
+| DEC-274 | G1 품질 대조의 'Railway Docling'을 같은 버전·설정의 로컬 실행으로 대신해도 되는가? | 품질은 로컬, 시간·비용은 Railway 실측 | 승인 (사용자, 2026-12-16) |
 | DEC-275 | K2의 '문자 재현율'·'문단 순서쌍 정확도' 산식은? | 블록 최적 정렬 LCS 재현율, 지정 순서쌍 비율(임시안) | 승인 (사용자, 2026-12-16) |
 | DEC-276 | PRD 작성자 확인 대상 아님(디자인 운영) | R3 화면 변경은 디자인 라운드 필수, DR-07 요청 | 확인 대기 |
 | DEC-277 | 한 문서에 엔진이 다른 구간이 섞여도 되는가? 북마크는 엔진이 바뀌면 어떻게 찾는가? | 구간 단위 격리, 같은 범위는 먼저 저장된 것, 북마크는 쪽+미리보기 | 확인 대기 |
@@ -3165,10 +3288,25 @@
 | DEC-282 | PRD 작성자 확인 대상 아님(검증 자료 준비) | K2 판정 세부(이웃 순서쌍, 대응 실패 LCS<0.5×len, 캡션 인접 연결, 회전 좌표, 미지원 제외) — T36 파서 실행 전 사용자 확인 | 승인 (사용자, 2026-12-16) |
 | DEC-283 | PRD 작성자 확인 대상 아님(검증 자료 준비) | 생성 의심 cov<0.9·사람 대조 전 판정 보류·실패 문서 별도 표시 — T36 전 사용자 확인 | 승인 (사용자, 2026-12-16) |
 | DEC-284 | PRD 작성자 확인 대상 아님(검증 자료 준비) | 6문서·14구간 구성, Helvetica·malgunbd, Pillow 그림, 회전 쪽 제작 방식 | 확인 대기 |
+| DEC-285 | PRD 작성자 확인 대상 아님(G1 벤치) | T36 브라우저 엔진 패키지: npm `docling.rs-wasm@2.100.1` `/web`, bench/r3 전용 | 승인 (사용자, 2026-12-16) |
+| DEC-286 | PRD 작성자 확인 대상 아님(G1 벤치) | 모델 없는 WASM 경로의 쪽 범위 입력: 엔진 `pages:"A-B"` 옵션 | 확인 대기 |
+| DEC-287 | PRD 작성자 확인 대상 아님(G1 벤치) | G1 서버 Docling 기준선 실행 방식: 제품 어댑터 직접 import | 확인 대기 |
+| DEC-288 | PRD 작성자 확인 대상 아님(G1 벤치) | 11쪽 K1 전수 대조 규칙(블록 수가 다를 때) | 확인 대기 |
+| DEC-289 | PRD 작성자 확인 대상 아님(G1 벤치) | RULES §4·§6·§7·§8 적용 세부 해석 | 확인 대기 |
+| DEC-290 | PRD 작성자 확인 대상 아님(G1 벤치) | RULES §3 동률 규칙 결함 수정: 이어 붙인 수가 적은 후보 → 시작 번호 순 | 승인 (사용자, 2026-12-16) |
+| DEC-291 | PRD 작성자 확인 대상 아님(G1 벤치) | G1 전송량·정적 서버 정의 | 확인 대기 |
+| DEC-292 | PRD 작성자 확인 대상 아님(G1 벤치) | 벤치 자동화 계약 `window.flowBench`와 C3 판정 정의 | 확인 대기 |
+| DEC-293 | PRD 작성자 확인 대상 아님(G1 벤치) | WASM 경로 형식 어댑터 대응 규칙 (docling.rs `to:"json"` → 제품 Block) | 확인 대기 |
+| DEC-294 | PRD 작성자 확인 대상 아님(G1 벤치) | WASM 경로 엔진 오류 → 제품 오류 코드 매핑과 벤치 전용 코드 | 확인 대기 |
+| DEC-295 | PRD 작성자 확인 대상 아님(G1 벤치) | WASM 경로 inputPages·processedPages·noTextPages 정의와 no_text_layer 판정 | 확인 대기 |
+| DEC-296 | PRD 작성자 확인 대상 아님(G1 벤치) | G1 전송량 측정 원천 변경: Playwright 컨텍스트 요청 이벤트(DEC-291 측정 방식 대체) | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-16: DEC-293~295(T36 프런트 초안: 어댑터 매핑·엔진 오류 코드·쪽 정의), DEC-296(백엔드 초안: 전송량 측정 원천, DEC-291 대체) 추가, 확인 대기.
+- 2026-12-16: DEC-285~292 추가(T36 Generator 초안, 번호는 프런트 285·286, 백엔드 287~292로 조정). DEC-285(엔진 설치)·DEC-290(동률 규칙 수정, DEC-282 §3 대체) 승인(사용자).
+- 2026-12-16: DEC-273(선택 모델 평가 필수)·DEC-274(품질 기준선 로컬 Docling, 시간·비용 Railway) 승인(사용자, T36 착수 전).
 - 2026-12-16: DEC-282~284 추가(T35 재작업 3 Generator 초안, 확인 대기). DEC-282(대응 실패 0.5)·DEC-283(생성 의심 0.9·판정 보류·실패 문서) 승인(사용자, T36 파서 실행 전).
 - 2026-12-16: DEC-272·275 승인(사용자), DEC-281 추가(T35 한국어 글꼴 malgun.ttf, 사용자 선택).
 - 2026-12-16: DEC-272~280 추가(R3 작업 분할 T35~T51 지시서 작성, Planner, 확인 대기).

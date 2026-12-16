@@ -24,3 +24,8 @@ Thumbs.db
 
 # 사용자 개인 테스트용 PDF (커밋·보호 대상 아님)
 samples/\[CV\]*.pdf
+
+# T36 벤치(bench/r3): 결과 원문·npm 의존성·내려받은 엔진 복사본(npm run vendor로 다시 만든다)
+bench/r3/out/
+bench/r3/node_modules/
+bench/r3/web/vendor/

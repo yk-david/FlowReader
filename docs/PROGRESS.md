@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: 없음
-- 마지막 평가: T35 라운드 3(재검증) PASS → `done` (2026-12-16, WSL2)
-- 누적 전체 FAIL: 2 (T35)
-- 남은 항목·확인 주체: 없음. 사용자 확인 대기 DEC-284
-- 증거: `docs/evidence/T35/{generator,static,unit,e2e}/` (Git 제외, WSL2)
-- 다음 단계: T36(G1-A 벤치 하네스·모델 없는 WASM 품질 대조) 착수 전 DEC-268 승인 목록(docling.rs WASM 등)·DEC-273·274 확인
+- 마지막 평가: T36 라운드 2(재검증) PASS → `done` (2026-12-16, WSL2)
+- 누적 전체 FAIL: 1 (T36)
+- 남은 항목·확인 주체: 없음. 사용자 확인 대기 DEC-286~289·291~296
+- 증거: `docs/evidence/T36/` (Git 제외, WSL2)
+- 다음 단계: T37(G1-B 선택 모델 Heron INT8 CPU·FP32 WebGPU) 착수 전 DEC-268 승인 목록(모델 내려받기 등)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -60,7 +60,7 @@ T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12
 | T28 | 배포본 최종 인수(R2) | done | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33(done). 2026-12-14 착수. 라운드 1 FAIL(누적 1) → T27·T30·T32 재개로 원인 수정(DEC-247·250) → 2026-12-14 `in_progress` 복귀, 브랜치 `fix/t27-scroll-lock` 병합·배포 뒤 재검증. 라운드 2 PASS(+K5·K8) → `done` |
 | T34 | PLAN 목차화(PLAN·지시서 이중 정의 정리) | done | 지시서 전용 검사(K1~K14) + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀 | 사용자 결정 2026-12-14. `docs/tasks/T34.md`, DEC-255·256. 제품 코드 변경 0. 라운드 1 PASS → `done` |
 | T35 | R3 시험 PDF 세트와 사전 정답 | done | R3-001·002 (PRD3 K2·K3 입력, DEC-270·275) + 신규 초안 Q-R3-TESTSET-1 | `docs/tasks/T35.md`. 선행: 없음 (R3 첫 작업. G0 결정 DEC-263~271 승인 2026-12-16 뒤). R3(DEC-263·272), Planner 2026-12-16. 라운드 1·2 FAIL(DEC 미기록) → DEC-282~284 → 라운드 3 PASS(누적 FAIL 2) |
-| T36 | G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 | todo | R3-001 (PRD3 K1~K4, K8·K9, DEC-274) + 신규 초안 Q-R3-G1-QUALITY-1 | `docs/tasks/T36.md`. 선행: T35. R3(DEC-263·272), Planner 2026-12-16 |
+| T36 | G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 | done | R3-001 (PRD3 K1~K4, K8·K9, DEC-274) + 신규 초안 Q-R3-G1-QUALITY-1 | `docs/tasks/T36.md`. 선행: T35. R3(DEC-263·272), Planner 2026-12-16. 라운드 1 FAIL(C9·C11) → 라운드 2 PASS(누적 FAIL 1). WASM 모델 없는 경로 11쪽 1/76·그림 0/3 |
 | T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | todo | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
 | T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | todo | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T37 (DEC-273으로 T37 미착수가 기록되면 T36). R3(DEC-263·272), Planner 2026-12-16 |
 | T39 | G1-D 비교표·재현 자료·G1 판정 | todo | R3-001 (PRD3 K10·K11, K23 일부, DEC-266·272) + 신규 초안 Q-R3-G1-REPORT-1, Q-R3-DEPEND-1(추정) | `docs/tasks/T39.md`. 선행: T38. R3(DEC-263·272), Planner 2026-12-16 |
@@ -1797,6 +1797,62 @@ task-pipeline 재개 wf_062e9340-f64(사용자 지시). resume_hint의 rework·r
 - ② 의사결정 기록 점검 PASS. static 참고 사항 세 가지를 반영했다. DEC-282·283 Decision 문구를 승인 반영으로 고쳤고, `verify_r3.py` TOL_PT ±0.5pt를 DEC-284에 보충했고, 구현 보고에 COMPOUND 확인 줄을 추가했다.
 - ③ 새 `확인 대기`: DEC-284(T35 시험 세트 구성·제작 방식). DEC-282·283은 사용자 승인.
 - 최초 평가는 작업 ID만 받은 평가였다(wf_7cadc640-5fa 라운드 1 initial).
+
+### T36 · 구현 1 → STOPPED_APPROVAL (평가 전, 누적 FAIL 0, 2026-12-16)
+
+task-pipeline wf_6cc75399-5c7(사용자 지시). 평가 단계 전에 승인 대기로 멈췄다(평가 라운드 아님).
+- generator-frontend: 조사만 했다(설치 0, 변경 0). npm `docling.rs-wasm@2.100.1`(MIT, 의존성 0, gzip 약 5.6 MB)을 확인했고, Rust·pdf-lib는 필요 없다(엔진에 `pages` 옵션이 있음). 사용자 고지: 모델 없는 경로는 텍스트층만 추출한다(제목·표·그림 없음).
+- generator-backend: `bench/r3/{score,server_baseline,serve,run_quality}.py`, README, 테스트 36+1을 만들었고 `.gitignore`에 3줄을 추가했다. fast 36 passed, real 1 passed. 서버 기준선 11쪽 76/76·그림 3/3, K3 7건 기록, 2회 해시 동일. RULES §3 동률 결함을 발견했다(정상 순서를 틀림으로 셈).
+- 사용자 결정(2026-12-16): ① 엔진 설치 승인(DEC-285) ② 동률 규칙 수정(DEC-290, DEC-282 §3 대체). DEC-286~289·291·292는 확인 대기로 기록(Generator 초안 번호를 조정).
+- 공용 기록 해시: workflow 전후 변경 0. 작업 트리에는 `.gitignore`·`bench/`가 남았다(Generator 산출물).
+
+### T36 · 승인 뒤 재개 1 → 라운드 1 · 전체: FAIL (누적 FAIL 1, 2026-12-16)
+
+task-pipeline wf_e80e565d-f9a(사용자 지시). 최초 평가는 작업 ID만 받은 평가다(라운드 1 initial). 증거 `docs/evidence/T36/{static,unit,e2e,score,...}/`(Git 제외).
+- 구현: generator-frontend가 `docling.rs-wasm@2.100.1`을 승인된 명령으로만 설치했다(DEC-285, integrity 일치). 이어 `bench/r3/web/`(벤치 페이지·Worker·어댑터·vendor 도구)와 Node 테스트 14개를 만들었다. generator-backend는 RULES §3 동률 문장 1곳과 score.py를 고쳤고(DEC-290), 서버 기준선을 다시 채점했다. 통합 담당으로 run_quality(wasm-nomodel)를 실행하고 전송량 측정을 Playwright 요청 이벤트로 바꿨다.
+- 결과 요약(R):
+  - 서버 Docling 기준선: 11쪽 76/76·그림 3/3. T35 세트에서 ko-a·b·c 통과, en-a 94.8% 미달, en-b·en-c 판정 보류(생성 의심 각 1).
+  - 모델 없는 WASM: 11쪽 4항목 모두 일치 1/76(종류 51, 텍스트 23, 순서 72, 쪽 73), 그림–캡션 0/3 → 미달로 기록. 쪽 범위 1–5→11–15→6–10 처리 쪽 일치, 재요청 추가 변환 0, 전송량 5,513,884 B(15 MB 안), 외부 요청 0. 암호화 PDF는 `corrupt_pdf`(제품은 `encrypted_pdf`, DEC-294).
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C1~C5 | – | PASS(C1·C2·C4) | PASS(C1~C5) | PASS (경로별 미달은 기록 대상, 지시서) |
+| C6 재현 | PASS | PASS | PASS | PASS |
+| C7 정답 읽기 전용 | PASS | PASS | – | PASS |
+| C8 단위 | – | PASS | – | PASS |
+| C9 범위·Git 제외 | **FAIL** — `bench/r3/web/vendor/`(17.5 MB wasm)가 Git 무시 목록에 없음, 없는 경로 `bench/r3/engines/` | – | – | FAIL |
+| C10 회귀 | PASS | PASS | – | PASS |
+| C11 의사결정 기록 | **FAIL** — 어댑터 매핑·엔진 오류 코드·쪽 정의 DEC 없음, DEC-291 본문(CDP)과 구현(Playwright) 불일치 | – | – | FAIL |
+
+### T36 · 재작업 1 → STOPPED_APPROVAL (2026-12-16)
+
+- generator-backend: C9를 고쳤다. `.gitignore`의 `bench/r3/engines/`를 `bench/r3/web/vendor/`로 바꾸고 README에 `npm --prefix bench/r3 ci --ignore-scripts`·`run vendor`를 넣었다. check-ignore OK, 새 체크아웃 재현 SHA 일치, pytest 54 passed.
+- generator-frontend: 코드 변경 0. DEC 초안 3건을 냈고 C-06 규칙대로 재평가 전에 승인 대기로 멈췄다(FAIL 소모 없음).
+- 메인 세션: DEC-293~295(프런트), DEC-296(전송량 측정 원천, DEC-291 대체)을 확인 대기로 기록하고 DEC-291·290 본문에 대체·변경 파일을 적었다. 공용 기록 해시는 workflow 전후 변경 0. `samples/r3/RULES.md` 변경은 DEC-290 범위(1줄).
+- remarks: generator-backend #1 응답 끝 JSON 블록 없음(기록만).
+
+### T36 · 라운드 2 (재검증) · 전체: PASS → `done` (누적 FAIL 1, 2026-12-16)
+
+task-pipeline 재개 wf_9454d36b-a73(사용자 지시). resume_hint의 rework·recheck를 그대로 썼다. Generator 재작업은 변경 0이었다(C9·C11 반영 상태 확인만, DEC-293~295 본문과 코드 행 대조 일치).
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C9 범위·Git 제외 | PASS (`git check-ignore -v` vendor wasm exit 0, `bench/r3/engines/` 없음) | – | – | PASS |
+| C11 의사결정 기록 | PASS (DEC-285~296, DEC-291→296 대체 표기) | – | – | PASS |
+| C1·C2·C4 | – | PASS (score.json 라운드 1과 바이트 동일) | PASS | PASS |
+| C3·C5 | – | – | PASS | PASS |
+| C6 재현 기록 (담당 S·E) | PASS | (담당 밖, 판정 안 함) | PASS | PASS |
+| C7·C10 | PASS | PASS | – | PASS |
+| C8 | – | PASS (37 passed) | – | PASS |
+
+workflow 상태는 CONFLICT였다. 메인 세션이 넘긴 recheck에서 C6이 unit 회귀 목록에 들어 있었는데, unit이 "C6은 S·E 몫"이라며 판정하지 않아 빈칸이 생겼다. 지시서상 C6 담당은 S·E이고 둘 다 PASS다. 다른 판정이 아니라 담당 밖 항목이 비어 있었던 것이다. 사용자 결정(2026-12-16)으로 PASS 판정 → `done`.
+
+`done` 전 확인:
+- ① C1~C11 PASS(R 증거: 실제 Docling 기준선·실제 WASM 엔진·시스템 Chrome). 경로별 품질 미달(WASM 11쪽 1/76·그림 0/3, 서버 en-a 94.8%)은 지시서상 기록 대상이다.
+- ② 의사결정 기록 점검 PASS.
+- ③ 새 `확인 대기`: DEC-286~289, DEC-291~296. DEC-285·290은 사용자 승인.
+- 최초 평가는 작업 ID만 받은 평가였다(wf_e80e565d-f9a 라운드 1 initial).
+- 교훈: C-13에 산출물 폴더 Git 제외 규칙을 보충했다. recheck args의 회귀 목록은 지시서 담당 역할에만 넣는다(이번 CONFLICT 원인).
 
 ## 블로커·열린 항목
 
