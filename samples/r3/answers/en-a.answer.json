@@ -1,0 +1,1436 @@
+{
+ "schemaVersion": 1,
+ "kind": "r3-independent-answer-key",
+ "docId": "en-a",
+ "authoredFrom": "samples/r3/source/en-a.json (원고만). PDF·파서 출력 미사용. 파서 출력으로 수정 금지.",
+ "rules": "samples/r3/RULES.md (DEC-275)",
+ "document": {
+  "file": "samples/r3/en-a.pdf",
+  "language": "en",
+  "title": "Field Notes on a Fictional Tram Scheduler",
+  "totalPages": 12
+ },
+ "readingOrderRule": "쪽 제목(있으면) → full(한 단 영역) 위→아래 → 왼쪽 칸 위→아래 → 오른쪽 칸 위→아래. 회전 적용 뒤 보이는 쪽 기준. 캡션이 그림 위면 caption → figure, 아래면 figure → caption.",
+ "pages": [
+  {
+   "page": 1,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "mixed",
+   "textLayer": true
+  },
+  {
+   "page": 2,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 3,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 4,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 5,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 6,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 7,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 8,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 9,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 10,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 11,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 12,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  }
+ ],
+ "segments": [
+  {
+   "start": 1,
+   "end": 5
+  },
+  {
+   "start": 6,
+   "end": 10
+  },
+  {
+   "start": 11,
+   "end": 12
+  }
+ ],
+ "blocks": [
+  {
+   "id": "en-a-p01-b000",
+   "page": 1,
+   "column": "full",
+   "kind": "heading",
+   "readingOrder": 0,
+   "level": 1,
+   "text": "Field Notes on a Fictional Tram Scheduler"
+  },
+  {
+   "id": "en-a-p01-b001",
+   "page": 1,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 1,
+   "text": "These notes describe a small scheduling program for an imaginary tram line with nine stops. They cover the timetable model, the delay rules, and the tests we ran on a laptop."
+  },
+  {
+   "id": "en-a-p01-b002",
+   "page": 1,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 2,
+   "level": 2,
+   "text": "1. Motivation"
+  },
+  {
+   "id": "en-a-p01-b003",
+   "page": 1,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 3,
+   "text": "The old timetable was a spreadsheet edited by hand every season. A single typo could leave a stop without service for a whole afternoon."
+  },
+  {
+   "id": "en-a-p01-b004",
+   "page": 1,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 4,
+   "text": "We wanted a program that produces the timetable from a few rules, so that a change in one rule updates every trip at once."
+  },
+  {
+   "id": "en-a-p01-b005",
+   "page": 1,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 5,
+   "level": 2,
+   "text": "2. Scope"
+  },
+  {
+   "id": "en-a-p01-b006",
+   "page": 1,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 6,
+   "text": "The scheduler plans one line with two directions. It does not handle crew rosters, ticket prices, or depot maintenance."
+  },
+  {
+   "id": "en-a-p01-b007",
+   "page": 1,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 7,
+   "text": "All numbers in these notes are invented. They were chosen to be easy to check with mental arithmetic."
+  },
+  {
+   "id": "en-a-p02-b008",
+   "page": 2,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 8,
+   "level": 2,
+   "text": "3. The line model"
+  },
+  {
+   "id": "en-a-p02-b009",
+   "page": 2,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 9,
+   "text": "Each stop has a name, a dwell time, and the running time to the next stop. Running times differ between morning and evening because of traffic lights."
+  },
+  {
+   "id": "en-a-p02-b010",
+   "page": 2,
+   "column": "left",
+   "kind": "figure",
+   "readingOrder": 10,
+   "figureKey": "en-a-fig1",
+   "aspectRatio": 2.0,
+   "captionId": "en-a-p02-b011"
+  },
+  {
+   "id": "en-a-p02-b011",
+   "page": 2,
+   "column": "left",
+   "kind": "caption",
+   "readingOrder": 11,
+   "text": "Figure 1. Stops, segments, and the two terminal loops of the line",
+   "captionOf": "en-a-p02-b010"
+  },
+  {
+   "id": "en-a-p02-b012",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 12,
+   "text": "The two ends of the line are loops, so a tram can turn around without reversing. A loop takes four minutes including a short rest for the driver."
+  },
+  {
+   "id": "en-a-p02-b013",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 13,
+   "text": "The model stores times in whole seconds. Rounding to minutes only happens when the timetable is printed for passengers."
+  },
+  {
+   "id": "en-a-p02-b014",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 14,
+   "text": "A segment can be marked as single track. Only one tram may occupy a single track segment at a time."
+  },
+  {
+   "id": "en-a-p03-b015",
+   "page": 3,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 15,
+   "level": 2,
+   "text": "4. Headway rules"
+  },
+  {
+   "id": "en-a-p03-b016",
+   "page": 3,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 16,
+   "text": "Headway is the time between two trams at the same stop. The rules give a target headway for each hour of the day."
+  },
+  {
+   "id": "en-a-p03-b017",
+   "page": 3,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 17,
+   "text": "During the morning peak the target is six minutes. Late in the evening it grows to fifteen minutes."
+  },
+  {
+   "id": "en-a-p03-b018",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 18,
+   "text": "When the target changes, the scheduler spreads the change over three trips instead of jumping at once. Passengers notice sudden gaps more than slow drift."
+  },
+  {
+   "id": "en-a-p03-b019",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 19,
+   "text": "The number of trams needed follows from the round trip time divided by the headway, rounded up to a whole tram."
+  },
+  {
+   "id": "en-a-p04-b020",
+   "page": 4,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 20,
+   "level": 2,
+   "text": "5. A note on paper sizes"
+  },
+  {
+   "id": "en-a-p04-b021",
+   "page": 4,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 21,
+   "text": "This page uses a different paper size from its neighbours. The planning office prints on A4 while the operations office prints on Letter."
+  },
+  {
+   "id": "en-a-p04-b022",
+   "page": 4,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 22,
+   "text": "Mixing the two in one file happens often in practice, so this test document keeps both sizes on purpose."
+  },
+  {
+   "id": "en-a-p04-b023",
+   "page": 4,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 23,
+   "level": 2,
+   "text": "6. Single track sections"
+  },
+  {
+   "id": "en-a-p04-b024",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 24,
+   "text": "On a single track section the scheduler places passing points at the stops on either end. A tram waits at a passing point if the section ahead is busy."
+  },
+  {
+   "id": "en-a-p04-b025",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 25,
+   "text": "Waiting time is added to the dwell time of that stop. The printed timetable shows the longer dwell so that passengers are not surprised."
+  },
+  {
+   "id": "en-a-p05-b026",
+   "page": 5,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 26,
+   "level": 2,
+   "text": "7. Building the timetable"
+  },
+  {
+   "id": "en-a-p05-b027",
+   "page": 5,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 27,
+   "text": "The scheduler starts from the first departure of the day and adds trips one by one. Each new trip is placed as early as the headway rule allows."
+  },
+  {
+   "id": "en-a-p05-b028",
+   "page": 5,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 28,
+   "text": "If a trip would break the single track rule, it is shifted later by whole seconds until it fits."
+  },
+  {
+   "id": "en-a-p05-b029",
+   "page": 5,
+   "column": "right",
+   "kind": "caption",
+   "readingOrder": 29,
+   "text": "Figure 2. Planned headway across the day for the northbound direction",
+   "captionOf": "en-a-p05-b030"
+  },
+  {
+   "id": "en-a-p05-b030",
+   "page": 5,
+   "column": "right",
+   "kind": "figure",
+   "readingOrder": 30,
+   "figureKey": "en-a-fig2",
+   "aspectRatio": 1.52381,
+   "captionId": "en-a-p05-b029"
+  },
+  {
+   "id": "en-a-p05-b031",
+   "page": 5,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 31,
+   "text": "After all trips are placed, a second pass checks that no stop waits longer than the target headway plus two minutes."
+  },
+  {
+   "id": "en-a-p06-b032",
+   "page": 6,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 32,
+   "level": 2,
+   "text": "8. Delay rules"
+  },
+  {
+   "id": "en-a-p06-b033",
+   "page": 6,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 33,
+   "text": "Real trams run late. The scheduler therefore includes recovery time at the terminal loops, which absorbs small delays before the return trip."
+  },
+  {
+   "id": "en-a-p06-b034",
+   "page": 6,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 34,
+   "text": "Recovery time is five percent of the one way running time, but never less than one minute."
+  },
+  {
+   "id": "en-a-p06-b035",
+   "page": 6,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 35,
+   "text": "When a delay is larger than the recovery time, the controller may skip the loop rest. This is a manual decision and is not automated."
+  },
+  {
+   "id": "en-a-p06-b036",
+   "page": 6,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 36,
+   "text": "The scheduler records how often each loop rest would have been skipped in a simulated week. Loops with many skips get more recovery time."
+  },
+  {
+   "id": "en-a-p07-b037",
+   "page": 7,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 37,
+   "level": 2,
+   "text": "9. Fleet summary"
+  },
+  {
+   "id": "en-a-p07-b038",
+   "page": 7,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 38,
+   "text": "The table below summarises the fleet needed in each period. It is included as an element that a reading view does not have to rebuild."
+  },
+  {
+   "id": "en-a-p07-b039",
+   "page": 7,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 39,
+   "text": "Two spare trams stay at the depot in every period to cover breakdowns."
+  },
+  {
+   "id": "en-a-p07-b040",
+   "page": 7,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 40,
+   "level": 2,
+   "text": "10. Data format"
+  },
+  {
+   "id": "en-a-p07-b041",
+   "page": 7,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 41,
+   "text": "The timetable is written as a plain text file with one trip per line. Each line lists the stop names and the departure times in seconds after midnight."
+  },
+  {
+   "id": "en-a-p07-b042",
+   "page": 7,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 42,
+   "text": "A small converter turns the file into the passenger timetable. The converter is the only part that knows about fonts and page layout."
+  },
+  {
+   "id": "en-a-p08-b043",
+   "page": 8,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 43,
+   "level": 2,
+   "text": "11. Testing"
+  },
+  {
+   "id": "en-a-p08-b044",
+   "page": 8,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 44,
+   "text": "We tested the scheduler with three made up seasons. Each season changed one running time and one headway target."
+  },
+  {
+   "id": "en-a-p08-b045",
+   "page": 8,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 45,
+   "text": "For every season the test compares the number of trips, the fleet size, and the longest wait at any stop against values computed by hand."
+  },
+  {
+   "id": "en-a-p08-b046",
+   "page": 8,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 46,
+   "text": "The hand values were written down before the program was run. This kept us from adjusting the expected numbers to match the output."
+  },
+  {
+   "id": "en-a-p08-b047",
+   "page": 8,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 47,
+   "text": "Two of the three seasons matched on the first run. The third revealed a rounding error in the loop time."
+  },
+  {
+   "id": "en-a-p09-b048",
+   "page": 9,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 48,
+   "level": 2,
+   "text": "12. The rounding error"
+  },
+  {
+   "id": "en-a-p09-b049",
+   "page": 9,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 49,
+   "text": "The loop time was stored in minutes in one place and in seconds in another. A loop of four minutes was read as four seconds by the delay rule."
+  },
+  {
+   "id": "en-a-p09-b050",
+   "page": 9,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 50,
+   "text": "As a result the scheduler believed the trams could turn around almost instantly and planned one tram too few."
+  },
+  {
+   "id": "en-a-p09-b051",
+   "page": 9,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 51,
+   "text": "The fix was to store every duration in seconds and to name each field with its unit. The test caught the error because the fleet size was checked by hand."
+  },
+  {
+   "id": "en-a-p09-b052",
+   "page": 9,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 52,
+   "text": "This page is again printed on A4 to keep a second size change inside the same five page segment."
+  },
+  {
+   "id": "en-a-p10-b053",
+   "page": 10,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 53,
+   "level": 2,
+   "text": "13. Results"
+  },
+  {
+   "id": "en-a-p10-b054",
+   "page": 10,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 54,
+   "text": "With the fix in place the scheduler produced all three seasons in under a second on an ordinary laptop."
+  },
+  {
+   "id": "en-a-p10-b055",
+   "page": 10,
+   "column": "left",
+   "kind": "figure",
+   "readingOrder": 55,
+   "figureKey": "en-a-fig3",
+   "aspectRatio": 1.5,
+   "captionId": "en-a-p10-b056"
+  },
+  {
+   "id": "en-a-p10-b056",
+   "page": 10,
+   "column": "left",
+   "kind": "caption",
+   "readingOrder": 56,
+   "text": "Figure 3. Trams in service per hour for the summer season",
+   "captionOf": "en-a-p10-b055"
+  },
+  {
+   "id": "en-a-p10-b057",
+   "page": 10,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 57,
+   "text": "The planning office compared the generated timetable with the old spreadsheet. The generated version had no stop without service and used the same number of trams."
+  },
+  {
+   "id": "en-a-p10-b058",
+   "page": 10,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 58,
+   "text": "Drivers asked for longer rests at the northern loop. The rule change took one line and regenerated every trip."
+  },
+  {
+   "id": "en-a-p11-b059",
+   "page": 11,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 59,
+   "level": 2,
+   "text": "14. Open questions"
+  },
+  {
+   "id": "en-a-p11-b060",
+   "page": 11,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 60,
+   "text": "The scheduler does not yet model special events such as concerts that end at the same moment. Those still need manual extra trips."
+  },
+  {
+   "id": "en-a-p11-b061",
+   "page": 11,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 61,
+   "text": "We are also unsure how to present skipped loop rests to drivers without making the timetable harder to read."
+  },
+  {
+   "id": "en-a-p11-b062",
+   "page": 11,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 62,
+   "level": 2,
+   "text": "15. Acknowledgements"
+  },
+  {
+   "id": "en-a-p11-b063",
+   "page": 11,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 63,
+   "text": "These notes thank the imaginary planning office for its patience. Any resemblance to a real tram line is accidental."
+  },
+  {
+   "id": "en-a-p12-b064",
+   "page": 12,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 64,
+   "level": 2,
+   "text": "16. Closing remarks"
+  },
+  {
+   "id": "en-a-p12-b065",
+   "page": 12,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 65,
+   "text": "A timetable built from rules is easier to change than one built by hand, but only if the rules are written in clear units."
+  },
+  {
+   "id": "en-a-p12-b066",
+   "page": 12,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 66,
+   "text": "The shortest page of these notes ends here, which also makes the last segment of the file shorter than five pages."
+  }
+ ],
+ "figurePairs": [
+  {
+   "figureKey": "en-a-fig1",
+   "figureBlockId": "en-a-p02-b010",
+   "captionBlockId": "en-a-p02-b011",
+   "page": 2,
+   "column": "left",
+   "captionPosition": "below",
+   "captionText": "Figure 1. Stops, segments, and the two terminal loops of the line",
+   "aspectRatio": 2.0
+  },
+  {
+   "figureKey": "en-a-fig2",
+   "figureBlockId": "en-a-p05-b030",
+   "captionBlockId": "en-a-p05-b029",
+   "page": 5,
+   "column": "right",
+   "captionPosition": "above",
+   "captionText": "Figure 2. Planned headway across the day for the northbound direction",
+   "aspectRatio": 1.52381
+  },
+  {
+   "figureKey": "en-a-fig3",
+   "figureBlockId": "en-a-p10-b055",
+   "captionBlockId": "en-a-p10-b056",
+   "page": 10,
+   "column": "left",
+   "captionPosition": "below",
+   "captionText": "Figure 3. Trams in service per hour for the summer season",
+   "aspectRatio": 1.5
+  }
+ ],
+ "orderPairs": [
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p01-b000",
+   "after": "en-a-p01-b001",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p01-b001",
+   "after": "en-a-p01-b002",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p01-b002",
+   "after": "en-a-p01-b003",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p01-b003",
+   "after": "en-a-p01-b004",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p01-b004",
+   "after": "en-a-p01-b005",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p01-b005",
+   "after": "en-a-p01-b006",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p01-b006",
+   "after": "en-a-p01-b007",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p01-b007",
+   "after": "en-a-p02-b008",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p02-b008",
+   "after": "en-a-p02-b009",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p02-b009",
+   "after": "en-a-p02-b012",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p02-b012",
+   "after": "en-a-p02-b013",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p02-b013",
+   "after": "en-a-p02-b014",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p02-b014",
+   "after": "en-a-p03-b015",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p03-b015",
+   "after": "en-a-p03-b016",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p03-b016",
+   "after": "en-a-p03-b017",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p03-b017",
+   "after": "en-a-p03-b018",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p03-b018",
+   "after": "en-a-p03-b019",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p03-b019",
+   "after": "en-a-p04-b020",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p04-b020",
+   "after": "en-a-p04-b021",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p04-b021",
+   "after": "en-a-p04-b022",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p04-b022",
+   "after": "en-a-p04-b023",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p04-b023",
+   "after": "en-a-p04-b024",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p04-b024",
+   "after": "en-a-p04-b025",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p04-b025",
+   "after": "en-a-p05-b026",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p05-b026",
+   "after": "en-a-p05-b027",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p05-b027",
+   "after": "en-a-p05-b028",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-a-p05-b028",
+   "after": "en-a-p05-b031",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p06-b032",
+   "after": "en-a-p06-b033",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p06-b033",
+   "after": "en-a-p06-b034",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p06-b034",
+   "after": "en-a-p06-b035",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p06-b035",
+   "after": "en-a-p06-b036",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p06-b036",
+   "after": "en-a-p07-b037",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p07-b037",
+   "after": "en-a-p07-b038",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p07-b038",
+   "after": "en-a-p07-b039",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p07-b039",
+   "after": "en-a-p07-b040",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p07-b040",
+   "after": "en-a-p07-b041",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p07-b041",
+   "after": "en-a-p07-b042",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p07-b042",
+   "after": "en-a-p08-b043",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p08-b043",
+   "after": "en-a-p08-b044",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p08-b044",
+   "after": "en-a-p08-b045",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p08-b045",
+   "after": "en-a-p08-b046",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p08-b046",
+   "after": "en-a-p08-b047",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p08-b047",
+   "after": "en-a-p09-b048",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p09-b048",
+   "after": "en-a-p09-b049",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p09-b049",
+   "after": "en-a-p09-b050",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p09-b050",
+   "after": "en-a-p09-b051",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p09-b051",
+   "after": "en-a-p09-b052",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p09-b052",
+   "after": "en-a-p10-b053",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p10-b053",
+   "after": "en-a-p10-b054",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p10-b054",
+   "after": "en-a-p10-b057",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-a-p10-b057",
+   "after": "en-a-p10-b058",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    11,
+    12
+   ],
+   "before": "en-a-p11-b059",
+   "after": "en-a-p11-b060",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    11,
+    12
+   ],
+   "before": "en-a-p11-b060",
+   "after": "en-a-p11-b061",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    11,
+    12
+   ],
+   "before": "en-a-p11-b061",
+   "after": "en-a-p11-b062",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    11,
+    12
+   ],
+   "before": "en-a-p11-b062",
+   "after": "en-a-p11-b063",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    11,
+    12
+   ],
+   "before": "en-a-p11-b063",
+   "after": "en-a-p12-b064",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    11,
+    12
+   ],
+   "before": "en-a-p12-b064",
+   "after": "en-a-p12-b065",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    11,
+    12
+   ],
+   "before": "en-a-p12-b065",
+   "after": "en-a-p12-b066",
+   "type": "same-column"
+  }
+ ],
+ "unsupported": [
+  {
+   "id": "en-a-tab1",
+   "type": "table",
+   "page": 7,
+   "column": "left",
+   "afterBlockId": "en-a-p07-b038",
+   "texts": [
+    "Period",
+    "Headway",
+    "Trams",
+    "Morning peak",
+    "6 min",
+    "11",
+    "Midday",
+    "10 min",
+    "7",
+    "Evening",
+    "15 min",
+    "5"
+   ]
+  }
+ ],
+ "features": {
+  "twoColumnPages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "mixedLayoutPages": [
+   1
+  ],
+  "oneColumnPages": [],
+  "rotate90Pages": [],
+  "rotate270Pages": [],
+  "landscapePages": [],
+  "paperSizes": [
+   "A4",
+   "Letter"
+  ],
+  "captionAbovePages": [
+   5
+  ],
+  "captionBelowPages": [
+   2,
+   10
+  ],
+  "shortLastSegment": true,
+  "unsupportedPages": [
+   7
+  ]
+ },
+ "expected": {
+  "blockCountByPage": {
+   "1": 8,
+   "2": 7,
+   "3": 5,
+   "4": 6,
+   "5": 6,
+   "6": 5,
+   "7": 6,
+   "8": 5,
+   "9": 5,
+   "10": 6,
+   "11": 5,
+   "12": 3
+  },
+  "figureCountByPage": {
+   "1": 0,
+   "2": 1,
+   "3": 0,
+   "4": 0,
+   "5": 1,
+   "6": 0,
+   "7": 0,
+   "8": 0,
+   "9": 0,
+   "10": 1,
+   "11": 0,
+   "12": 0
+  },
+  "figureCount": 3,
+  "segmentCount": 3,
+  "orderPairCount": 58
+ }
+}

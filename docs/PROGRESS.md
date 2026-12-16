@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T35 R3 시험 PDF 세트와 사전 정답 (in_progress, 2026-12-16 착수, task-pipeline 사용자 지시)
-- 마지막 평가: 없음 (최초 평가 전)
-- 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: 구현·평가 전체. 착수 전 승인 완료(DEC-281 글꼴 malgun.ttf, 새 패키지·내려받기 0), DEC-272·275 승인
-- 증거: `docs/evidence/T35/` (예정)
-- 다음 단계: task-pipeline(generator-backend → static·unit·e2e 평가) 반환 뒤 구현 보고·평가 라운드 기록
+- 마지막 평가: 라운드 2 FAIL → 재작업 2 뒤 STOPPED_APPROVAL (wf_7cadc640-5fa). C1~C6·C8·C9 PASS, C10·의사결정 기록 FAIL(DEC 미기록 → DEC-282~284 기록함), C7 NOT TESTED(커밋 전)
+- 누적 전체 FAIL: 2 (다음 FAIL이면 3회로 멈춤)
+- 남은 항목·확인 주체: DEC-282·283 승인(사용자 2026-12-16), `samples/r3/` 커밋(C7) 완료. 재개 평가 — C10·의사결정 기록·C7·Q-R3-TESTSET-1
+- 증거: `docs/evidence/T35/{generator,static,unit,e2e}/` (Git 제외)
+- 다음 단계: task-pipeline 재개(사용자 지시 2026-12-16, resume_hint + static C7·Q-R3-TESTSET-1 재판정)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -1742,6 +1742,42 @@ DEC-250으로 재개. 구현 d380858(`webapp.test.ts` t32_k1 혼합 색 검사�
 - 최초 평가는 작업 ID만 받은 평가였다(라운드 1).
 
 참고: 2026-12-15 WSL2 세션이 원격을 fetch하지 않은 채 T18을 다시 구현하고 평가했다(e09ae4c·9febbab). 이 중복분은 채택하지 않았다. 커밋은 로컬 `backup/t18-wsl2-dup`에, 증거는 `docs/evidence/T18/_dup-e09ae4c/`에 두었고 둘 다 push하지 않았다. 이 라운드 판정에는 쓰지 않았다. 둘 다 같은 날 사용자 지시로 지웠다.
+
+### T35 · 라운드 1 · 전체: FAIL (누적 FAIL 1, 2026-12-16)
+
+task-pipeline 실행 wf_7cadc640-5fa(사용자 지시). 최초 평가는 작업 ID만 받은 평가다. generator-backend가 `samples/r3/`(6문서·14구간 PDF, 원고, 정답, RULES.md, 도구, 테스트 17개)를 만들었고 파서 실행은 0이다. 증거 `docs/evidence/T35/{generator,static,unit}/`(Git 제외).
+
+| 항목 | 종류 | static | unit | 판정 |
+|---|---|---|---|---|
+| C1 PDF 텍스트층 | R | PASS | PASS | PASS |
+| C2 구간·구성 17항목 | R | PASS | PASS | PASS |
+| C3 정답 독립성(PDF 미열람) | R | PASS | PASS | PASS |
+| C4 정답 구조·일관성 | R | – | PASS | PASS |
+| C5 PDF–정답 대조 | R | – | PASS | PASS |
+| C6 30 MiB 경계 파일 | R | PASS | PASS | PASS |
+| C7 RULES.md 파서 실행 전 커밋 | S | NOT TESTED (`samples/r3/` 미커밋, 커밋은 메인 세션 몫) | – | NOT TESTED |
+| C8 파서 미실행 | S | PASS | – | PASS |
+| C9 범위·보호 대상 | S | PASS | – | PASS |
+| C10 / 의사결정 기록 | S | FAIL | FAIL | **FAIL** — RULES.md·생성 도구의 새 결정(대응 실패 0.5, 생성 의심 0.9, 순서쌍 정의, 캡션 연결, 회전 좌표, 문서 구성, Pillow·malgunbd)에 DEC 없음 |
+| Q-R3-TESTSET-1 | R | NOT TESTED (C7과 같은 이유) | PASS | CONFLICT → C7 뒤 재확인 |
+
+evaluator-e2e: 지시서상 E 항목이 없어 판정 없음(포트 점검만).
+
+### T35 · 라운드 2 (재작업 1 뒤) · 전체: FAIL (누적 FAIL 2, 2026-12-16)
+
+재작업 1은 변경 파일 0이다. Generator는 DEC 초안만 다시 냈다. DECISION.md 기록은 메인 세션 몫인데 workflow 안에서 바로 재평가가 돌아 같은 FAIL이 반복됐다.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C10 | FAIL | – | FAIL | **FAIL** (라운드 1과 같은 원인, DECISION.md diff 0) |
+| 의사결정 기록 | FAIL | FAIL | FAIL | **FAIL** |
+| C1~C6·C8·C9·Q-R3-TESTSET-1(unit) | PASS | PASS | – | PASS 유지 |
+
+### T35 · 재작업 2 → STOPPED_APPROVAL (2026-12-16)
+
+Generator 재작업 2는 변경 0이고 DEC 초안을 DEC-282~284 세 건으로 정리했다. 그 뒤 승인 대기로 멈췄다. 요청 2건: ① DEC-282~284를 메인 세션이 DECISION.md에 기록한 뒤 재평가 ② K2 판정 임계(대응 실패 LCS<0.5×len, 생성 의심 cov<0.9·판정 보류·실패 문서 처리)를 T36 첫 파서 실행 전에 사용자가 확인. 메인 세션은 DEC-282~284를 확인 대기로 기록했다(2026-12-16). 공용 기록 해시 대조: workflow 전후 변경 0.
+
+관찰(하네스): workflow 안에서는 메인 세션의 DEC 기록이 라운드 사이에 끼어들 수 없다. 그래서 재작업 1 라운드가 고칠 수 없는 같은 FAIL로 누적 FAIL을 하나 더 소모했다. 재개 때 다음 FAIL이면 누적 3회로 멈춘다.
 
 ## 블로커·열린 항목
 

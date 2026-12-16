@@ -1,0 +1,1196 @@
+{
+ "schemaVersion": 1,
+ "kind": "r3-independent-answer-key",
+ "docId": "en-c",
+ "authoredFrom": "samples/r3/source/en-c.json (원고만). PDF·파서 출력 미사용. 파서 출력으로 수정 금지.",
+ "rules": "samples/r3/RULES.md (DEC-275)",
+ "document": {
+  "file": "samples/r3/en-c.pdf",
+  "language": "en",
+  "title": "Workshop Handbook: Hobby Greenhouse Sensors",
+  "totalPages": 10
+ },
+ "readingOrderRule": "쪽 제목(있으면) → full(한 단 영역) 위→아래 → 왼쪽 칸 위→아래 → 오른쪽 칸 위→아래. 회전 적용 뒤 보이는 쪽 기준. 캡션이 그림 위면 caption → figure, 아래면 figure → caption.",
+ "pages": [
+  {
+   "page": 1,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "mixed",
+   "textLayer": true
+  },
+  {
+   "page": 2,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 3,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 4,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 5,
+   "size": "Letter",
+   "orientation": "landscape",
+   "rotate": 0,
+   "mediaBoxPt": [
+    792.0,
+    612.0
+   ],
+   "displaySizePt": [
+    792.0,
+    612.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 6,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 7,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 8,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 90,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    792.0,
+    612.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 9,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 10,
+   "size": "Letter",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    612.0,
+    792.0
+   ],
+   "displaySizePt": [
+    612.0,
+    792.0
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  }
+ ],
+ "segments": [
+  {
+   "start": 1,
+   "end": 5
+  },
+  {
+   "start": 6,
+   "end": 10
+  }
+ ],
+ "blocks": [
+  {
+   "id": "en-c-p01-b000",
+   "page": 1,
+   "column": "full",
+   "kind": "heading",
+   "readingOrder": 0,
+   "level": 1,
+   "text": "Workshop Handbook: Hobby Greenhouse Sensors"
+  },
+  {
+   "id": "en-c-p01-b001",
+   "page": 1,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 1,
+   "text": "This handbook accompanies an imaginary evening workshop on sensors for a small backyard greenhouse. It explains soil moisture, light, and air sensing with parts that cost little."
+  },
+  {
+   "id": "en-c-p01-b002",
+   "page": 1,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 2,
+   "level": 2,
+   "text": "1. Who this is for"
+  },
+  {
+   "id": "en-c-p01-b003",
+   "page": 1,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 3,
+   "text": "Participants should know how to plug a board into a computer and edit a short program. No soldering is required."
+  },
+  {
+   "id": "en-c-p01-b004",
+   "page": 1,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 4,
+   "text": "Each table shares one kit. Kits are returned at the end of the evening."
+  },
+  {
+   "id": "en-c-p01-b005",
+   "page": 1,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 5,
+   "level": 2,
+   "text": "2. What you will build"
+  },
+  {
+   "id": "en-c-p01-b006",
+   "page": 1,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 6,
+   "text": "By the end of the workshop each table has a sensor box that logs readings every five minutes to a memory card."
+  },
+  {
+   "id": "en-c-p01-b007",
+   "page": 1,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 7,
+   "text": "The box also lights a small lamp when the soil becomes too dry for the seedlings."
+  },
+  {
+   "id": "en-c-p02-b008",
+   "page": 2,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 8,
+   "level": 2,
+   "text": "3. Soil moisture"
+  },
+  {
+   "id": "en-c-p02-b009",
+   "page": 2,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 9,
+   "text": "The soil probe measures how well the soil carries a tiny alternating signal. Wet soil carries it better than dry soil."
+  },
+  {
+   "id": "en-c-p02-b010",
+   "page": 2,
+   "column": "left",
+   "kind": "figure",
+   "readingOrder": 10,
+   "figureKey": "en-c-fig1",
+   "aspectRatio": 1.6,
+   "captionId": "en-c-p02-b011"
+  },
+  {
+   "id": "en-c-p02-b011",
+   "page": 2,
+   "column": "left",
+   "kind": "caption",
+   "readingOrder": 11,
+   "text": "Figure 1. Probe reading over two days after watering",
+   "captionOf": "en-c-p02-b010"
+  },
+  {
+   "id": "en-c-p02-b012",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 12,
+   "text": "Readings depend on the soil type, so every pot needs its own calibration. Measure once right after watering and once when the soil feels dry."
+  },
+  {
+   "id": "en-c-p02-b013",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 13,
+   "text": "Store the two calibration values in the program. The box then reports moisture as a percentage between them."
+  },
+  {
+   "id": "en-c-p02-b014",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 14,
+   "text": "Never power the probe all the time. Switching it on only while measuring slows corrosion of the metal tracks."
+  },
+  {
+   "id": "en-c-p03-b015",
+   "page": 3,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 15,
+   "level": 2,
+   "text": "4. Light"
+  },
+  {
+   "id": "en-c-p03-b016",
+   "page": 3,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 16,
+   "text": "A light sensor behind a white diffuser estimates how bright the greenhouse is. The diffuser makes the reading less sensitive to the sun angle."
+  },
+  {
+   "id": "en-c-p03-b017",
+   "page": 3,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 17,
+   "text": "Mount the sensor at the height of the plant leaves, not on the roof. Leaves are what need the light."
+  },
+  {
+   "id": "en-c-p03-b018",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 18,
+   "text": "On cloudy days the reading may fall below the level seedlings need. The log helps decide whether an extra lamp is worth buying."
+  },
+  {
+   "id": "en-c-p03-b019",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 19,
+   "text": "Clean the diffuser every week. Dust lowers the reading in the same way as a cloudy sky."
+  },
+  {
+   "id": "en-c-p04-b020",
+   "page": 4,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 20,
+   "level": 2,
+   "text": "5. Air temperature and humidity"
+  },
+  {
+   "id": "en-c-p04-b021",
+   "page": 4,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 21,
+   "text": "The combined air sensor sits in the shade inside a small vented cup. Direct sun on the sensor would make the air look much warmer than it is."
+  },
+  {
+   "id": "en-c-p04-b022",
+   "page": 4,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 22,
+   "text": "Humidity near the soil is higher than near the roof. Pick one height and keep it for the whole season."
+  },
+  {
+   "id": "en-c-p04-b023",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 23,
+   "text": "If humidity stays above ninety percent for a whole day, open the vents. Constant dampness invites mould on the seedlings."
+  },
+  {
+   "id": "en-c-p04-b024",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 24,
+   "text": "The program records the highest and lowest temperature of each day in addition to the five minute readings."
+  },
+  {
+   "id": "en-c-p05-b025",
+   "page": 5,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 25,
+   "level": 2,
+   "text": "6. Wiring overview"
+  },
+  {
+   "id": "en-c-p05-b026",
+   "page": 5,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 26,
+   "text": "This page is printed in landscape orientation so the wiring overview has room to stretch. Every sensor shares the same power and ground lines."
+  },
+  {
+   "id": "en-c-p05-b027",
+   "page": 5,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 27,
+   "text": "Signal wires go to separate input pins. Label each wire with a small piece of tape before closing the box."
+  },
+  {
+   "id": "en-c-p05-b028",
+   "page": 5,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 28,
+   "text": "Keep the soil probe cable short. Long cables pick up noise from the pump motor when it switches on."
+  },
+  {
+   "id": "en-c-p05-b029",
+   "page": 5,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 29,
+   "text": "Leave one spare input free for a future rain sensor on the roof."
+  },
+  {
+   "id": "en-c-p06-b030",
+   "page": 6,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 30,
+   "level": 2,
+   "text": "7. The logging program"
+  },
+  {
+   "id": "en-c-p06-b031",
+   "page": 6,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 31,
+   "text": "The program wakes up every five minutes, reads all sensors, writes one line to the memory card, and sleeps again."
+  },
+  {
+   "id": "en-c-p06-b032",
+   "page": 6,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 32,
+   "text": "Each line starts with the time from a small clock chip. The clock keeps running on a coin cell when the box is unplugged."
+  },
+  {
+   "id": "en-c-p06-b033",
+   "page": 6,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 33,
+   "text": "If the memory card is missing, the program blinks the lamp twice every minute instead of crashing."
+  },
+  {
+   "id": "en-c-p06-b034",
+   "page": 6,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 34,
+   "text": "A full card holds about a year of readings, which is longer than one growing season."
+  },
+  {
+   "id": "en-c-p07-b035",
+   "page": 7,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 35,
+   "level": 2,
+   "text": "8. Reading the log"
+  },
+  {
+   "id": "en-c-p07-b036",
+   "page": 7,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 36,
+   "text": "Copy the log file to a computer and open it in any spreadsheet. Columns are separated by commas."
+  },
+  {
+   "id": "en-c-p07-b037",
+   "page": 7,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 37,
+   "text": "A simple chart of moisture against time shows when each pot was watered and how fast it dried."
+  },
+  {
+   "id": "en-c-p07-b038",
+   "page": 7,
+   "column": "right",
+   "kind": "caption",
+   "readingOrder": 38,
+   "text": "Figure 2. Share of readings in the dry, good, and wet ranges",
+   "captionOf": "en-c-p07-b039"
+  },
+  {
+   "id": "en-c-p07-b039",
+   "page": 7,
+   "column": "right",
+   "kind": "figure",
+   "readingOrder": 39,
+   "figureKey": "en-c-fig2",
+   "aspectRatio": 1.0,
+   "captionId": "en-c-p07-b038"
+  },
+  {
+   "id": "en-c-p07-b040",
+   "page": 7,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 40,
+   "text": "Most tables found that their pots spent too long in the dry range during warm weeks."
+  },
+  {
+   "id": "en-c-p08-b041",
+   "page": 8,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 41,
+   "level": 2,
+   "text": "9. Box layout"
+  },
+  {
+   "id": "en-c-p08-b042",
+   "page": 8,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 42,
+   "text": "This page is stored upright on the paper and turned a quarter for display. The box layout is easier to follow on a wide page."
+  },
+  {
+   "id": "en-c-p08-b043",
+   "page": 8,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 43,
+   "text": "Place the board at the top of the box and the battery at the bottom. Heat from the board then rises away from the battery."
+  },
+  {
+   "id": "en-c-p08-b044",
+   "page": 8,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 44,
+   "text": "Drill two small holes in the bottom for drainage. Greenhouse air condenses inside any closed box."
+  },
+  {
+   "id": "en-c-p08-b045",
+   "page": 8,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 45,
+   "text": "Cable glands keep the openings tight around each sensor cable."
+  },
+  {
+   "id": "en-c-p09-b046",
+   "page": 9,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 46,
+   "level": 2,
+   "text": "10. Troubleshooting"
+  },
+  {
+   "id": "en-c-p09-b047",
+   "page": 9,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 47,
+   "text": "If moisture always reads zero, check that the probe is switched on during the measurement. A loose wire on the switch pin is the usual cause."
+  },
+  {
+   "id": "en-c-p09-b048",
+   "page": 9,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 48,
+   "text": "If the time jumps back to midnight, replace the coin cell for the clock chip."
+  },
+  {
+   "id": "en-c-p09-b049",
+   "page": 9,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 49,
+   "text": "If readings look noisy whenever the pump runs, move the probe cable away from the pump cable or twist its two wires together."
+  },
+  {
+   "id": "en-c-p09-b050",
+   "page": 9,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 50,
+   "text": "Write down every fix in the notebook that stays with the kit."
+  },
+  {
+   "id": "en-c-p10-b051",
+   "page": 10,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 51,
+   "level": 2,
+   "text": "11. After the workshop"
+  },
+  {
+   "id": "en-c-p10-b052",
+   "page": 10,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 52,
+   "text": "Participants may borrow a kit for one month to try it in their own greenhouse. Please return it with the memory card."
+  },
+  {
+   "id": "en-c-p10-b053",
+   "page": 10,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 53,
+   "text": "We collect the anonymous logs to improve the calibration advice in the next edition."
+  },
+  {
+   "id": "en-c-p10-b054",
+   "page": 10,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 54,
+   "level": 2,
+   "text": "12. Thanks"
+  },
+  {
+   "id": "en-c-p10-b055",
+   "page": 10,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 55,
+   "text": "This handbook was written for an imaginary community garden. Any similarity to a real group is a coincidence."
+  }
+ ],
+ "figurePairs": [
+  {
+   "figureKey": "en-c-fig1",
+   "figureBlockId": "en-c-p02-b010",
+   "captionBlockId": "en-c-p02-b011",
+   "page": 2,
+   "column": "left",
+   "captionPosition": "below",
+   "captionText": "Figure 1. Probe reading over two days after watering",
+   "aspectRatio": 1.6
+  },
+  {
+   "figureKey": "en-c-fig2",
+   "figureBlockId": "en-c-p07-b039",
+   "captionBlockId": "en-c-p07-b038",
+   "page": 7,
+   "column": "right",
+   "captionPosition": "above",
+   "captionText": "Figure 2. Share of readings in the dry, good, and wet ranges",
+   "aspectRatio": 1.0
+  }
+ ],
+ "orderPairs": [
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p01-b000",
+   "after": "en-c-p01-b001",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p01-b001",
+   "after": "en-c-p01-b002",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p01-b002",
+   "after": "en-c-p01-b003",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p01-b003",
+   "after": "en-c-p01-b004",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p01-b004",
+   "after": "en-c-p01-b005",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p01-b005",
+   "after": "en-c-p01-b006",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p01-b006",
+   "after": "en-c-p01-b007",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p01-b007",
+   "after": "en-c-p02-b008",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p02-b008",
+   "after": "en-c-p02-b009",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p02-b009",
+   "after": "en-c-p02-b012",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p02-b012",
+   "after": "en-c-p02-b013",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p02-b013",
+   "after": "en-c-p02-b014",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p02-b014",
+   "after": "en-c-p03-b015",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p03-b015",
+   "after": "en-c-p03-b016",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p03-b016",
+   "after": "en-c-p03-b017",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p03-b017",
+   "after": "en-c-p03-b018",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p03-b018",
+   "after": "en-c-p03-b019",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p03-b019",
+   "after": "en-c-p04-b020",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p04-b020",
+   "after": "en-c-p04-b021",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p04-b021",
+   "after": "en-c-p04-b022",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p04-b022",
+   "after": "en-c-p04-b023",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p04-b023",
+   "after": "en-c-p04-b024",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p04-b024",
+   "after": "en-c-p05-b025",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p05-b025",
+   "after": "en-c-p05-b026",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p05-b026",
+   "after": "en-c-p05-b027",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p05-b027",
+   "after": "en-c-p05-b028",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-c-p05-b028",
+   "after": "en-c-p05-b029",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p06-b030",
+   "after": "en-c-p06-b031",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p06-b031",
+   "after": "en-c-p06-b032",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p06-b032",
+   "after": "en-c-p06-b033",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p06-b033",
+   "after": "en-c-p06-b034",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p06-b034",
+   "after": "en-c-p07-b035",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p07-b035",
+   "after": "en-c-p07-b036",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p07-b036",
+   "after": "en-c-p07-b037",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p07-b037",
+   "after": "en-c-p07-b040",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p07-b040",
+   "after": "en-c-p08-b041",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p08-b041",
+   "after": "en-c-p08-b042",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p08-b042",
+   "after": "en-c-p08-b043",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p08-b043",
+   "after": "en-c-p08-b044",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p08-b044",
+   "after": "en-c-p08-b045",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p08-b045",
+   "after": "en-c-p09-b046",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p09-b046",
+   "after": "en-c-p09-b047",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p09-b047",
+   "after": "en-c-p09-b048",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p09-b048",
+   "after": "en-c-p09-b049",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p09-b049",
+   "after": "en-c-p09-b050",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p09-b050",
+   "after": "en-c-p10-b051",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p10-b051",
+   "after": "en-c-p10-b052",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p10-b052",
+   "after": "en-c-p10-b053",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p10-b053",
+   "after": "en-c-p10-b054",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-c-p10-b054",
+   "after": "en-c-p10-b055",
+   "type": "same-column"
+  }
+ ],
+ "unsupported": [],
+ "features": {
+  "twoColumnPages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "mixedLayoutPages": [
+   1
+  ],
+  "oneColumnPages": [],
+  "rotate90Pages": [
+   8
+  ],
+  "rotate270Pages": [],
+  "landscapePages": [
+   5,
+   8
+  ],
+  "paperSizes": [
+   "Letter"
+  ],
+  "captionAbovePages": [
+   7
+  ],
+  "captionBelowPages": [
+   2
+  ],
+  "shortLastSegment": false,
+  "unsupportedPages": []
+ },
+ "expected": {
+  "blockCountByPage": {
+   "1": 8,
+   "2": 7,
+   "3": 5,
+   "4": 5,
+   "5": 5,
+   "6": 5,
+   "7": 6,
+   "8": 5,
+   "9": 5,
+   "10": 5
+  },
+  "figureCountByPage": {
+   "1": 0,
+   "2": 1,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0,
+   "7": 1,
+   "8": 0,
+   "9": 0,
+   "10": 0
+  },
+  "figureCount": 2,
+  "segmentCount": 2,
+  "orderPairCount": 50
+ }
+}
