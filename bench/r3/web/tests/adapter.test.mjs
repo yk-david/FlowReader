@@ -99,3 +99,140 @@ test("mock: engine error messages map to product error codes", () => {
   assert.equal(mapEngineError("pages: range 5-3 is inverted (first <= last)"), "range_invalid");
   assert.equal(mapEngineError("something else"), "parse_failed");
 });
+
+// ---- T52 C1 (DEC-321): 그림 직속 자식 caption. 합성 DoclingDocument(mock), 인수 증거 아님.
+const pic = (i, page, { children = [], captions = [], extra = {} } = {}) => ({
+  self_ref: `#/pictures/${i}`, label: "picture", prov: prov(page), content_layer: "body",
+  children: children.map((r) => ({ $ref: r })), captions: captions.map((r) => ({ $ref: r })), ...extra,
+});
+const child = (i, label, page, s, parent) => text(i, label, page, s, { parent: { $ref: parent } });
+const bodyOf = (...refs) => ({ self_ref: "#/body", children: refs.map((r) => ({ $ref: r })) });
+
+test("mock: t52 C1(a) picture-child caption is emitted right after its figure and linked via captions ref", async () => {
+  const texts = [
+    text(0, "text", 4, "앞 문단"),
+    child(1, "caption", 4, "그림 1. 설명", "#/pictures/0"),
+    text(2, "text", 4, "뒤 문단"),
+  ];
+  const pictures = [pic(0, 4, { children: ["#/texts/1"], captions: ["#/texts/1"] })];
+  const d = doc({ texts, pictures, body: bodyOf("#/texts/0", "#/pictures/0", "#/texts/2") });
+  const seg = await toSegment(d, { documentId: "d", start: 3, end: 4 });
+  assert.deepEqual(seg.blocks.map((b) => [b.blockId, b.kind, b.readingOrder, b.text]), [
+    ["d:p4:b0", "paragraph", 0, "앞 문단"],
+    ["d:p4:b1", "figure", 1, undefined],
+    ["d:p4:b2", "caption", 2, "그림 1. 설명"],
+    ["d:p4:b3", "paragraph", 3, "뒤 문단"],
+  ]);
+  assert.equal(seg.blocks[1].captionBlockId, "d:p4:b2");
+  assert.equal(seg.blocks[2].figureBlockId, "d:p4:b1");
+  assert.equal(seg.skippedItems, 0);
+  assert.equal(seg.skippedPictureChildren, 0);
+});
+
+test("mock: t52 C1(a) several caption children keep engine children order, only captions-ref one is linked", async () => {
+  const texts = [
+    child(0, "caption", 3, "둘째 캡션", "#/pictures/0"),
+    child(1, "caption", 3, "첫째 캡션", "#/pictures/0"),
+  ];
+  const pictures = [pic(0, 3, { children: ["#/texts/1", "#/texts/0"], captions: ["#/texts/0"] })];
+  const seg = await toSegment(doc({ texts, pictures, body: bodyOf("#/pictures/0") }), { documentId: "d", start: 3, end: 4 });
+  assert.deepEqual(seg.blocks.map((b) => [b.kind, b.text]), [["figure", undefined], ["caption", "첫째 캡션"], ["caption", "둘째 캡션"]]);
+  assert.equal(seg.blocks[0].captionBlockId, seg.blocks[2].blockId);
+  assert.equal(seg.blocks[2].figureBlockId, seg.blocks[0].blockId);
+  assert.ok(!("figureBlockId" in seg.blocks[1]));
+});
+
+test("mock: t52 C1(b) caption child not in captions is emitted as caption block with no link", async () => {
+  const texts = [child(0, "caption", 4, "연결 없는 캡션", "#/pictures/0")];
+  const pictures = [pic(0, 4, { children: ["#/texts/0"], captions: [] })];
+  const seg = await toSegment(doc({ texts, pictures, body: bodyOf("#/pictures/0") }), { documentId: "d", start: 3, end: 4 });
+  assert.deepEqual(seg.blocks.map((b) => b.kind), ["figure", "caption"]);
+  assert.ok(!("captionBlockId" in seg.blocks[0]));
+  assert.ok(!("figureBlockId" in seg.blocks[1]));
+  assert.equal(seg.skippedPictureChildren, 0);
+});
+
+test("mock: t52 C1(c) non-caption picture children yield no block and are counted in skippedItems and skippedPictureChildren", async () => {
+  const texts = [
+    child(0, "text", 4, "그림 안 글", "#/pictures/0"),
+    child(1, "caption", 4, "그림 1", "#/pictures/0"),
+    child(2, "section_header", 4, "그림 안 제목", "#/pictures/0"),
+    text(3, "text", 4, "손자 글", { parent: { $ref: "#/groups/0" } }),
+    text(4, "page_header", 4, "머리글"),
+  ];
+  const groups = [{ self_ref: "#/groups/0", label: "group", parent: { $ref: "#/pictures/0" }, children: [{ $ref: "#/texts/3" }] }];
+  const pictures = [pic(0, 4, { children: ["#/texts/0", "#/texts/1", "#/texts/2", "#/groups/0"], captions: ["#/texts/1"] })];
+  const d = doc({ texts, pictures, groups, body: bodyOf("#/pictures/0", "#/texts/4") });
+  const its = [];
+  const stats = { skippedPictureChildren: 0 };
+  for (const x of iterateItems(d, stats)) its.push(x.self_ref);
+  assert.deepEqual(its, ["#/pictures/0", "#/texts/1", "#/texts/4"]);
+  assert.equal(stats.skippedPictureChildren, 3); // 직속 자식 text·section_header·group 3개, 손자는 보지 않음
+  const seg = await toSegment(d, { documentId: "d", start: 3, end: 4 });
+  assert.deepEqual(seg.blocks.map((b) => [b.kind, b.text]), [["figure", undefined], ["caption", "그림 1"]]);
+  assert.ok(!seg.blocks.some((b) => /그림 안|손자/.test(b.text || "")));
+  assert.equal(seg.skippedPictureChildren, 3);
+  assert.equal(seg.skippedItems, 4); // page_header 1 + 그림 자식 3
+});
+
+test("mock: t52 C1(d) body-level caption behaviour unchanged and stats are optional", async () => {
+  const cap = text(0, "caption", 4, "본문 직속 캡션");
+  const p0 = pic(0, 4, { captions: ["#/texts/0"] });
+  const d = doc({ texts: [cap], pictures: [p0], body: bodyOf("#/pictures/0", "#/texts/0") });
+  assert.deepEqual([...iterateItems(d)].map((x) => x.self_ref), ["#/pictures/0", "#/texts/0"]);
+  const seg = await toSegment(d, { documentId: "d", start: 3, end: 4 });
+  assert.deepEqual(seg.blocks.map((b) => b.kind), ["figure", "caption"]);
+  assert.equal(seg.blocks[0].captionBlockId, seg.blocks[1].blockId);
+  assert.equal(seg.skippedItems, 0);
+  assert.equal(seg.skippedPictureChildren, 0);
+});
+
+test("mock: t52 C1(e) same caption referenced by two figures links to the first figure only", async () => {
+  const texts = [child(0, "caption", 4, "공유 캡션", "#/pictures/1")];
+  const pictures = [
+    pic(0, 4, { captions: ["#/texts/0"] }),
+    pic(1, 4, { children: ["#/texts/0"], captions: ["#/texts/0"] }),
+  ];
+  const seg = await toSegment(doc({ texts, pictures, body: bodyOf("#/pictures/0", "#/pictures/1") }),
+    { documentId: "d", start: 3, end: 4 });
+  const [f0, f1, c] = seg.blocks;
+  assert.deepEqual(seg.blocks.map((b) => b.kind), ["figure", "figure", "caption"]);
+  assert.equal(f0.captionBlockId, c.blockId);
+  assert.equal(c.figureBlockId, f0.blockId);
+  assert.ok(!("captionBlockId" in f1));
+});
+
+test("mock: t52 C1(f) an item reachable from body and as a picture child is emitted once", async () => {
+  // 캡션이 그림 자식이면서 body에도 걸린 경우(앞·뒤 두 순서), 그리고 같은 ref가 children에 두 번 있는 경우
+  const mk = (bodyRefs, children) => doc({
+    texts: [child(0, "caption", 4, "캡션", "#/pictures/0"), text(1, "text", 4, "문단")],
+    pictures: [pic(0, 4, { children, captions: ["#/texts/0"] })],
+    body: bodyOf(...bodyRefs),
+  });
+  for (const d of [
+    mk(["#/pictures/0", "#/texts/0", "#/texts/1"], ["#/texts/0"]),
+    mk(["#/texts/0", "#/pictures/0", "#/texts/1"], ["#/texts/0"]),
+    mk(["#/pictures/0", "#/texts/1"], ["#/texts/0", "#/texts/0"]),
+  ]) {
+    const stats = { skippedPictureChildren: 0 };
+    const refs = [...iterateItems(d, stats)].map((x) => x.self_ref);
+    assert.equal(new Set(refs).size, refs.length);
+    assert.equal(refs.filter((r) => r === "#/texts/0").length, 1);
+    assert.equal(stats.skippedPictureChildren, 0);
+    const seg = await toSegment(d, { documentId: "d", start: 3, end: 4 });
+    assert.equal(seg.blocks.filter((b) => b.kind === "caption").length, 1);
+    assert.equal(seg.blocks.length, 3);
+    const fig = seg.blocks.find((b) => b.kind === "figure");
+    const cap = seg.blocks.find((b) => b.kind === "caption");
+    assert.equal(fig.captionBlockId, cap.blockId);
+  }
+});
+
+test("mock: t52 furniture picture children are not emitted (picture itself not emitted)", async () => {
+  const texts = [child(0, "caption", 4, "가구층 그림 캡션", "#/pictures/0"), text(1, "text", 4, "문단")];
+  const pictures = [pic(0, 4, { children: ["#/texts/0"], captions: ["#/texts/0"], extra: { content_layer: "furniture" } })];
+  const stats = { skippedPictureChildren: 0 };
+  const d = doc({ texts, pictures, body: bodyOf("#/pictures/0", "#/texts/1") });
+  assert.deepEqual([...iterateItems(d, stats)].map((x) => x.self_ref), ["#/texts/1"]);
+  assert.equal(stats.skippedPictureChildren, 0);
+});

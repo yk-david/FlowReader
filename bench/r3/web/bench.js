@@ -1,5 +1,6 @@
 // T36 벤치 페이지 본체: 자동화 계약 `window.flowBench`(DEC-292)와 손으로 쓰는 화면.
-// convert({url,start,end,docId}) 필수, init()/checkFile({url})/stats()/downloadInfo() 선택.
+// convert({url,start,end,docId}) 필수(T52: 선택 includeRaw → 결과에 엔진 원본 JSON 문자열 rawDocument),
+// init()/checkFile({url})/stats()/downloadInfo() 선택.
 // 결과 JSON = {engine, engineVersion, settings, documentId, startPage, endPage, inputPages, processedPages,
 //              noTextPages, blocks: Block[], assets, timings, cacheHit, error?}  (bench/r3/README.md 계약)
 // 외부 주소 호출 0, 외부 LLM 0. 입력 PDF는 같은 출처(/samples/, /extra/) 또는 파일 선택만.
@@ -239,7 +240,11 @@ async function init() {
   };
 }
 
-async function convertBytes(bytes, start, end, timings) {
+/**
+ * `rawSink`(선택, T52 C2): 엔진이 실제로 돌았을 때 엔진 원본 DoclingDocument JSON 문자열(어댑터·쪽 번호 환산 전,
+ * JSON.parse에 넘긴 그대로)을 `rawSink.json`에 담는다. 결과 객체·캐시에는 넣지 않는다.
+ */
+async function convertBytes(bytes, start, end, timings, rawSink = null) {
   const t0 = performance.now();
   start = Number(start);
   end = Number(end);
@@ -270,7 +275,7 @@ async function convertBytes(bytes, start, end, timings) {
     }
   }
 
-  if (currentPath !== "nomodel") return convertModel(bytes, documentId, start, end, timings);
+  if (currentPath !== "nomodel") return convertModel(bytes, documentId, start, end, timings, rawSink);
 
   setStatus(`변환 중 ${start}–${end}쪽`);
   counters.convertCalls += 1;
@@ -291,6 +296,7 @@ async function convertBytes(bytes, start, end, timings) {
     showResult(r);
     return r;
   }
+  if (rawSink) rawSink.json = value.json;
   let seg;
   try {
     seg = await toSegment(JSON.parse(value.json), { documentId, start, end });
@@ -312,6 +318,7 @@ async function convertBytes(bytes, start, end, timings) {
     noTextPages: seg.noTextPages,
     provPages: seg.provPages,
     skippedItems: seg.skippedItems,
+    skippedPictureChildren: seg.skippedPictureChildren,
     blocks: seg.blocks,
     assets: seg.assets,
     timings,
@@ -347,7 +354,7 @@ function modelFail(documentId, start, end, code, extra, timings, stages) {
  * 모델 경로 변환(DEC-302): 엔진 생성자가 텍스트층을 읽고(규칙), 요청 구간 쪽만 pdf.js로 그려(규칙)
  * add_page에 넣으면 엔진이 레이아웃 세션을 부르고(모델) 쪽을 조립한다(규칙). 출력 쪽 번호는 원본 쪽으로 바꾼다.
  */
-async function convertModel(bytes, documentId, start, end, timings) {
+async function convertModel(bytes, documentId, start, end, timings, rawSink = null) {
   const stages = [];
   if (!model || !model.ok || model.path !== currentPath || !modelWorker) {
     return errorResult(documentId, start, end, "model_not_loaded", { path: currentPath }, timings);
@@ -422,6 +429,7 @@ async function convertModel(bytes, documentId, start, end, timings) {
     const code = mapModelEngineError(f.engineError);
     return modelFail(documentId, start, end, code, { engineMessage: f.engineError, inference }, timings, stages);
   }
+  if (rawSink) rawSink.json = f.json;
   const tAd = performance.now();
   let seg;
   let sizeMismatches = [];
@@ -444,6 +452,7 @@ async function convertModel(bytes, documentId, start, end, timings) {
     noTextPages: seg.noTextPages,
     provPages: seg.provPages,
     skippedItems: seg.skippedItems,
+    skippedPictureChildren: seg.skippedPictureChildren,
     blocks: seg.blocks,
     assets: seg.assets,
     timings,
@@ -466,18 +475,26 @@ async function convertModel(bytes, documentId, start, end, timings) {
   return result;
 }
 
-async function convert({ url, start, end, docId } = {}) {
+/**
+ * `includeRaw`(선택, 기본 끔, T52): 참이면 결과에 `rawDocument`(엔진 원본 DoclingDocument JSON 문자열, 이 호출에서
+ * 엔진이 돌지 않았으면(캐시 적중·사전 검사 거절·엔진 오류) null)를 붙인다. 끄면 결과 모양은 T37과 같다.
+ */
+async function convert({ url, start, end, docId, includeRaw = false } = {}) {
   const t0 = performance.now();
   const timings = {};
+  const rawSink = includeRaw === true ? { json: null } : null;
   let bytes;
   try {
     bytes = await fetchBytes(url);
   } catch (e) {
-    return errorResult(null, Number(start), Number(end), e.code || "input_fetch_failed", { input: docId || url });
+    const r = errorResult(null, Number(start), Number(end), e.code || "input_fetch_failed", { input: docId || url });
+    if (rawSink) r.rawDocument = null;
+    return r;
   }
   timings.fetchPdfMs = performance.now() - t0;
-  const r = await convertBytes(bytes, start, end, timings);
+  const r = await convertBytes(bytes, start, end, timings, rawSink);
   r.timings.totalMs = performance.now() - t0;
+  if (rawSink) r.rawDocument = typeof rawSink.json === "string" ? rawSink.json : null;
   return r;
 }
 

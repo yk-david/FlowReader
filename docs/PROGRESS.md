@@ -8,12 +8,12 @@
 
 ## 현재 작업 (WIP)
 
-- 작업: T52 G1-B2 기기 경로 어댑터 캡션 누락 수정·재채점·남은 미달 진단 (in_progress, 2026-12-16 착수 맥미니, 브랜치 `r3-model-captions`, task-pipeline 사용자 지시)
-- 마지막 평가: 없음 (착수)
-- 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: C1~C11 전부 — task-pipeline(generator-frontend·backend → evaluator 3종)
-- 증거: `docs/evidence/T52/` (맥미니, Git 제외). 진단 원자료 `docs/evidence/diag-captions/`
-- 다음 단계: task-pipeline 반환 처리. DEC-320~323 확인 대기
+- 작업: 없음 (T52 `done` 2026-12-16 맥미니)
+- 마지막 평가: T52 라운드 2 · 전체 PASS (누적 FAIL 1)
+- 누적 전체 FAIL: T52 1
+- 남은 항목·확인 주체: 없음. 확인 대기 DEC-320~330
+- 증거: `docs/evidence/T52/` (맥미니, Git 제외)
+- 다음 단계: `r3-model-captions` PR 사용자 병합 → T38 착수(실기기·Railway 실측, DEC-269 비용 사전 보고)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -62,7 +62,7 @@ T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12
 | T35 | R3 시험 PDF 세트와 사전 정답 | done | R3-001·002 (PRD3 K2·K3 입력, DEC-270·275) + 신규 초안 Q-R3-TESTSET-1 | `docs/tasks/T35.md`. 선행: 없음 (R3 첫 작업. G0 결정 DEC-263~271 승인 2026-12-16 뒤). R3(DEC-263·272), Planner 2026-12-16. 라운드 1·2 FAIL(DEC 미기록) → DEC-282~284 → 라운드 3 PASS(누적 FAIL 2) |
 | T36 | G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 | done | R3-001 (PRD3 K1~K4, K8·K9, DEC-274) + 신규 초안 Q-R3-G1-QUALITY-1 | `docs/tasks/T36.md`. 선행: T35. R3(DEC-263·272), Planner 2026-12-16. 라운드 1 FAIL(C9·C11) → 라운드 2 PASS(누적 FAIL 1). WASM 모델 없는 경로 11쪽 1/76·그림 0/3 |
 | T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | done | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
-| T52 | G1-B2 기기 경로 어댑터 캡션 누락 수정·재채점·남은 미달 진단 | in_progress | R3-001 (PRD3 K1·K2·K4, K9, DEC-320~323) + Q-R3-G1-QUALITY-1 | `docs/tasks/T52.md`. 선행: T37. R3, Planner 2026-12-16(사용자 새 방향). T38 선행을 T52로 변경(DEC-320) |
+| T52 | G1-B2 기기 경로 어댑터 캡션 누락 수정·재채점·남은 미달 진단 | done | R3-001 (PRD3 K1·K2·K4, K9, DEC-320~323) + Q-R3-G1-QUALITY-1 | `docs/tasks/T52.md`. 선행: T37. R3, Planner 2026-12-16(사용자 새 방향). T38 선행을 T52로 변경(DEC-320) |
 | T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | todo | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T52 (DEC-320). R3(DEC-263·272), Planner 2026-12-16 |
 | T39 | G1-D 비교표·재현 자료·G1 판정 | todo | R3-001 (PRD3 K10·K11, K23 일부, DEC-266·272) + 신규 초안 Q-R3-G1-REPORT-1, Q-R3-DEPEND-1(추정) | `docs/tasks/T39.md`. 선행: T38. R3(DEC-263·272), Planner 2026-12-16 |
 | T40 | R3-003 엔진별 저장 구간과 재사용 | todo | R3-003 (PRD3 K12~K15, DEC-267·277) + 신규 초안 Q-R3-STORE-1, Q-R3-REUSE-1, 회귀 Q-R2-LIB-1~3, Q-FR003-3, Q-FR004-1~3, Q-NF-DATA-1, Q-R2-SEARCH-1·2, Q-R2-SEG-1 | `docs/tasks/T40.md`. 선행: T39. R3(DEC-263·272), Planner 2026-12-16 |
@@ -1927,6 +1927,45 @@ task-pipeline wf_4811551f-673(사용자 지시, resume_hint 그대로). 직전 w
 - CONFLICT 원인: static이 C2를 "NOT TESTED(static 몫 아님, 지시서 C2 담당 E·U)"로 적어 workflow가 판정 불일치로 셌다. 판정이 갈린 것이 아니라 담당 밖 표기다. 증거: `docs/evidence/T37/{static,unit/round3,e2e/round3}/`(맥미니).
 - 경미: `_cell_doc_extra` docstring이 "재작업 2"로 적힘(기록상 재작업 1, static 지적, 판정 영향 없음).
 - 최종(2026-12-16): 메인 세션이 rounds 원문을 대조했다. C2를 판정한 unit·e2e가 모두 PASS이고 static은 담당 밖 표기라 판정 불일치가 아니다. C1·C3·C6은 라운드 1 PASS이고 이후 변경은 비교표 표시 함수뿐이라 채점 값 영향 없음(score.json 바이트 동일). 최초 평가는 작업 ID만 받은 평가(라운드 1 initial). 의사결정 기록 점검 통과(DEC-319 포함). 사용자가 권장대로 확정 → **전체 PASS → `done`**. 새 확인 대기: DEC-302~315·317~319.
+
+### T52 · 구현 1 → 라운드 1 (initial) · 전체: FAIL (누적 FAIL 1, 2026-12-16 맥미니) → STOPPED_ROUTING
+
+task-pipeline wf_d7155e22-f55(사용자 지시). 최초 평가는 작업 ID만 받은 평가(initial). 공용 기록 해시는 workflow 전후 변경 0.
+- generator-frontend: `bench/r3/web/adapter.js`(그림 직속 caption 자식을 그림 바로 뒤 블록으로, 연결은 `captions` 참조만, 나머지 자식은 `skippedPictureChildren`), `bench.js`(`includeRaw`/`rawDocument`), `tests/adapter.test.mjs` 8개 추가(옛 어댑터에서 7개 실패 확인). node 36 pass. COMPOUND 확인함: C-01·C-02·C-06.
+- generator-backend: `run_quality.py --save-raw`, `diagnose.py`(신규, DEC-321 독립 재구현 대조·변경 영향·미달 진단·재채점 확인), `tests/test_t52_diagnose.py`, README T52 절. pytest not real 80 passed. 통합(맥미니, apple/metal-3): 세 경로 각 2회 reproducible True, 원본 해시 같음, FP32 원본 17/17이 dump_raw.py와 같음. 회전 쪽 래스터 틀 실험(코드 변경 없이 경로 가로채기) → 일반 개선 아님, 변경 0. COMPOUND 확인함: C-01·C-02·C-05·C-06·C-08·C-13·C-15·C-20.
+- 결과(R): 두 모델 경로 11쪽 76/76·그림–캡션 3/3(전수 일치), T35 그림–캡션 전 문서 n/n, 재현율 99.9~100%. 통과 문서 INT8 1(ko-c)·FP32 2(ko-a·ko-c). 남은 미달: 영어 순서쌍(en-a 93.1/94.8%, en-b 94.1%, en-c 96.0%), 그림 좌표 비율 1.0~1.6%, 생성 의심 ko-b·en-b·en-c 각 1(텍스트층 덮임률 1.0, 정답 여러 블록 병합). 원인 분류: 엔진 규칙 단계·미확정, 어댑터·벤치로 확정된 원인 없음. 추론 해시 T37과 17/17 같음, 블록 차이는 캡션 추가뿐.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C1 어댑터 단위 | – | PASS | – | PASS (M) |
+| C2 원본 연결 전수 | – | – | PASS | PASS |
+| C3 재실행·재현 | – | – | PASS | PASS |
+| C4 변경 영향 | – | – | PASS | PASS |
+| C5 채점·비교표 | – | PASS | PASS | PASS |
+| C6 미달 진단표 | PASS | – | PASS | PASS |
+| C7 채점 불변 | PASS | PASS | – | PASS (기준은 T37 라운드 3 사본, DEC-328) |
+| C8 수정 원칙 | PASS | – | – | PASS |
+| C9 README 기록 | PASS | – | FAIL | **FAIL** — README "T35 그림–캡션 전 문서 0/n → n/n"이 실제 수정 전 값(INT8 ko-a 1/3·ko-b 1/2·ko-c 1/2, FP32 ko-a 1/3·ko-b 1/2)과 다름 |
+| C10 범위·보호 | PASS | – | – | PASS |
+| C11 회귀·DEC | FAIL | PASS | – | **FAIL** — 새 결정 5건(회전 래스터 미수정, DEC-290 서버 기준선 재해석, includeRaw 계약, 그림 caption 자식 content_layer 필터, diagnose 자동 분류)이 DECISION.md에 없음. 회귀(init_check FAIL 0, pytest 80, node 36)는 통과 |
+
+- STOPPED_ROUTING: C11은 담당 Generator가 없는 기록 항목 → 메인 세션이 Generator 초안으로 DEC-324~330(확인 대기)을 기록했다. C9는 generator-backend 재작업.
+- 관찰: `npm --prefix bench/r3 test`(`node --test web/tests/`)는 Node 26에서 폴더 인자 오류로 실패(기존 문제, package.json 범위 밖). 동작하는 명령은 `node --test bench/r3/web/tests/*.test.mjs`.
+
+### T52 · 재작업 1 → 라운드 2 (재검증) · 전체: PASS (누적 FAIL 1, 2026-12-16 맥미니) → `done`
+
+task-pipeline wf_13562ed6-b21(사용자 지시). 공용 기록 해시는 workflow 전후 변경 0.
+- 재작업 1(generator-backend, C9): `bench/r3/README.md` 수정 전후 문단을 compare-before-after 값으로 정정(수정 전 T35 그림–캡션 INT8 1/3·1/2·1/2·0/3·0/2·0/2, FP32 1/3·1/2·0/2·0/3·0/2·0/2 → 6문서 n/n, 재현율 99.24~99.78% → 99.88~100%). COMPOUND 확인함: C-06.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C9 README 기록 | PASS(README 수치 score.json 재추출 대조 전부 일치) | – | PASS(수치 50/50, 명령 그대로 실행 바이트 동일) | PASS |
+| C11 회귀·DEC | PASS(init_check FAIL 0, pytest 80, node 36, DEC-324~330 형식 OK) | PASS | – | PASS |
+| C1·C5·C7 (회귀) | C7 PASS | C1 PASS(M)·C5 PASS(7경로 재채점 바이트 동일)·C7 PASS | C5 PASS | PASS |
+| C2·C3·C4·C6 (회귀) | C6 PASS | – | PASS(C3은 결과 해시 704개 불변·README만 변경 근거로 유지) | PASS |
+| C8·C10 (회귀) | PASS | – | – | PASS |
+
+- 최종(2026-12-16): 메인 세션이 rounds 원문을 대조했다. 최초 평가는 작업 ID만 받은 평가(라운드 1 initial). 모든 완료 조건 PASS(C1은 M이 지시서 R/M 기준), R 증거(맥미니 하드웨어 WebGPU 세 경로) 있음, 의사결정 기록 점검 통과 → **전체 PASS → `done`**. static 지적에 따라 COMPOUND C-20 규칙에 문서 요약 수치 대조를 보충. 새 확인 대기: DEC-320~330.
 
 ## 블로커·열린 항목
 
