@@ -1,0 +1,116 @@
+{
+  "docId": "en-b",
+  "language": "en",
+  "title": "Design Memo: A Toy Key-Value Store",
+  "note": "Invented technical text written for FlowReader R3 comparison tests. Not related to any real product or publication. Written before any parser was run.",
+  "authoredAt": "2026-12-16",
+  "defaultSize": "A4",
+  "pages": [
+    {"page": 1,
+     "title": "Design Memo: A Toy Key-Value Store",
+     "full": [
+       {"kind": "paragraph", "text": "This memo describes a toy key-value store built for a weekend workshop. It stores short strings under short keys and survives a restart without losing acknowledged writes."}
+     ],
+     "left": [
+       {"kind": "heading", "text": "1. Goals"},
+       {"kind": "paragraph", "text": "The store must be small enough to read in one sitting. Every design choice favours clarity over speed."},
+       {"kind": "paragraph", "text": "A write is acknowledged only after it reaches the disk. A crash may lose unacknowledged writes but never acknowledged ones."}
+     ],
+     "right": [
+       {"kind": "heading", "text": "2. Non goals"},
+       {"kind": "paragraph", "text": "There is no replication, no access control, and no network protocol beyond a single local socket."},
+       {"kind": "paragraph", "text": "Values larger than four kilobytes are rejected with an error instead of being split."}
+     ]},
+    {"page": 2,
+     "left": [
+       {"kind": "heading", "text": "3. The append log"},
+       {"kind": "paragraph", "text": "Every write is appended to a log file. A record holds the key length, the value length, the key, the value, and a checksum."},
+       {"kind": "paragraph", "text": "Appending is simple and fast because the disk head never has to jump back. Old values stay in the log until compaction removes them."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "The checksum lets the store detect a record that was only half written during a crash. Such a record is ignored at startup."},
+       {"kind": "paragraph", "text": "After each append the store asks the operating system to flush the file. Only then does it reply to the client."}
+     ]},
+    {"page": 3, "rotate": 270,
+     "left": [
+       {"kind": "heading", "text": "4. Record layout diagram"},
+       {"kind": "paragraph", "text": "This page is stored upright on the paper but displayed turned the other way. The record layout reads more naturally when it is wide."},
+       {"kind": "paragraph", "text": "The first eight bytes of a record are two lengths of four bytes each. The checksum is the last four bytes of the record."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "Keys and values are stored as raw bytes. The store never interprets them as text, so any encoding is allowed."},
+       {"kind": "paragraph", "text": "A delete is written as a record with an empty value and a special flag. Readers treat such a key as missing."}
+     ]},
+    {"page": 4,
+     "left": [
+       {"kind": "heading", "text": "5. The in memory index"},
+       {"kind": "figure", "id": "en-b-fig1", "style": "grid", "px": [640, 480], "caption": "Figure 1. Index entries pointing into the append log", "captionPosition": "above"},
+       {"kind": "paragraph", "text": "The index maps each key to the position of its latest record in the log. Reads look up the position and read one record."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "The index lives only in memory. At startup the store rebuilds it by reading the log from the beginning."},
+       {"kind": "paragraph", "text": "Rebuilding takes time proportional to the log size, which is one reason to compact the log from time to time."},
+       {"kind": "paragraph", "text": "Each index entry costs about forty bytes of memory, so a million keys fit easily on a laptop."}
+     ]},
+    {"page": 5,
+     "left": [
+       {"kind": "heading", "text": "6. Compaction"},
+       {"kind": "paragraph", "text": "Compaction writes a new log that contains only the latest record of each live key. When it finishes, the new log replaces the old one."},
+       {"kind": "paragraph", "text": "Writes that arrive during compaction go to a small side log. They are copied to the new log before the switch."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "The switch itself is a rename of the file, which the operating system performs as one step. A crash before the rename keeps the old log intact."},
+       {"kind": "paragraph", "text": "We run compaction when the log is three times larger than the live data."}
+     ]},
+    {"page": 6,
+     "full": [
+       {"kind": "heading", "text": "7. Startup sequence"},
+       {"kind": "paragraph", "text": "This page is written in a single column to break the two column pattern of the memo. The startup sequence reads best as one continuous list of steps."},
+       {"kind": "paragraph", "text": "First the store opens the log and reads records from the start. For each record it verifies the checksum and updates the index."},
+       {"kind": "paragraph", "text": "When it meets a record with a bad checksum at the end of the file, it truncates the file at that point and stops reading. A bad record in the middle is reported as corruption and the store refuses to start."},
+       {"kind": "paragraph", "text": "Finally the store opens the socket and begins accepting clients. Startup time is printed to the console for later comparison."}
+     ]},
+    {"page": 7,
+     "left": [
+       {"kind": "heading", "text": "8. Concurrency"},
+       {"kind": "paragraph", "text": "One thread handles all writes in arrival order. Many threads may read at the same time because reads never change the log."},
+       {"kind": "paragraph", "text": "The index is protected by a lock that writers hold only while updating one entry."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "Grouping several writes into one flush improves throughput. The writer waits at most two milliseconds to collect a group."},
+       {"kind": "paragraph", "text": "Clients that need lower latency can ask for an immediate flush at the cost of throughput."}
+     ]},
+    {"page": 8,
+     "left": [
+       {"kind": "heading", "text": "9. Sizing the log"},
+       {"kind": "paragraph", "text": "The expected log size after n writes of average size s, with a fraction u of updates to existing keys, can be estimated as follows."},
+       {"kind": "equation", "id": "en-b-eq1", "markup": "L(n) = n * (h + s) / (1 - u)<super>c</super>"},
+       {"kind": "paragraph", "text": "Here h is the fixed header size and c is a small correction found by experiment. The formula is shown only as an illustration."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "In the workshop the estimate was within ten percent of the measured log size for every test run."},
+       {"kind": "paragraph", "text": "The estimate is used only to decide when to warn about free disk space, not to reserve space in advance."}
+     ]},
+    {"page": 9,
+     "left": [
+       {"kind": "heading", "text": "10. Benchmarks"},
+       {"kind": "paragraph", "text": "We measured writes per second with and without group flushing on the same laptop. Each run lasted one minute."},
+       {"kind": "figure", "id": "en-b-fig2", "style": "bars", "px": [560, 420], "caption": "Figure 2. Writes per second for group sizes one to six", "captionPosition": "below"}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "Group flushing raised throughput about four times. Latency for a single write grew by the two millisecond wait."},
+       {"kind": "paragraph", "text": "Read throughput did not change between runs, which confirms that reads do not contend with the writer."}
+     ]},
+    {"page": 10,
+     "left": [
+       {"kind": "heading", "text": "11. Lessons"},
+       {"kind": "paragraph", "text": "Checksums at the record level made crash testing pleasant. We could cut the power at any moment and still reason about what survived."},
+       {"kind": "paragraph", "text": "Rebuilding the index at startup was slower than expected for large logs, so compaction matters more than we assumed."}
+     ],
+     "right": [
+       {"kind": "heading", "text": "12. Next steps"},
+       {"kind": "paragraph", "text": "A future version could write the index to disk during compaction, so that startup reads a snapshot instead of the whole log."},
+       {"kind": "paragraph", "text": "That change would add a second file format, so it is left for a later workshop."}
+     ]}
+  ]
+}

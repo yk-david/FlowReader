@@ -1,0 +1,1226 @@
+{
+ "schemaVersion": 1,
+ "kind": "r3-independent-answer-key",
+ "docId": "en-b",
+ "authoredFrom": "samples/r3/source/en-b.json (원고만). PDF·파서 출력 미사용. 파서 출력으로 수정 금지.",
+ "rules": "samples/r3/RULES.md (DEC-275)",
+ "document": {
+  "file": "samples/r3/en-b.pdf",
+  "language": "en",
+  "title": "Design Memo: A Toy Key-Value Store",
+  "totalPages": 10
+ },
+ "readingOrderRule": "쪽 제목(있으면) → full(한 단 영역) 위→아래 → 왼쪽 칸 위→아래 → 오른쪽 칸 위→아래. 회전 적용 뒤 보이는 쪽 기준. 캡션이 그림 위면 caption → figure, 아래면 figure → caption.",
+ "pages": [
+  {
+   "page": 1,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "mixed",
+   "textLayer": true
+  },
+  {
+   "page": 2,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 3,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 270,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    841.8898,
+    595.2756
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 4,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 5,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 6,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "one-column",
+   "textLayer": true
+  },
+  {
+   "page": 7,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 8,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 9,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 10,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  }
+ ],
+ "segments": [
+  {
+   "start": 1,
+   "end": 5
+  },
+  {
+   "start": 6,
+   "end": 10
+  }
+ ],
+ "blocks": [
+  {
+   "id": "en-b-p01-b000",
+   "page": 1,
+   "column": "full",
+   "kind": "heading",
+   "readingOrder": 0,
+   "level": 1,
+   "text": "Design Memo: A Toy Key-Value Store"
+  },
+  {
+   "id": "en-b-p01-b001",
+   "page": 1,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 1,
+   "text": "This memo describes a toy key-value store built for a weekend workshop. It stores short strings under short keys and survives a restart without losing acknowledged writes."
+  },
+  {
+   "id": "en-b-p01-b002",
+   "page": 1,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 2,
+   "level": 2,
+   "text": "1. Goals"
+  },
+  {
+   "id": "en-b-p01-b003",
+   "page": 1,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 3,
+   "text": "The store must be small enough to read in one sitting. Every design choice favours clarity over speed."
+  },
+  {
+   "id": "en-b-p01-b004",
+   "page": 1,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 4,
+   "text": "A write is acknowledged only after it reaches the disk. A crash may lose unacknowledged writes but never acknowledged ones."
+  },
+  {
+   "id": "en-b-p01-b005",
+   "page": 1,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 5,
+   "level": 2,
+   "text": "2. Non goals"
+  },
+  {
+   "id": "en-b-p01-b006",
+   "page": 1,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 6,
+   "text": "There is no replication, no access control, and no network protocol beyond a single local socket."
+  },
+  {
+   "id": "en-b-p01-b007",
+   "page": 1,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 7,
+   "text": "Values larger than four kilobytes are rejected with an error instead of being split."
+  },
+  {
+   "id": "en-b-p02-b008",
+   "page": 2,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 8,
+   "level": 2,
+   "text": "3. The append log"
+  },
+  {
+   "id": "en-b-p02-b009",
+   "page": 2,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 9,
+   "text": "Every write is appended to a log file. A record holds the key length, the value length, the key, the value, and a checksum."
+  },
+  {
+   "id": "en-b-p02-b010",
+   "page": 2,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 10,
+   "text": "Appending is simple and fast because the disk head never has to jump back. Old values stay in the log until compaction removes them."
+  },
+  {
+   "id": "en-b-p02-b011",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 11,
+   "text": "The checksum lets the store detect a record that was only half written during a crash. Such a record is ignored at startup."
+  },
+  {
+   "id": "en-b-p02-b012",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 12,
+   "text": "After each append the store asks the operating system to flush the file. Only then does it reply to the client."
+  },
+  {
+   "id": "en-b-p03-b013",
+   "page": 3,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 13,
+   "level": 2,
+   "text": "4. Record layout diagram"
+  },
+  {
+   "id": "en-b-p03-b014",
+   "page": 3,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 14,
+   "text": "This page is stored upright on the paper but displayed turned the other way. The record layout reads more naturally when it is wide."
+  },
+  {
+   "id": "en-b-p03-b015",
+   "page": 3,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 15,
+   "text": "The first eight bytes of a record are two lengths of four bytes each. The checksum is the last four bytes of the record."
+  },
+  {
+   "id": "en-b-p03-b016",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 16,
+   "text": "Keys and values are stored as raw bytes. The store never interprets them as text, so any encoding is allowed."
+  },
+  {
+   "id": "en-b-p03-b017",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 17,
+   "text": "A delete is written as a record with an empty value and a special flag. Readers treat such a key as missing."
+  },
+  {
+   "id": "en-b-p04-b018",
+   "page": 4,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 18,
+   "level": 2,
+   "text": "5. The in memory index"
+  },
+  {
+   "id": "en-b-p04-b019",
+   "page": 4,
+   "column": "left",
+   "kind": "caption",
+   "readingOrder": 19,
+   "text": "Figure 1. Index entries pointing into the append log",
+   "captionOf": "en-b-p04-b020"
+  },
+  {
+   "id": "en-b-p04-b020",
+   "page": 4,
+   "column": "left",
+   "kind": "figure",
+   "readingOrder": 20,
+   "figureKey": "en-b-fig1",
+   "aspectRatio": 1.333333,
+   "captionId": "en-b-p04-b019"
+  },
+  {
+   "id": "en-b-p04-b021",
+   "page": 4,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 21,
+   "text": "The index maps each key to the position of its latest record in the log. Reads look up the position and read one record."
+  },
+  {
+   "id": "en-b-p04-b022",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 22,
+   "text": "The index lives only in memory. At startup the store rebuilds it by reading the log from the beginning."
+  },
+  {
+   "id": "en-b-p04-b023",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 23,
+   "text": "Rebuilding takes time proportional to the log size, which is one reason to compact the log from time to time."
+  },
+  {
+   "id": "en-b-p04-b024",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 24,
+   "text": "Each index entry costs about forty bytes of memory, so a million keys fit easily on a laptop."
+  },
+  {
+   "id": "en-b-p05-b025",
+   "page": 5,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 25,
+   "level": 2,
+   "text": "6. Compaction"
+  },
+  {
+   "id": "en-b-p05-b026",
+   "page": 5,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 26,
+   "text": "Compaction writes a new log that contains only the latest record of each live key. When it finishes, the new log replaces the old one."
+  },
+  {
+   "id": "en-b-p05-b027",
+   "page": 5,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 27,
+   "text": "Writes that arrive during compaction go to a small side log. They are copied to the new log before the switch."
+  },
+  {
+   "id": "en-b-p05-b028",
+   "page": 5,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 28,
+   "text": "The switch itself is a rename of the file, which the operating system performs as one step. A crash before the rename keeps the old log intact."
+  },
+  {
+   "id": "en-b-p05-b029",
+   "page": 5,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 29,
+   "text": "We run compaction when the log is three times larger than the live data."
+  },
+  {
+   "id": "en-b-p06-b030",
+   "page": 6,
+   "column": "full",
+   "kind": "heading",
+   "readingOrder": 30,
+   "level": 2,
+   "text": "7. Startup sequence"
+  },
+  {
+   "id": "en-b-p06-b031",
+   "page": 6,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 31,
+   "text": "This page is written in a single column to break the two column pattern of the memo. The startup sequence reads best as one continuous list of steps."
+  },
+  {
+   "id": "en-b-p06-b032",
+   "page": 6,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 32,
+   "text": "First the store opens the log and reads records from the start. For each record it verifies the checksum and updates the index."
+  },
+  {
+   "id": "en-b-p06-b033",
+   "page": 6,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 33,
+   "text": "When it meets a record with a bad checksum at the end of the file, it truncates the file at that point and stops reading. A bad record in the middle is reported as corruption and the store refuses to start."
+  },
+  {
+   "id": "en-b-p06-b034",
+   "page": 6,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 34,
+   "text": "Finally the store opens the socket and begins accepting clients. Startup time is printed to the console for later comparison."
+  },
+  {
+   "id": "en-b-p07-b035",
+   "page": 7,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 35,
+   "level": 2,
+   "text": "8. Concurrency"
+  },
+  {
+   "id": "en-b-p07-b036",
+   "page": 7,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 36,
+   "text": "One thread handles all writes in arrival order. Many threads may read at the same time because reads never change the log."
+  },
+  {
+   "id": "en-b-p07-b037",
+   "page": 7,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 37,
+   "text": "The index is protected by a lock that writers hold only while updating one entry."
+  },
+  {
+   "id": "en-b-p07-b038",
+   "page": 7,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 38,
+   "text": "Grouping several writes into one flush improves throughput. The writer waits at most two milliseconds to collect a group."
+  },
+  {
+   "id": "en-b-p07-b039",
+   "page": 7,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 39,
+   "text": "Clients that need lower latency can ask for an immediate flush at the cost of throughput."
+  },
+  {
+   "id": "en-b-p08-b040",
+   "page": 8,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 40,
+   "level": 2,
+   "text": "9. Sizing the log"
+  },
+  {
+   "id": "en-b-p08-b041",
+   "page": 8,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 41,
+   "text": "The expected log size after n writes of average size s, with a fraction u of updates to existing keys, can be estimated as follows."
+  },
+  {
+   "id": "en-b-p08-b042",
+   "page": 8,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 42,
+   "text": "Here h is the fixed header size and c is a small correction found by experiment. The formula is shown only as an illustration."
+  },
+  {
+   "id": "en-b-p08-b043",
+   "page": 8,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 43,
+   "text": "In the workshop the estimate was within ten percent of the measured log size for every test run."
+  },
+  {
+   "id": "en-b-p08-b044",
+   "page": 8,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 44,
+   "text": "The estimate is used only to decide when to warn about free disk space, not to reserve space in advance."
+  },
+  {
+   "id": "en-b-p09-b045",
+   "page": 9,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 45,
+   "level": 2,
+   "text": "10. Benchmarks"
+  },
+  {
+   "id": "en-b-p09-b046",
+   "page": 9,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 46,
+   "text": "We measured writes per second with and without group flushing on the same laptop. Each run lasted one minute."
+  },
+  {
+   "id": "en-b-p09-b047",
+   "page": 9,
+   "column": "left",
+   "kind": "figure",
+   "readingOrder": 47,
+   "figureKey": "en-b-fig2",
+   "aspectRatio": 1.333333,
+   "captionId": "en-b-p09-b048"
+  },
+  {
+   "id": "en-b-p09-b048",
+   "page": 9,
+   "column": "left",
+   "kind": "caption",
+   "readingOrder": 48,
+   "text": "Figure 2. Writes per second for group sizes one to six",
+   "captionOf": "en-b-p09-b047"
+  },
+  {
+   "id": "en-b-p09-b049",
+   "page": 9,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 49,
+   "text": "Group flushing raised throughput about four times. Latency for a single write grew by the two millisecond wait."
+  },
+  {
+   "id": "en-b-p09-b050",
+   "page": 9,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 50,
+   "text": "Read throughput did not change between runs, which confirms that reads do not contend with the writer."
+  },
+  {
+   "id": "en-b-p10-b051",
+   "page": 10,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 51,
+   "level": 2,
+   "text": "11. Lessons"
+  },
+  {
+   "id": "en-b-p10-b052",
+   "page": 10,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 52,
+   "text": "Checksums at the record level made crash testing pleasant. We could cut the power at any moment and still reason about what survived."
+  },
+  {
+   "id": "en-b-p10-b053",
+   "page": 10,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 53,
+   "text": "Rebuilding the index at startup was slower than expected for large logs, so compaction matters more than we assumed."
+  },
+  {
+   "id": "en-b-p10-b054",
+   "page": 10,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 54,
+   "level": 2,
+   "text": "12. Next steps"
+  },
+  {
+   "id": "en-b-p10-b055",
+   "page": 10,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 55,
+   "text": "A future version could write the index to disk during compaction, so that startup reads a snapshot instead of the whole log."
+  },
+  {
+   "id": "en-b-p10-b056",
+   "page": 10,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 56,
+   "text": "That change would add a second file format, so it is left for a later workshop."
+  }
+ ],
+ "figurePairs": [
+  {
+   "figureKey": "en-b-fig1",
+   "figureBlockId": "en-b-p04-b020",
+   "captionBlockId": "en-b-p04-b019",
+   "page": 4,
+   "column": "left",
+   "captionPosition": "above",
+   "captionText": "Figure 1. Index entries pointing into the append log",
+   "aspectRatio": 1.333333
+  },
+  {
+   "figureKey": "en-b-fig2",
+   "figureBlockId": "en-b-p09-b047",
+   "captionBlockId": "en-b-p09-b048",
+   "page": 9,
+   "column": "left",
+   "captionPosition": "below",
+   "captionText": "Figure 2. Writes per second for group sizes one to six",
+   "aspectRatio": 1.333333
+  }
+ ],
+ "orderPairs": [
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p01-b000",
+   "after": "en-b-p01-b001",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p01-b001",
+   "after": "en-b-p01-b002",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p01-b002",
+   "after": "en-b-p01-b003",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p01-b003",
+   "after": "en-b-p01-b004",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p01-b004",
+   "after": "en-b-p01-b005",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p01-b005",
+   "after": "en-b-p01-b006",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p01-b006",
+   "after": "en-b-p01-b007",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p01-b007",
+   "after": "en-b-p02-b008",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p02-b008",
+   "after": "en-b-p02-b009",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p02-b009",
+   "after": "en-b-p02-b010",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p02-b010",
+   "after": "en-b-p02-b011",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p02-b011",
+   "after": "en-b-p02-b012",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p02-b012",
+   "after": "en-b-p03-b013",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p03-b013",
+   "after": "en-b-p03-b014",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p03-b014",
+   "after": "en-b-p03-b015",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p03-b015",
+   "after": "en-b-p03-b016",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p03-b016",
+   "after": "en-b-p03-b017",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p03-b017",
+   "after": "en-b-p04-b018",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p04-b018",
+   "after": "en-b-p04-b021",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p04-b021",
+   "after": "en-b-p04-b022",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p04-b022",
+   "after": "en-b-p04-b023",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p04-b023",
+   "after": "en-b-p04-b024",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p04-b024",
+   "after": "en-b-p05-b025",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p05-b025",
+   "after": "en-b-p05-b026",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p05-b026",
+   "after": "en-b-p05-b027",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p05-b027",
+   "after": "en-b-p05-b028",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "en-b-p05-b028",
+   "after": "en-b-p05-b029",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p06-b030",
+   "after": "en-b-p06-b031",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p06-b031",
+   "after": "en-b-p06-b032",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p06-b032",
+   "after": "en-b-p06-b033",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p06-b033",
+   "after": "en-b-p06-b034",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p06-b034",
+   "after": "en-b-p07-b035",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p07-b035",
+   "after": "en-b-p07-b036",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p07-b036",
+   "after": "en-b-p07-b037",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p07-b037",
+   "after": "en-b-p07-b038",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p07-b038",
+   "after": "en-b-p07-b039",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p07-b039",
+   "after": "en-b-p08-b040",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p08-b040",
+   "after": "en-b-p08-b041",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p08-b041",
+   "after": "en-b-p08-b042",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p08-b042",
+   "after": "en-b-p08-b043",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p08-b043",
+   "after": "en-b-p08-b044",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p08-b044",
+   "after": "en-b-p09-b045",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p09-b045",
+   "after": "en-b-p09-b046",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p09-b046",
+   "after": "en-b-p09-b049",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p09-b049",
+   "after": "en-b-p09-b050",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p09-b050",
+   "after": "en-b-p10-b051",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p10-b051",
+   "after": "en-b-p10-b052",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p10-b052",
+   "after": "en-b-p10-b053",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p10-b053",
+   "after": "en-b-p10-b054",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p10-b054",
+   "after": "en-b-p10-b055",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "en-b-p10-b055",
+   "after": "en-b-p10-b056",
+   "type": "same-column"
+  }
+ ],
+ "unsupported": [
+  {
+   "id": "en-b-eq1",
+   "type": "equation",
+   "page": 8,
+   "column": "left",
+   "afterBlockId": "en-b-p08-b041",
+   "texts": [
+    "L(n) = n * (h + s) / (1 - u)c"
+   ]
+  }
+ ],
+ "features": {
+  "twoColumnPages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   7,
+   8,
+   9,
+   10
+  ],
+  "mixedLayoutPages": [
+   1
+  ],
+  "oneColumnPages": [
+   6
+  ],
+  "rotate90Pages": [],
+  "rotate270Pages": [
+   3
+  ],
+  "landscapePages": [
+   3
+  ],
+  "paperSizes": [
+   "A4"
+  ],
+  "captionAbovePages": [
+   4
+  ],
+  "captionBelowPages": [
+   9
+  ],
+  "shortLastSegment": false,
+  "unsupportedPages": [
+   8
+  ]
+ },
+ "expected": {
+  "blockCountByPage": {
+   "1": 8,
+   "2": 5,
+   "3": 5,
+   "4": 7,
+   "5": 5,
+   "6": 5,
+   "7": 5,
+   "8": 5,
+   "9": 6,
+   "10": 6
+  },
+  "figureCountByPage": {
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 1,
+   "5": 0,
+   "6": 0,
+   "7": 0,
+   "8": 0,
+   "9": 1,
+   "10": 0
+  },
+  "figureCount": 2,
+  "segmentCount": 2,
+  "orderPairCount": 51
+ }
+}

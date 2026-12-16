@@ -1,0 +1,116 @@
+{
+  "docId": "en-c",
+  "language": "en",
+  "title": "Workshop Handbook: Hobby Greenhouse Sensors",
+  "note": "Invented technical text written for FlowReader R3 comparison tests. Not related to any real product or publication. Written before any parser was run.",
+  "authoredAt": "2026-12-16",
+  "defaultSize": "Letter",
+  "pages": [
+    {"page": 1,
+     "title": "Workshop Handbook: Hobby Greenhouse Sensors",
+     "full": [
+       {"kind": "paragraph", "text": "This handbook accompanies an imaginary evening workshop on sensors for a small backyard greenhouse. It explains soil moisture, light, and air sensing with parts that cost little."}
+     ],
+     "left": [
+       {"kind": "heading", "text": "1. Who this is for"},
+       {"kind": "paragraph", "text": "Participants should know how to plug a board into a computer and edit a short program. No soldering is required."},
+       {"kind": "paragraph", "text": "Each table shares one kit. Kits are returned at the end of the evening."}
+     ],
+     "right": [
+       {"kind": "heading", "text": "2. What you will build"},
+       {"kind": "paragraph", "text": "By the end of the workshop each table has a sensor box that logs readings every five minutes to a memory card."},
+       {"kind": "paragraph", "text": "The box also lights a small lamp when the soil becomes too dry for the seedlings."}
+     ]},
+    {"page": 2,
+     "left": [
+       {"kind": "heading", "text": "3. Soil moisture"},
+       {"kind": "paragraph", "text": "The soil probe measures how well the soil carries a tiny alternating signal. Wet soil carries it better than dry soil."},
+       {"kind": "figure", "id": "en-c-fig1", "style": "line", "px": [640, 400], "caption": "Figure 1. Probe reading over two days after watering", "captionPosition": "below"}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "Readings depend on the soil type, so every pot needs its own calibration. Measure once right after watering and once when the soil feels dry."},
+       {"kind": "paragraph", "text": "Store the two calibration values in the program. The box then reports moisture as a percentage between them."},
+       {"kind": "paragraph", "text": "Never power the probe all the time. Switching it on only while measuring slows corrosion of the metal tracks."}
+     ]},
+    {"page": 3,
+     "left": [
+       {"kind": "heading", "text": "4. Light"},
+       {"kind": "paragraph", "text": "A light sensor behind a white diffuser estimates how bright the greenhouse is. The diffuser makes the reading less sensitive to the sun angle."},
+       {"kind": "paragraph", "text": "Mount the sensor at the height of the plant leaves, not on the roof. Leaves are what need the light."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "On cloudy days the reading may fall below the level seedlings need. The log helps decide whether an extra lamp is worth buying."},
+       {"kind": "paragraph", "text": "Clean the diffuser every week. Dust lowers the reading in the same way as a cloudy sky."}
+     ]},
+    {"page": 4,
+     "left": [
+       {"kind": "heading", "text": "5. Air temperature and humidity"},
+       {"kind": "paragraph", "text": "The combined air sensor sits in the shade inside a small vented cup. Direct sun on the sensor would make the air look much warmer than it is."},
+       {"kind": "paragraph", "text": "Humidity near the soil is higher than near the roof. Pick one height and keep it for the whole season."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "If humidity stays above ninety percent for a whole day, open the vents. Constant dampness invites mould on the seedlings."},
+       {"kind": "paragraph", "text": "The program records the highest and lowest temperature of each day in addition to the five minute readings."}
+     ]},
+    {"page": 5, "orientation": "landscape",
+     "left": [
+       {"kind": "heading", "text": "6. Wiring overview"},
+       {"kind": "paragraph", "text": "This page is printed in landscape orientation so the wiring overview has room to stretch. Every sensor shares the same power and ground lines."},
+       {"kind": "paragraph", "text": "Signal wires go to separate input pins. Label each wire with a small piece of tape before closing the box."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "Keep the soil probe cable short. Long cables pick up noise from the pump motor when it switches on."},
+       {"kind": "paragraph", "text": "Leave one spare input free for a future rain sensor on the roof."}
+     ]},
+    {"page": 6,
+     "left": [
+       {"kind": "heading", "text": "7. The logging program"},
+       {"kind": "paragraph", "text": "The program wakes up every five minutes, reads all sensors, writes one line to the memory card, and sleeps again."},
+       {"kind": "paragraph", "text": "Each line starts with the time from a small clock chip. The clock keeps running on a coin cell when the box is unplugged."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "If the memory card is missing, the program blinks the lamp twice every minute instead of crashing."},
+       {"kind": "paragraph", "text": "A full card holds about a year of readings, which is longer than one growing season."}
+     ]},
+    {"page": 7,
+     "left": [
+       {"kind": "heading", "text": "8. Reading the log"},
+       {"kind": "paragraph", "text": "Copy the log file to a computer and open it in any spreadsheet. Columns are separated by commas."},
+       {"kind": "paragraph", "text": "A simple chart of moisture against time shows when each pot was watered and how fast it dried."}
+     ],
+     "right": [
+       {"kind": "figure", "id": "en-c-fig2", "style": "pie", "px": [480, 480], "caption": "Figure 2. Share of readings in the dry, good, and wet ranges", "captionPosition": "above"},
+       {"kind": "paragraph", "text": "Most tables found that their pots spent too long in the dry range during warm weeks."}
+     ]},
+    {"page": 8, "rotate": 90,
+     "left": [
+       {"kind": "heading", "text": "9. Box layout"},
+       {"kind": "paragraph", "text": "This page is stored upright on the paper and turned a quarter for display. The box layout is easier to follow on a wide page."},
+       {"kind": "paragraph", "text": "Place the board at the top of the box and the battery at the bottom. Heat from the board then rises away from the battery."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "Drill two small holes in the bottom for drainage. Greenhouse air condenses inside any closed box."},
+       {"kind": "paragraph", "text": "Cable glands keep the openings tight around each sensor cable."}
+     ]},
+    {"page": 9,
+     "left": [
+       {"kind": "heading", "text": "10. Troubleshooting"},
+       {"kind": "paragraph", "text": "If moisture always reads zero, check that the probe is switched on during the measurement. A loose wire on the switch pin is the usual cause."},
+       {"kind": "paragraph", "text": "If the time jumps back to midnight, replace the coin cell for the clock chip."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "If readings look noisy whenever the pump runs, move the probe cable away from the pump cable or twist its two wires together."},
+       {"kind": "paragraph", "text": "Write down every fix in the notebook that stays with the kit."}
+     ]},
+    {"page": 10,
+     "left": [
+       {"kind": "heading", "text": "11. After the workshop"},
+       {"kind": "paragraph", "text": "Participants may borrow a kit for one month to try it in their own greenhouse. Please return it with the memory card."},
+       {"kind": "paragraph", "text": "We collect the anonymous logs to improve the calibration advice in the next edition."}
+     ],
+     "right": [
+       {"kind": "heading", "text": "12. Thanks"},
+       {"kind": "paragraph", "text": "This handbook was written for an imaginary community garden. Any similarity to a real group is a coincidence."}
+     ]}
+  ]
+}

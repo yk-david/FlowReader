@@ -1,0 +1,126 @@
+{
+  "$comment": "samples/r3/answers/*.answer.json 스키마(T35 C4). 쓰는 키워드: type, required, properties, additionalProperties(false), items, enum, minimum, minItems, minLength. samples/r3/tests/test_r3_testset.py의 작은 검사기로 확인한다(새 패키지 0).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "docId", "authoredFrom", "rules", "document", "readingOrderRule", "pages",
+               "segments", "blocks", "figurePairs", "orderPairs", "unsupported", "features", "expected"],
+  "properties": {
+    "schemaVersion": {"type": "integer", "enum": [1]},
+    "kind": {"type": "string", "enum": ["r3-independent-answer-key"]},
+    "docId": {"type": "string", "minLength": 1},
+    "authoredFrom": {"type": "string", "minLength": 1},
+    "rules": {"type": "string", "minLength": 1},
+    "readingOrderRule": {"type": "string", "minLength": 1},
+    "document": {
+      "type": "object", "additionalProperties": false,
+      "required": ["file", "language", "title", "totalPages"],
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "language": {"type": "string", "enum": ["ko", "en"]},
+        "title": {"type": "string", "minLength": 1},
+        "totalPages": {"type": "integer", "minimum": 1}
+      }
+    },
+    "pages": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["page", "size", "orientation", "rotate", "mediaBoxPt", "displaySizePt", "layout", "textLayer"],
+        "properties": {
+          "page": {"type": "integer", "minimum": 1},
+          "size": {"type": "string", "enum": ["A4", "Letter"]},
+          "orientation": {"type": "string", "enum": ["portrait", "landscape"]},
+          "rotate": {"type": "integer", "enum": [0, 90, 180, 270]},
+          "mediaBoxPt": {"type": "array", "minItems": 2, "items": {"type": "number", "minimum": 1}},
+          "displaySizePt": {"type": "array", "minItems": 2, "items": {"type": "number", "minimum": 1}},
+          "layout": {"type": "string", "enum": ["one-column", "two-column", "mixed"]},
+          "textLayer": {"type": "boolean"}
+        }
+      }
+    },
+    "segments": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["start", "end"],
+        "properties": {"start": {"type": "integer", "minimum": 1}, "end": {"type": "integer", "minimum": 1}}
+      }
+    },
+    "blocks": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "page", "column", "kind", "readingOrder"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "page": {"type": "integer", "minimum": 1},
+          "column": {"type": "string", "enum": ["full", "left", "right"]},
+          "kind": {"type": "string", "enum": ["heading", "paragraph", "figure", "caption"]},
+          "readingOrder": {"type": "integer", "minimum": 0},
+          "level": {"type": "integer", "enum": [1, 2]},
+          "text": {"type": "string", "minLength": 1},
+          "figureKey": {"type": "string", "minLength": 1},
+          "aspectRatio": {"type": "number", "minimum": 0.01},
+          "captionId": {"type": "string", "minLength": 1},
+          "captionOf": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "figurePairs": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["figureKey", "figureBlockId", "captionBlockId", "page", "column", "captionPosition",
+                     "captionText", "aspectRatio"],
+        "properties": {
+          "figureKey": {"type": "string", "minLength": 1},
+          "figureBlockId": {"type": "string", "minLength": 1},
+          "captionBlockId": {"type": "string", "minLength": 1},
+          "page": {"type": "integer", "minimum": 1},
+          "column": {"type": "string", "enum": ["full", "left", "right"]},
+          "captionPosition": {"type": "string", "enum": ["above", "below"]},
+          "captionText": {"type": "string", "minLength": 1},
+          "aspectRatio": {"type": "number", "minimum": 0.01}
+        }
+      }
+    },
+    "orderPairs": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["segment", "before", "after", "type"],
+        "properties": {
+          "segment": {"type": "array", "minItems": 2, "items": {"type": "integer", "minimum": 1}},
+          "before": {"type": "string", "minLength": 1},
+          "after": {"type": "string", "minLength": 1},
+          "type": {"type": "string", "enum": ["same-column", "column-change", "page-change"]}
+        }
+      }
+    },
+    "unsupported": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "type", "page", "column", "afterBlockId", "texts"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "type": {"type": "string", "enum": ["table", "equation"]},
+          "page": {"type": "integer", "minimum": 1},
+          "column": {"type": "string", "enum": ["full", "left", "right"]},
+          "afterBlockId": {"type": "string", "minLength": 1},
+          "texts": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "features": {"type": "object"},
+    "expected": {
+      "type": "object", "additionalProperties": false,
+      "required": ["blockCountByPage", "figureCountByPage", "figureCount", "segmentCount", "orderPairCount"],
+      "properties": {
+        "blockCountByPage": {"type": "object"},
+        "figureCountByPage": {"type": "object"},
+        "figureCount": {"type": "integer", "minimum": 0},
+        "segmentCount": {"type": "integer", "minimum": 1},
+        "orderPairCount": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

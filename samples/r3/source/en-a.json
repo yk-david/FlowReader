@@ -1,0 +1,135 @@
+{
+  "docId": "en-a",
+  "language": "en",
+  "title": "Field Notes on a Fictional Tram Scheduler",
+  "note": "Invented technical text written for FlowReader R3 comparison tests. Not related to any real product, city, or publication. Written before any parser was run.",
+  "authoredAt": "2026-12-16",
+  "defaultSize": "Letter",
+  "pages": [
+    {"page": 1,
+     "title": "Field Notes on a Fictional Tram Scheduler",
+     "full": [
+       {"kind": "paragraph", "text": "These notes describe a small scheduling program for an imaginary tram line with nine stops. They cover the timetable model, the delay rules, and the tests we ran on a laptop."}
+     ],
+     "left": [
+       {"kind": "heading", "text": "1. Motivation"},
+       {"kind": "paragraph", "text": "The old timetable was a spreadsheet edited by hand every season. A single typo could leave a stop without service for a whole afternoon."},
+       {"kind": "paragraph", "text": "We wanted a program that produces the timetable from a few rules, so that a change in one rule updates every trip at once."}
+     ],
+     "right": [
+       {"kind": "heading", "text": "2. Scope"},
+       {"kind": "paragraph", "text": "The scheduler plans one line with two directions. It does not handle crew rosters, ticket prices, or depot maintenance."},
+       {"kind": "paragraph", "text": "All numbers in these notes are invented. They were chosen to be easy to check with mental arithmetic."}
+     ]},
+    {"page": 2,
+     "left": [
+       {"kind": "heading", "text": "3. The line model"},
+       {"kind": "paragraph", "text": "Each stop has a name, a dwell time, and the running time to the next stop. Running times differ between morning and evening because of traffic lights."},
+       {"kind": "figure", "id": "en-a-fig1", "style": "boxes", "px": [700, 350], "caption": "Figure 1. Stops, segments, and the two terminal loops of the line", "captionPosition": "below"}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "The two ends of the line are loops, so a tram can turn around without reversing. A loop takes four minutes including a short rest for the driver."},
+       {"kind": "paragraph", "text": "The model stores times in whole seconds. Rounding to minutes only happens when the timetable is printed for passengers."},
+       {"kind": "paragraph", "text": "A segment can be marked as single track. Only one tram may occupy a single track segment at a time."}
+     ]},
+    {"page": 3,
+     "left": [
+       {"kind": "heading", "text": "4. Headway rules"},
+       {"kind": "paragraph", "text": "Headway is the time between two trams at the same stop. The rules give a target headway for each hour of the day."},
+       {"kind": "paragraph", "text": "During the morning peak the target is six minutes. Late in the evening it grows to fifteen minutes."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "When the target changes, the scheduler spreads the change over three trips instead of jumping at once. Passengers notice sudden gaps more than slow drift."},
+       {"kind": "paragraph", "text": "The number of trams needed follows from the round trip time divided by the headway, rounded up to a whole tram."}
+     ]},
+    {"page": 4, "size": "A4",
+     "left": [
+       {"kind": "heading", "text": "5. A note on paper sizes"},
+       {"kind": "paragraph", "text": "This page uses a different paper size from its neighbours. The planning office prints on A4 while the operations office prints on Letter."},
+       {"kind": "paragraph", "text": "Mixing the two in one file happens often in practice, so this test document keeps both sizes on purpose."}
+     ],
+     "right": [
+       {"kind": "heading", "text": "6. Single track sections"},
+       {"kind": "paragraph", "text": "On a single track section the scheduler places passing points at the stops on either end. A tram waits at a passing point if the section ahead is busy."},
+       {"kind": "paragraph", "text": "Waiting time is added to the dwell time of that stop. The printed timetable shows the longer dwell so that passengers are not surprised."}
+     ]},
+    {"page": 5,
+     "left": [
+       {"kind": "heading", "text": "7. Building the timetable"},
+       {"kind": "paragraph", "text": "The scheduler starts from the first departure of the day and adds trips one by one. Each new trip is placed as early as the headway rule allows."},
+       {"kind": "paragraph", "text": "If a trip would break the single track rule, it is shifted later by whole seconds until it fits."}
+     ],
+     "right": [
+       {"kind": "figure", "id": "en-a-fig2", "style": "line", "px": [640, 420], "caption": "Figure 2. Planned headway across the day for the northbound direction", "captionPosition": "above"},
+       {"kind": "paragraph", "text": "After all trips are placed, a second pass checks that no stop waits longer than the target headway plus two minutes."}
+     ]},
+    {"page": 6,
+     "left": [
+       {"kind": "heading", "text": "8. Delay rules"},
+       {"kind": "paragraph", "text": "Real trams run late. The scheduler therefore includes recovery time at the terminal loops, which absorbs small delays before the return trip."},
+       {"kind": "paragraph", "text": "Recovery time is five percent of the one way running time, but never less than one minute."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "When a delay is larger than the recovery time, the controller may skip the loop rest. This is a manual decision and is not automated."},
+       {"kind": "paragraph", "text": "The scheduler records how often each loop rest would have been skipped in a simulated week. Loops with many skips get more recovery time."}
+     ]},
+    {"page": 7,
+     "left": [
+       {"kind": "heading", "text": "9. Fleet summary"},
+       {"kind": "paragraph", "text": "The table below summarises the fleet needed in each period. It is included as an element that a reading view does not have to rebuild."},
+       {"kind": "table", "id": "en-a-tab1", "rows": [["Period", "Headway", "Trams"], ["Morning peak", "6 min", "11"], ["Midday", "10 min", "7"], ["Evening", "15 min", "5"]]},
+       {"kind": "paragraph", "text": "Two spare trams stay at the depot in every period to cover breakdowns."}
+     ],
+     "right": [
+       {"kind": "heading", "text": "10. Data format"},
+       {"kind": "paragraph", "text": "The timetable is written as a plain text file with one trip per line. Each line lists the stop names and the departure times in seconds after midnight."},
+       {"kind": "paragraph", "text": "A small converter turns the file into the passenger timetable. The converter is the only part that knows about fonts and page layout."}
+     ]},
+    {"page": 8,
+     "left": [
+       {"kind": "heading", "text": "11. Testing"},
+       {"kind": "paragraph", "text": "We tested the scheduler with three made up seasons. Each season changed one running time and one headway target."},
+       {"kind": "paragraph", "text": "For every season the test compares the number of trips, the fleet size, and the longest wait at any stop against values computed by hand."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "The hand values were written down before the program was run. This kept us from adjusting the expected numbers to match the output."},
+       {"kind": "paragraph", "text": "Two of the three seasons matched on the first run. The third revealed a rounding error in the loop time."}
+     ]},
+    {"page": 9, "size": "A4",
+     "left": [
+       {"kind": "heading", "text": "12. The rounding error"},
+       {"kind": "paragraph", "text": "The loop time was stored in minutes in one place and in seconds in another. A loop of four minutes was read as four seconds by the delay rule."},
+       {"kind": "paragraph", "text": "As a result the scheduler believed the trams could turn around almost instantly and planned one tram too few."}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "The fix was to store every duration in seconds and to name each field with its unit. The test caught the error because the fleet size was checked by hand."},
+       {"kind": "paragraph", "text": "This page is again printed on A4 to keep a second size change inside the same five page segment."}
+     ]},
+    {"page": 10,
+     "left": [
+       {"kind": "heading", "text": "13. Results"},
+       {"kind": "paragraph", "text": "With the fix in place the scheduler produced all three seasons in under a second on an ordinary laptop."},
+       {"kind": "figure", "id": "en-a-fig3", "style": "bars", "px": [600, 400], "caption": "Figure 3. Trams in service per hour for the summer season", "captionPosition": "below"}
+     ],
+     "right": [
+       {"kind": "paragraph", "text": "The planning office compared the generated timetable with the old spreadsheet. The generated version had no stop without service and used the same number of trams."},
+       {"kind": "paragraph", "text": "Drivers asked for longer rests at the northern loop. The rule change took one line and regenerated every trip."}
+     ]},
+    {"page": 11,
+     "left": [
+       {"kind": "heading", "text": "14. Open questions"},
+       {"kind": "paragraph", "text": "The scheduler does not yet model special events such as concerts that end at the same moment. Those still need manual extra trips."},
+       {"kind": "paragraph", "text": "We are also unsure how to present skipped loop rests to drivers without making the timetable harder to read."}
+     ],
+     "right": [
+       {"kind": "heading", "text": "15. Acknowledgements"},
+       {"kind": "paragraph", "text": "These notes thank the imaginary planning office for its patience. Any resemblance to a real tram line is accidental."}
+     ]},
+    {"page": 12,
+     "left": [
+       {"kind": "heading", "text": "16. Closing remarks"},
+       {"kind": "paragraph", "text": "A timetable built from rules is easier to change than one built by hand, but only if the rules are written in clear units."},
+       {"kind": "paragraph", "text": "The shortest page of these notes ends here, which also makes the last segment of the file shorter than five pages."}
+     ]}
+  ]
+}

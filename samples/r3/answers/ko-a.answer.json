@@ -1,0 +1,1399 @@
+{
+ "schemaVersion": 1,
+ "kind": "r3-independent-answer-key",
+ "docId": "ko-a",
+ "authoredFrom": "samples/r3/source/ko-a.json (원고만). PDF·파서 출력 미사용. 파서 출력으로 수정 금지.",
+ "rules": "samples/r3/RULES.md (DEC-275)",
+ "document": {
+  "file": "samples/r3/ko-a.pdf",
+  "language": "ko",
+  "title": "가상 사내 메시지 큐 운영 안내서",
+  "totalPages": 11
+ },
+ "readingOrderRule": "쪽 제목(있으면) → full(한 단 영역) 위→아래 → 왼쪽 칸 위→아래 → 오른쪽 칸 위→아래. 회전 적용 뒤 보이는 쪽 기준. 캡션이 그림 위면 caption → figure, 아래면 figure → caption.",
+ "pages": [
+  {
+   "page": 1,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "mixed",
+   "textLayer": true
+  },
+  {
+   "page": 2,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 3,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 4,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 5,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 6,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 7,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 8,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 9,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 10,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 11,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  }
+ ],
+ "segments": [
+  {
+   "start": 1,
+   "end": 5
+  },
+  {
+   "start": 6,
+   "end": 10
+  },
+  {
+   "start": 11,
+   "end": 11
+  }
+ ],
+ "blocks": [
+  {
+   "id": "ko-a-p01-b000",
+   "page": 1,
+   "column": "full",
+   "kind": "heading",
+   "readingOrder": 0,
+   "level": 1,
+   "text": "가상 사내 메시지 큐 운영 안내서"
+  },
+  {
+   "id": "ko-a-p01-b001",
+   "page": 1,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 1,
+   "text": "이 안내서는 가상의 회사가 내부 서비스 사이에서 쓰는 메시지 큐를 운영하며 정리한 기록이다. 큐의 구조, 장애 대응, 용량 계획을 차례로 다루며 모든 숫자는 지어낸 값이다."
+  },
+  {
+   "id": "ko-a-p01-b002",
+   "page": 1,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 2,
+   "level": 2,
+   "text": "1. 배경"
+  },
+  {
+   "id": "ko-a-p01-b003",
+   "page": 1,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 3,
+   "text": "처음에는 서비스끼리 직접 요청을 주고받았다. 한쪽이 느려지면 다른 쪽도 함께 멈추는 일이 잦았다."
+  },
+  {
+   "id": "ko-a-p01-b004",
+   "page": 1,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 4,
+   "text": "큐를 사이에 두자 보내는 쪽은 메시지를 넣고 바로 다음 일을 할 수 있게 되었다. 받는 쪽은 자기 속도로 꺼내 처리한다."
+  },
+  {
+   "id": "ko-a-p01-b005",
+   "page": 1,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 5,
+   "level": 2,
+   "text": "2. 용어 정리"
+  },
+  {
+   "id": "ko-a-p01-b006",
+   "page": 1,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 6,
+   "text": "생산자는 메시지를 큐에 넣는 프로그램이고 소비자는 꺼내서 처리하는 프로그램이다. 하나의 큐에 여러 소비자가 붙을 수 있다."
+  },
+  {
+   "id": "ko-a-p01-b007",
+   "page": 1,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 7,
+   "text": "확인 응답은 소비자가 처리를 마쳤다고 알리는 신호다. 확인 응답이 오지 않은 메시지는 정해진 시간 뒤 다시 꺼낼 수 있게 된다."
+  },
+  {
+   "id": "ko-a-p02-b008",
+   "page": 2,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 8,
+   "level": 2,
+   "text": "3. 전체 구조"
+  },
+  {
+   "id": "ko-a-p02-b009",
+   "page": 2,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 9,
+   "text": "큐 서버는 세 대로 묶여 있고 각 메시지는 두 대 이상에 복제된다. 한 대가 꺼져도 나머지 두 대가 계속 응답한다."
+  },
+  {
+   "id": "ko-a-p02-b010",
+   "page": 2,
+   "column": "left",
+   "kind": "figure",
+   "readingOrder": 10,
+   "figureKey": "ko-a-fig1",
+   "aspectRatio": 1.684211,
+   "captionId": "ko-a-p02-b011"
+  },
+  {
+   "id": "ko-a-p02-b011",
+   "page": 2,
+   "column": "left",
+   "kind": "caption",
+   "readingOrder": 11,
+   "text": "그림 1. 생산자, 큐 서버 세 대, 소비자 사이의 메시지 흐름",
+   "captionOf": "ko-a-p02-b010"
+  },
+  {
+   "id": "ko-a-p02-b012",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 12,
+   "text": "생산자는 어느 서버에 연결해도 되지만 실제 기록은 그 큐의 대표 서버가 맡는다. 대표 서버가 바뀌면 연결이 한 번 끊겼다가 다시 이어진다."
+  },
+  {
+   "id": "ko-a-p02-b013",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 13,
+   "text": "소비자는 묶음 단위로 메시지를 가져간다. 묶음 크기를 키우면 처리량은 늘지만 한 메시지가 기다리는 시간도 길어진다."
+  },
+  {
+   "id": "ko-a-p02-b014",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 14,
+   "text": "운영자는 대표 서버의 위치를 대시보드에서 확인한다. 위치가 하루에 세 번 넘게 바뀌면 네트워크 상태를 먼저 점검한다."
+  },
+  {
+   "id": "ko-a-p03-b015",
+   "page": 3,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 15,
+   "level": 2,
+   "text": "4. 메시지 보존 기간"
+  },
+  {
+   "id": "ko-a-p03-b016",
+   "page": 3,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 16,
+   "text": "기본 보존 기간은 사흘이다. 사흘이 지나면 아직 꺼내지 않은 메시지도 지워지므로 소비자가 오래 멈추지 않게 감시한다."
+  },
+  {
+   "id": "ko-a-p03-b017",
+   "page": 3,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 17,
+   "text": "결제 관련 큐만 예외로 이레 동안 보존한다. 이 큐는 디스크를 따로 두어 다른 큐의 용량에 영향을 주지 않는다."
+  },
+  {
+   "id": "ko-a-p03-b018",
+   "page": 3,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 18,
+   "level": 2,
+   "text": "5. 순서 보장"
+  },
+  {
+   "id": "ko-a-p03-b019",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 19,
+   "text": "같은 분할 안의 메시지는 넣은 순서대로 꺼내진다. 분할이 다르면 순서를 보장하지 않으므로 순서가 중요한 메시지는 같은 열쇠를 붙인다."
+  },
+  {
+   "id": "ko-a-p03-b020",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 20,
+   "text": "열쇠를 고를 때는 한 열쇠에 메시지가 몰리지 않는지 본다. 한 분할에 몰리면 그 분할의 소비자만 바빠진다."
+  },
+  {
+   "id": "ko-a-p04-b021",
+   "page": 4,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 21,
+   "level": 2,
+   "text": "6. 재시도와 버림 큐"
+  },
+  {
+   "id": "ko-a-p04-b022",
+   "page": 4,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 22,
+   "text": "처리에 실패한 메시지는 최대 다섯 번까지 다시 시도한다. 시도 사이의 간격은 매번 두 배로 늘린다."
+  },
+  {
+   "id": "ko-a-p04-b023",
+   "page": 4,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 23,
+   "text": "다섯 번 모두 실패한 메시지는 버림 큐로 옮긴다. 버림 큐는 사람이 직접 열어 원인을 확인한 뒤 되돌리거나 지운다."
+  },
+  {
+   "id": "ko-a-p04-b024",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 24,
+   "text": "버림 큐가 하루에 백 건을 넘으면 담당자에게 알림이 간다. 대부분은 소비자 코드가 새 메시지 형식을 모르는 경우였다."
+  },
+  {
+   "id": "ko-a-p04-b025",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 25,
+   "text": "같은 메시지가 두 번 처리되어도 결과가 같도록 소비자를 만드는 것이 원칙이다. 재시도는 중복을 만들 수밖에 없기 때문이다."
+  },
+  {
+   "id": "ko-a-p04-b026",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 26,
+   "text": "중복을 걸러 내기 위해 메시지마다 고유 번호를 붙이고 최근 번호를 하루 동안 기억한다."
+  },
+  {
+   "id": "ko-a-p05-b027",
+   "page": 5,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 27,
+   "level": 2,
+   "text": "7. 큐별 설정 요약"
+  },
+  {
+   "id": "ko-a-p05-b028",
+   "page": 5,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 28,
+   "text": "아래 표는 주요 큐의 보존 기간과 분할 수를 모은 것이다. 표의 값은 설명을 위해 지어낸 것이다."
+  },
+  {
+   "id": "ko-a-p05-b029",
+   "page": 5,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 29,
+   "text": "분할 수는 한 번 늘리면 줄이기 어렵다. 그래서 처음에는 작게 잡고 필요할 때 늘린다."
+  },
+  {
+   "id": "ko-a-p05-b030",
+   "page": 5,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 30,
+   "level": 2,
+   "text": "8. 감시 지표"
+  },
+  {
+   "id": "ko-a-p05-b031",
+   "page": 5,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 31,
+   "text": "가장 먼저 보는 지표는 밀린 메시지 수다. 밀린 수가 꾸준히 늘면 소비자가 생산 속도를 따라가지 못한다는 뜻이다."
+  },
+  {
+   "id": "ko-a-p05-b032",
+   "page": 5,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 32,
+   "text": "두 번째는 메시지가 큐에 머문 시간이다. 평균보다 가장 오래 머문 메시지의 시간을 함께 본다."
+  },
+  {
+   "id": "ko-a-p06-b033",
+   "page": 6,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 33,
+   "level": 2,
+   "text": "9. 장애 사례 하나"
+  },
+  {
+   "id": "ko-a-p06-b034",
+   "page": 6,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 34,
+   "text": "어느 월요일 아침 알림 큐의 밀린 메시지가 갑자기 열 배로 늘었다. 소비자 프로그램이 새로 배포된 직후였다."
+  },
+  {
+   "id": "ko-a-p06-b035",
+   "page": 6,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 35,
+   "text": "새 버전은 메시지마다 외부 주소록을 조회했는데 주소록 응답이 느렸다. 소비자 하나가 메시지 하나를 처리하는 데 두 배 넘게 걸렸다."
+  },
+  {
+   "id": "ko-a-p06-b036",
+   "page": 6,
+   "column": "right",
+   "kind": "caption",
+   "readingOrder": 36,
+   "text": "그림 2. 장애 당일 알림 큐의 밀린 메시지 수 변화",
+   "captionOf": "ko-a-p06-b037"
+  },
+  {
+   "id": "ko-a-p06-b037",
+   "page": 6,
+   "column": "right",
+   "kind": "figure",
+   "readingOrder": 37,
+   "figureKey": "ko-a-fig2",
+   "aspectRatio": 1.5,
+   "captionId": "ko-a-p06-b036"
+  },
+  {
+   "id": "ko-a-p06-b038",
+   "page": 6,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 38,
+   "text": "이전 버전으로 되돌리자 밀린 수는 한 시간 안에 줄었다. 이후 소비자 배포는 오전 열 시 이후로 미루었다."
+  },
+  {
+   "id": "ko-a-p07-b039",
+   "page": 7,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 39,
+   "level": 2,
+   "text": "10. 용량 계획"
+  },
+  {
+   "id": "ko-a-p07-b040",
+   "page": 7,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 40,
+   "text": "용량은 디스크, 네트워크, 연결 수 세 가지로 나누어 계산한다. 셋 중 가장 먼저 한계에 닿는 것이 실제 한계다."
+  },
+  {
+   "id": "ko-a-p07-b041",
+   "page": 7,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 41,
+   "text": "디스크는 하루 유입량에 보존 일수와 복제 수를 곱해 구한다. 여기에 여유분으로 절반을 더한다."
+  },
+  {
+   "id": "ko-a-p07-b042",
+   "page": 7,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 42,
+   "text": "네트워크는 복제 때문에 유입량의 세 배가 흐른다고 본다. 소비자가 같은 메시지를 여러 번 읽으면 그만큼 더한다."
+  },
+  {
+   "id": "ko-a-p07-b043",
+   "page": 7,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 43,
+   "text": "연결 수는 소비자 수가 늘 때 함께 늘어난다. 서버 한 대가 받는 연결이 이천 개를 넘으면 서버를 추가한다."
+  },
+  {
+   "id": "ko-a-p07-b044",
+   "page": 7,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 44,
+   "text": "계획은 석 달마다 다시 세우고 실제 사용량과 비교한다. 차이가 크면 계산식을 고친다."
+  },
+  {
+   "id": "ko-a-p08-b045",
+   "page": 8,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 45,
+   "level": 2,
+   "text": "11. 서버 교체 절차"
+  },
+  {
+   "id": "ko-a-p08-b046",
+   "page": 8,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 46,
+   "text": "서버를 교체할 때는 새 서버를 먼저 묶음에 넣고 복제가 다 따라잡을 때까지 기다린다. 따라잡았는지는 복제 지연 지표로 본다."
+  },
+  {
+   "id": "ko-a-p08-b047",
+   "page": 8,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 47,
+   "text": "그다음 오래된 서버를 대표 역할에서 빼고 하루 동안 지켜본다. 문제가 없으면 묶음에서 완전히 뺀다."
+  },
+  {
+   "id": "ko-a-p08-b048",
+   "page": 8,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 48,
+   "level": 2,
+   "text": "12. 설정 변경 기록"
+  },
+  {
+   "id": "ko-a-p08-b049",
+   "page": 8,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 49,
+   "text": "모든 설정 변경은 변경 요청서에 남긴다. 요청서에는 바꾼 값, 바꾼 이유, 되돌리는 방법을 적는다."
+  },
+  {
+   "id": "ko-a-p08-b050",
+   "page": 8,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 50,
+   "text": "되돌리는 방법을 적을 수 없는 변경은 시험 환경에서 먼저 해 본다. 분할 수 증가가 대표적인 예다."
+  },
+  {
+   "id": "ko-a-p09-b051",
+   "page": 9,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 51,
+   "level": 2,
+   "text": "13. 보안"
+  },
+  {
+   "id": "ko-a-p09-b052",
+   "page": 9,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 52,
+   "text": "큐 서버에 붙는 모든 프로그램은 인증서를 가진다. 인증서는 아흔 날마다 새로 발급한다."
+  },
+  {
+   "id": "ko-a-p09-b053",
+   "page": 9,
+   "column": "left",
+   "kind": "figure",
+   "readingOrder": 53,
+   "figureKey": "ko-a-fig3",
+   "aspectRatio": 2.0,
+   "captionId": "ko-a-p09-b054"
+  },
+  {
+   "id": "ko-a-p09-b054",
+   "page": 9,
+   "column": "left",
+   "kind": "caption",
+   "readingOrder": 54,
+   "text": "그림 3. 분기별 인증서 갱신 실패 건수",
+   "captionOf": "ko-a-p09-b053"
+  },
+  {
+   "id": "ko-a-p09-b055",
+   "page": 9,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 55,
+   "text": "큐마다 쓸 수 있는 프로그램과 읽을 수 있는 프로그램을 따로 정한다. 권한이 없는 프로그램의 시도는 기록만 하고 거절한다."
+  },
+  {
+   "id": "ko-a-p09-b056",
+   "page": 9,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 56,
+   "text": "메시지 본문에는 개인 정보를 넣지 않는다. 꼭 필요하면 식별 번호만 넣고 본문은 별도 저장소에서 찾는다."
+  },
+  {
+   "id": "ko-a-p10-b057",
+   "page": 10,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 57,
+   "level": 2,
+   "text": "14. 교육"
+  },
+  {
+   "id": "ko-a-p10-b058",
+   "page": 10,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 58,
+   "text": "새 운영자는 첫 주에 시험 환경에서 서버 한 대를 일부러 끄고 다시 켜 본다. 손으로 겪어 본 장애는 오래 기억에 남는다."
+  },
+  {
+   "id": "ko-a-p10-b059",
+   "page": 10,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 59,
+   "text": "둘째 주에는 버림 큐의 메시지를 하나씩 열어 원인을 분류한다. 분류 결과는 팀 회의에서 함께 본다."
+  },
+  {
+   "id": "ko-a-p10-b060",
+   "page": 10,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 60,
+   "level": 2,
+   "text": "15. 남은 과제"
+  },
+  {
+   "id": "ko-a-p10-b061",
+   "page": 10,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 61,
+   "text": "아직 메시지 형식이 문서로 정리되지 않은 큐가 몇 개 남아 있다. 형식 문서가 없으면 소비자를 새로 만들기 어렵다."
+  },
+  {
+   "id": "ko-a-p10-b062",
+   "page": 10,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 62,
+   "text": "다음 분기에는 형식 검사기를 생산자 쪽에 붙여 잘못된 메시지가 큐에 들어오지 않게 할 계획이다."
+  },
+  {
+   "id": "ko-a-p11-b063",
+   "page": 11,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 63,
+   "level": 2,
+   "text": "16. 맺음말"
+  },
+  {
+   "id": "ko-a-p11-b064",
+   "page": 11,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 64,
+   "text": "큐는 서비스 사이의 충격을 흡수하지만 그 대가로 지연과 중복이 생긴다. 이 둘을 숫자로 감시하는 것이 운영의 대부분이다."
+  },
+  {
+   "id": "ko-a-p11-b065",
+   "page": 11,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 65,
+   "text": "이 안내서는 다음 운영자가 바뀐 내용을 반영해 계속 고쳐 쓰기를 바란다."
+  }
+ ],
+ "figurePairs": [
+  {
+   "figureKey": "ko-a-fig1",
+   "figureBlockId": "ko-a-p02-b010",
+   "captionBlockId": "ko-a-p02-b011",
+   "page": 2,
+   "column": "left",
+   "captionPosition": "below",
+   "captionText": "그림 1. 생산자, 큐 서버 세 대, 소비자 사이의 메시지 흐름",
+   "aspectRatio": 1.684211
+  },
+  {
+   "figureKey": "ko-a-fig2",
+   "figureBlockId": "ko-a-p06-b037",
+   "captionBlockId": "ko-a-p06-b036",
+   "page": 6,
+   "column": "right",
+   "captionPosition": "above",
+   "captionText": "그림 2. 장애 당일 알림 큐의 밀린 메시지 수 변화",
+   "aspectRatio": 1.5
+  },
+  {
+   "figureKey": "ko-a-fig3",
+   "figureBlockId": "ko-a-p09-b053",
+   "captionBlockId": "ko-a-p09-b054",
+   "page": 9,
+   "column": "left",
+   "captionPosition": "below",
+   "captionText": "그림 3. 분기별 인증서 갱신 실패 건수",
+   "aspectRatio": 2.0
+  }
+ ],
+ "orderPairs": [
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p01-b000",
+   "after": "ko-a-p01-b001",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p01-b001",
+   "after": "ko-a-p01-b002",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p01-b002",
+   "after": "ko-a-p01-b003",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p01-b003",
+   "after": "ko-a-p01-b004",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p01-b004",
+   "after": "ko-a-p01-b005",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p01-b005",
+   "after": "ko-a-p01-b006",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p01-b006",
+   "after": "ko-a-p01-b007",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p01-b007",
+   "after": "ko-a-p02-b008",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p02-b008",
+   "after": "ko-a-p02-b009",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p02-b009",
+   "after": "ko-a-p02-b012",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p02-b012",
+   "after": "ko-a-p02-b013",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p02-b013",
+   "after": "ko-a-p02-b014",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p02-b014",
+   "after": "ko-a-p03-b015",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p03-b015",
+   "after": "ko-a-p03-b016",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p03-b016",
+   "after": "ko-a-p03-b017",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p03-b017",
+   "after": "ko-a-p03-b018",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p03-b018",
+   "after": "ko-a-p03-b019",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p03-b019",
+   "after": "ko-a-p03-b020",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p03-b020",
+   "after": "ko-a-p04-b021",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p04-b021",
+   "after": "ko-a-p04-b022",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p04-b022",
+   "after": "ko-a-p04-b023",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p04-b023",
+   "after": "ko-a-p04-b024",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p04-b024",
+   "after": "ko-a-p04-b025",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p04-b025",
+   "after": "ko-a-p04-b026",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p04-b026",
+   "after": "ko-a-p05-b027",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p05-b027",
+   "after": "ko-a-p05-b028",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p05-b028",
+   "after": "ko-a-p05-b029",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p05-b029",
+   "after": "ko-a-p05-b030",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p05-b030",
+   "after": "ko-a-p05-b031",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-a-p05-b031",
+   "after": "ko-a-p05-b032",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p06-b033",
+   "after": "ko-a-p06-b034",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p06-b034",
+   "after": "ko-a-p06-b035",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p06-b035",
+   "after": "ko-a-p06-b038",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p06-b038",
+   "after": "ko-a-p07-b039",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p07-b039",
+   "after": "ko-a-p07-b040",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p07-b040",
+   "after": "ko-a-p07-b041",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p07-b041",
+   "after": "ko-a-p07-b042",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p07-b042",
+   "after": "ko-a-p07-b043",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p07-b043",
+   "after": "ko-a-p07-b044",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p07-b044",
+   "after": "ko-a-p08-b045",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p08-b045",
+   "after": "ko-a-p08-b046",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p08-b046",
+   "after": "ko-a-p08-b047",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p08-b047",
+   "after": "ko-a-p08-b048",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p08-b048",
+   "after": "ko-a-p08-b049",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p08-b049",
+   "after": "ko-a-p08-b050",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p08-b050",
+   "after": "ko-a-p09-b051",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p09-b051",
+   "after": "ko-a-p09-b052",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p09-b052",
+   "after": "ko-a-p09-b055",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p09-b055",
+   "after": "ko-a-p09-b056",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p09-b056",
+   "after": "ko-a-p10-b057",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p10-b057",
+   "after": "ko-a-p10-b058",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p10-b058",
+   "after": "ko-a-p10-b059",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p10-b059",
+   "after": "ko-a-p10-b060",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p10-b060",
+   "after": "ko-a-p10-b061",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-a-p10-b061",
+   "after": "ko-a-p10-b062",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    11,
+    11
+   ],
+   "before": "ko-a-p11-b063",
+   "after": "ko-a-p11-b064",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    11,
+    11
+   ],
+   "before": "ko-a-p11-b064",
+   "after": "ko-a-p11-b065",
+   "type": "same-column"
+  }
+ ],
+ "unsupported": [
+  {
+   "id": "ko-a-tab1",
+   "type": "table",
+   "page": 5,
+   "column": "left",
+   "afterBlockId": "ko-a-p05-b028",
+   "texts": [
+    "큐 이름",
+    "보존",
+    "분할",
+    "주문",
+    "사흘",
+    "열둘",
+    "결제",
+    "이레",
+    "여섯",
+    "알림",
+    "하루",
+    "넷"
+   ]
+  }
+ ],
+ "features": {
+  "twoColumnPages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "mixedLayoutPages": [
+   1
+  ],
+  "oneColumnPages": [],
+  "rotate90Pages": [],
+  "rotate270Pages": [],
+  "landscapePages": [],
+  "paperSizes": [
+   "A4"
+  ],
+  "captionAbovePages": [
+   6
+  ],
+  "captionBelowPages": [
+   2,
+   9
+  ],
+  "shortLastSegment": true,
+  "unsupportedPages": [
+   5
+  ]
+ },
+ "expected": {
+  "blockCountByPage": {
+   "1": 8,
+   "2": 7,
+   "3": 6,
+   "4": 6,
+   "5": 6,
+   "6": 6,
+   "7": 6,
+   "8": 6,
+   "9": 6,
+   "10": 6,
+   "11": 3
+  },
+  "figureCountByPage": {
+   "1": 0,
+   "2": 1,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 1,
+   "7": 0,
+   "8": 0,
+   "9": 1,
+   "10": 0,
+   "11": 0
+  },
+  "figureCount": 3,
+  "segmentCount": 3,
+  "orderPairCount": 57
+ }
+}

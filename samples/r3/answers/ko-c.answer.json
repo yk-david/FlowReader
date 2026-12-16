@@ -1,0 +1,1209 @@
+{
+ "schemaVersion": 1,
+ "kind": "r3-independent-answer-key",
+ "docId": "ko-c",
+ "authoredFrom": "samples/r3/source/ko-c.json (원고만). PDF·파서 출력 미사용. 파서 출력으로 수정 금지.",
+ "rules": "samples/r3/RULES.md (DEC-275)",
+ "document": {
+  "file": "samples/r3/ko-c.pdf",
+  "language": "ko",
+  "title": "가상 도서관 검색 색인 구조",
+  "totalPages": 10
+ },
+ "readingOrderRule": "쪽 제목(있으면) → full(한 단 영역) 위→아래 → 왼쪽 칸 위→아래 → 오른쪽 칸 위→아래. 회전 적용 뒤 보이는 쪽 기준. 캡션이 그림 위면 caption → figure, 아래면 figure → caption.",
+ "pages": [
+  {
+   "page": 1,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "mixed",
+   "textLayer": true
+  },
+  {
+   "page": 2,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 3,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 4,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 270,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    841.8898,
+    595.2756
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 5,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 6,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 7,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 8,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "one-column",
+   "textLayer": true
+  },
+  {
+   "page": 9,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  },
+  {
+   "page": 10,
+   "size": "A4",
+   "orientation": "portrait",
+   "rotate": 0,
+   "mediaBoxPt": [
+    595.2756,
+    841.8898
+   ],
+   "displaySizePt": [
+    595.2756,
+    841.8898
+   ],
+   "layout": "two-column",
+   "textLayer": true
+  }
+ ],
+ "segments": [
+  {
+   "start": 1,
+   "end": 5
+  },
+  {
+   "start": 6,
+   "end": 10
+  }
+ ],
+ "blocks": [
+  {
+   "id": "ko-c-p01-b000",
+   "page": 1,
+   "column": "full",
+   "kind": "heading",
+   "readingOrder": 0,
+   "level": 1,
+   "text": "가상 도서관 검색 색인 구조"
+  },
+  {
+   "id": "ko-c-p01-b001",
+   "page": 1,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 1,
+   "text": "작은 마을 도서관의 소장 목록을 검색하는 프로그램을 만들며 색인 구조를 정리했다. 책 이름, 지은이, 주제어로 찾는 기능을 다룬다."
+  },
+  {
+   "id": "ko-c-p01-b002",
+   "page": 1,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 2,
+   "level": 2,
+   "text": "1. 문제"
+  },
+  {
+   "id": "ko-c-p01-b003",
+   "page": 1,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 3,
+   "text": "예전 프로그램은 검색할 때마다 목록 전체를 처음부터 끝까지 읽었다. 책이 늘어나자 한 번 찾는 데 몇 초씩 걸렸다."
+  },
+  {
+   "id": "ko-c-p01-b004",
+   "page": 1,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 4,
+   "text": "사서들은 대출 창구에서 바로 답을 원했다. 그래서 미리 색인을 만들어 두는 방식으로 바꾸었다."
+  },
+  {
+   "id": "ko-c-p01-b005",
+   "page": 1,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 5,
+   "level": 2,
+   "text": "2. 색인이란"
+  },
+  {
+   "id": "ko-c-p01-b006",
+   "page": 1,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 6,
+   "text": "색인은 낱말마다 그 낱말이 들어 있는 책 번호를 모아 둔 표다. 책 뒤쪽의 찾아보기와 같은 생각이다."
+  },
+  {
+   "id": "ko-c-p01-b007",
+   "page": 1,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 7,
+   "text": "검색어가 들어오면 표에서 낱말을 찾아 책 번호 목록을 바로 꺼낸다. 목록 전체를 읽을 필요가 없다."
+  },
+  {
+   "id": "ko-c-p02-b008",
+   "page": 2,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 8,
+   "level": 2,
+   "text": "3. 낱말 나누기"
+  },
+  {
+   "id": "ko-c-p02-b009",
+   "page": 2,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 9,
+   "text": "한국어 책 이름은 띄어쓰기만으로 낱말을 나누면 조사가 붙어 남는다. 도서관을 검색했는데 도서관의가 따로 저장되는 식이다."
+  },
+  {
+   "id": "ko-c-p02-b010",
+   "page": 2,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 10,
+   "text": "그래서 두 글자씩 겹쳐 자르는 방법을 함께 쓴다. 도서관은 도서와 서관 두 조각으로 저장된다."
+  },
+  {
+   "id": "ko-c-p02-b011",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 11,
+   "text": "두 글자 조각은 색인을 크게 만들지만 조사 문제를 피한다. 검색어도 같은 방식으로 잘라 조각을 모두 가진 책을 찾는다."
+  },
+  {
+   "id": "ko-c-p02-b012",
+   "page": 2,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 12,
+   "text": "영어 책 이름은 띄어쓰기로 나누고 모두 소문자로 바꾼다. 복수형은 따로 처리하지 않았다."
+  },
+  {
+   "id": "ko-c-p03-b013",
+   "page": 3,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 13,
+   "level": 2,
+   "text": "4. 저장 구조"
+  },
+  {
+   "id": "ko-c-p03-b014",
+   "page": 3,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 14,
+   "text": "색인은 낱말 조각을 가나다순으로 정렬한 파일 하나와 책 번호 목록을 모은 파일 하나로 나뉜다."
+  },
+  {
+   "id": "ko-c-p03-b015",
+   "page": 3,
+   "column": "left",
+   "kind": "figure",
+   "readingOrder": 15,
+   "figureKey": "ko-c-fig1",
+   "aspectRatio": 1.0,
+   "captionId": "ko-c-p03-b016"
+  },
+  {
+   "id": "ko-c-p03-b016",
+   "page": 3,
+   "column": "left",
+   "kind": "caption",
+   "readingOrder": 16,
+   "text": "그림 1. 낱말 조각 파일과 책 번호 목록 파일의 연결",
+   "captionOf": "ko-c-p03-b015"
+  },
+  {
+   "id": "ko-c-p03-b017",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 17,
+   "text": "조각 파일에는 각 조각과 함께 목록 파일 안의 위치만 적는다. 위치를 알면 목록 파일의 해당 부분만 읽으면 된다."
+  },
+  {
+   "id": "ko-c-p03-b018",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 18,
+   "text": "책 번호 목록은 작은 번호부터 큰 번호 순으로 적는다. 정렬되어 있어야 두 목록의 공통 번호를 빨리 찾는다."
+  },
+  {
+   "id": "ko-c-p03-b019",
+   "page": 3,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 19,
+   "text": "번호는 바로 앞 번호와의 차이만 적어 공간을 줄인다. 차이는 대개 작은 수라서 짧게 적힌다."
+  },
+  {
+   "id": "ko-c-p04-b020",
+   "page": 4,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 20,
+   "level": 2,
+   "text": "5. 색인 갱신 일정표"
+  },
+  {
+   "id": "ko-c-p04-b021",
+   "page": 4,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 21,
+   "text": "이 쪽은 보기 방향을 반대쪽으로 돌린 쪽이다. 요일별 갱신 일정을 가로로 길게 보이려고 이렇게 만들었다."
+  },
+  {
+   "id": "ko-c-p04-b022",
+   "page": 4,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 22,
+   "text": "새로 들어온 책은 그날 밤 작은 보조 색인에 넣는다. 보조 색인은 크기가 작아 금방 만든다."
+  },
+  {
+   "id": "ko-c-p04-b023",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 23,
+   "text": "일요일 새벽에는 보조 색인을 본 색인에 합친다. 합치는 동안에는 이전 본 색인으로 검색을 계속한다."
+  },
+  {
+   "id": "ko-c-p04-b024",
+   "page": 4,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 24,
+   "text": "합치기가 끝나면 새 본 색인으로 한 번에 바꾼다. 바꾸는 순간 검색이 잠깐 멈추지 않도록 파일 이름만 교체한다."
+  },
+  {
+   "id": "ko-c-p05-b025",
+   "page": 5,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 25,
+   "level": 2,
+   "text": "6. 검색 순서"
+  },
+  {
+   "id": "ko-c-p05-b026",
+   "page": 5,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 26,
+   "text": "검색어 조각이 여러 개면 책 번호 목록이 가장 짧은 조각부터 비교한다. 짧은 목록에서 시작하면 비교 횟수가 줄어든다."
+  },
+  {
+   "id": "ko-c-p05-b027",
+   "page": 5,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 27,
+   "text": "모든 조각을 가진 책만 남기고 나머지는 버린다. 남은 책이 없으면 조각 하나를 빼고 다시 찾는다."
+  },
+  {
+   "id": "ko-c-p05-b028",
+   "page": 5,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 28,
+   "text": "조각을 뺄 때는 가장 흔한 조각부터 뺀다. 흔한 조각은 책을 가려내는 힘이 약하기 때문이다."
+  },
+  {
+   "id": "ko-c-p05-b029",
+   "page": 5,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 29,
+   "text": "결과에는 조각을 뺐다는 사실을 함께 보여 준다. 사서가 검색어를 고칠지 판단할 수 있게 하기 위해서다."
+  },
+  {
+   "id": "ko-c-p06-b030",
+   "page": 6,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 30,
+   "level": 2,
+   "text": "7. 순위 매기기"
+  },
+  {
+   "id": "ko-c-p06-b031",
+   "page": 6,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 31,
+   "text": "결과가 많으면 순위를 매겨 앞쪽에 보일 책을 고른다. 순위 점수는 조각이 책 이름에 몇 번 나오는지와 그 조각이 얼마나 드문지를 곱해 구한다."
+  },
+  {
+   "id": "ko-c-p06-b032",
+   "page": 6,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 32,
+   "text": "위 식에서 N은 전체 책 수이고 책수는 그 조각을 가진 책의 수다. 식은 설명용이며 화면에서 다시 만들 필요는 없다."
+  },
+  {
+   "id": "ko-c-p06-b033",
+   "page": 6,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 33,
+   "text": "대출이 많은 책에는 작은 가산점을 준다. 다만 가산점이 너무 크면 늘 같은 책만 위에 나오므로 상한을 둔다."
+  },
+  {
+   "id": "ko-c-p06-b034",
+   "page": 6,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 34,
+   "text": "지은이 이름이 검색어와 정확히 같으면 순위와 관계없이 맨 위에 둔다. 사서들이 가장 자주 하는 검색이 지은이 검색이었다."
+  },
+  {
+   "id": "ko-c-p07-b035",
+   "page": 7,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 35,
+   "level": 2,
+   "text": "8. 오타 다루기"
+  },
+  {
+   "id": "ko-c-p07-b036",
+   "page": 7,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 36,
+   "text": "검색어에 오타가 있으면 결과가 하나도 없을 수 있다. 이때는 한 글자만 다른 조각을 찾아 제안한다."
+  },
+  {
+   "id": "ko-c-p07-b037",
+   "page": 7,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 37,
+   "text": "제안은 자동으로 적용하지 않고 화면에 보여 주기만 한다. 사서가 눌러야 다시 검색한다."
+  },
+  {
+   "id": "ko-c-p07-b038",
+   "page": 7,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 38,
+   "text": "한 글자만 다른 조각을 찾으려면 조각 파일을 훑어야 한다. 조각 파일이 정렬되어 있어 앞 글자가 같은 부분만 보면 된다."
+  },
+  {
+   "id": "ko-c-p07-b039",
+   "page": 7,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 39,
+   "text": "오타 제안은 검색 열 번에 한 번 정도 쓰였다. 대부분 받침을 빠뜨린 경우였다."
+  },
+  {
+   "id": "ko-c-p08-b040",
+   "page": 8,
+   "column": "full",
+   "kind": "heading",
+   "readingOrder": 40,
+   "level": 2,
+   "text": "9. 측정 결과"
+  },
+  {
+   "id": "ko-c-p08-b041",
+   "page": 8,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 41,
+   "text": "이 쪽은 두 단으로 나누지 않고 한 단으로 적었다. 측정 결과를 한 흐름으로 읽게 하려는 의도다."
+  },
+  {
+   "id": "ko-c-p08-b042",
+   "page": 8,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 42,
+   "text": "책 이만 권을 넣은 시험 목록에서 검색 한 번에 걸린 시간은 예전 프로그램보다 백 배 가까이 짧았다. 색인 파일의 크기는 목록 파일의 두 배 정도였다."
+  },
+  {
+   "id": "ko-c-p08-b043",
+   "page": 8,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 43,
+   "text": "색인을 만드는 데는 처음 한 번에 몇 분이 걸렸고 이후 매일 밤의 보조 색인은 일 분 안에 끝났다. 일요일 합치기는 오 분 정도 걸렸다."
+  },
+  {
+   "id": "ko-c-p08-b044",
+   "page": 8,
+   "column": "full",
+   "kind": "paragraph",
+   "readingOrder": 44,
+   "text": "사서들이 느끼는 차이는 숫자보다 컸다. 창구에서 기다리는 이용자에게 바로 답할 수 있게 되었기 때문이다."
+  },
+  {
+   "id": "ko-c-p09-b045",
+   "page": 9,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 45,
+   "level": 2,
+   "text": "10. 한계"
+  },
+  {
+   "id": "ko-c-p09-b046",
+   "page": 9,
+   "column": "left",
+   "kind": "caption",
+   "readingOrder": 46,
+   "text": "그림 2. 검색 실패 원인의 비율",
+   "captionOf": "ko-c-p09-b047"
+  },
+  {
+   "id": "ko-c-p09-b047",
+   "page": 9,
+   "column": "left",
+   "kind": "figure",
+   "readingOrder": 47,
+   "figureKey": "ko-c-fig2",
+   "aspectRatio": 1.25,
+   "captionId": "ko-c-p09-b046"
+  },
+  {
+   "id": "ko-c-p09-b048",
+   "page": 9,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 48,
+   "text": "두 글자 조각 방식은 한 글자 검색어를 다루지 못한다. 한 글자 검색은 따로 목록 전체를 읽도록 남겨 두었다."
+  },
+  {
+   "id": "ko-c-p09-b049",
+   "page": 9,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 49,
+   "text": "주제어가 없는 오래된 책은 책 이름으로만 찾을 수 있다. 주제어를 채우는 일은 사람이 해야 한다."
+  },
+  {
+   "id": "ko-c-p09-b050",
+   "page": 9,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 50,
+   "text": "검색 실패의 가장 큰 원인은 여전히 오타였고 그다음은 주제어 누락이었다."
+  },
+  {
+   "id": "ko-c-p10-b051",
+   "page": 10,
+   "column": "left",
+   "kind": "heading",
+   "readingOrder": 51,
+   "level": 2,
+   "text": "11. 다음 계획"
+  },
+  {
+   "id": "ko-c-p10-b052",
+   "page": 10,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 52,
+   "text": "다음에는 비슷한 뜻의 낱말을 묶는 표를 만들 계획이다. 자전거를 찾으면 두발자전거도 함께 찾는 식이다."
+  },
+  {
+   "id": "ko-c-p10-b053",
+   "page": 10,
+   "column": "left",
+   "kind": "paragraph",
+   "readingOrder": 53,
+   "text": "묶음 표는 사서들이 직접 고칠 수 있는 간단한 파일로 둔다."
+  },
+  {
+   "id": "ko-c-p10-b054",
+   "page": 10,
+   "column": "right",
+   "kind": "heading",
+   "readingOrder": 54,
+   "level": 2,
+   "text": "12. 맺음"
+  },
+  {
+   "id": "ko-c-p10-b055",
+   "page": 10,
+   "column": "right",
+   "kind": "paragraph",
+   "readingOrder": 55,
+   "text": "색인은 검색을 빠르게 하는 대신 갱신을 번거롭게 만든다. 이 균형을 도서관의 하루 일정에 맞춘 것이 이번 작업의 핵심이었다."
+  }
+ ],
+ "figurePairs": [
+  {
+   "figureKey": "ko-c-fig1",
+   "figureBlockId": "ko-c-p03-b015",
+   "captionBlockId": "ko-c-p03-b016",
+   "page": 3,
+   "column": "left",
+   "captionPosition": "below",
+   "captionText": "그림 1. 낱말 조각 파일과 책 번호 목록 파일의 연결",
+   "aspectRatio": 1.0
+  },
+  {
+   "figureKey": "ko-c-fig2",
+   "figureBlockId": "ko-c-p09-b047",
+   "captionBlockId": "ko-c-p09-b046",
+   "page": 9,
+   "column": "left",
+   "captionPosition": "above",
+   "captionText": "그림 2. 검색 실패 원인의 비율",
+   "aspectRatio": 1.25
+  }
+ ],
+ "orderPairs": [
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p01-b000",
+   "after": "ko-c-p01-b001",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p01-b001",
+   "after": "ko-c-p01-b002",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p01-b002",
+   "after": "ko-c-p01-b003",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p01-b003",
+   "after": "ko-c-p01-b004",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p01-b004",
+   "after": "ko-c-p01-b005",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p01-b005",
+   "after": "ko-c-p01-b006",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p01-b006",
+   "after": "ko-c-p01-b007",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p01-b007",
+   "after": "ko-c-p02-b008",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p02-b008",
+   "after": "ko-c-p02-b009",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p02-b009",
+   "after": "ko-c-p02-b010",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p02-b010",
+   "after": "ko-c-p02-b011",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p02-b011",
+   "after": "ko-c-p02-b012",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p02-b012",
+   "after": "ko-c-p03-b013",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p03-b013",
+   "after": "ko-c-p03-b014",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p03-b014",
+   "after": "ko-c-p03-b017",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p03-b017",
+   "after": "ko-c-p03-b018",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p03-b018",
+   "after": "ko-c-p03-b019",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p03-b019",
+   "after": "ko-c-p04-b020",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p04-b020",
+   "after": "ko-c-p04-b021",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p04-b021",
+   "after": "ko-c-p04-b022",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p04-b022",
+   "after": "ko-c-p04-b023",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p04-b023",
+   "after": "ko-c-p04-b024",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p04-b024",
+   "after": "ko-c-p05-b025",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p05-b025",
+   "after": "ko-c-p05-b026",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p05-b026",
+   "after": "ko-c-p05-b027",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p05-b027",
+   "after": "ko-c-p05-b028",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    1,
+    5
+   ],
+   "before": "ko-c-p05-b028",
+   "after": "ko-c-p05-b029",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p06-b030",
+   "after": "ko-c-p06-b031",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p06-b031",
+   "after": "ko-c-p06-b032",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p06-b032",
+   "after": "ko-c-p06-b033",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p06-b033",
+   "after": "ko-c-p06-b034",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p06-b034",
+   "after": "ko-c-p07-b035",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p07-b035",
+   "after": "ko-c-p07-b036",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p07-b036",
+   "after": "ko-c-p07-b037",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p07-b037",
+   "after": "ko-c-p07-b038",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p07-b038",
+   "after": "ko-c-p07-b039",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p07-b039",
+   "after": "ko-c-p08-b040",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p08-b040",
+   "after": "ko-c-p08-b041",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p08-b041",
+   "after": "ko-c-p08-b042",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p08-b042",
+   "after": "ko-c-p08-b043",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p08-b043",
+   "after": "ko-c-p08-b044",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p08-b044",
+   "after": "ko-c-p09-b045",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p09-b045",
+   "after": "ko-c-p09-b048",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p09-b048",
+   "after": "ko-c-p09-b049",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p09-b049",
+   "after": "ko-c-p09-b050",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p09-b050",
+   "after": "ko-c-p10-b051",
+   "type": "page-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p10-b051",
+   "after": "ko-c-p10-b052",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p10-b052",
+   "after": "ko-c-p10-b053",
+   "type": "same-column"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p10-b053",
+   "after": "ko-c-p10-b054",
+   "type": "column-change"
+  },
+  {
+   "segment": [
+    6,
+    10
+   ],
+   "before": "ko-c-p10-b054",
+   "after": "ko-c-p10-b055",
+   "type": "same-column"
+  }
+ ],
+ "unsupported": [
+  {
+   "id": "ko-c-eq1",
+   "type": "equation",
+   "page": 6,
+   "column": "left",
+   "afterBlockId": "ko-c-p06-b031",
+   "texts": [
+    "점수 = Σ 빈도t × log(N ÷ 책수t)"
+   ]
+  }
+ ],
+ "features": {
+  "twoColumnPages": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   9,
+   10
+  ],
+  "mixedLayoutPages": [
+   1
+  ],
+  "oneColumnPages": [
+   8
+  ],
+  "rotate90Pages": [],
+  "rotate270Pages": [
+   4
+  ],
+  "landscapePages": [
+   4
+  ],
+  "paperSizes": [
+   "A4"
+  ],
+  "captionAbovePages": [
+   9
+  ],
+  "captionBelowPages": [
+   3
+  ],
+  "shortLastSegment": false,
+  "unsupportedPages": [
+   6
+  ]
+ },
+ "expected": {
+  "blockCountByPage": {
+   "1": 8,
+   "2": 5,
+   "3": 7,
+   "4": 5,
+   "5": 5,
+   "6": 5,
+   "7": 5,
+   "8": 5,
+   "9": 6,
+   "10": 5
+  },
+  "figureCountByPage": {
+   "1": 0,
+   "2": 0,
+   "3": 1,
+   "4": 0,
+   "5": 0,
+   "6": 0,
+   "7": 0,
+   "8": 0,
+   "9": 1,
+   "10": 0
+  },
+  "figureCount": 2,
+  "segmentCount": 2,
+  "orderPairCount": 50
+ }
+}
