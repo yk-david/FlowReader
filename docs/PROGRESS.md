@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T37 G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 (in_progress, 2026-12-16 착수, task-pipeline 사용자 지시)
-- 마지막 평가: 없음. 승인 뒤 재개 1 구현 뒤 STOPPED_APPROVAL(평가 전) → DEC-316 사용자 결정
+- 마지막 평가: 라운드 1 PARTIAL(FAIL 0) — C1·C3·C6~C10 PASS, C2·C4·C5 NOT TESTED(맥미니 하드웨어 GPU·T35 FP32)
 - 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: 설치·구현 끝. 통합 실행(nomodel 회귀, int8-cpu, SwiftShader fp32 11쪽만 DEC-316)과 최초 평가. 맥미니 하드웨어 WebGPU·T35 FP32는 사람·다른 기기 확인(DEC-300·316)
-- 증거: `docs/evidence/T37/` (예정)
-- 다음 단계: task-pipeline 승인 뒤 재개 2(generators만, 통합 실행부터)
+- 남은 항목·확인 주체: 맥미니 하드웨어 WebGPU FP32 실행(C5)과 T35 FP32 품질(C2·C4) — 사용자(맥미니)
+- 증거: `docs/evidence/T37/` (Git 제외, WSL2)
+- 다음 단계: 사용자 결정 — 맥미니 확인 대기(기본) / blocked 전환 / 미수행 수용(DEC 필요)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -1870,6 +1870,30 @@ task-pipeline wf_4635fbf5-7cf(사용자 지시). 통합 실행과 평가 전에 
 - generator-backend: `run_quality.py` 어댑터·백엔드 폴백 판정(`webgpu_summary`·`path_checks`), README K9 표에 승인값, 단위 테스트 3개 추가(fast 54 passed). 통합 실행은 아직이다.
 - 사용자 결정(2026-12-16): WSL2 SwiftShader FP32는 11쪽 샘플 3구간만, 이 경로만 구간 상한 900초(DEC-316). DEC-308~315 확인 대기(백엔드 초안 308 → 315).
 - 공용 기록 해시: workflow 전후 변경 0.
+
+### T37 · 승인 뒤 재개 2 → 라운드 1 · 전체: PARTIAL (FAIL 0, 누적 FAIL 0, 2026-12-16)
+
+task-pipeline wf_b756cf63-998(사용자 지시). 최초 평가는 작업 ID만 받은 평가다(라운드 1 initial). generator-frontend는 계약을 맞췄다(paths.js·bench.js, node 28 pass, DEC-317·318). generator-backend는 통합 담당으로 실제 정적 서버 8020·시스템 Chrome 159·COOP/COEP에서 세 경로를 실행했다. 증거 `docs/evidence/T37/`(Git 제외).
+- 결과(R):
+  - nomodel 회귀: T36과 재현 동일, 전송 5,524,598 B.
+  - INT8 CPU: ORT wasm, numThreads 8, crossOriginIsolated. 3회 재현 동일, 약 1분. 11쪽 4항목 일치 68/76(종류 73·텍스트 71·순서 72·쪽 76), 그림–캡션 0/3 → 미달. T35는 순서쌍 94.1~100%, 재현율 99.2~99.8%, 그림–캡션 0~1개. ko-b·ko-c·en-b는 판정 보류(생성 의심 각 1), 나머지 셋은 미달. 전송 68,496,579 B ≤ 100 MB.
+  - FP32 WebGPU(WSL2 SwiftShader, isFallbackAdapter=true, DEC-316 11쪽 3구간): 2회 재현 동일, 약 11분, wasm 폴백 0. 11쪽 블록 해시가 INT8과 같다. 전송 171,693,436 B ≤ 200 MB. 버튼 전 모델 요청 0.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C1 11쪽 정답표 대조 기록 | – | PASS | PASS | PASS (결과 자체는 미달로 기록) |
+| C2 T35 세트 | – | NOT TESTED | NOT TESTED | NOT TESTED — INT8 표·4경로 비교표 있음, FP32 T35는 맥미니 대기(DEC-316) |
+| C3 요청 범위 | – | – | PASS | PASS (INT8) |
+| C4 그림 출처 | – | NOT TESTED | NOT TESTED | NOT TESTED — INT8 전체·FP32 11쪽 bbox 0~1·비율 ±1% 안, FP32 T35는 맥미니 대기 |
+| C5 WebGPU 실제 실행 | – | – | NOT TESTED | NOT TESTED — SwiftShader 대체 어댑터 증거만, 하드웨어 GPU(맥미니) 미실행(DEC-300) |
+| C6 전송량 | – | – | PASS | PASS |
+| C7 재현 기록 | PASS | – | PASS | PASS |
+| C8 규칙·모델 구분 | PASS | – | PASS | PASS |
+| C9 범위·보호 | PASS | – | – | PASS |
+| C10 회귀·기록 | PASS | PASS | – | PASS |
+
+- 남은 항목(사람·다른 기기 확인): 맥미니 하드웨어 WebGPU에서 FP32 실행(C5)과 T35 6문서 FP32 품질(C2·C4). 확인 주체는 사용자(맥미니). 공용 기록 해시는 workflow 전후 변경 0.
+- 관찰: FP32와 INT8의 11쪽 블록이 같아, 하드웨어 GPU에서도 품질 차이는 작을 것으로 보인다(추정, 미검증). 모델 경로도 11쪽 캡션 0/3, T35 완전 통과 0개라 PRD3 K1·K2 기준으로는 아직 미달이다. G1 판정(T39)에 영향이 크다.
 
 ## 블로커·열린 항목
 

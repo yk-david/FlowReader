@@ -29,3 +29,6 @@ samples/\[CV\]*.pdf
 bench/r3/out/
 bench/r3/node_modules/
 bench/r3/web/vendor/
+
+# T37 벤치 선택 모델(Heron INT8·FP32, 내려받은 원본, 커밋 금지)
+bench/r3/models/

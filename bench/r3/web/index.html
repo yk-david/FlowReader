@@ -4,18 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>FlowReader T36 벤치 (모델 없는 WASM)</title>
+<title>FlowReader T36·T37 벤치 (WASM · 선택 모델 경로)</title>
 <style>
   body { font: 16px/1.5 system-ui, sans-serif; margin: 16px; max-width: 720px; }
   pre { background: #f3f3f3; padding: 8px; overflow-x: auto; font-size: 12px; }
   #first-paragraph { border-left: 4px solid #888; padding-left: 8px; min-height: 1.5em; }
   label { display: inline-block; margin-right: 8px; }
   input[type=number] { width: 4em; font-size: 16px; }
+  select, button { font-size: 16px; }
 </style>
 </head>
 <body>
-<h1>T36 벤치: docling.rs-wasm 모델 없는 경로</h1>
-<p>제품 화면이 아니다. 배포하지 않는다. 자동화 계약은 <code>window.flowBench</code>(DEC-292).</p>
+<h1>T36·T37 벤치: docling.rs-wasm</h1>
+<p>제품 화면이 아니다. 배포하지 않는다. 자동화 계약은 <code>window.flowBench</code>(DEC-292·303), 경로는 <code>?path=</code>.</p>
+<p><label>경로 <select id="path">
+  <option value="nomodel">모델 없음(텍스트층만)</option>
+  <option value="int8-cpu">Heron INT8 · CPU(wasm)</option>
+  <option value="fp32-webgpu">Heron FP32 · WebGPU</option>
+</select></label>
+<button type="button" id="download-model">모델 내려받기</button></p>
+<p id="path-info"></p>
+<p role="status" id="model-status"></p>
 <p>내려받기 전 크기: <span id="download-info">확인 중</span></p>
 <p>cross-origin isolation: <span id="isolation">?</span></p>
 <form id="form">

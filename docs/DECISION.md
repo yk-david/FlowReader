@@ -338,6 +338,8 @@
 | DEC-314 | vendor·모델 받기 스크립트 | DEC-297·298·299, C-13 | 확인 대기 |
 | DEC-315 | T37 WebGPU 어댑터·백엔드 폴백 판정과 추론 출력 해시 필드(실행기) | PRD3 K6, T37 C5, DEC-300·302·305 | 확인 대기 |
 | DEC-316 | WSL2 SwiftShader FP32 실행 범위: 11쪽 샘플 3구간만, 이 경로만 구간당 시간 상한 900초 | PRD3 K6, T37 C1·C5, DEC-292·300 | 승인 (사용자, 2026-12-16) |
+| DEC-317 | fp32-webgpu 결과의 대체 어댑터·성능 의미 표시 필드 | PRD3 K6, T37 C1·C5, DEC-300·316 | 확인 대기 |
+| DEC-318 | envInfo WebGPU 어댑터 형식과 모델 단계 추론 해시 위치(DEC-315 계약 이행) | PRD3 K6, T37 C5·C8, DEC-305·311·315 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -3218,6 +3220,24 @@
 - **Impact**: T37 C1·C2의 FP32 T35 세트와 C5 하드웨어 GPU는 맥미니 확인 전까지 NOT TESTED다.
 - **Status**: 승인 (사용자, 2026-12-16)
 
+### DEC-317 · fp32-webgpu 결과의 대체 어댑터·성능 의미 표시 필드
+- **Related Requirement**: PRD3 K6, T37 C1·C5, DEC-300·316
+- **Issue**: DEC-316의 'fallback·성능 무의미 표시'를 결과 어디에 어떤 이름으로 둘지 정해지지 않았다.
+- **Options**: ① 결과 최상위 3필드 ② 실행기 manifest에만
+- **Decision**: (Generator 임시안) ①. fp32-webgpu 결과에만 `fallbackAdapter`(true/false/null), `performanceMeaningful`, `performanceNote`. `performanceMeaningful`은 backend가 webgpu이고 isFallbackAdapter===false일 때만 true(대체 어댑터·값 없음·wasm 폴백은 false). 다른 경로에는 넣지 않는다.
+- **Reason**: 결과 파일만 봐도 시간 값을 GPU 성능으로 오인하지 않게 한다. 값 없음도 무의미로 보는 엄격한 해석.
+- **Impact**: 실행기 `fallback_scope`와 이중 표기. 판정은 실행기 manifest를 따른다.
+- **Status**: 확인 대기
+
+### DEC-318 · envInfo WebGPU 어댑터 형식과 모델 단계 추론 해시 위치(DEC-315 계약 이행)
+- **Related Requirement**: PRD3 K6, T37 C5·C8, DEC-305·311·315
+- **Issue**: 페이지는 어댑터 정보를 납작하게 냈고 모델 단계에 `outputSha256`이 없었다.
+- **Options**: ① `{isFallbackAdapter, info:{vendor,architecture,device,description}}` + 모델 단계에만 `outputSha256` ② 그대로 두고 실행기가 `inference`에서 읽음
+- **Decision**: (Generator 임시안) ①. isFallbackAdapter는 `adapter.info` 값 우선, 없으면 `adapter.isFallbackAdapter`, 둘 다 없으면 null. 해시는 `result.inference.outputSha256`과 같은 값(`paths.js` `adapterRecord`·`stage`).
+- **Reason**: 통합 계약과 맞추고 규칙·모델 단계 구분을 결과에 남긴다.
+- **Impact**: 실행기는 두 형식을 모두 읽는다.
+- **Status**: 확인 대기
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -3520,10 +3540,13 @@
 | DEC-314 | PRD 작성자 확인 대상 아님(G1 벤치) | vendor·모델 받기 스크립트 | 확인 대기 |
 | DEC-315 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 WebGPU 어댑터·백엔드 폴백 판정과 추론 출력 해시 필드(실행기) | 확인 대기 |
 | DEC-316 | PRD 작성자 확인 대상 아님(G1 벤치) | WSL2 SwiftShader FP32 실행 범위: 11쪽 샘플 3구간만, 이 경로만 구간당 시간 상한 900초 | 승인 (사용자, 2026-12-16) |
+| DEC-317 | PRD 작성자 확인 대상 아님(G1 벤치) | fp32-webgpu 결과의 대체 어댑터·성능 의미 표시 필드 | 확인 대기 |
+| DEC-318 | PRD 작성자 확인 대상 아님(G1 벤치) | envInfo WebGPU 어댑터 형식과 모델 단계 추론 해시 위치(DEC-315 계약 이행) | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-16: DEC-317·318 추가(T37 승인 뒤 재개 2 프런트 초안, 확인 대기).
 - 2026-12-16: DEC-308~316 추가(T37 승인 뒤 재개 1: 프런트 초안 308~314, 백엔드 초안 308 → 315, 사용자 결정 316 SwiftShader 범위). 316 승인, 나머지 확인 대기.
 - 2026-12-16: DEC-297~307 추가(T37 초안, 프런트 297~302·백엔드 초안 297~301 → 303~307로 조정). DEC-297~301 승인(사용자: ORT·모델 스냅샷 df257987·pdf.js bench 설치·WebGPU ③·GPU 상한 실측 기록), 302~307 확인 대기.
 - 2026-12-16: DEC-293~295(T36 프런트 초안: 어댑터 매핑·엔진 오류 코드·쪽 정의), DEC-296(백엔드 초안: 전송량 측정 원천, DEC-291 대체) 추가, 확인 대기.
