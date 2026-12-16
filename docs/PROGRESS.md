@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T36 G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 (in_progress, 2026-12-16 착수, task-pipeline 사용자 지시)
-- 마지막 평가: 없음. 구현 1 뒤 STOPPED_APPROVAL(평가 전) → 사용자 승인 DEC-285(엔진 설치)·DEC-290(동률 규칙 수정)
-- 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: 승인 뒤 재개 1 — 엔진 설치, 벤치 페이지, RULES §3·score.py 수정과 기준선 재계산, WASM 통합 실행. 그 뒤 최초 평가
+- 마지막 평가: 라운드 1 FAIL(C9·C11) → 재작업 1 → STOPPED_APPROVAL(DEC 기록 대기, 기록함)
+- 누적 전체 FAIL: 1
+- 남은 항목·확인 주체: 재평가 C9·C11(static 몫) + 회귀. 사용자 재개 지시 대기
 - 증거: `docs/evidence/T36/` (Git 제외)
-- 다음 단계: task-pipeline 승인 뒤 재개 1(generators만, rework·recheck 없음)
+- 다음 단계: task-pipeline 재개(resume_hint의 rework·recheck, prior_fail_rounds 1)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -1805,6 +1805,31 @@ task-pipeline wf_6cc75399-5c7(사용자 지시). 평가 단계 전에 승인 대
 - generator-backend: `bench/r3/{score,server_baseline,serve,run_quality}.py`, README, 테스트 36+1을 만들었고 `.gitignore`에 3줄을 추가했다. fast 36 passed, real 1 passed. 서버 기준선 11쪽 76/76·그림 3/3, K3 7건 기록, 2회 해시 동일. RULES §3 동률 결함을 발견했다(정상 순서를 틀림으로 셈).
 - 사용자 결정(2026-12-16): ① 엔진 설치 승인(DEC-285) ② 동률 규칙 수정(DEC-290, DEC-282 §3 대체). DEC-286~289·291·292는 확인 대기로 기록(Generator 초안 번호를 조정).
 - 공용 기록 해시: workflow 전후 변경 0. 작업 트리에는 `.gitignore`·`bench/`가 남았다(Generator 산출물).
+
+### T36 · 승인 뒤 재개 1 → 라운드 1 · 전체: FAIL (누적 FAIL 1, 2026-12-16)
+
+task-pipeline wf_e80e565d-f9a(사용자 지시). 최초 평가는 작업 ID만 받은 평가다(라운드 1 initial). 증거 `docs/evidence/T36/{static,unit,e2e,score,...}/`(Git 제외).
+- 구현: generator-frontend가 `docling.rs-wasm@2.100.1`을 승인된 명령으로만 설치했다(DEC-285, integrity 일치). 이어 `bench/r3/web/`(벤치 페이지·Worker·어댑터·vendor 도구)와 Node 테스트 14개를 만들었다. generator-backend는 RULES §3 동률 문장 1곳과 score.py를 고쳤고(DEC-290), 서버 기준선을 다시 채점했다. 통합 담당으로 run_quality(wasm-nomodel)를 실행하고 전송량 측정을 Playwright 요청 이벤트로 바꿨다.
+- 결과 요약(R):
+  - 서버 Docling 기준선: 11쪽 76/76·그림 3/3. T35 세트에서 ko-a·b·c 통과, en-a 94.8% 미달, en-b·en-c 판정 보류(생성 의심 각 1).
+  - 모델 없는 WASM: 11쪽 4항목 모두 일치 1/76(종류 51, 텍스트 23, 순서 72, 쪽 73), 그림–캡션 0/3 → 미달로 기록. 쪽 범위 1–5→11–15→6–10 처리 쪽 일치, 재요청 추가 변환 0, 전송량 5,513,884 B(15 MB 안), 외부 요청 0. 암호화 PDF는 `corrupt_pdf`(제품은 `encrypted_pdf`, DEC-294).
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C1~C5 | – | PASS(C1·C2·C4) | PASS(C1~C5) | PASS (경로별 미달은 기록 대상, 지시서) |
+| C6 재현 | PASS | PASS | PASS | PASS |
+| C7 정답 읽기 전용 | PASS | PASS | – | PASS |
+| C8 단위 | – | PASS | – | PASS |
+| C9 범위·Git 제외 | **FAIL** — `bench/r3/web/vendor/`(17.5 MB wasm)가 Git 무시 목록에 없음, 없는 경로 `bench/r3/engines/` | – | – | FAIL |
+| C10 회귀 | PASS | PASS | – | PASS |
+| C11 의사결정 기록 | **FAIL** — 어댑터 매핑·엔진 오류 코드·쪽 정의 DEC 없음, DEC-291 본문(CDP)과 구현(Playwright) 불일치 | – | – | FAIL |
+
+### T36 · 재작업 1 → STOPPED_APPROVAL (2026-12-16)
+
+- generator-backend: C9를 고쳤다. `.gitignore`의 `bench/r3/engines/`를 `bench/r3/web/vendor/`로 바꾸고 README에 `npm --prefix bench/r3 ci --ignore-scripts`·`run vendor`를 넣었다. check-ignore OK, 새 체크아웃 재현 SHA 일치, pytest 54 passed.
+- generator-frontend: 코드 변경 0. DEC 초안 3건을 냈고 C-06 규칙대로 재평가 전에 승인 대기로 멈췄다(FAIL 소모 없음).
+- 메인 세션: DEC-293~295(프런트), DEC-296(전송량 측정 원천, DEC-291 대체)을 확인 대기로 기록하고 DEC-291·290 본문에 대체·변경 파일을 적었다. 공용 기록 해시는 workflow 전후 변경 0. `samples/r3/RULES.md` 변경은 DEC-290 범위(1줄).
+- remarks: generator-backend #1 응답 끝 JSON 블록 없음(기록만).
 
 ## 블로커·열린 항목
 
