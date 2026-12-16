@@ -1,6 +1,6 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-16 밤 T52 `done`(맥미니). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-16 밤 세션 종료(맥미니), T52 `done`·PR #44 병합, T38 착수 승인 대기. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
 - 현재 작업: 없음 (직전 작업 `done` 2026-12-16, 다음 후보는 바로 다음 할 일 참고)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
@@ -22,12 +22,12 @@
 - T33(R2-012 보완, 정적 캐시 헤더): 구현(e2e 310) → 라운드 1 PASS(pr-30 헤더 확인) → `done`. DEC-241 확인 대기.
 
 ## 바로 다음 할 일
-1. `r3-model-captions` PR 사용자 병합.
-2. T38 착수(실기기·Railway 실측, T52 어댑터로, DEC-269 비용 사전 보고, iPhone·데스크톱 Safari). 그다음 T39 G1 판정. 서브에이전트 모델·effort 고정 여부(사용자 검토 중, HARNESS §1 변경·DEC 필요).
+1. T38 착수 전 사용자 승인 받기(PROGRESS 현재 작업 절 다음 단계): Railway 측정 계획·예상 비용 약 $0.5~1과 이번 달 사용량 값, iPhone HTTPS 방법(맥에 cloudflared 없음), 깨운 직후 25회 전부 여부. 승인 뒤 PROGRESS `in_progress`·task-pipeline.
+2. 그다음 T39 G1 판정(T52 품질 값 사용). 서브에이전트 모델·effort 고정 여부(사용자 검토 중, HARNESS §1 변경·DEC 필요).
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 
 ## 열린 PR·브랜치
-- `r3-model-captions`(T52 `done`, PR 올림·병합 대기). PR #43까지 병합됨.
+- `docs/t38-prep`(세션 종료 인계만, push됨·PR 전). PR #44까지 병합됨(main ed97367).
 
 ## 사용자에게 받을 것
 - T18분 DEC-258·259·261·262, DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
@@ -36,5 +36,5 @@
 - `~/.flowreader_pw`(배포본 확인용 비밀번호 파일, 권한 600, 이 Mac에 2026-12-13 생성): 새 기기에서는 별도 터미널에서 bash `read -s -p "password: " P && (umask 077; printf %s "$P" > ~/.flowreader_pw) && unset P` / zsh `read -s "P?password: " && (umask 077; printf %s "$P" > ~/.flowreader_pw) && unset P` (Claude Code `!` 실행은 입력을 받지 못함)
 - 시스템 Google Chrome(e2e·C4용), `backend/.venv`(Docling), `frontend/node_modules`(`npm --prefix frontend ci`)
 - `docs/evidence/`(Git 제외 증거, T18 라운드 1은 맥미니, K11은 WSL2에 있음). T15 `before-height.json`은 `docs/tasks/T15.md:115` 기록값으로 복구 가능(C-13)
-- WSL2·맥미니 둘 다: `bench/r3/node_modules`·`web/vendor`·`models/`(Git 제외). `docs/evidence/T35~T36`·T37 라운드 1은 WSL2, T37 라운드 2는 맥미니. 다른 기기는 위 1의 준비 명령으로 다시 만든다.
+- WSL2·맥미니 둘 다: `bench/r3/node_modules`·`web/vendor`·`models/`(Git 제외). `docs/evidence/T35~T36`·T37 라운드 1은 WSL2, T37 라운드 2·3·T52·`diag-captions`는 맥미니. 다른 기기는 위 1의 준비 명령으로 다시 만든다.
 - Linux·macOS에서 e2e 뒤 vite가 5173에 남을 수 있음 → `ss -ltnp | grep 5173` / `lsof -iTCP:5173 -sTCP:LISTEN`
