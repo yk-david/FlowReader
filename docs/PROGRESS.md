@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T37 G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 (in_progress, 2026-12-16 착수, task-pipeline 사용자 지시)
-- 마지막 평가: 없음 (최초 평가 전)
+- 마지막 평가: 없음. 구현 1 뒤 STOPPED_APPROVAL(평가 전) → 사용자 승인
 - 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: 착수 전 승인 목록(DEC-268: onnxruntime-web, Heron INT8·FP32 모델) — Generator 조사 후 사용자 승인
+- 남은 항목·확인 주체: 승인 완료(DEC-297~301). 승인 뒤 재개 1(설치·모델 받기·모델 경로 구현·통합 실행). 맥미니 하드웨어 WebGPU 실행은 사람·다른 기기 확인(DEC-300)
 - 증거: `docs/evidence/T37/` (예정)
-- 다음 단계: task-pipeline(조사 → STOPPED_APPROVAL 예상) → 승인 → 승인 뒤 재개
+- 다음 단계: task-pipeline 승인 뒤 재개 1(generators만)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -1853,6 +1853,14 @@ workflow 상태는 CONFLICT였다. 메인 세션이 넘긴 recheck에서 C6이 u
 - ③ 새 `확인 대기`: DEC-286~289, DEC-291~296. DEC-285·290은 사용자 승인.
 - 최초 평가는 작업 ID만 받은 평가였다(wf_e80e565d-f9a 라운드 1 initial).
 - 교훈: C-13에 산출물 폴더 Git 제외 규칙을 보충했다. recheck args의 회귀 목록은 지시서 담당 역할에만 넣는다(이번 CONFLICT 원인).
+
+### T37 · 구현 1 → STOPPED_APPROVAL (평가 전, 누적 FAIL 0, 2026-12-16)
+
+task-pipeline wf_4bf33dc9-d8f(사용자 지시). 평가 단계 전에 승인 대기로 멈췄다.
+- generator-frontend: 조사만 했다(설치·내려받기·코드 변경 0). 모델 경로는 설치된 docling.rs-wasm 2.100.1의 `DigitalConverter` + ONNX Runtime Web이고, 쪽 래스터화에 pdf.js가 필요하다(목록 밖). WSL2 Chrome 159 WebGPU는 기본 어댑터 null이고, 플래그를 주면 SwiftShader 대체 어댑터만 나온다(`docs/evidence/T37/generator-frontend/webgpu-probe-wsl2.json`). GPU 경로 추정 전송량은 압축 전 약 218 MB다.
+- generator-backend: `run_quality.py --path`, `score.py --compare`, README, `tests/test_t37_paths.py`(14), `.gitignore`의 `bench/r3/models/`를 만들었다. fast 51·real 1 passed, init_check FAIL 0. T36 결과 재채점이 동일했다.
+- 사용자 결정(2026-12-16): ORT 1.30.0·Heron INT8·FP32·고지 파일(스냅샷 df257987d1fc) 승인(DEC-297·298), pdf.js bench 설치(DEC-299), WebGPU ③ WSL2 미지원 + SwiftShader 대체 기록 + 맥미니 하드웨어 GPU(DEC-300), GPU 상한 실측 후 기록(DEC-301). DEC-302~307 확인 대기(백엔드 초안 번호 조정).
+- 공용 기록 해시: workflow 전후 변경 0.
 
 ## 블로커·열린 항목
 
