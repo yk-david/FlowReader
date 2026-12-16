@@ -8,12 +8,12 @@
 
 ## 현재 작업 (WIP)
 
-- 작업: 없음
-- 마지막 평가: T35 라운드 3(재검증) PASS → `done` (2026-12-16, WSL2)
-- 누적 전체 FAIL: 2 (T35)
-- 남은 항목·확인 주체: 없음. 사용자 확인 대기 DEC-284
-- 증거: `docs/evidence/T35/{generator,static,unit,e2e}/` (Git 제외, WSL2)
-- 다음 단계: T36(G1-A 벤치 하네스·모델 없는 WASM 품질 대조) 착수 전 DEC-268 승인 목록(docling.rs WASM 등)·DEC-273·274 확인
+- 작업: T36 G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 (in_progress, 2026-12-16 착수, task-pipeline 사용자 지시)
+- 마지막 평가: 없음 (최초 평가 전)
+- 누적 전체 FAIL: 0
+- 남은 항목·확인 주체: 착수 전 승인 목록(DEC-268: docling.rs WASM 등 이름·버전·출처·라이선스·크기) — Generator 조사 후 사용자 승인. DEC-273·274 승인(2026-12-16)
+- 증거: `docs/evidence/T36/` (예정)
+- 다음 단계: task-pipeline(generator-backend 조사 → STOPPED_APPROVAL 예상) → 승인 목록 사용자 확인 → 재개
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -60,7 +60,7 @@ T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12
 | T28 | 배포본 최종 인수(R2) | done | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33(done). 2026-12-14 착수. 라운드 1 FAIL(누적 1) → T27·T30·T32 재개로 원인 수정(DEC-247·250) → 2026-12-14 `in_progress` 복귀, 브랜치 `fix/t27-scroll-lock` 병합·배포 뒤 재검증. 라운드 2 PASS(+K5·K8) → `done` |
 | T34 | PLAN 목차화(PLAN·지시서 이중 정의 정리) | done | 지시서 전용 검사(K1~K14) + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀 | 사용자 결정 2026-12-14. `docs/tasks/T34.md`, DEC-255·256. 제품 코드 변경 0. 라운드 1 PASS → `done` |
 | T35 | R3 시험 PDF 세트와 사전 정답 | done | R3-001·002 (PRD3 K2·K3 입력, DEC-270·275) + 신규 초안 Q-R3-TESTSET-1 | `docs/tasks/T35.md`. 선행: 없음 (R3 첫 작업. G0 결정 DEC-263~271 승인 2026-12-16 뒤). R3(DEC-263·272), Planner 2026-12-16. 라운드 1·2 FAIL(DEC 미기록) → DEC-282~284 → 라운드 3 PASS(누적 FAIL 2) |
-| T36 | G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 | todo | R3-001 (PRD3 K1~K4, K8·K9, DEC-274) + 신규 초안 Q-R3-G1-QUALITY-1 | `docs/tasks/T36.md`. 선행: T35. R3(DEC-263·272), Planner 2026-12-16 |
+| T36 | G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 | in_progress | R3-001 (PRD3 K1~K4, K8·K9, DEC-274) + 신규 초안 Q-R3-G1-QUALITY-1 | `docs/tasks/T36.md`. 선행: T35. R3(DEC-263·272), Planner 2026-12-16 |
 | T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | todo | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
 | T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | todo | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T37 (DEC-273으로 T37 미착수가 기록되면 T36). R3(DEC-263·272), Planner 2026-12-16 |
 | T39 | G1-D 비교표·재현 자료·G1 판정 | todo | R3-001 (PRD3 K10·K11, K23 일부, DEC-266·272) + 신규 초안 Q-R3-G1-REPORT-1, Q-R3-DEPEND-1(추정) | `docs/tasks/T39.md`. 선행: T38. R3(DEC-263·272), Planner 2026-12-16 |
