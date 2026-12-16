@@ -8,12 +8,12 @@
 
 ## 현재 작업 (WIP)
 
-- 작업: T35 R3 시험 PDF 세트와 사전 정답 (in_progress, 2026-12-16 착수, task-pipeline 사용자 지시)
-- 마지막 평가: 라운드 2 FAIL → 재작업 2 뒤 STOPPED_APPROVAL (wf_7cadc640-5fa). C1~C6·C8·C9 PASS, C10·의사결정 기록 FAIL(DEC 미기록 → DEC-282~284 기록함), C7 NOT TESTED(커밋 전)
-- 누적 전체 FAIL: 2 (다음 FAIL이면 3회로 멈춤)
-- 남은 항목·확인 주체: DEC-282·283 승인(사용자 2026-12-16), `samples/r3/` 커밋(C7) 완료. 재개 평가 — C10·의사결정 기록·C7·Q-R3-TESTSET-1
-- 증거: `docs/evidence/T35/{generator,static,unit,e2e}/` (Git 제외)
-- 다음 단계: task-pipeline 재개(사용자 지시 2026-12-16, resume_hint + static C7·Q-R3-TESTSET-1 재판정)
+- 작업: 없음
+- 마지막 평가: T35 라운드 3(재검증) PASS → `done` (2026-12-16, WSL2)
+- 누적 전체 FAIL: 2 (T35)
+- 남은 항목·확인 주체: 없음. 사용자 확인 대기 DEC-284
+- 증거: `docs/evidence/T35/{generator,static,unit,e2e}/` (Git 제외, WSL2)
+- 다음 단계: T36(G1-A 벤치 하네스·모델 없는 WASM 품질 대조) 착수 전 DEC-268 승인 목록(docling.rs WASM 등)·DEC-273·274 확인
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -59,7 +59,7 @@ T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12
 | T33 | 정적 화면 캐시 헤더(R2-012 보완) | done | Q-R2-PWA-4 | `docs/tasks/T33.md`, DEC-235·241. 라운드 1 PASS(누적 FAIL 0), PR #30 |
 | T28 | 배포본 최종 인수(R2) | done | Q-R2-ACCEPT-1 | `docs/tasks/T28.md`, DEC-161. 선행 T33(done). 2026-12-14 착수. 라운드 1 FAIL(누적 1) → T27·T30·T32 재개로 원인 수정(DEC-247·250) → 2026-12-14 `in_progress` 복귀, 브랜치 `fix/t27-scroll-lock` 병합·배포 뒤 재검증. 라운드 2 PASS(+K5·K8) → `done` |
 | T34 | PLAN 목차화(PLAN·지시서 이중 정의 정리) | done | 지시서 전용 검사(K1~K14) + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀 | 사용자 결정 2026-12-14. `docs/tasks/T34.md`, DEC-255·256. 제품 코드 변경 0. 라운드 1 PASS → `done` |
-| T35 | R3 시험 PDF 세트와 사전 정답 | in_progress | R3-001·002 (PRD3 K2·K3 입력, DEC-270·275) + 신규 초안 Q-R3-TESTSET-1 | `docs/tasks/T35.md`. 선행: 없음 (R3 첫 작업. G0 결정 DEC-263~271 승인 2026-12-16 뒤). R3(DEC-263·272), Planner 2026-12-16 |
+| T35 | R3 시험 PDF 세트와 사전 정답 | done | R3-001·002 (PRD3 K2·K3 입력, DEC-270·275) + 신규 초안 Q-R3-TESTSET-1 | `docs/tasks/T35.md`. 선행: 없음 (R3 첫 작업. G0 결정 DEC-263~271 승인 2026-12-16 뒤). R3(DEC-263·272), Planner 2026-12-16. 라운드 1·2 FAIL(DEC 미기록) → DEC-282~284 → 라운드 3 PASS(누적 FAIL 2) |
 | T36 | G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 | todo | R3-001 (PRD3 K1~K4, K8·K9, DEC-274) + 신규 초안 Q-R3-G1-QUALITY-1 | `docs/tasks/T36.md`. 선행: T35. R3(DEC-263·272), Planner 2026-12-16 |
 | T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | todo | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
 | T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | todo | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T37 (DEC-273으로 T37 미착수가 기록되면 T36). R3(DEC-263·272), Planner 2026-12-16 |
@@ -1778,6 +1778,25 @@ evaluator-e2e: 지시서상 E 항목이 없어 판정 없음(포트 점검만).
 Generator 재작업 2는 변경 0이고 DEC 초안을 DEC-282~284 세 건으로 정리했다. 그 뒤 승인 대기로 멈췄다. 요청 2건: ① DEC-282~284를 메인 세션이 DECISION.md에 기록한 뒤 재평가 ② K2 판정 임계(대응 실패 LCS<0.5×len, 생성 의심 cov<0.9·판정 보류·실패 문서 처리)를 T36 첫 파서 실행 전에 사용자가 확인. 메인 세션은 DEC-282~284를 확인 대기로 기록했다(2026-12-16). 공용 기록 해시 대조: workflow 전후 변경 0.
 
 관찰(하네스): workflow 안에서는 메인 세션의 DEC 기록이 라운드 사이에 끼어들 수 없다. 그래서 재작업 1 라운드가 고칠 수 없는 같은 FAIL로 누적 FAIL을 하나 더 소모했다. 재개 때 다음 FAIL이면 누적 3회로 멈춘다.
+
+### T35 · 라운드 3 (재검증) · 전체: PASS → `done` (누적 FAIL 2, 2026-12-16)
+
+task-pipeline 재개 wf_062e9340-f64(사용자 지시). resume_hint의 rework·recheck를 그대로 쓰고, 라운드 1에서 static이 NOT TESTED로 남긴 C7·Q-R3-TESTSET-1을 static owned_fail_items에 더했다(C-15). Generator 재작업 3은 변경 0. 증거 `docs/evidence/T35/static/round3/` 등(Git 제외).
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C10 의사결정 기록 대조 | PASS (DEC-282 RULES §3~8, DEC-283 §9·10, DEC-284 구성·글꼴·Pillow·회전) | PASS | PASS | PASS |
+| 의사결정 기록 | PASS (init_check DECISION 형식 OK) | PASS | PASS | PASS |
+| C7 RULES.md 파서 실행 전 커밋 | PASS (samples/r3 첫 커밋 e8d2c6b, 생성 원본 sha256 14/14 일치, 파서 실행 0) | – | – | PASS |
+| Q-R3-TESTSET-1 | PASS | PASS | – | PASS |
+| C1·C2·C3·C6·C8·C9 회귀 | PASS | PASS | – | PASS |
+| C4·C5 회귀 | – | PASS | – | PASS |
+
+`done` 전 확인:
+- ① C1~C10과 Q-R3-TESTSET-1이 모두 PASS다(R, 파서 실행 0).
+- ② 의사결정 기록 점검 PASS. static 참고 사항 세 가지를 반영했다. DEC-282·283 Decision 문구를 승인 반영으로 고쳤고, `verify_r3.py` TOL_PT ±0.5pt를 DEC-284에 보충했고, 구현 보고에 COMPOUND 확인 줄을 추가했다.
+- ③ 새 `확인 대기`: DEC-284(T35 시험 세트 구성·제작 방식). DEC-282·283은 사용자 승인.
+- 최초 평가는 작업 ID만 받은 평가였다(wf_7cadc640-5fa 라운드 1 initial).
 
 ## 블로커·열린 항목
 

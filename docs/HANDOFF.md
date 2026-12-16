@@ -2,11 +2,12 @@
 
 마지막 갱신: 2026-12-16 R3 계획(WSL2 기기). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: T35 `in_progress` (2026-12-16 착수, task-pipeline, 누적 FAIL 0)
+- 현재 작업: 없음 (직전 작업 2026-12-16 `done`, 누적 FAIL 2)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
 - 목표: 3차 PRD(`docs/product/PRD3.md`, R3-001~011) 구현. SPEC §13(PR #38), G0 DEC-263~271(PR #39), 작업 T35~T51 `todo`(Planner, DEC-272~280 확인 대기)
 
 ## 마지막으로 한 일
+- 2026-12-16(WSL2): T35 `done` — `samples/r3/` 시험 PDF 6개·14구간·사전 정답·RULES.md(파서 실행 0, e8d2c6b). 라운드 1·2 FAIL(규칙 결정 DEC 미기록) → DEC-282·283 승인, DEC-284 확인 대기 → 라운드 3 PASS. DEC-272·275·281 승인.
 - 2026-12-16(WSL2): PRD3를 SPEC §13으로 옮김(PR #38) → G0 해석 7건·시험 환경 사용자 결정 DEC-263~271(PR #39) → Planner가 T35~T51 지시서·PLAN·DEC-272~280 작성, 메인 세션이 PROGRESS 행·QUALITY §3b(Q-R3 24개)·SPEC 작업 열·작업 지도 갱신(브랜치 `docs/r3-plan`).
 - 2026-12-15(WSL2): T18 라운드 2 재검증 K11 PASS → `done`. 이 세션은 처음에 fetch를 하지 않아 T18을 중복 구현했다. 그 결과는 채택하지 않았고 로컬 백업 브랜치와 증거 폴더도 사용자 지시로 지웠다(2026-12-15).
 - 2026-12-14 저녁(맥미니): T18 처음부터 구현(843c78c, DEC-262 확인 대기) → 라운드 1 PARTIAL: K1~K10·K12~K16 PASS(K12 macOS 실측은 이 맥미니에서 evaluator-e2e), K11 WSL2 NOT TESTED. WSL2 `wip/t18-init-sh`는 쓰지 않음(버려도 됨).
@@ -22,12 +23,12 @@
 - T29 `done`(DR-04): 라운드 1 K1~K16 PASS(e2e 229, Vitest 187) + PO 디자인 검토 PASS(pr-20). DESIGN.md·DR-04(적용됨)·SPEC 갱신. DEC-198~203(확인 대기). 관찰: iPhone Safari 북마크 이동 1회 무반응(재현 안 됨).
 
 ## 바로 다음 할 일
-1. `docs/r3-plan` PR 병합 뒤 Planner 질문에 답: DEC-278(새 문서 업로드 제거)·279(오프라인 비밀번호 없이 저장 문서 읽기)·275(K2 산식)·273(모델 평가 필수 여부)·274(로컬 Docling 품질 기준선)·272(분할), T35 한국어 글꼴, DR-07 디자인 라운드 요청.
-2. T35(시험 PDF·사전 정답) 착수: DEC-268 착수 전 승인 목록 확인 후.
+1. `docs/r3-g1-decisions` 브랜치 PR·병합(T35 결과 포함).
+2. T36 착수 전: DEC-268 승인 목록(docling.rs WASM 등)·DEC-273(모델 평가 필수 여부)·DEC-274(로컬 Docling 기준선) 확인. T41·T42 전 DEC-278·279, DR-07 디자인 라운드 요청.
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 
 ## 열린 PR·브랜치
-- `docs/r3-plan`(R3 작업 계획 T35~T51, PR 예정). PR #38·#39 병합됨(main 50cb4b0).
+- `docs/r3-g1-decisions`(DEC-272·275·281 승인, T35 `done`, push 전). PR #38~#40 병합됨(main 8c632b5).
 
 ## 사용자에게 받을 것
 - T18분 DEC-258·259·261·262, DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
