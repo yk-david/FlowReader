@@ -318,6 +318,29 @@
 | DEC-294 | WASM 경로 엔진 오류 → 제품 오류 코드 매핑과 벤치 전용 코드 | PRD3 K3, DEC-104·292, T36 | 확인 대기 |
 | DEC-295 | WASM 경로 inputPages·processedPages·noTextPages 정의와 no_text_layer 판정 | PRD3 K3·K9, DEC-286·292, T36 | 확인 대기 |
 | DEC-296 | G1 전송량 측정 원천 변경: Playwright 컨텍스트 요청 이벤트(DEC-291 측정 방식 대체) | PRD3 K8, T36 C5, DEC-291 | 확인 대기 |
+| DEC-297 | T37 ONNX Runtime Web 버전·빌드: `onnxruntime-web@1.30.0`, CPU는 wasm EP·GPU는 native WebGPU EP | PRD3 K9, T37 C7, DEC-268 | 승인 (사용자, 2026-12-16) |
+| DEC-298 | T37 모델 출처·스냅샷: docling.rs 릴리스 `models-v1-df257987d1fc` | PRD3 K8·K9, DEC-268, T37 | 승인 (사용자, 2026-12-16) |
+| DEC-299 | T37 쪽 래스터화 도구: bench에 `pdfjs-dist@6.5.438` 설치 | T37 C1~C4·C7, PRD3 K9, DEC-268 | 승인 (사용자, 2026-12-16) |
+| DEC-300 | T37 WebGPU 판정: WSL2는 하드웨어 미지원 + SwiftShader 대체 어댑터 실행 기록 + 맥미니 하드웨어 GPU | PRD3 K6, T37 C5 | 승인 (사용자, 2026-12-16) |
+| DEC-301 | T37 GPU 경로 전송량: 실측 후 상한 초과면 '재검토'로 기록 | PRD3 K8, T37 C6, DEC-291·296 | 승인 (사용자, 2026-12-16) |
+| DEC-302 | T37 모델 경로 구성: DigitalConverter + 레이아웃 세션만 | PRD3 K1·K2·K10, DEC-019, T37 | 확인 대기 |
+| DEC-303 | T37 실행기 경로 인자와 페이지 계약 확장(DEC-292 확장) | PRD3 K6·K10, T37 C1·C5, DEC-292 | 확인 대기 |
+| DEC-304 | T37 모델 자동 내려받기 판정과 경로별 전송 상한 | PRD3 K8, T37 C6, DEC-291·296 | 확인 대기 |
+| DEC-305 | T37 규칙·모델 단계 표기 계약(C8)과 경로 필드 위치 | PRD3 K10, T37 C8 | 확인 대기 |
+| DEC-306 | T37 모델 서빙·WebGPU 실행 인자·모델 해시 재현 | PRD3 K6·K9, T37 C5·C7 | 확인 대기 |
+| DEC-307 | T37 경로 비교표(C2) 형식: `score.py --compare` | PRD3 K1·K2, T37 C2, Q-R3-G1-QUALITY-1 | 확인 대기 |
+| DEC-308 | 모델 경로 쪽 번호 환산 | PRD3 K1·K3, T37 C1·C3, DEC-293 (5) | 확인 대기 |
+| DEC-309 | 모델 경로 오류 코드 | FR-001, PRD3 K3, DEC-294 | 확인 대기 |
+| DEC-310 | 단계 이름과 경계 | PRD3 K10, T37 C8, DEC-305 | 확인 대기 |
+| DEC-311 | 추론 출력 해시 | T37 C5·C7 | 확인 대기 |
+| DEC-312 | 래스터 세부 | DEC-299, T37 C7 | 확인 대기 |
+| DEC-313 | 모델 받기와 세션 옵션 | PRD3 K6·K8, DEC-297·300·302·304 | 확인 대기 |
+| DEC-314 | vendor·모델 받기 스크립트 | DEC-297·298·299, C-13 | 확인 대기 |
+| DEC-315 | T37 WebGPU 어댑터·백엔드 폴백 판정과 추론 출력 해시 필드(실행기) | PRD3 K6, T37 C5, DEC-300·302·305 | 확인 대기 |
+| DEC-316 | WSL2 SwiftShader FP32 실행 범위: 11쪽 샘플 3구간만, 이 경로만 구간당 시간 상한 900초 | PRD3 K6, T37 C1·C5, DEC-292·300 | 승인 (사용자, 2026-12-16) |
+| DEC-317 | fp32-webgpu 결과의 대체 어댑터·성능 의미 표시 필드 | PRD3 K6, T37 C1·C5, DEC-300·316 | 확인 대기 |
+| DEC-318 | envInfo WebGPU 어댑터 형식과 모델 단계 추론 해시 위치(DEC-315 계약 이행) | PRD3 K6, T37 C5·C8, DEC-305·311·315 | 확인 대기 |
+| DEC-319 | T37 비교표(C2) T35 칸 보충: 원본 쪽·미지원·실패 구간 표시 | PRD3 K2·K4, T37 C2, RULES §6·§8, DEC-307 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -3018,6 +3041,213 @@
 - **Impact**: C5 값 5,513,884 B(15,000,000 B 안). `worker.js` 본문이 0으로 보고되어 1~3 KB 덜 셀 수 있다. T38이 재사용한다.
 - **Status**: 확인 대기
 
+### DEC-297 · T37 ONNX Runtime Web 버전·빌드: `onnxruntime-web@1.30.0`, CPU는 wasm EP·GPU는 native WebGPU EP
+- **Related Requirement**: PRD3 K9, T37 C7, DEC-268
+- **Issue**: 버전 고정과 빌드 선택이 정해지지 않았다.
+- **Options**: ① 1.30.0(엔진 v2.100.1 데모 고정) ② 최신 1.31.1
+- **Decision**: ①(사용자 설치 승인 2026-12-16). `npm --prefix bench/r3 install --save-exact --ignore-scripts onnxruntime-web@1.30.0`(MIT, integrity sha512-q0y+JrrtukXSzsBWEMccVfqX25LRmosXHF+CaRJmg8pZClzcV7svNc4rKY3jL02Vb7QmRMDs1SigqR4CXAfKYQ==). 딸려 오는 의존성 18개(onnxruntime-common 1.30.0, protobufjs 7.6.6 — postinstall은 `--ignore-scripts`로 막음, @protobufjs/* 9개, long, flatbuffers, guid-typescript, platform, @types/node, undici-types; MIT·BSD-3·Apache-2.0·ISC), 네이티브·선택 의존성 0. CPU는 `ort.wasm.min.mjs`, GPU는 `ort.webgpu.min.mjs`, JSEP는 쓰지 않음. 스레드는 crossOriginIsolated일 때 min(hardwareConcurrency, 8), 아니면 1.
+- **Reason**: 엔진 상류가 이 버전에서 Heron의 WebGPU 동일 출력을 확인했고, JSEP에서는 Heron이 AveragePool ceil_mode로 실패한다.
+- **Impact**: bench vendor에 ORT 파일 6개. README K9 표에 기록.
+- **Status**: 승인 (사용자, 2026-12-16)
+
+### DEC-298 · T37 모델 출처·스냅샷: docling.rs 릴리스 `models-v1-df257987d1fc`
+- **Related Requirement**: PRD3 K8·K9, DEC-268, T37
+- **Issue**: Heron 모델을 받을 출처와 고정 방법이 정해지지 않았다.
+- **Options**: 스냅샷 df257987d1fc / 4bf6ab59c6bf / HF 제3자 미러
+- **Decision**: df257987d1fc(사용자 승인 2026-12-16). INT8 `layout_heron_int8.onnx` 68,695,321 B sha256 c6d2a3a6db5ce6b2b7565195bceab58ef0b53389413323588e4038dcd90c70be, FP32 `layout_heron.onnx` 172,208,540 B sha256 2150792a080e2f63894cc6f0d4208a6d531c191d4804b8f35a694ca455874680, 고지 파일 `SHA256SUMS`·`MODELS_NOTICE.md`·`LICENSE-Apache-2.0.txt`. 개발자 스크립트가 한 번 받으며 SHA-256을 검증하고 `bench/r3/models/`(Git 제외)에 두어 같은 출처로 서빙. 페이지는 버튼을 눌러야 받는다(K8). 결과 JSON에 `model`·`modelSha256`·`modelSnapshot`.
+- **Reason**: 바이트가 바뀌지 않는 고정 스냅샷이고 상류 원본(docling-layout-heron@8f39ad3c, Apache-2.0)이 서버 기준선과 같은 가중치다. 제3자 미러는 쓰지 않는다.
+- **Impact**: 모델 파일은 저장소에 커밋하지 않는다. 다른 기기는 스크립트로 다시 받는다.
+- **Status**: 승인 (사용자, 2026-12-16)
+
+### DEC-299 · T37 쪽 래스터화 도구: bench에 `pdfjs-dist@6.5.438` 설치
+- **Related Requirement**: T37 C1~C4·C7, PRD3 K9, DEC-268
+- **Issue**: 모델 경로는 쪽 그림이 필요한데, 래스터화 도구가 지시서 승인 목록에 없었다.
+- **Options**: ① bench에 pdfjs-dist@6.5.438 설치(선택 의존성 제외) ② frontend/node_modules에서 복사
+- **Decision**: ①(사용자 승인 2026-12-16). `--save-exact --ignore-scripts --omit=optional`(Apache-2.0, 네이티브 선택 의존성 `@napi-rs/canvas` 제외). 메인 스레드 canvas, scale 2.0(엔진 RENDER_SCALE), 요청 구간 쪽만 그린다.
+- **Reason**: 제품과 같은 버전이고 bench가 frontend 설치에 기대지 않는다. 워커에서 pdf.js를 돌리면 이미지 조각이 깨진다는 상류 기록이 있다.
+- **Impact**: 전송량에 pdf.js가 들어간다.
+- **Status**: 승인 (사용자, 2026-12-16)
+
+### DEC-300 · T37 WebGPU 판정: WSL2는 하드웨어 미지원 + SwiftShader 대체 어댑터 실행 기록 + 맥미니 하드웨어 GPU
+- **Related Requirement**: PRD3 K6, T37 C5
+- **Issue**: WSL2 Chrome 159는 기본 `requestAdapter()`가 null이고, `--enable-unsafe-webgpu`를 주면 SwiftShader(`isFallbackAdapter=true`)만 나온다(RTX 5060 미노출).
+- **Options**: ① WSL2 미지원만 기록, FP32 WebGPU는 맥미니에서만 ② SwiftShader 실행을 대체 어댑터로 표시해 증거화 ③ ①+② + 맥미니 하드웨어 GPU
+- **Decision**: ③(사용자 결정 2026-12-16). WSL2는 '하드웨어 WebGPU 미지원'으로 기록하고, SwiftShader 실행은 `isFallbackAdapter=true`를 명시한 연산 결과·품질 증거로만 쓴다(GPU 성능 주장 0). 하드웨어 GPU 실행은 맥미니에서 따로 한다.
+- **Reason**: API가 있다는 것만으로는 통과가 아니다(K6). 소프트웨어 어댑터 결과는 GPU 실행 증거가 아니다.
+- **Impact**: C5 표에 환경별 adapter.info와 fallback 여부를 적는다. 맥미니 실행은 사람 또는 다른 기기의 확인이 필요해 T37 일부가 사람 확인 대기가 될 수 있다.
+- **Status**: 승인 (사용자, 2026-12-16)
+
+### DEC-301 · T37 GPU 경로 전송량: 실측 후 상한 초과면 '재검토'로 기록
+- **Related Requirement**: PRD3 K8, T37 C6, DEC-291·296
+- **Issue**: GPU 경로 추가 전송량이 추정으로 압축 전 약 218 MB라 상한 200 MB를 넘을 수 있다.
+- **Options**: ① 실측하고 초과면 '상한 초과 → 재검토'로 기록 ② 측정 범위를 좁힘 ③ 상한 변경
+- **Decision**: ①(사용자 결정 2026-12-16). DEC-291·296 방식으로 실측하고 측정 범위·상한은 바꾸지 않는다.
+- **Reason**: PRD3 K8 그대로 적용한다.
+- **Impact**: GPU 경로가 상한을 넘으면 G1에서 그 경로를 출시 후보에서 재검토한다.
+- **Status**: 승인 (사용자, 2026-12-16)
+
+### DEC-302 · T37 모델 경로 구성: DigitalConverter + 레이아웃 세션만
+- **Related Requirement**: PRD3 K1·K2·K10, DEC-019, T37
+- **Issue**: docling.rs 모델 경로에서 어떤 모델·단계를 쓸지 정해지지 않았다.
+- **Options**: ① 레이아웃 모델만(인식·검출·TableFormer·그림 OCR 끔) ② TableFormer·OCR 포함
+- **Decision**: (Generator 임시안) ①. INT8은 wasm에서만, FP32는 WebGPU에서 돌리고, WebGPU 세션이 시작되지 않으면 wasm으로 돌리되 그 사실을 기록한다(통과로 세지 않음). 결과 JSON에 `settings.path`(nomodel|int8-cpu|fp32-webgpu), `backend`(wasm|webgpu), `model`, `modelSha256`, `stages`(규칙 단계·모델 단계 분리, C8). 요청 구간 쪽만 `add_page`하는 방식이 되는지 구현 때 확인한다.
+- **Reason**: 서버 Docling 검증 설정(OCR 끔, DEC-019)과 맞추고 TableFormer 약 260 MB 내려받기를 피한다.
+- **Impact**: 고급 표 재구성은 하지 않는다(범위 밖). WebGPU 폴백은 통과로 세지 않는다.
+- **Status**: 확인 대기
+
+### DEC-303 · T37 실행기 경로 인자와 페이지 계약 확장(DEC-292 확장)
+- **Related Requirement**: PRD3 K6·K10, T37 C1·C5, DEC-292
+- **Issue**: 모델 경로 선택·모델 내려받기 자동화 계약과 미지원 판정이 정해지지 않았다.
+- **Options**: ① `/?path=` + 선택 함수 ② DOM 버튼 클릭
+- **Decision**: (Generator 임시안) ①. 경로 값과 결과 폴더: nomodel → wasm-nomodel, int8-cpu → heron-int8-cpu, fp32-webgpu → heron-fp32-webgpu, 증거는 `docs/evidence/<--evidence-task 기본 T37>/<label>/`. 순서: `envInfo` → `selectPath({path})` → `downloadInfo` → networkidle(최대 5초) → `downloadModel({path})`. ready는 `downloadModel`이 `ok:true`일 때만. 함수가 없으면 not_available, code가 webgpu_unavailable·webgpu_unsupported·unsupported·no_adapter면 unsupported, 그 밖은 failed. ready가 아니면 변환·재현 비교 없이 exit 3.
+- **Reason**: API가 있다는 것만으로 통과시키지 않고(K6) 미지원 이유를 남긴다.
+- **Impact**: 프런트 페이지가 이 함수 이름을 따라야 한다(통합 때 맞춤).
+- **Status**: 확인 대기
+
+### DEC-304 · T37 모델 자동 내려받기 판정과 경로별 전송 상한
+- **Related Requirement**: PRD3 K8, T37 C6, DEC-291·296
+- **Issue**: '버튼 전 모델 요청 0'의 범위와 상한 단위가 정해지지 않았다.
+- **Options**: 모든 요청을 셈 / GET만 셈
+- **Decision**: (Generator 임시안) 모델 URL은 `/models/` 접두사 또는 `.onnx`·`.ort` 접미사. '버튼 전'은 `downloadModel` 호출 전(networkidle 대기 포함)이며 이 구간 GET이 하나라도 있으면 `autoModelDownload=true`. 크기 표시용 HEAD는 `modelHeadBeforeDownload`로 따로 기록. 상한은 십진 nomodel 15,000,000 B, int8-cpu 100,000,000 B, fp32-webgpu 200,000,000 B, 입력 PDF를 뺀 모든 전송을 센다. 모델 바이트는 `modelBytes`로 따로.
+- **Reason**: 엄격한 쪽. 크기 표시 HEAD는 본문이 없어 내려받기가 아니다.
+- **Impact**: HEAD도 자동 요청으로 봐야 한다는 판단이 나오면 판정 기준만 바꾸면 된다.
+- **Status**: 확인 대기
+
+### DEC-305 · T37 규칙·모델 단계 표기 계약(C8)과 경로 필드 위치
+- **Related Requirement**: PRD3 K10, T37 C8
+- **Issue**: 단계 구분 필드의 형식이 정해지지 않았다.
+- **Options**: 결과 `stages` 목록 / 블록마다 출처 표시
+- **Decision**: (Generator 임시안) 결과 JSON `stages: [{name, kind: "rule"|"model", ms?}]`. nomodel은 모델 단계 0, 모델 경로는 1개 이상이어야 하고 `stages`가 없으면 '표기 없음'(통과 아님). 경로 필드 `path·model·modelSha256·backend`는 최상위 우선, 없으면 `settings`. score.json `run`에 `pathInfoConsistent`와 단계 집계(실패 결과 제외).
+- **Reason**: 결과 단위로 기록하기 쉽고 증거에 본문이 들어가지 않는다.
+- **Impact**: 프런트 결과가 이 형식을 내야 한다.
+- **Status**: 확인 대기
+
+### DEC-306 · T37 모델 서빙·WebGPU 실행 인자·모델 해시 재현
+- **Related Requirement**: PRD3 K6·K9, T37 C5·C7
+- **Issue**: 모델 파일의 같은 출처 서빙 방식, 헤드리스 Chrome의 WebGPU 활성 방법, 재현 비교 대상이 정해지지 않았다.
+- **Options**: serve.py 수정 / 실행기 안 마운트
+- **Decision**: (Generator 임시안) `run_quality.py`가 `/models/` → `bench/r3/models/`를 서버 마운트 맨 앞에 붙인다(serve.py 변경 0, .onnx도 gzip 9). fp32-webgpu에는 `--enable-unsafe-webgpu`를 기본 Chrome 인자로 붙이고 `--headed`·`--chrome-arg`로 바꿀 수 있으며 실제 인자는 manifest `chromeArgs`에 남긴다. 실행기가 모델 SHA-256·크기를 직접 재(`modelFiles`) `--check-against` 비교에 넣는다.
+- **Reason**: 담당 파일 안에서 해결하고, 페이지 보고 해시와 실행기 측정 해시를 대조할 수 있다.
+- **Impact**: serve.py 단독 실행으로는 모델 경로를 쓸 수 없다. unsafe-webgpu 인자는 일반 사용자 Chrome과 다르므로 T38 실기기 결과와 구분한다.
+- **Status**: 확인 대기
+
+### DEC-307 · T37 경로 비교표(C2) 형식: `score.py --compare`
+- **Related Requirement**: PRD3 K1·K2, T37 C2, Q-R3-G1-QUALITY-1
+- **Issue**: 'T36 두 경로와 같은 표에 나란히'의 형식이 정해지지 않았다.
+- **Options**: 새로 채점 / score.json 값을 그대로 옮김
+- **Decision**: (Generator 임시안) `score.py --compare`가 score.json 여러 개를 읽어 `compare.md`를 쓰고 다시 계산하지 않는다. 열 이름은 각 파일 상위 폴더 이름, 표는 경로 정보·C8 / 11쪽 지표 / T35 문서별 지표 셋, 결과 없는 경로는 '결과 없음'.
+- **Reason**: 같은 정답·같은 산식이라 값을 바꿀 여지가 없다.
+- **Impact**: 판정은 각 score.json을 따른다. T35 칸의 원본 쪽·미지원·실패 구간 표시는 DEC-319로 보충.
+- **Status**: 확인 대기
+
+### DEC-308 · 모델 경로 쪽 번호 환산
+- **Related Requirement**: PRD3 K1·K3, T37 C1·C3, DEC-293 (5)
+- **Issue**: DigitalConverter는 원본 쪽을 넣어도 출력 쪽 번호를 넣은 순서대로 1..n으로 매긴다(실측: 6–7쪽 → "1","2", 본문은 6·7쪽).
+- **Options**: ① 넣은 쪽 목록으로 환산하고 엄격히 검사 ② 쪽마다 따로 변환 ③ 환산하지 않음
+- **Decision**: (Generator 임시안) - 출력 쪽 집합이 정확히 1..n이 아니거나 항목의 쪽이 그 밖이면 `range_mismatch`로 멈춘다. - pdf.js 쪽 크기와 0.5 pt 넘게 다르면 멈추지 않고 `sizeMismatches`로만 남긴다. - 끝 쪽은 엔진 총 쪽수로 자르고, 시작 쪽이 총 쪽수보다 크면 `range_invalid`.
+- **Reason**: 문서 조립(쪽을 넘는 문단 합치기)은 한 번의 변환 안에서만 일어난다.
+- **Impact**: 엔진 버전이 바뀌어 동작이 달라지면 `model.real` 테스트가 알린다.
+- **Status**: 확인 대기
+
+### DEC-309 · 모델 경로 오류 코드
+- **Related Requirement**: FR-001, PRD3 K3, DEC-294
+- **Issue**: 엔진 생성자가 손상·암호화·PDF 아님·텍스트층 없음 네 경우에 같은 문구를 낸다.
+- **Options**: ① 문구대로 `no_text_layer` ② nomodel 엔진으로 따로 분류(변환 1회 추가)
+- **Decision**: (Generator 임시안) 원문은 `engineMessage`로 남긴다. 벤치 전용 코드: - 변환 쪽: `model_not_loaded`, `raster_failed`, `model_page_failed` - 세션 쪽: `session_failed`, `model_io_mismatch` - 내려받기 쪽: `model_not_found`, `model_fetch_failed`, `model_hash_mismatch` - 경로·WebGPU: `unknown_path`, `webgpu_unavailable`, `no_adapter`
+- **Reason**: 엔진 능력을 부풀리지 않는다(DEC-294와 같은 원칙).
+- **Impact**: K3 오류 분류에서 모델 경로는 3개 파일이 제품과 다른 코드로 기록된다.
+- **Status**: 확인 대기
+
+### DEC-310 · 단계 이름과 경계
+- **Related Requirement**: PRD3 K10, T37 C8, DEC-305
+- **Issue**: 단계 이름과 경계의 세부가 정해지지 않았다.
+- **Options**: ① 아래 안 ② 다른 구현 방식
+- **Decision**: (Generator 임시안) - 모델 경로 6단계: `textLayerParse`(rule, 엔진 생성자), `rasterize`(rule, pdf.js 열기와 그리기), `layoutInference`(model, `session.run` 시간 합), `pageAssembly`(rule, 쪽 추가 전체에서 추론을 뺀 시간: 엔진 안 전처리·조립 포함), `documentAssembly`(rule, finish), `adapter`(rule) - nomodel: `engineConvert`·`adapter` - 캐시 적중 결과는 원래 변환의 단계를 그대로 두고 `stagesFrom`에 그 사실을 적는다. - nomodel `settings.path`를 "nomodel"로 바꾸고 옛 문구는 `settings.mode`로 옮긴다.
+- **Reason**: 상류 엔진 동작과 재현성에 맞춘다.
+- **Impact**: 엔진 안의 전처리(크기 조정·정규화)는 규칙 단계로 들어간다.
+- **Status**: 확인 대기
+
+### DEC-311 · 추론 출력 해시
+- **Related Requirement**: T37 C5·C7
+- **Issue**: 추론 출력 해시의 세부가 정해지지 않았다.
+- **Options**: ① 아래 안 ② 다른 구현 방식
+- **Decision**: (Generator 임시안) 추론 1회마다 logits 바이트와 pred_boxes 바이트를 이어 SHA-256을 잰다. 구간 해시는 회별 해시를 이어 붙인 것의 SHA-256이다. 결과 `inference`에 `runs`, `outputSha256`, `perRunSha256`, `outputDims`, `requestedPages`를 넣는다.
+- **Reason**: 상류 엔진 동작과 재현성에 맞춘다.
+- **Impact**: 벤치 구현이 이 정의를 따른다.
+- **Status**: 확인 대기
+
+### DEC-312 · 래스터 세부
+- **Related Requirement**: DEC-299, T37 C7
+- **Issue**: 래스터 세부의 세부가 정해지지 않았다.
+- **Options**: ① 아래 안 ② 다른 구현 방식
+- **Decision**: (Generator 임시안) - canvas 크기는 viewport 크기의 내림값, 흰색으로 채운 뒤 그림, alpha 끔 - cMaps·standard fonts·wasm·iccs는 같은 패키지에서 복사해 쓴다(추가 내려받기 0) - 그리기는 메인 스레드, PDF 해석은 pdf.js 자체 Worker - 변환할 때마다 문서를 열고 끝나면 닫는다
+- **Reason**: 상류 엔진 동작과 재현성에 맞춘다.
+- **Impact**: 벤치 구현이 이 정의를 따른다.
+- **Status**: 확인 대기
+
+### DEC-313 · 모델 받기와 세션 옵션
+- **Related Requirement**: PRD3 K6·K8, DEC-297·300·302·304
+- **Issue**: 모델 받기와 세션 옵션의 세부가 정해지지 않았다.
+- **Options**: ① 아래 안 ② 다른 구현 방식
+- **Decision**: (Generator 임시안) - 모델은 `fetch(cache:"no-store")`로 받고 페이지가 크기와 SHA-256을 대조한다. - fp32-webgpu는 받기 전에 어댑터부터 확인한다. 없으면 172 MB를 받지 않고 끝낸다. - 세션 옵션: `graphOptimizationLevel "all"`, `logSeverityLevel 2`. - 세션을 만드는 동안 ORT가 남기는 콘솔 줄을 최대 60줄 `sessionLog`로 남긴다. - `env.webgpu.adapter`에 기록한 어댑터를 넘긴다(기록과 실제 사용 어댑터를 같게). - `downloadModel`을 다시 부르면 받은 결과를 재사용한다. 다른 경로를 고르면 받은 모델과 Worker를 버린다. - `downloadInfo`의 모델 크기는 정해 둔 값(원본 바이트)으로 표시하고 모델 파일에 HEAD를 보내지 않는다.
+- **Reason**: 상류 엔진 동작과 재현성에 맞춘다.
+- **Impact**: 벤치 구현이 이 정의를 따른다.
+- **Status**: 확인 대기
+
+### DEC-314 · vendor·모델 받기 스크립트
+- **Related Requirement**: DEC-297·298·299, C-13
+- **Issue**: vendor·모델 받기 스크립트의 세부가 정해지지 않았다.
+- **Options**: ① 아래 안 ② 다른 구현 방식
+- **Decision**: (Generator 임시안) - vendor 스크립트가 ORT 6파일과 pdf.js 파일을 복사하고 패키지마다 `vendor.json`을 쓴다. - `fetch-models.mjs`는 결과를 `fetch-manifest.json`에 쓴다. 상류의 `models.json`과 이름이 겹치지 않게 했다. - 스냅샷 이름 접미사가 SHA256SUMS 해시 앞 12자와 같은지 확인한다. - 다시 설치할 때는 `ci --ignore-scripts --omit=optional`을 쓴다. lock 파일에 `@napi-rs/canvas`가 선택 의존성 항목으로 남기 때문이다.
+- **Reason**: 상류 엔진 동작과 재현성에 맞춘다.
+- **Impact**: ORT npm 패키지에는 LICENSE 파일이 없다(고지 공백).
+- **Status**: 확인 대기
+
+### DEC-315 · T37 WebGPU 어댑터·백엔드 폴백 판정과 추론 출력 해시 필드(실행기)
+- **Related Requirement**: PRD3 K6, T37 C5, DEC-300·302·305
+- **Issue**: 대체 어댑터 실행, WebGPU 실패로 wasm으로 돈 결과, 추론 출력 해시를 manifest에서 어떻게 판정·기록할지 정해지지 않았다.
+- **Options**: ① 실행기가 envInfo·결과 backend를 기대값과 대조, 추론 해시는 모델 단계 `outputSha256` ② 페이지가 판정해 보고
+- **Decision**: (Generator 임시안) ①. `webgpu_summary`는 envInfo 안 `isFallbackAdapter` 키가 있는 dict(깊이 4 이내)를 어댑터로 보고 vendor·architecture·device·description 기록. `hardwareAdapter`는 isFallbackAdapter===false일 때만 참. `path_checks`는 기대 backend(int8-cpu=wasm, fp32-webgpu=webgpu)와 다른 성공 결과를 `backendMismatch`로 남기고 `backendOk=false`. stages가 없거나 틀리면 `stagesOk=false`. 증거 요약에는 모델 단계 `outputSha256`만.
+- **Reason**: API가 있다는 것만으로 통과가 아니다(K6). 소프트웨어 어댑터·wasm 폴백을 GPU 실행으로 세지 않는다(DEC-300·302).
+- **Impact**: 프런트 envInfo·stages가 이 키를 내야 한다(통합 때 맞춤).
+- **Status**: 확인 대기
+
+### DEC-316 · WSL2 SwiftShader FP32 실행 범위: 11쪽 샘플 3구간만, 이 경로만 구간당 시간 상한 900초
+- **Related Requirement**: PRD3 K6, T37 C1·C5, DEC-292·300
+- **Issue**: WSL2 SwiftShader FP32 추론이 쪽당 약 65초라 5쪽 구간이 약 325초로 DEC-292 변환 상한 180초를 넘는다. 172 MB 모델 적재 중 브라우저가 닫힌 사례가 있다(Playwright route 방식, 메모리 7 GB 의심).
+- **Options**: ① 11쪽 샘플 3구간만, 이 경로만 별도 상한 900초 ② 상한 180초 그대로 전 구간, 초과는 시간 초과 실패 ③ WSL2 SwiftShader 생략
+- **Decision**: ①(사용자 결정 2026-12-16). WSL2 SwiftShader FP32는 11쪽 샘플 1–5·6–10·11 세 구간만 실행하고, 이 경로(대체 어댑터)에만 구간당 900초 상한을 둔다. 결과에는 fallback·성능 무의미를 표시한다. T35 6문서의 FP32 품질·시간은 맥미니 하드웨어 GPU에서 확인한다(사람·다른 기기 확인 대기). 실제 정적 서버에서도 브라우저가 닫히면 그대로 실패로 기록한다.
+- **Reason**: SwiftShader 결과는 연산 정확성 증거일 뿐이라(DEC-300) 정답표가 있는 11쪽으로 충분하다. 상한 180초는 다른 경로에서 그대로 유지한다.
+- **Impact**: T37 C1·C2의 FP32 T35 세트와 C5 하드웨어 GPU는 맥미니 확인 전까지 NOT TESTED다.
+- **Status**: 승인 (사용자, 2026-12-16)
+
+### DEC-317 · fp32-webgpu 결과의 대체 어댑터·성능 의미 표시 필드
+- **Related Requirement**: PRD3 K6, T37 C1·C5, DEC-300·316
+- **Issue**: DEC-316의 'fallback·성능 무의미 표시'를 결과 어디에 어떤 이름으로 둘지 정해지지 않았다.
+- **Options**: ① 결과 최상위 3필드 ② 실행기 manifest에만
+- **Decision**: (Generator 임시안) ①. fp32-webgpu 결과에만 `fallbackAdapter`(true/false/null), `performanceMeaningful`, `performanceNote`. `performanceMeaningful`은 backend가 webgpu이고 isFallbackAdapter===false일 때만 true(대체 어댑터·값 없음·wasm 폴백은 false). 다른 경로에는 넣지 않는다.
+- **Reason**: 결과 파일만 봐도 시간 값을 GPU 성능으로 오인하지 않게 한다. 값 없음도 무의미로 보는 엄격한 해석.
+- **Impact**: 실행기 `fallback_scope`와 이중 표기. 판정은 실행기 manifest를 따른다.
+- **Status**: 확인 대기
+
+### DEC-318 · envInfo WebGPU 어댑터 형식과 모델 단계 추론 해시 위치(DEC-315 계약 이행)
+- **Related Requirement**: PRD3 K6, T37 C5·C8, DEC-305·311·315
+- **Issue**: 페이지는 어댑터 정보를 납작하게 냈고 모델 단계에 `outputSha256`이 없었다.
+- **Options**: ① `{isFallbackAdapter, info:{vendor,architecture,device,description}}` + 모델 단계에만 `outputSha256` ② 그대로 두고 실행기가 `inference`에서 읽음
+- **Decision**: (Generator 임시안) ①. isFallbackAdapter는 `adapter.info` 값 우선, 없으면 `adapter.isFallbackAdapter`, 둘 다 없으면 null. 해시는 `result.inference.outputSha256`과 같은 값(`paths.js` `adapterRecord`·`stage`).
+- **Reason**: 통합 계약과 맞추고 규칙·모델 단계 구분을 결과에 남긴다.
+- **Impact**: 실행기는 두 형식을 모두 읽는다.
+- **Status**: 확인 대기
+
+### DEC-319 · T37 비교표(C2) T35 칸 보충: 원본 쪽·미지원·실패 구간 표시
+- **Related Requirement**: PRD3 K2·K4, T37 C2, RULES §6·§8, DEC-307
+- **Issue**: DEC-307 형식의 비교표 T35 칸에 원본 쪽 결과, 미지원 요소 처리, 실패 구간(없음 포함)이 빠져 있었다(T37 라운드 2 C2 FAIL, 맥미니).
+- **Options**: ① `figureRows`의 `figurePageOk`·`captionPageOk` 개수를 그림·캡션으로 나눠 일치/전체로 적고, `unsupported`의 result와 `failedSegments`(이유 포함)를 원문대로 칸에 붙인다 ② 그림·캡션을 합친 쌍 하나로만 적는다 ③ 비교표에 열을 따로 추가한다
+- **Decision**: (Generator 임시안) ①. 칸 끝에 "그림 원본 쪽 a/n; 캡션 원본 쪽 b/n; 미지원 요소 id:result…|없음; 실패 구간 s-e(이유)…|없음"을 늘 붙인다. 실패 문서 칸은 기존 앞부분을 그대로 둔다. 새로 계산하지 않고 score.json 필드만 센다(`bench/r3/score.py` `_cell_doc_extra`).
+- **Reason**: RULES §6은 그림 블록과 캡션 블록의 원본 쪽을 따로 조건으로 두고, RULES §8과 K2는 미지원 요소 처리와 실패를 별도로 표시하라고 한다. 열 = 경로라는 DEC-307 구조를 유지한다.
+- **Impact**: compare.md 칸이 길어진다. score.json 형식과 채점 값은 바뀌지 않는다. DEC-307을 보충한다.
+- **Status**: 확인 대기
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -3300,10 +3530,36 @@
 | DEC-294 | PRD 작성자 확인 대상 아님(G1 벤치) | WASM 경로 엔진 오류 → 제품 오류 코드 매핑과 벤치 전용 코드 | 확인 대기 |
 | DEC-295 | PRD 작성자 확인 대상 아님(G1 벤치) | WASM 경로 inputPages·processedPages·noTextPages 정의와 no_text_layer 판정 | 확인 대기 |
 | DEC-296 | PRD 작성자 확인 대상 아님(G1 벤치) | G1 전송량 측정 원천 변경: Playwright 컨텍스트 요청 이벤트(DEC-291 측정 방식 대체) | 확인 대기 |
+| DEC-297 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 ONNX Runtime Web 버전·빌드: `onnxruntime-web@1.30.0`, CPU는 wasm EP·GPU는 native WebGPU EP | 승인 (사용자, 2026-12-16) |
+| DEC-298 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 모델 출처·스냅샷: docling.rs 릴리스 `models-v1-df257987d1fc` | 승인 (사용자, 2026-12-16) |
+| DEC-299 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 쪽 래스터화 도구: bench에 `pdfjs-dist@6.5.438` 설치 | 승인 (사용자, 2026-12-16) |
+| DEC-300 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 WebGPU 판정: WSL2는 하드웨어 미지원 + SwiftShader 대체 어댑터 실행 기록 + 맥미니 하드웨어 GPU | 승인 (사용자, 2026-12-16) |
+| DEC-301 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 GPU 경로 전송량: 실측 후 상한 초과면 '재검토'로 기록 | 승인 (사용자, 2026-12-16) |
+| DEC-302 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 모델 경로 구성: DigitalConverter + 레이아웃 세션만 | 확인 대기 |
+| DEC-303 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 실행기 경로 인자와 페이지 계약 확장(DEC-292 확장) | 확인 대기 |
+| DEC-304 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 모델 자동 내려받기 판정과 경로별 전송 상한 | 확인 대기 |
+| DEC-305 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 규칙·모델 단계 표기 계약(C8)과 경로 필드 위치 | 확인 대기 |
+| DEC-306 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 모델 서빙·WebGPU 실행 인자·모델 해시 재현 | 확인 대기 |
+| DEC-307 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 경로 비교표(C2) 형식: `score.py --compare` | 확인 대기 |
+| DEC-308 | PRD 작성자 확인 대상 아님(G1 벤치) | 모델 경로 쪽 번호 환산 | 확인 대기 |
+| DEC-309 | PRD 작성자 확인 대상 아님(G1 벤치) | 모델 경로 오류 코드 | 확인 대기 |
+| DEC-310 | PRD 작성자 확인 대상 아님(G1 벤치) | 단계 이름과 경계 | 확인 대기 |
+| DEC-311 | PRD 작성자 확인 대상 아님(G1 벤치) | 추론 출력 해시 | 확인 대기 |
+| DEC-312 | PRD 작성자 확인 대상 아님(G1 벤치) | 래스터 세부 | 확인 대기 |
+| DEC-313 | PRD 작성자 확인 대상 아님(G1 벤치) | 모델 받기와 세션 옵션 | 확인 대기 |
+| DEC-314 | PRD 작성자 확인 대상 아님(G1 벤치) | vendor·모델 받기 스크립트 | 확인 대기 |
+| DEC-315 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 WebGPU 어댑터·백엔드 폴백 판정과 추론 출력 해시 필드(실행기) | 확인 대기 |
+| DEC-316 | PRD 작성자 확인 대상 아님(G1 벤치) | WSL2 SwiftShader FP32 실행 범위: 11쪽 샘플 3구간만, 이 경로만 구간당 시간 상한 900초 | 승인 (사용자, 2026-12-16) |
+| DEC-317 | PRD 작성자 확인 대상 아님(G1 벤치) | fp32-webgpu 결과의 대체 어댑터·성능 의미 표시 필드 | 확인 대기 |
+| DEC-318 | PRD 작성자 확인 대상 아님(G1 벤치) | envInfo WebGPU 어댑터 형식과 모델 단계 추론 해시 위치(DEC-315 계약 이행) | 확인 대기 |
+| DEC-319 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 비교표(C2) T35 칸 보충: 원본 쪽·미지원·실패 구간 표시 | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-16: DEC-317·318 추가(T37 승인 뒤 재개 2 프런트 초안, 확인 대기).
+- 2026-12-16: DEC-308~316 추가(T37 승인 뒤 재개 1: 프런트 초안 308~314, 백엔드 초안 308 → 315, 사용자 결정 316 SwiftShader 범위). 316 승인, 나머지 확인 대기.
+- 2026-12-16: DEC-297~307 추가(T37 초안, 프런트 297~302·백엔드 초안 297~301 → 303~307로 조정). DEC-297~301 승인(사용자: ORT·모델 스냅샷 df257987·pdf.js bench 설치·WebGPU ③·GPU 상한 실측 기록), 302~307 확인 대기.
 - 2026-12-16: DEC-293~295(T36 프런트 초안: 어댑터 매핑·엔진 오류 코드·쪽 정의), DEC-296(백엔드 초안: 전송량 측정 원천, DEC-291 대체) 추가, 확인 대기.
 - 2026-12-16: DEC-285~292 추가(T36 Generator 초안, 번호는 프런트 285·286, 백엔드 287~292로 조정). DEC-285(엔진 설치)·DEC-290(동률 규칙 수정, DEC-282 §3 대체) 승인(사용자).
 - 2026-12-16: DEC-273(선택 모델 평가 필수)·DEC-274(품질 기준선 로컬 Docling, 시간·비용 Railway) 승인(사용자, T36 착수 전).

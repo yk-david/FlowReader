@@ -9,6 +9,11 @@
 
 사용: backend/.venv/bin/python bench/r3/score.py --results bench/r3/out/server-docling \
         --out docs/evidence/T36/score/server-docling
+경로 나란히 보기(T37 C2): backend/.venv/bin/python bench/r3/score.py \
+        --compare docs/evidence/T36/score/server-docling/score.json docs/evidence/T36/score/wasm-nomodel/score.json \
+                  docs/evidence/T37/score/heron-int8-cpu/score.json docs/evidence/T37/score/heron-fp32-webgpu/score.json \
+        --out docs/evidence/T37/score/compare
+T37 결과 필드: path·model·modelSha256·backend(최상위, 없으면 settings 안)와 `stages: [{name, kind: rule|model}]`(C8).
 """
 
 from __future__ import annotations
@@ -597,9 +602,16 @@ def _pct(v):
     return "—" if v is None else f"{v * 100:.3f}%"
 
 
-def render_markdown(engine: str, s11: dict | None, docs: list[dict]) -> str:
-    lines = [f"# T36 채점표 — {engine}", "",
+def render_markdown(engine: str, s11: dict | None, docs: list[dict], run: dict | None = None) -> str:
+    lines = [f"# 채점표 — {engine}", "",
              "규칙: `samples/r3/RULES.md`(DEC-275·282·283·290). 판정은 기록이며 결과 왜곡·목표 하향 0.", ""]
+    if run:
+        info = run.get("pathInfo") or {}
+        lines += [f"- 경로: " + ", ".join(f"{k}={info.get(k)}" for k in PATH_FIELDS)
+                  + f" (결과 간 일관 {run.get('pathInfoConsistent')})",
+                  f"- 규칙/모델 단계 표기(C8): 모든 성공 결과에 있음 {run.get('stagesAvailableAll')}, "
+                  f"모델 단계가 있는 결과 {run.get('modelStageResults')}, 규칙만 {run.get('ruleOnlyResults')}, "
+                  f"잘못된 kind {run.get('invalidStageResults')}", ""]
     if s11:
         lines += ["## 11쪽 샘플 (PRD3 K1, 정답 76블록)", "",
                   "| 항목 | 일치 | 불일치 |", "|---|---|---|"]
@@ -632,30 +644,145 @@ def render_markdown(engine: str, s11: dict | None, docs: list[dict]) -> str:
     return "\n".join(lines)
 
 
+PATH_FIELDS = ("path", "model", "modelSha256", "backend")
+
+
+def result_path_info(res: dict | None) -> dict:
+    """경로 구분 필드(최상위 우선, 없으면 settings 안)."""
+    r = res or {}
+    st = r.get("settings") if isinstance(r.get("settings"), dict) else {}
+    return {k: r.get(k, st.get(k)) for k in PATH_FIELDS}
+
+
+def stage_kinds(res: dict | None) -> dict:
+    """C8: 결과 하나의 단계 구분. stages가 없으면 available=False."""
+    st = (res or {}).get("stages")
+    if not isinstance(st, list):
+        return {"available": False, "rule": 0, "model": 0, "invalid": 0}
+    kinds = [x.get("kind") if isinstance(x, dict) else None for x in st]
+    return {"available": True, "rule": kinds.count("rule"), "model": kinds.count("model"),
+            "invalid": sum(1 for k in kinds if k not in ("rule", "model"))}
+
+
+def summarize_run(per_file: list[dict]) -> dict:
+    """결과 파일들의 경로 필드가 하나로 같은지, 단계 구분이 모든 성공 결과에 있는지 모은다."""
+    infos = [f["pathInfo"] for f in per_file if not f["failed"]]
+    distinct = {tuple(i.get(k) for k in PATH_FIELDS) for i in infos}
+    stages = [f["stages"] for f in per_file if not f["failed"]]
+    return {"pathInfo": dict(zip(PATH_FIELDS, next(iter(distinct)))) if len(distinct) == 1 else None,
+            "pathInfoConsistent": len(distinct) <= 1,
+            "stagesAvailableAll": bool(stages) and all(s["available"] for s in stages),
+            "modelStageResults": sum(1 for s in stages if s["model"] > 0),
+            "ruleOnlyResults": sum(1 for s in stages if s["available"] and s["model"] == 0),
+            "invalidStageResults": sum(1 for s in stages if s["invalid"] > 0),
+            "results": len(per_file)}
+
+
 def score_dir(results_dir: Path, docs=None) -> dict:
     docs = list(docs or ("sample-11p",) + R3_DOCS)
     engine = None
     s11 = None
     out_docs = []
+    per_file = []
     for doc_id in docs:
         key = load_answer(doc_id)
         res = load_results(results_dir, doc_id, key)
-        for r in res.values():
+        for (s, e), r in res.items():
             if r and not engine:
                 engine = f"{r.get('engine')} {r.get('engineVersion')}"
+            per_file.append({"file": result_name(doc_id, s, e), "failed": is_failed_result(r),
+                             "pathInfo": result_path_info(r), "stages": stage_kinds(r)})
         if doc_id == "sample-11p":
             s11 = score_11p(res)
         else:
             out_docs.append(score_document(doc_id, key, res))
-    return {"engine": engine or "unknown", "sample11p": s11, "documents": out_docs}
+    return {"engine": engine or "unknown", "run": summarize_run(per_file), "files": per_file,
+            "sample11p": s11, "documents": out_docs}
+
+
+def _cell_doc_extra(d: dict) -> str:
+    """C2(재작업 2): 그림·캡션 원본 쪽(RULES §6, figureRows의 figurePageOk·captionPageOk 개수/전체),
+    미지원 요소 처리(RULES §8, unsupported의 result 그대로), 실패 구간(없으면 '없음')을 늘 함께 쓴다."""
+    rows = d.get("figureRows") or []
+    fig_page = sum(1 for r in rows if r.get("figurePageOk"))
+    cap_page = sum(1 for r in rows if r.get("captionPageOk"))
+    uns = ", ".join(f"{u['id']}:{u['result']}" for u in d.get("unsupported") or []) or "없음"
+    failed = d.get("failedSegments") or {}
+    fails = ", ".join(f"{k}({v})" for k, v in failed.items()) or "없음"
+    return (f"그림 원본 쪽 {fig_page}/{len(rows)}; 캡션 원본 쪽 {cap_page}/{len(rows)}; "
+            f"미지원 요소 {uns}; 실패 구간 {fails}")
+
+
+def _cell_doc(d: dict | None) -> str:
+    if d is None:
+        return "결과 없음"
+    if d.get("failedSegments"):
+        return f"{d['status']} (실패 구간 {', '.join(d['failedSegments'])}); {_cell_doc_extra(d)}"
+    return (f"{d['status']}; 재현율 {_pct(d['recall'])}; 순서쌍 {_pct(d['orderAccuracy'])}; "
+            f"그림–캡션 {d['figurePairsOk']}/{d['figurePairs']}; 비율 {d['verdict']['aspectOk']}; "
+            f"bbox {d['verdict']['bboxOk']}; 생성 의심 {len(d['generationSuspects'])}; {_cell_doc_extra(d)}")
+
+
+def render_compare(scores: list[tuple[str, dict]]) -> str:
+    """C2: 여러 경로의 score.json을 같은 표에 나란히(열 = 경로). 값은 각 score.json 그대로(재계산 0)."""
+    names = [n for n, _ in scores]
+    head = "| 항목 | " + " | ".join(names) + " |"
+    sep = "|---|" + "---|" * len(names)
+    lines = ["# G1 경로 비교 — 같은 정답·같은 산식", "",
+             "규칙: `samples/r3/RULES.md`(DEC-275·282·283·290). 각 열은 그 경로 score.json 값 그대로다.", "",
+             "## 경로", "", head, sep]
+    run = [sc.get("run") or {} for _, sc in scores]
+    info = [r.get("pathInfo") or {} for r in run]
+    lines.append("| 엔진 | " + " | ".join(sc.get("engine") or "—" for _, sc in scores) + " |")
+    for k in PATH_FIELDS:
+        lines.append(f"| {k} | " + " | ".join(str(i.get(k)) if i.get(k) is not None else "—" for i in info) + " |")
+    lines.append("| 경로 필드 일관 | " + " | ".join(str(r.get("pathInfoConsistent", "—")) for r in run) + " |")
+    lines.append("| 규칙/모델 단계 표기(C8) | " + " | ".join(
+        (f"전 결과 {r.get('stagesAvailableAll')}, 모델 단계 결과 {r.get('modelStageResults')}, "
+         f"규칙만 {r.get('ruleOnlyResults')}" if r else "—") for r in run) + " |")
+    lines += ["", "## 11쪽 샘플 (PRD3 K1, 정답 76블록)", "", head, sep]
+    s11 = [sc.get("sample11p") for _, sc in scores]
+    for f, label in (("kindOk", "종류"), ("textOk", "텍스트"), ("orderOk", "순서"), ("pageOk", "원본 쪽"),
+                     ("allOk", "네 항목 모두")):
+        lines.append(f"| {label} | " + " | ".join(f"{x[f]}/{x['answerBlocks']}" if x else "—" for x in s11) + " |")
+    lines.append("| 그림–캡션 쌍 | " + " | ".join(f"{x['figurePairsOk']}/{x['figurePairs']}" if x else "—"
+                                              for x in s11) + " |")
+    lines.append("| 생성 의심 | " + " | ".join(str(len(x["generationSuspects"])) if x else "—" for x in s11) + " |")
+    lines.append("| 전수 일치 | " + " | ".join(str(x["exactMatch"]) if x else "—" for x in s11) + " |")
+    lines.append("| 11–15 요청 처리 쪽 | " + " | ".join(
+        (str(next((si.get("processedPages") for si in x["segments"] if si["segment"][0] == 11), "—"))
+         if x else "—") for x in s11) + " |")
+    lines += ["", "## T35 세트 (PRD3 K2·K4)", "", head, sep]
+    doc_ids = []
+    for _, sc in scores:
+        for d in sc.get("documents") or []:
+            if d["docId"] not in doc_ids:
+                doc_ids.append(d["docId"])
+    for doc_id in doc_ids:
+        cells = [_cell_doc(next((d for d in sc.get("documents") or [] if d["docId"] == doc_id), None))
+                 for _, sc in scores]
+        lines.append(f"| {doc_id} | " + " | ".join(cells) + " |")
+    lines.append("")
+    return "\n".join(lines)
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--results", required=True, type=Path, help="결과 JSON 폴더(<docId>__<s>-<e>.json)")
-    ap.add_argument("--out", required=True, type=Path, help="채점표 출력 폴더(score.json, score.md)")
+    ap.add_argument("--results", type=Path, help="결과 JSON 폴더(<docId>__<s>-<e>.json)")
+    ap.add_argument("--out", required=True, type=Path, help="채점표 출력 폴더(score.json, score.md / compare.md)")
     ap.add_argument("--docs", default="", help="쉼표로 구분한 문서 ID(기본 전체)")
+    ap.add_argument("--compare", nargs="+", type=Path,
+                    help="score.json 여러 개를 같은 표에 나란히(compare.md). 열 이름은 각 파일의 상위 폴더 이름")
     args = ap.parse_args(argv)
+    if args.compare:
+        scores = [(p.parent.name, _read_json(p)) for p in args.compare]
+        text = render_compare(scores)
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / "compare.md").write_text(text, encoding="utf-8")
+        print(text)
+        return 0
+    if args.results is None:
+        ap.error("--results 또는 --compare가 필요하다")
     docs = [d for d in args.docs.split(",") if d] or None
     before = protected_hashes()
     result = score_dir(args.results, docs)
@@ -664,9 +791,9 @@ def main(argv=None) -> int:
     result["protectedHashesUnchanged"] = before == after
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "score.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
-    (args.out / "score.md").write_text(render_markdown(result["engine"], result["sample11p"], result["documents"]),
-                                       encoding="utf-8")
-    print(render_markdown(result["engine"], result["sample11p"], result["documents"]))
+    md = render_markdown(result["engine"], result["sample11p"], result["documents"], result.get("run"))
+    (args.out / "score.md").write_text(md, encoding="utf-8")
+    print(md)
     return 0 if before == after else 2
 
 

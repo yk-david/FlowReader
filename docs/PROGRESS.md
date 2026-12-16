@@ -8,12 +8,12 @@
 
 ## 현재 작업 (WIP)
 
-- 작업: 없음
-- 마지막 평가: T36 라운드 2(재검증) PASS → `done` (2026-12-16, WSL2)
-- 누적 전체 FAIL: 1 (T36)
-- 남은 항목·확인 주체: 없음. 사용자 확인 대기 DEC-286~289·291~296
-- 증거: `docs/evidence/T36/` (Git 제외, WSL2)
-- 다음 단계: T37(G1-B 선택 모델 Heron INT8 CPU·FP32 WebGPU) 착수 전 DEC-268 승인 목록(모델 내려받기 등)
+- 작업: 없음 (T37 `done` 2026-12-16 맥미니)
+- 마지막 평가: T37 라운드 3 · CONFLICT(static C2 담당 밖 표기) → 메인 세션 판단 전체 PASS, 사용자 확정(2026-12-16)
+- 누적 전체 FAIL: T37 1
+- 남은 항목·확인 주체: 없음. 확인 대기 DEC-302~315·317~319
+- 증거: `docs/evidence/T37/` (라운드 1 WSL2, 라운드 2·3 맥미니, Git 제외)
+- 다음 단계: `t37-models` PR 사용자 병합 → T38 착수(실기기·Railway 실측, DEC-269 비용 사전 보고)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -61,7 +61,7 @@ T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12
 | T34 | PLAN 목차화(PLAN·지시서 이중 정의 정리) | done | 지시서 전용 검사(K1~K14) + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀 | 사용자 결정 2026-12-14. `docs/tasks/T34.md`, DEC-255·256. 제품 코드 변경 0. 라운드 1 PASS → `done` |
 | T35 | R3 시험 PDF 세트와 사전 정답 | done | R3-001·002 (PRD3 K2·K3 입력, DEC-270·275) + 신규 초안 Q-R3-TESTSET-1 | `docs/tasks/T35.md`. 선행: 없음 (R3 첫 작업. G0 결정 DEC-263~271 승인 2026-12-16 뒤). R3(DEC-263·272), Planner 2026-12-16. 라운드 1·2 FAIL(DEC 미기록) → DEC-282~284 → 라운드 3 PASS(누적 FAIL 2) |
 | T36 | G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 | done | R3-001 (PRD3 K1~K4, K8·K9, DEC-274) + 신규 초안 Q-R3-G1-QUALITY-1 | `docs/tasks/T36.md`. 선행: T35. R3(DEC-263·272), Planner 2026-12-16. 라운드 1 FAIL(C9·C11) → 라운드 2 PASS(누적 FAIL 1). WASM 모델 없는 경로 11쪽 1/76·그림 0/3 |
-| T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | todo | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
+| T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | done | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
 | T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | todo | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T37 (DEC-273으로 T37 미착수가 기록되면 T36). R3(DEC-263·272), Planner 2026-12-16 |
 | T39 | G1-D 비교표·재현 자료·G1 판정 | todo | R3-001 (PRD3 K10·K11, K23 일부, DEC-266·272) + 신규 초안 Q-R3-G1-REPORT-1, Q-R3-DEPEND-1(추정) | `docs/tasks/T39.md`. 선행: T38. R3(DEC-263·272), Planner 2026-12-16 |
 | T40 | R3-003 엔진별 저장 구간과 재사용 | todo | R3-003 (PRD3 K12~K15, DEC-267·277) + 신규 초안 Q-R3-STORE-1, Q-R3-REUSE-1, 회귀 Q-R2-LIB-1~3, Q-FR003-3, Q-FR004-1~3, Q-NF-DATA-1, Q-R2-SEARCH-1·2, Q-R2-SEG-1 | `docs/tasks/T40.md`. 선행: T39. R3(DEC-263·272), Planner 2026-12-16 |
@@ -1853,6 +1853,79 @@ workflow 상태는 CONFLICT였다. 메인 세션이 넘긴 recheck에서 C6이 u
 - ③ 새 `확인 대기`: DEC-286~289, DEC-291~296. DEC-285·290은 사용자 승인.
 - 최초 평가는 작업 ID만 받은 평가였다(wf_e80e565d-f9a 라운드 1 initial).
 - 교훈: C-13에 산출물 폴더 Git 제외 규칙을 보충했다. recheck args의 회귀 목록은 지시서 담당 역할에만 넣는다(이번 CONFLICT 원인).
+
+### T37 · 구현 1 → STOPPED_APPROVAL (평가 전, 누적 FAIL 0, 2026-12-16)
+
+task-pipeline wf_4bf33dc9-d8f(사용자 지시). 평가 단계 전에 승인 대기로 멈췄다.
+- generator-frontend: 조사만 했다(설치·내려받기·코드 변경 0). 모델 경로는 설치된 docling.rs-wasm 2.100.1의 `DigitalConverter` + ONNX Runtime Web이고, 쪽 래스터화에 pdf.js가 필요하다(목록 밖). WSL2 Chrome 159 WebGPU는 기본 어댑터 null이고, 플래그를 주면 SwiftShader 대체 어댑터만 나온다(`docs/evidence/T37/generator-frontend/webgpu-probe-wsl2.json`). GPU 경로 추정 전송량은 압축 전 약 218 MB다.
+- generator-backend: `run_quality.py --path`, `score.py --compare`, README, `tests/test_t37_paths.py`(14), `.gitignore`의 `bench/r3/models/`를 만들었다. fast 51·real 1 passed, init_check FAIL 0. T36 결과 재채점이 동일했다.
+- 사용자 결정(2026-12-16): ORT 1.30.0·Heron INT8·FP32·고지 파일(스냅샷 df257987d1fc) 승인(DEC-297·298), pdf.js bench 설치(DEC-299), WebGPU ③ WSL2 미지원 + SwiftShader 대체 기록 + 맥미니 하드웨어 GPU(DEC-300), GPU 상한 실측 후 기록(DEC-301). DEC-302~307 확인 대기(백엔드 초안 번호 조정).
+- 공용 기록 해시: workflow 전후 변경 0.
+
+### T37 · 승인 뒤 재개 1 (구현) → STOPPED_APPROVAL (평가 전, 누적 FAIL 0, 2026-12-16)
+
+task-pipeline wf_4635fbf5-7cf(사용자 지시). 통합 실행과 평가 전에 승인 대기로 멈췄다.
+- generator-frontend: 승인된 것만 설치·내려받기 했다. ORT 1.30.0(+17), pdfjs-dist 6.5.438(@napi-rs/canvas 제외), 모델 5개(INT8·FP32 SHA-256이 승인값·SHA256SUMS와 일치, 약 30초). 이어 `bench/r3/web/`(paths.js, model-worker.js, raster.js, fetch-models.mjs, bench.js·index.html·vendor 확장)을 만들었다. node 테스트 25 pass.
+  - 브라우저 확인(Playwright route 방식): INT8 CPU 1스레드는 변환까지 성공했고 범위 11–15 → [11], 재요청 캐시 적중이었다. 스레드 8은 세션 생성 중 멈췄고, FP32 172 MB 적재 중에는 브라우저가 닫혔다(원인 미확인, 실제 서버에서 재확인 필요). SwiftShader WebGPU 추론은 쪽당 약 65초다. 모델 경로 오류 4종은 모두 `no_text_layer`로 나왔다(DEC-309).
+- generator-backend: `run_quality.py` 어댑터·백엔드 폴백 판정(`webgpu_summary`·`path_checks`), README K9 표에 승인값, 단위 테스트 3개 추가(fast 54 passed). 통합 실행은 아직이다.
+- 사용자 결정(2026-12-16): WSL2 SwiftShader FP32는 11쪽 샘플 3구간만, 이 경로만 구간 상한 900초(DEC-316). DEC-308~315 확인 대기(백엔드 초안 308 → 315).
+- 공용 기록 해시: workflow 전후 변경 0.
+
+### T37 · 승인 뒤 재개 2 → 라운드 1 · 전체: PARTIAL (FAIL 0, 누적 FAIL 0, 2026-12-16)
+
+task-pipeline wf_b756cf63-998(사용자 지시). 최초 평가는 작업 ID만 받은 평가다(라운드 1 initial). generator-frontend는 계약을 맞췄다(paths.js·bench.js, node 28 pass, DEC-317·318). generator-backend는 통합 담당으로 실제 정적 서버 8020·시스템 Chrome 159·COOP/COEP에서 세 경로를 실행했다. 증거 `docs/evidence/T37/`(Git 제외).
+- 결과(R):
+  - nomodel 회귀: T36과 재현 동일, 전송 5,524,598 B.
+  - INT8 CPU: ORT wasm, numThreads 8, crossOriginIsolated. 3회 재현 동일, 약 1분. 11쪽 4항목 일치 68/76(종류 73·텍스트 71·순서 72·쪽 76), 그림–캡션 0/3 → 미달. T35는 순서쌍 94.1~100%, 재현율 99.2~99.8%, 그림–캡션 0~1개. ko-b·ko-c·en-b는 판정 보류(생성 의심 각 1), 나머지 셋은 미달. 전송 68,496,579 B ≤ 100 MB.
+  - FP32 WebGPU(WSL2 SwiftShader, isFallbackAdapter=true, DEC-316 11쪽 3구간): 2회 재현 동일, 약 11분, wasm 폴백 0. 11쪽 블록 해시가 INT8과 같다. 전송 171,693,436 B ≤ 200 MB. 버튼 전 모델 요청 0.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C1 11쪽 정답표 대조 기록 | – | PASS | PASS | PASS (결과 자체는 미달로 기록) |
+| C2 T35 세트 | – | NOT TESTED | NOT TESTED | NOT TESTED — INT8 표·4경로 비교표 있음, FP32 T35는 맥미니 대기(DEC-316) |
+| C3 요청 범위 | – | – | PASS | PASS (INT8) |
+| C4 그림 출처 | – | NOT TESTED | NOT TESTED | NOT TESTED — INT8 전체·FP32 11쪽 bbox 0~1·비율 ±1% 안, FP32 T35는 맥미니 대기 |
+| C5 WebGPU 실제 실행 | – | – | NOT TESTED | NOT TESTED — SwiftShader 대체 어댑터 증거만, 하드웨어 GPU(맥미니) 미실행(DEC-300) |
+| C6 전송량 | – | – | PASS | PASS |
+| C7 재현 기록 | PASS | – | PASS | PASS |
+| C8 규칙·모델 구분 | PASS | – | PASS | PASS |
+| C9 범위·보호 | PASS | – | – | PASS |
+| C10 회귀·기록 | PASS | PASS | – | PASS |
+
+- 남은 항목(사람·다른 기기 확인): 맥미니 하드웨어 WebGPU에서 FP32 실행(C5)과 T35 6문서 FP32 품질(C2·C4). 확인 주체는 사용자(맥미니). 공용 기록 해시는 workflow 전후 변경 0.
+- 관찰: FP32와 INT8의 11쪽 블록이 같아, 하드웨어 GPU에서도 품질 차이는 작을 것으로 보인다(추정, 미검증). 모델 경로도 11쪽 캡션 0/3, T35 완전 통과 0개라 PRD3 K1·K2 기준으로는 아직 미달이다. G1 판정(T39)에 영향이 크다.
+
+### T37 · 라운드 2 (재검증, verify_only) · 전체: FAIL (누적 FAIL 1, 2026-12-16 맥미니) → 재작업 1 → STOPPED_APPROVAL
+
+task-pipeline wf_9e1e3b68-8a9(사용자 지시, 맥미니 Apple M4 Pro, 시스템 Chrome 159.0.8154.60 헤드리스, 임시 프로필). 평가부터 시작해 recheck C2·C4·C5만(e2e C2·C4·C5, unit C2·C4). 공용 기록 해시는 workflow 전후 변경 0. 이 기기에 `bench/r3` 의존성·vendor·모델(SHA-256 일치)을 사용자 승인으로 설치(모두 Git 제외).
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C2 T35 세트 | – | PASS(단독, 재채점 diff 0) | FAIL | **FAIL** — FP32 T35 6문서 재현율 99.237~99.760%, 순서쌍 94.0~100%, 미달 3(ko-a·ko-c·en-a)·판정 보류 3, 실패 구간 0. 4경로 비교표(서버·nomodel·INT8을 맥에서 재실행)의 T35 칸에 원본 쪽 결과·미지원 요소 표시가 없음(`score.py` `_cell_doc`). unit과 e2e가 달랐으나 FAIL 우선 |
+| C4 그림 출처 | – | PASS | PASS | PASS — 11쪽 bbox 0~1, 비율 오차 ≤0.42%, 원본 쪽 일치. T35 그림 14개 그림·캡션 원본 쪽 14/14, 비율 ±1% 미달 ko-b·en-a·en-b(결과 그대로 기록) |
+| C5 WebGPU 실제 실행 | – | – | PASS | PASS — apple/metal-3, isFallbackAdapter=false, EP webgpu, wasm 폴백 0, 17구간 backend=webgpu 실패 0, 2회 재현(추론 해시 17/17 동일), 1회 약 23초. 데스크톱 Safari는 미지원 기록(원격 자동화 설정 영구 변경 필요, 사용자 원치 않음, D-022) |
+| C7~C10 | PASS | – | – | PASS 유지 — 3c72356 이후 코드 변경 0, baseline 해시 일치, init_check FAIL 0 |
+
+- 관찰: 이 맥의 INT8 CPU 11쪽 70/76(WSL2 68/76), FP32 하드웨어도 70/76·캡션 0/3. 하드웨어 FP32 추론 해시는 SwiftShader와 다름. 서버 Docling은 맥 재실행 11쪽 76/76, T35 통과 5·미달 1(en-a 비율).
+- 재작업 1(generator-backend, C2): `bench/r3/score.py`에 `_cell_doc_extra`(그림·캡션 원본 쪽 a/n, 미지원 요소 id:result|없음, 실패 구간|없음), `bench/r3/tests/test_t37_paths.py` 테스트 1개 추가(M). pytest not real 58 passed, real 1 passed. 공식 비교표 재생성은 evaluator-e2e 몫(보류). COMPOUND 확인함: C-01·C-02·C-06.
+- STOPPED_APPROVAL: DEC-319(표시 형식, DEC-307 보충) 기록 요청 → 메인 세션이 DEC-319(확인 대기) 기록, COMPOUND C-20 추가(C-14 정리, 상한 15).
+- 재개(사용자 지시 필요): resume_hint 그대로 — rework generator-backend C2, recheck e2e C2(회귀 C4·C5)·unit C2·C4·static C7~C10, prior_fail_rounds 1.
+
+### T37 · 재작업 1 재개 → 라운드 3 (재검증) · 전체: CONFLICT (FAIL 0, 누적 FAIL 1, 2026-12-16 맥미니)
+
+task-pipeline wf_4811551f-673(사용자 지시, resume_hint 그대로). 직전 wf_288c9597-917은 메인 세션이 `verify_only: true`를 rework와 함께 넣어 INVALID_ARGS(에이전트 호출 0). 공용 기록 해시는 workflow 전후 변경 0.
+- 재작업 1 재개(generator-backend): 코드 추가 변경 0(이전 실행이 넣은 `_cell_doc_extra` 확인), pytest not real 58 passed, 실제 score.json 4개로 비교표를 scratch에 재생성해 FP32 값 대조. COMPOUND 확인함: C-20·C-01·C-02·C-06. remarks: 응답 끝 JSON 블록 없음(구조화 결과 누락, 보고 원문은 있음).
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C2 T35 세트 | NOT TESTED(담당 아님, E·U) | PASS | PASS | 메인 세션 판단 PASS(아래) — score.json 4경로 라운드 2와 바이트 동일, 비교표 T35 칸 24/24에 그림·캡션 원본 쪽 a/n·미지원 요소·실패 구간 표시, score.json 독립 대조 불일치 0. 실패 구간 표시는 실제 데이터에 실패가 없어 M 테스트로만 확인 |
+| C4 그림 출처 | – | PASS | PASS | PASS — 하드웨어 FP32 재실행(r3) 채점이 라운드 2와 같음, T35 그림 원본 쪽 14/14, 비율 미달은 그대로 기록 |
+| C5 WebGPU 실제 실행 | – | – | PASS | PASS — 재실행 22초, apple/metal-3, isFallbackAdapter=false, 17/17 webgpu, 라운드 2 대비 블록·추론 해시 17/17 동일, 전송 174,618,554 B ≤ 200 MB |
+| C7~C10 | PASS | – | – | PASS — 변경은 score.py 표시 함수와 테스트 1개, baseline 일치, init_check FAIL 0, DEC-319 형식 OK |
+
+- CONFLICT 원인: static이 C2를 "NOT TESTED(static 몫 아님, 지시서 C2 담당 E·U)"로 적어 workflow가 판정 불일치로 셌다. 판정이 갈린 것이 아니라 담당 밖 표기다. 증거: `docs/evidence/T37/{static,unit/round3,e2e/round3}/`(맥미니).
+- 경미: `_cell_doc_extra` docstring이 "재작업 2"로 적힘(기록상 재작업 1, static 지적, 판정 영향 없음).
+- 최종(2026-12-16): 메인 세션이 rounds 원문을 대조했다. C2를 판정한 unit·e2e가 모두 PASS이고 static은 담당 밖 표기라 판정 불일치가 아니다. C1·C3·C6은 라운드 1 PASS이고 이후 변경은 비교표 표시 함수뿐이라 채점 값 영향 없음(score.json 바이트 동일). 최초 평가는 작업 ID만 받은 평가(라운드 1 initial). 의사결정 기록 점검 통과(DEC-319 포함). 사용자가 권장대로 확정 → **전체 PASS → `done`**. 새 확인 대기: DEC-302~315·317~319.
 
 ## 블로커·열린 항목
 
