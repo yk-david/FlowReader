@@ -340,6 +340,7 @@
 | DEC-316 | WSL2 SwiftShader FP32 실행 범위: 11쪽 샘플 3구간만, 이 경로만 구간당 시간 상한 900초 | PRD3 K6, T37 C1·C5, DEC-292·300 | 승인 (사용자, 2026-12-16) |
 | DEC-317 | fp32-webgpu 결과의 대체 어댑터·성능 의미 표시 필드 | PRD3 K6, T37 C1·C5, DEC-300·316 | 확인 대기 |
 | DEC-318 | envInfo WebGPU 어댑터 형식과 모델 단계 추론 해시 위치(DEC-315 계약 이행) | PRD3 K6, T37 C5·C8, DEC-305·311·315 | 확인 대기 |
+| DEC-319 | T37 비교표(C2) T35 칸 보충: 원본 쪽·미지원·실패 구간 표시 | PRD3 K2·K4, T37 C2, RULES §6·§8, DEC-307 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -3136,7 +3137,7 @@
 - **Options**: 새로 채점 / score.json 값을 그대로 옮김
 - **Decision**: (Generator 임시안) `score.py --compare`가 score.json 여러 개를 읽어 `compare.md`를 쓰고 다시 계산하지 않는다. 열 이름은 각 파일 상위 폴더 이름, 표는 경로 정보·C8 / 11쪽 지표 / T35 문서별 지표 셋, 결과 없는 경로는 '결과 없음'.
 - **Reason**: 같은 정답·같은 산식이라 값을 바꿀 여지가 없다.
-- **Impact**: 판정은 각 score.json을 따른다.
+- **Impact**: 판정은 각 score.json을 따른다. T35 칸의 원본 쪽·미지원·실패 구간 표시는 DEC-319로 보충.
 - **Status**: 확인 대기
 
 ### DEC-308 · 모델 경로 쪽 번호 환산
@@ -3236,6 +3237,15 @@
 - **Decision**: (Generator 임시안) ①. isFallbackAdapter는 `adapter.info` 값 우선, 없으면 `adapter.isFallbackAdapter`, 둘 다 없으면 null. 해시는 `result.inference.outputSha256`과 같은 값(`paths.js` `adapterRecord`·`stage`).
 - **Reason**: 통합 계약과 맞추고 규칙·모델 단계 구분을 결과에 남긴다.
 - **Impact**: 실행기는 두 형식을 모두 읽는다.
+- **Status**: 확인 대기
+
+### DEC-319 · T37 비교표(C2) T35 칸 보충: 원본 쪽·미지원·실패 구간 표시
+- **Related Requirement**: PRD3 K2·K4, T37 C2, RULES §6·§8, DEC-307
+- **Issue**: DEC-307 형식의 비교표 T35 칸에 원본 쪽 결과, 미지원 요소 처리, 실패 구간(없음 포함)이 빠져 있었다(T37 라운드 2 C2 FAIL, 맥미니).
+- **Options**: ① `figureRows`의 `figurePageOk`·`captionPageOk` 개수를 그림·캡션으로 나눠 일치/전체로 적고, `unsupported`의 result와 `failedSegments`(이유 포함)를 원문대로 칸에 붙인다 ② 그림·캡션을 합친 쌍 하나로만 적는다 ③ 비교표에 열을 따로 추가한다
+- **Decision**: (Generator 임시안) ①. 칸 끝에 "그림 원본 쪽 a/n; 캡션 원본 쪽 b/n; 미지원 요소 id:result…|없음; 실패 구간 s-e(이유)…|없음"을 늘 붙인다. 실패 문서 칸은 기존 앞부분을 그대로 둔다. 새로 계산하지 않고 score.json 필드만 센다(`bench/r3/score.py` `_cell_doc_extra`).
+- **Reason**: RULES §6은 그림 블록과 캡션 블록의 원본 쪽을 따로 조건으로 두고, RULES §8과 K2는 미지원 요소 처리와 실패를 별도로 표시하라고 한다. 열 = 경로라는 DEC-307 구조를 유지한다.
+- **Impact**: compare.md 칸이 길어진다. score.json 형식과 채점 값은 바뀌지 않는다. DEC-307을 보충한다.
 - **Status**: 확인 대기
 
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
@@ -3542,6 +3552,7 @@
 | DEC-316 | PRD 작성자 확인 대상 아님(G1 벤치) | WSL2 SwiftShader FP32 실행 범위: 11쪽 샘플 3구간만, 이 경로만 구간당 시간 상한 900초 | 승인 (사용자, 2026-12-16) |
 | DEC-317 | PRD 작성자 확인 대상 아님(G1 벤치) | fp32-webgpu 결과의 대체 어댑터·성능 의미 표시 필드 | 확인 대기 |
 | DEC-318 | PRD 작성자 확인 대상 아님(G1 벤치) | envInfo WebGPU 어댑터 형식과 모델 단계 추론 해시 위치(DEC-315 계약 이행) | 확인 대기 |
+| DEC-319 | PRD 작성자 확인 대상 아님(G1 벤치) | T37 비교표(C2) T35 칸 보충: 원본 쪽·미지원·실패 구간 표시 | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그

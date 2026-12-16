@@ -700,14 +700,27 @@ def score_dir(results_dir: Path, docs=None) -> dict:
             "sample11p": s11, "documents": out_docs}
 
 
+def _cell_doc_extra(d: dict) -> str:
+    """C2(재작업 2): 그림·캡션 원본 쪽(RULES §6, figureRows의 figurePageOk·captionPageOk 개수/전체),
+    미지원 요소 처리(RULES §8, unsupported의 result 그대로), 실패 구간(없으면 '없음')을 늘 함께 쓴다."""
+    rows = d.get("figureRows") or []
+    fig_page = sum(1 for r in rows if r.get("figurePageOk"))
+    cap_page = sum(1 for r in rows if r.get("captionPageOk"))
+    uns = ", ".join(f"{u['id']}:{u['result']}" for u in d.get("unsupported") or []) or "없음"
+    failed = d.get("failedSegments") or {}
+    fails = ", ".join(f"{k}({v})" for k, v in failed.items()) or "없음"
+    return (f"그림 원본 쪽 {fig_page}/{len(rows)}; 캡션 원본 쪽 {cap_page}/{len(rows)}; "
+            f"미지원 요소 {uns}; 실패 구간 {fails}")
+
+
 def _cell_doc(d: dict | None) -> str:
     if d is None:
         return "결과 없음"
     if d.get("failedSegments"):
-        return f"{d['status']} (실패 구간 {', '.join(d['failedSegments'])})"
+        return f"{d['status']} (실패 구간 {', '.join(d['failedSegments'])}); {_cell_doc_extra(d)}"
     return (f"{d['status']}; 재현율 {_pct(d['recall'])}; 순서쌍 {_pct(d['orderAccuracy'])}; "
             f"그림–캡션 {d['figurePairsOk']}/{d['figurePairs']}; 비율 {d['verdict']['aspectOk']}; "
-            f"bbox {d['verdict']['bboxOk']}; 생성 의심 {len(d['generationSuspects'])}")
+            f"bbox {d['verdict']['bboxOk']}; 생성 의심 {len(d['generationSuspects'])}; {_cell_doc_extra(d)}")
 
 
 def render_compare(scores: list[tuple[str, dict]]) -> str:

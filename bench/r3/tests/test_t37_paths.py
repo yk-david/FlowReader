@@ -180,6 +180,31 @@ def test_t37_c2_mock_compare_table_side_by_side_values_unchanged():
     assert en.startswith("| en-a | 결과 없음 | 실패 문서 (실패 구간 1-5)")
 
 
+def test_t37_c2_mock_compare_cells_show_source_pages_unsupported_and_failures():
+    """C2 재작업 2: T35 칸에 그림·캡션 원본 쪽(일치/전체), 미지원 요소 처리, 실패 구간(없음 포함)이 함께."""
+    a = _fake_score("server-docling", "통과", 1.0)
+    a["documents"][0]["figureRows"] = [
+        {"figurePageOk": True, "captionPageOk": True}, {"figurePageOk": True, "captionPageOk": False},
+        {"figurePageOk": False, "captionPageOk": False}]
+    a["documents"][0]["unsupported"] = [{"id": "ko-a-tab1", "result": "부분"}, {"id": "ko-a-eq1", "result": "생략"}]
+    b = _fake_score("heron-int8-cpu", "미달", 0.97123)
+    b["documents"][0]["figureRows"] = []
+    b["documents"][0]["unsupported"] = []
+    b["documents"].append({"docId": "en-a", "status": "실패 문서", "failedSegments": {"1-5": "timeout"},
+                           "figureRows": [{"figurePageOk": False, "captionPageOk": False, "reason": "segment_failed"}],
+                           "unsupported": [{"id": "en-a-tab1", "result": "segment_failed"}]})
+    md = score.render_compare([("server-docling", a), ("heron-int8-cpu", b)])
+    ko = next(line for line in md.splitlines() if line.startswith("| ko-a |"))
+    cell_a, cell_b = ko.split(" | ")[1], ko.split(" | ")[2]
+    assert "그림 원본 쪽 2/3; 캡션 원본 쪽 1/3" in cell_a
+    assert "미지원 요소 ko-a-tab1:부분, ko-a-eq1:생략" in cell_a and "실패 구간 없음" in cell_a
+    assert "그림 원본 쪽 0/0; 캡션 원본 쪽 0/0" in cell_b and "미지원 요소 없음" in cell_b
+    assert "실패 구간 없음" in cell_b
+    en = next(line for line in md.splitlines() if line.startswith("| en-a |"))
+    assert "그림 원본 쪽 0/1; 캡션 원본 쪽 0/1" in en and "미지원 요소 en-a-tab1:segment_failed" in en
+    assert "실패 구간 1-5(timeout)" in en
+
+
 def test_t37_c2_mock_compare_cli_writes_compare_md(tmp_path):
     for n in ("server-docling", "wasm-nomodel"):
         (tmp_path / n).mkdir()
