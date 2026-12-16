@@ -1,0 +1,13 @@
+{
+  "name": "flowreader-bench-r3",
+  "private": true,
+  "type": "module",
+  "description": "T36 bench only (not product, not deployed)",
+  "scripts": {
+    "vendor": "node web/tools/vendor-engine.mjs",
+    "test": "node --test web/tests/"
+  },
+  "dependencies": {
+    "docling.rs-wasm": "2.100.1"
+  }
+}

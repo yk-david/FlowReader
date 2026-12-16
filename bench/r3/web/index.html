@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>FlowReader T36 벤치 (모델 없는 WASM)</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 16px; max-width: 720px; }
+  pre { background: #f3f3f3; padding: 8px; overflow-x: auto; font-size: 12px; }
+  #first-paragraph { border-left: 4px solid #888; padding-left: 8px; min-height: 1.5em; }
+  label { display: inline-block; margin-right: 8px; }
+  input[type=number] { width: 4em; font-size: 16px; }
+</style>
+</head>
+<body>
+<h1>T36 벤치: docling.rs-wasm 모델 없는 경로</h1>
+<p>제품 화면이 아니다. 배포하지 않는다. 자동화 계약은 <code>window.flowBench</code>(DEC-292).</p>
+<p>내려받기 전 크기: <span id="download-info">확인 중</span></p>
+<p>cross-origin isolation: <span id="isolation">?</span></p>
+<form id="form">
+  <label>PDF <input id="file" type="file" accept="application/pdf,.pdf"></label>
+  <label>시작 <input id="start" type="number" min="1" value="1"></label>
+  <label>끝 <input id="end" type="number" min="1" value="5"></label>
+  <button type="submit">구간 변환</button>
+</form>
+<p role="status" id="status">대기</p>
+<h2>첫 문단</h2>
+<p id="first-paragraph" data-testid="first-paragraph"></p>
+<h2>결과 요약</h2>
+<pre id="result"></pre>
+<p><a id="download" hidden>결과 JSON 저장</a></p>
+<script type="module" src="./bench.js"></script>
+</body>
+</html>

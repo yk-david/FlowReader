@@ -2,11 +2,12 @@
 
 마지막 갱신: 2026-12-16 R3 계획(WSL2 기기). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: T36 `in_progress` (2026-12-16 착수, task-pipeline, 누적 FAIL 0)
+- 현재 작업: 없음 (직전 작업 2026-12-16 `done`, 누적 FAIL 1)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
 - 목표: 3차 PRD(`docs/product/PRD3.md`, R3-001~011) 구현. SPEC §13(PR #38), G0 DEC-263~271(PR #39), 작업 T35~T51 `todo`(Planner, DEC-272~280 확인 대기)
 
 ## 마지막으로 한 일
+- 2026-12-16(WSL2): T36 `done` — `bench/r3/`(서버 Docling 기준선·채점·docling.rs-wasm 2.100.1 벤치 페이지). WASM 모델 없는 경로 11쪽 1/76·그림 0/3(제목·그림 없음), 서버 en-a 94.8%. DEC-285·290 승인, DEC-286~289·291~296 확인 대기. RULES §3 동률 규칙 수정(DEC-290).
 - 2026-12-16(WSL2): T35 `done` — `samples/r3/` 시험 PDF 6개·14구간·사전 정답·RULES.md(파서 실행 0, e8d2c6b). 라운드 1·2 FAIL(규칙 결정 DEC 미기록) → DEC-282·283 승인, DEC-284 확인 대기 → 라운드 3 PASS. DEC-272·275·281 승인.
 - 2026-12-16(WSL2): PRD3를 SPEC §13으로 옮김(PR #38) → G0 해석 7건·시험 환경 사용자 결정 DEC-263~271(PR #39) → Planner가 T35~T51 지시서·PLAN·DEC-272~280 작성, 메인 세션이 PROGRESS 행·QUALITY §3b(Q-R3 24개)·SPEC 작업 열·작업 지도 갱신(브랜치 `docs/r3-plan`).
 - 2026-12-15(WSL2): T18 라운드 2 재검증 K11 PASS → `done`. 이 세션은 처음에 fetch를 하지 않아 T18을 중복 구현했다. 그 결과는 채택하지 않았고 로컬 백업 브랜치와 증거 폴더도 사용자 지시로 지웠다(2026-12-15).
@@ -20,15 +21,14 @@
 - T26 `done`(R2-002 이전 PDF 다시 열기): 라운드 1(e2e 281) + 라운드 2(K11 운영 주소 PASS, PO 확인 PASS). PR #24 병합됨. DEC-220~225 확인 대기.
 - T31 `done`(DR-06 구간 패널 한 줄 요약): 라운드 1 PASS(e2e 270, Vitest 221) + PO 디자인 검토 PASS(pr-23). DEC-213·215~217 확인 대기.
 - T30 `done`(DR-05, R2-011 그림 라이트박스): 라운드 1 FAIL(K18 기록만) → 재작업 1 → 라운드 2 + PO 디자인 검토 PASS(pr-22). 누적 FAIL 1. DESIGN.md·DR-05·SPEC 갱신.
-- T29 `done`(DR-04): 라운드 1 K1~K16 PASS(e2e 229, Vitest 187) + PO 디자인 검토 PASS(pr-20). DESIGN.md·DR-04(적용됨)·SPEC 갱신. DEC-198~203(확인 대기). 관찰: iPhone Safari 북마크 이동 1회 무반응(재현 안 됨).
 
 ## 바로 다음 할 일
-1. `docs/r3-g1-decisions` 브랜치 PR·병합(T35 결과 포함).
-2. T36 착수 전: DEC-268 승인 목록(docling.rs WASM 등)·DEC-273(모델 평가 필수 여부)·DEC-274(로컬 Docling 기준선) 확인. T41·T42 전 DEC-278·279, DR-07 디자인 라운드 요청.
-3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
+1. `t36-bench` 브랜치 PR·병합.
+2. T37(선택 모델 Heron INT8 CPU·FP32 WebGPU) 착수: DEC-268 승인 목록(모델·런타임 내려받기, 최대 100~200 MB) 확인. T41·T42 전 DEC-278·279, DR-07 디자인 라운드 요청.
+3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다. bench는 `npm --prefix bench/r3 ci --ignore-scripts && npm --prefix bench/r3 run vendor` 필요.
 
 ## 열린 PR·브랜치
-- `docs/r3-g1-decisions`(DEC-272·275·281 승인, T35 `done`, push 전). PR #38~#40 병합됨(main 8c632b5).
+- `t36-bench`(T36 `done`, push 전). PR #38~#41 병합됨(main d318b33).
 
 ## 사용자에게 받을 것
 - T18분 DEC-258·259·261·262, DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
