@@ -61,24 +61,44 @@ export function resolveRef(doc, ref) {
 
 /**
  * docling-core `iterate_items()` 기본값과 같은 순회: body 루트부터 깊이 우선, 그룹은 내보내지 않고 자식만 순회,
- * content_layer가 body가 아닌 항목은 내보내지 않음, 그림의 자식은 순회하지 않음(traverse_pictures=False).
+ * content_layer가 body가 아닌 항목은 내보내지 않음, 그림의 자식은 더 내려가지 않음(traverse_pictures=False).
+ * T52(DEC-321) 예외: 내보낸 그림 바로 뒤에 그 그림의 **직속 자식** 중 라벨이 caption인 것만 엔진 children 순서대로
+ * 내보낸다(docling.rs는 캡션을 그림 자식으로 둔다. 서버 Docling은 body 직속). 그 밖의 직속 자식(그림 안 글·그룹 등)은
+ * 내보내지 않고 `stats.skippedPictureChildren`에 하나씩 센다(손자는 보지 않는다). 그림 자식도 같은 `seen`을 써서
+ * 어느 항목이든 한 번만 다룬다(이미 본 항목은 내보내지도 세지도 않는다).
  */
-export function* iterateItems(doc) {
+export function* iterateItems(doc, stats = null) {
   const seen = new Set();
+  function* pictureChildren(pic) {
+    for (const c of pic.children || []) {
+      const child = resolveRef(doc, c && c.$ref);
+      if (!child || seen.has(child)) continue;
+      seen.add(child);
+      if (labelOf(child) === "caption" && (child.content_layer || "body") === "body") {
+        yield child;
+      } else if (stats) {
+        stats.skippedPictureChildren = (stats.skippedPictureChildren || 0) + 1;
+      }
+    }
+  }
   function* walk(node, isRoot) {
     if (!node || seen.has(node)) return;
     seen.add(node);
     const ref = String(node.self_ref || "");
     const isGroup = isRoot || ref.startsWith("#/groups/");
-    if (!isGroup && (node.content_layer || "body") === "body") yield node;
-    if (!isRoot && ref.startsWith("#/pictures/")) return;
+    const emitted = !isGroup && (node.content_layer || "body") === "body";
+    if (emitted) yield node;
+    if (!isRoot && ref.startsWith("#/pictures/")) {
+      if (emitted) yield* pictureChildren(node);
+      return;
+    }
     for (const c of node.children || []) yield* walk(resolveRef(doc, c && c.$ref), false);
   }
   yield* walk(doc.body, true);
 }
 
 function labelOf(item) {
-  return String(item.label || "").split(".").pop().toLowerCase();
+  return String((item && item.label) || "").split(".").pop().toLowerCase();
 }
 
 function b64ToBytes(b64) {
@@ -117,7 +137,8 @@ export function enginePages(doc) {
 }
 
 /**
- * DoclingDocument → {blocks, assets, inputPages, processedPages, noTextPages, provPages, skippedItems}.
+ * DoclingDocument → {blocks, assets, inputPages, processedPages, noTextPages, provPages, skippedItems,
+ * skippedPictureChildren}.
  * 엔진이 요청 구간 밖 쪽을 내면 RangeMismatch를 던진다(서버 어댑터의 ParseFailed와 같은 자리, 멈추고 보고).
  * 쪽 번호: docling.rs `pages:"A-B"` 출력의 page_no는 원본 쪽 번호다(6–10 요청 → 6..10). 서버처럼 임시 PDF 쪽을
  * 환산하지 않는다.
@@ -134,7 +155,8 @@ export async function toSegment(doc, { documentId, start, end }) {
   const assets = [];
   const figCount = new Map();
   let skipped = 0;
-  for (const item of iterateItems(doc)) {
+  const walkStats = { skippedPictureChildren: 0 };
+  for (const item of iterateItems(doc, walkStats)) {
     const kind = LABEL_KIND[labelOf(item)];
     const prov = Array.isArray(item.prov) && item.prov.length ? item.prov[0] : null;
     if (!kind || !prov) {
@@ -232,6 +254,8 @@ export async function toSegment(doc, { documentId, start, end }) {
     processedPages: pages,
     noTextPages,
     provPages: [...provPages].sort((a, b) => a - b),
-    skippedItems: skipped,
+    // 내지 않은 그림 직속 자식도 건너뜀에 더하고 따로 적는다(서버 skipped_items와 비교할 때 뺄 수 있게, DEC-321)
+    skippedItems: skipped + walkStats.skippedPictureChildren,
+    skippedPictureChildren: walkStats.skippedPictureChildren,
   };
 }

@@ -1,12 +1,14 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-16 저녁 T37 `done`(맥미니). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-16 밤 T52 `done`(맥미니). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
 - 현재 작업: 없음 (직전 작업 `done` 2026-12-16, 다음 후보는 바로 다음 할 일 참고)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
-- 목표: 3차 PRD(`docs/product/PRD3.md`, R3-001~011) 구현. SPEC §13(PR #38), G0 DEC-263~271(PR #39), T35~T37 `done`, T38~T51 `todo`
+- 목표: 3차 PRD(`docs/product/PRD3.md`, R3-001~011) 구현. SPEC §13(PR #38), G0 DEC-263~271(PR #39), T35~T37·T52 `done`, T38~T51 `todo`
 
 ## 마지막으로 한 일
+- 2026-12-16 밤(맥미니): T52 `done` — 어댑터 캡션 수정 뒤 두 모델 경로 11쪽 76/76·캡션 3/3, T35 캡션 n/n·재현율 99.9~100%, 통과 INT8 1·FP32 2. 남은 미달(영어 순서쌍 93~96%, 그림 좌표 비율 1.0~1.6%, 생성 의심 3)은 엔진·미확정. 라운드 1 FAIL(C9 README 수치, C11 DEC → 324~330) → 재작업 1 → 라운드 2 PASS.
+- 2026-12-16 밤(맥미니): PR #43 병합 뒤 진단 — 캡션 0/3은 엔진이 아니라 벤치 어댑터가 그림 자식(캡션)을 순회하지 않아서(투영 11쪽 76/76). Planner T52 정의(DEC-320~323, T38 선행 → T52), 6d24017. 사용자: 서브에이전트 모델 고정은 보류(검토 중).
 - 2026-12-16 저녁(맥미니): bench/r3 설치(Git 제외), Chrome 하드웨어 WebGPU(apple/metal-3) 확인 → T37 라운드 2 FAIL(C2 비교표 원본 쪽·미지원 누락, 누적 1) → 재작업 1(score.py `_cell_doc_extra`, DEC-319) → 라운드 3 CONFLICT(static 담당 밖 표기) → 전체 PASS → `done`. C5 하드웨어 FP32 17/17 webgpu·약 23초, 모델 경로 품질은 여전히 K1·K2 미달(11쪽 70/76·캡션 0/3). COMPOUND C-20(C-14 정리).
 - 2026-12-16(WSL2): T37 승인 뒤 재개 1·2 → 라운드 1 PARTIAL. ORT 1.30.0·pdfjs-dist 6.5.438·Heron 모델(스냅샷 df257987d1fc) 설치. INT8 CPU 11쪽 68/76·캡션 0/3, T35 순서쌍 94~100%(완전 통과 0, 3개 판정 보류), FP32 SwiftShader 11쪽 INT8과 같은 블록(DEC-316). C2·C4·C5 NOT TESTED(맥미니). DEC-297~301·316 승인, 302~315·317·318 확인 대기. 커밋 3c72356.
 - 2026-12-16(WSL2): T36 `done` — `bench/r3/`(서버 Docling 기준선·채점·docling.rs-wasm 2.100.1 벤치 페이지). WASM 모델 없는 경로 11쪽 1/76·그림 0/3(제목·그림 없음), 서버 en-a 94.8%. DEC-285·290 승인, DEC-286~289·291~296 확인 대기. RULES §3 동률 규칙 수정(DEC-290).
@@ -17,17 +19,15 @@
 - 2026-12-14 오후: T28 `done`(운영 42 passed, 로컬 e2e 316/0, K5·K8 iPhone), T27(Mac 미수행 수용 DEC-253)·T30·T32 재개 수정 `done`, T34 PLAN 목차화 `done`(PR #34), T17 미수행 수용 `done`(DEC-257), T18 착수·Planner 지시서 갱신(DEC-258~261, DEC-260 승인)·HARNESS 대기 규칙 보완. 정리: T20 패치 삭제, 병합 브랜치 10개 삭제.
 - T28 라운드 1 FAIL(누적 1): 운영 K1~K4·K6·K7 PASS, static·unit PASS, 로컬 e2e 20 failed(10은 T27 재작업 2 ab1ffbf 스크롤 잠금이 Linux Chrome에서 폭 1px 축소 추정, 9는 환경 추정, 1은 T15 증거 파일 없음). 이 기기에 uv Python 3.11 venv·npm ci 설치.
 - T28: PR #29·#30 병합(main 716b852) 뒤 착수. generator-backend가 `e2e_deployed` 확장(e5c66af), 운영 42 passed·K6 30분 삭제 관찰. DEC-244~246 확인 대기. 평가: unit PASS, static·e2e는 세션 종료로 중단.
-- T27 `done`: 라운드 2 FAIL(iOS 입력 확대) → 재작업 1(16px) → 라운드 4 FAIL(시트 스크롤 번짐) → 재작업 2(본문 스크롤 잠금) → 라운드 6 PO 실기기 PASS. 누적 FAIL 2. DEC-159·237 승인, DEC-242·243 확인 대기.
 - T33(R2-012 보완, 정적 캐시 헤더): 구현(e2e 310) → 라운드 1 PASS(pr-30 헤더 확인) → `done`. DEC-241 확인 대기.
-- T32(R2-012 홈 화면 웹앱): DEC-231·233 승인(안내 상자 밖 아래, T25 단언 최소 수정). 라운드 1 FAIL(새 체크아웃 수집·K2 간헐 RST·배포본 `.dockerignore` 누락·DEC 본문) → 재작업 1(DEC-234 승인) → 라운드 2 FAIL 0(e2e 298, pr-27 배포본 PASS) → 라운드 3 K14 PO 실기기 PASS → `done`. 누적 FAIL 1.
 
 ## 바로 다음 할 일
-1. `t37-models` PR 사용자 병합.
-2. T38 착수(실기기·Railway 실측, DEC-269 비용 사전 보고, iPhone·데스크톱 Safari 포함). G1 판정(T39)은 기기 경로 미달 가능성이 커 축소안 검토 예상. T41·T42 전 DEC-278·279, DR-07 디자인 라운드 요청.
+1. `r3-model-captions` PR 사용자 병합.
+2. T38 착수(실기기·Railway 실측, T52 어댑터로, DEC-269 비용 사전 보고, iPhone·데스크톱 Safari). 그다음 T39 G1 판정. 서브에이전트 모델·effort 고정 여부(사용자 검토 중, HARNESS §1 변경·DEC 필요).
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 
 ## 열린 PR·브랜치
-- `t37-models`(T37 `done`, PR 올림·병합 대기). PR #38~#42 병합됨(main 63df6cc).
+- `r3-model-captions`(T52 `done`, PR 올림·병합 대기). PR #43까지 병합됨.
 
 ## 사용자에게 받을 것
 - T18분 DEC-258·259·261·262, DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)

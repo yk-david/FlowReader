@@ -32,6 +32,12 @@ fp32-webgpu(Heron FP32 + WebGPU). 페이지는 `/?path=<path>`로 열고, 아래
   backend/.venv/bin/python bench/r3/run_quality.py --label wasm-nomodel --check-against bench/r3/out/wasm-nomodel/manifest.json
   backend/.venv/bin/python bench/r3/run_quality.py --path int8-cpu          # 결과 bench/r3/out/heron-int8-cpu
   backend/.venv/bin/python bench/r3/run_quality.py --path fp32-webgpu       # WebGPU 안 되면 pathStatus=unsupported
+  backend/.venv/bin/python bench/r3/run_quality.py --path fp32-webgpu --label t52-heron-fp32-webgpu --evidence-task T52 --save-raw
+
+T52 `--save-raw`(C2): 품질 변환(`run_quality`)에만 `convert({..., includeRaw: true})`를 보내 결과의 `rawDocument`(엔진 원본
+DoclingDocument JSON 문자열, 어댑터·쪽 번호 환산 전, JSON.parse에 넘긴 그대로)를 받아 `out/<label>/raw/<결과 파일 이름>`에
+바이트 그대로 쓴다. 결과 JSON에서는 `rawDocument`를 떼어 내 결과 파일·blocksSha256은 `--save-raw` 없는 실행과 같다.
+manifest `rawFiles`(증거)에는 SHA-256·바이트·항목 수만 남긴다. 구간 순서(K3)·오류 입력 변환에는 보내지 않는다.
 """
 
 from __future__ import annotations
@@ -386,11 +392,13 @@ def port_free(port: int, host: str = "127.0.0.1") -> bool:
 
 # ---------------------------------------------------------------- 브라우저 실행
 
-JS_CONVERT = """async ({url, start, end, docId, timeoutMs}) => {
+JS_CONVERT = """async ({url, start, end, docId, timeoutMs, includeRaw}) => {
   const t0 = performance.now();
   const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), timeoutMs));
+  // includeRaw는 --save-raw일 때만 키를 넣는다(끄면 T37과 같은 인자)
+  const arg = includeRaw ? {url, start, end, docId, includeRaw: true} : {url, start, end, docId};
   try {
-    const r = await Promise.race([window.flowBench.convert({url, start, end, docId}), timeout]);
+    const r = await Promise.race([window.flowBench.convert(arg), timeout]);
     return {ok: true, result: r, wallMs: performance.now() - t0};
   } catch (e) {
     return {ok: false, code: String(e && e.message || e), wallMs: performance.now() - t0};
@@ -501,9 +509,10 @@ class Bench:
     def optional(self, name: str, arg=None):
         return self.page.evaluate(JS_OPTIONAL, {"name": name, "arg": arg})
 
-    def convert(self, url_path: str, start: int, end: int, doc_id: str) -> tuple[dict | None, dict]:
+    def convert(self, url_path: str, start: int, end: int, doc_id: str,
+                include_raw: bool = False) -> tuple[dict | None, dict]:
         r = self.page.evaluate(JS_CONVERT, {"url": url_path, "start": start, "end": end, "docId": doc_id,
-                                            "timeoutMs": self.timeout_ms})
+                                            "timeoutMs": self.timeout_ms, "includeRaw": bool(include_raw)})
         return (r.get("result") if r.get("ok") else None), r
 
 
@@ -512,17 +521,69 @@ def url_for(pdf: Path) -> str:
     return "/samples/" + rel.as_posix()
 
 
-def run_quality(bench: Bench, out_dir: Path, docs=None) -> list[dict]:
+RAW_KEY = "rawDocument"  # T52 페이지 계약: convert({..., includeRaw: true}) → 결과[RAW_KEY] = 문자열 | null
+RAW_DIR = "raw"
+
+
+def split_raw(result: dict | None) -> str | None:
+    """결과에서 엔진 원본 JSON 문자열을 떼어 낸다(결과 파일·블록 해시가 --save-raw 없는 실행과 같도록).
+
+    문자열이 아니면(null·없음) None. 결과 dict는 제자리에서 바뀐다.
+    """
+    if not isinstance(result, dict):
+        return None
+    raw = result.pop(RAW_KEY, None)
+    return raw if isinstance(raw, str) else None
+
+
+def raw_summary(name: str, raw: str | None, requested: list[int]) -> dict:
+    """증거용 원본 요약: SHA-256(UTF-8 바이트)·바이트·항목 수만(본문 0)."""
+    row = {"file": name, "rawFile": f"{RAW_DIR}/{name}", "requestedRange": requested, "present": raw is not None}
+    if raw is None:
+        return row
+    data = raw.encode("utf-8")
+    row.update({"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
+    try:
+        doc = json.loads(raw)
+        row["counts"] = {k: len(doc.get(k) or []) for k in ("texts", "pictures", "groups", "tables")}
+        row["pages"] = sorted(int(p.get("page_no")) for p in (doc.get("pages") or {}).values()
+                              if isinstance(p, dict) and str(p.get("page_no", "")).isdigit())
+    except (ValueError, AttributeError, TypeError) as e:  # 원본이 JSON이 아니면 그대로 기록만
+        row["parseError"] = str(e)[:200]
+    return row
+
+
+def compare_raw(prev: dict, cur: dict) -> dict | None:
+    """두 manifest의 rawFiles 해시 비교(기록용, 재현 판정(diff)에는 넣지 않는다). 한쪽이라도 없으면 None."""
+    p = {r["file"]: r.get("sha256") for r in prev.get("rawFiles") or []}
+    c = {r["file"]: r.get("sha256") for r in cur.get("rawFiles") or []}
+    if not p or not c:
+        return None
+    diff = sorted(f for f in set(p) | set(c) if p.get(f) != c.get(f))
+    return {"compared": len(set(p) | set(c)), "different": diff, "same": not diff}
+
+
+def run_quality(bench: Bench, out_dir: Path, docs=None, save_raw: bool = False,
+                raw_rows: list | None = None) -> list[dict]:
     summaries = []
+    if save_raw:
+        (out_dir / RAW_DIR).mkdir(parents=True, exist_ok=True)
     for item in score.load_inputs(docs):
         t0 = time.perf_counter()
-        res, raw = bench.convert(url_for(item["pdf"]), item["requestStart"], item["requestEnd"], item["docId"])
+        res, raw = bench.convert(url_for(item["pdf"]), item["requestStart"], item["requestEnd"], item["docId"],
+                                 include_raw=save_raw)
         if res is None:
             res = failure_result(bench.label, item, raw.get("code") or "error",
                                  round((time.perf_counter() - t0) * 1000, 1))
+        raw_text = split_raw(res)
         res["requestedRange"] = [item["requestStart"], item["requestEnd"]]
         name = score.result_name(item["docId"], item["start"], item["end"])
         (out_dir / name).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        if save_raw:
+            if raw_text is not None:  # 페이지가 준 문자열을 바이트 그대로(UTF-8) 쓴다: dump_raw.py와 같은 해시
+                (out_dir / RAW_DIR / name).write_bytes(raw_text.encode("utf-8"))
+            if raw_rows is not None:
+                raw_rows.append(raw_summary(name, raw_text, res["requestedRange"]))
         summaries.append(evidence_summary(name, res))
         print(f"{name}: blocks={len(res.get('blocks', []))} processed={res.get('processedPages')} "
               f"error={res.get('error')}", flush=True)
@@ -593,6 +654,8 @@ def main(argv=None) -> int:
     ap.add_argument("--skip-range", action="store_true")
     ap.add_argument("--no-isolation", action="store_true")
     ap.add_argument("--check-against", type=Path)
+    ap.add_argument("--save-raw", action="store_true",
+                    help="T52: 품질 변환마다 엔진 원본 DoclingDocument를 out/<label>/raw/에 저장(증거에는 해시·건수만)")
     args = ap.parse_args(argv)
     args.label = args.label or DEFAULT_LABELS[args.path]
     chrome_args = tuple(PATH_CHROME_ARGS.get(args.path, ())) + tuple(args.chrome_arg)
@@ -620,7 +683,7 @@ def main(argv=None) -> int:
     base = f"http://127.0.0.1:{args.port}"
     hashes_before = score.protected_hashes()
     manifest: dict = {"label": args.label, "base": base, "path": args.path, "chromeArgs": list(chrome_args),
-                      "headed": args.headed, "modelFiles": model_files()}
+                      "headed": args.headed, "modelFiles": model_files(), "saveRaw": args.save_raw}
     try:
         with Bench(base, args.label, args.timeout_ms or DEFAULT_TIMEOUT_MS, args.path, chrome_args,
                    args.headed) as bench:
@@ -638,7 +701,10 @@ def main(argv=None) -> int:
             manifest["pathStatus"] = first["pathStatus"]
             manifest["userAgent"] = bench.page.evaluate("() => navigator.userAgent")
             if bench.ready:
-                manifest["results"] = run_quality(bench, out_dir, docs)
+                raw_rows: list = []
+                manifest["results"] = run_quality(bench, out_dir, docs, args.save_raw, raw_rows)
+                if args.save_raw:
+                    manifest["rawFiles"] = raw_rows
                 manifest["runtime"] = runtime_summary(manifest["results"], out_dir)
             else:  # 미지원·실패 경로: 변환하지 않고 이유만 남긴다(C5 "미지원")
                 manifest["results"] = []
@@ -677,6 +743,9 @@ def main(argv=None) -> int:
             pi = {r["file"]: (r.get("inference") or {}).get("outputSha256") for r in prev["results"]}
             ci = {r["file"]: (r.get("inference") or {}).get("outputSha256") for r in manifest["results"]}
             diff += sorted(f"inference:{f}" for f in set(pi) | set(ci) if pi.get(f) != ci.get(f))
+        raw_cmp = compare_raw(prev, manifest)
+        if raw_cmp is not None:  # 기록만(재현 판정은 블록·그림·모델·추론 해시)
+            print("raw hashes same:", raw_cmp["same"], raw_cmp["different"])
         print("reproducible:", not diff, diff)
         return 1 if diff else 0
     return 0
