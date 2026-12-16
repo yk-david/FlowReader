@@ -4,7 +4,7 @@
 
 텍스트층이 있는 **30 MiB 이하(31,457,280바이트)**의 PDF를 대상으로 합니다. 스캔본 OCR, 비밀번호로 잠긴 PDF, 복잡한 표·수식의 한 열 변환은 지원 범위에 포함되지 않습니다.
 
-1차 요구사항과 인수 기준은 [PRD.md](PRD.md), 현재 구현과 검증 상태는 [docs/SPEC.md](docs/SPEC.md), 2차 요구사항 초안은 [docs/PRD-R2.md](docs/PRD-R2.md)에서 확인할 수 있습니다.
+현재 구현과 검증 상태는 [SPEC](docs/SPEC.md)에서 확인할 수 있습니다. 차수별 요구사항은 [1차 PRD](PRD.md), [2차 PRD](docs/PRD-R2.md), [3차 PRD · 기기 내 변환과 오프라인 읽기](docs/product/PRD3.md)에 정리했습니다. 3차는 구현 전입니다.
 
 ## 로컬에서 시작하기
 
