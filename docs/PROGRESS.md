@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T36 G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 (in_progress, 2026-12-16 착수, task-pipeline 사용자 지시)
-- 마지막 평가: 없음 (최초 평가 전)
+- 마지막 평가: 없음. 구현 1 뒤 STOPPED_APPROVAL(평가 전) → 사용자 승인 DEC-285(엔진 설치)·DEC-290(동률 규칙 수정)
 - 누적 전체 FAIL: 0
-- 남은 항목·확인 주체: 착수 전 승인 목록(DEC-268: docling.rs WASM 등 이름·버전·출처·라이선스·크기) — Generator 조사 후 사용자 승인. DEC-273·274 승인(2026-12-16)
-- 증거: `docs/evidence/T36/` (예정)
-- 다음 단계: task-pipeline(generator-backend 조사 → STOPPED_APPROVAL 예상) → 승인 목록 사용자 확인 → 재개
+- 남은 항목·확인 주체: 승인 뒤 재개 1 — 엔진 설치, 벤치 페이지, RULES §3·score.py 수정과 기준선 재계산, WASM 통합 실행. 그 뒤 최초 평가
+- 증거: `docs/evidence/T36/` (Git 제외)
+- 다음 단계: task-pipeline 승인 뒤 재개 1(generators만, rework·recheck 없음)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -1797,6 +1797,14 @@ task-pipeline 재개 wf_062e9340-f64(사용자 지시). resume_hint의 rework·r
 - ② 의사결정 기록 점검 PASS. static 참고 사항 세 가지를 반영했다. DEC-282·283 Decision 문구를 승인 반영으로 고쳤고, `verify_r3.py` TOL_PT ±0.5pt를 DEC-284에 보충했고, 구현 보고에 COMPOUND 확인 줄을 추가했다.
 - ③ 새 `확인 대기`: DEC-284(T35 시험 세트 구성·제작 방식). DEC-282·283은 사용자 승인.
 - 최초 평가는 작업 ID만 받은 평가였다(wf_7cadc640-5fa 라운드 1 initial).
+
+### T36 · 구현 1 → STOPPED_APPROVAL (평가 전, 누적 FAIL 0, 2026-12-16)
+
+task-pipeline wf_6cc75399-5c7(사용자 지시). 평가 단계 전에 승인 대기로 멈췄다(평가 라운드 아님).
+- generator-frontend: 조사만 했다(설치 0, 변경 0). npm `docling.rs-wasm@2.100.1`(MIT, 의존성 0, gzip 약 5.6 MB)을 확인했고, Rust·pdf-lib는 필요 없다(엔진에 `pages` 옵션이 있음). 사용자 고지: 모델 없는 경로는 텍스트층만 추출한다(제목·표·그림 없음).
+- generator-backend: `bench/r3/{score,server_baseline,serve,run_quality}.py`, README, 테스트 36+1을 만들었고 `.gitignore`에 3줄을 추가했다. fast 36 passed, real 1 passed. 서버 기준선 11쪽 76/76·그림 3/3, K3 7건 기록, 2회 해시 동일. RULES §3 동률 결함을 발견했다(정상 순서를 틀림으로 셈).
+- 사용자 결정(2026-12-16): ① 엔진 설치 승인(DEC-285) ② 동률 규칙 수정(DEC-290, DEC-282 §3 대체). DEC-286~289·291·292는 확인 대기로 기록(Generator 초안 번호를 조정).
+- 공용 기록 해시: workflow 전후 변경 0. 작업 트리에는 `.gitignore`·`bench/`가 남았다(Generator 산출물).
 
 ## 블로커·열린 항목
 
