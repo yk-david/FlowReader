@@ -2,7 +2,7 @@
 
 마지막 갱신: 2026-12-16 R3 계획(WSL2 기기). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: 없음 (직전 작업 2026-12-15 `done`, 누적 FAIL 0)
+- 현재 작업: T35 `in_progress` (2026-12-16 착수, task-pipeline, 누적 FAIL 0)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
 - 목표: 3차 PRD(`docs/product/PRD3.md`, R3-001~011) 구현. SPEC §13(PR #38), G0 DEC-263~271(PR #39), 작업 T35~T51 `todo`(Planner, DEC-272~280 확인 대기)
 
