@@ -8,12 +8,12 @@
 
 ## 현재 작업 (WIP)
 
-- 작업: 없음
-- 마지막 평가: T36 라운드 2(재검증) PASS → `done` (2026-12-16, WSL2)
-- 누적 전체 FAIL: 1 (T36)
-- 남은 항목·확인 주체: 없음. 사용자 확인 대기 DEC-286~289·291~296
-- 증거: `docs/evidence/T36/` (Git 제외, WSL2)
-- 다음 단계: T37(G1-B 선택 모델 Heron INT8 CPU·FP32 WebGPU) 착수 전 DEC-268 승인 목록(모델 내려받기 등)
+- 작업: T37 G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 (in_progress, 2026-12-16 착수, task-pipeline 사용자 지시)
+- 마지막 평가: 없음 (최초 평가 전)
+- 누적 전체 FAIL: 0
+- 남은 항목·확인 주체: 착수 전 승인 목록(DEC-268: onnxruntime-web, Heron INT8·FP32 모델) — Generator 조사 후 사용자 승인
+- 증거: `docs/evidence/T37/` (예정)
+- 다음 단계: task-pipeline(조사 → STOPPED_APPROVAL 예상) → 승인 → 승인 뒤 재개
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -61,7 +61,7 @@ T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12
 | T34 | PLAN 목차화(PLAN·지시서 이중 정의 정리) | done | 지시서 전용 검사(K1~K14) + Q-NF-HANDOFF-1, Q-NF-HUMAN-WAIT-1 회귀 | 사용자 결정 2026-12-14. `docs/tasks/T34.md`, DEC-255·256. 제품 코드 변경 0. 라운드 1 PASS → `done` |
 | T35 | R3 시험 PDF 세트와 사전 정답 | done | R3-001·002 (PRD3 K2·K3 입력, DEC-270·275) + 신규 초안 Q-R3-TESTSET-1 | `docs/tasks/T35.md`. 선행: 없음 (R3 첫 작업. G0 결정 DEC-263~271 승인 2026-12-16 뒤). R3(DEC-263·272), Planner 2026-12-16. 라운드 1·2 FAIL(DEC 미기록) → DEC-282~284 → 라운드 3 PASS(누적 FAIL 2) |
 | T36 | G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 | done | R3-001 (PRD3 K1~K4, K8·K9, DEC-274) + 신규 초안 Q-R3-G1-QUALITY-1 | `docs/tasks/T36.md`. 선행: T35. R3(DEC-263·272), Planner 2026-12-16. 라운드 1 FAIL(C9·C11) → 라운드 2 PASS(누적 FAIL 1). WASM 모델 없는 경로 11쪽 1/76·그림 0/3 |
-| T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | todo | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
+| T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | in_progress | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
 | T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | todo | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T37 (DEC-273으로 T37 미착수가 기록되면 T36). R3(DEC-263·272), Planner 2026-12-16 |
 | T39 | G1-D 비교표·재현 자료·G1 판정 | todo | R3-001 (PRD3 K10·K11, K23 일부, DEC-266·272) + 신규 초안 Q-R3-G1-REPORT-1, Q-R3-DEPEND-1(추정) | `docs/tasks/T39.md`. 선행: T38. R3(DEC-263·272), Planner 2026-12-16 |
 | T40 | R3-003 엔진별 저장 구간과 재사용 | todo | R3-003 (PRD3 K12~K15, DEC-267·277) + 신규 초안 Q-R3-STORE-1, Q-R3-REUSE-1, 회귀 Q-R2-LIB-1~3, Q-FR003-3, Q-FR004-1~3, Q-NF-DATA-1, Q-R2-SEARCH-1·2, Q-R2-SEG-1 | `docs/tasks/T40.md`. 선행: T39. R3(DEC-263·272), Planner 2026-12-16 |
