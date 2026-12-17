@@ -26,7 +26,12 @@ export const SUSTAINED_MIN_MS = 5 * 60 * 1000;
 export const SUSTAINED_SAMPLE_RUNS = 5; // 5분 전후 "동일 5쪽" 표본 수(각각)
 export const GROWTH_LIMIT_PCT = 50;
 export const WATCHDOG_MS = 120_000; // 변환 하나가 이보다 길면 과부하로 보고 워커를 끊고 다시 시작한다
-export const MAX_SUSTAINED_CONVERSIONS = 400;
+// 연속 처리는 변환 수·활성 시간 두 하한을 모두 채워야 끝난다(횟수 상한으로 5분 전에 끝내지 않는다, T38 재작업 1).
+// 빠른 경로(nomodel 약 30 ms/회)는 5분에 수천 회라, 변환별 기록은 연속 구간 앞 SUSTAINED_RECORD_LIMIT회만 보내고
+// 그 뒤 성공 변환은 요약(runs·elapsedS·중앙값)에만 넣는다. 실패 변환은 언제나 보낸다.
+export const SUSTAINED_RECORD_LIMIT = 400;
+// 실패가 이만큼 쌓이면 연속 처리를 멈추고 요약에 오류로 남긴다(빠른 실패가 5분 동안 수천 건 기록되는 것을 막는다).
+export const SUSTAINED_FAILURE_LIMIT = 30;
 
 // Cache Storage 이름(sw.js와 같은 값). 자산(앱 본체·엔진·모델) / 입력 PDF(기기에 있는 파일 역할) / 저장 구간 / SW 통계
 export const CACHE_ASSETS = "flowbench-assets-v1";
@@ -506,11 +511,65 @@ export function sustainedSegment(n) {
   return n % 2 === 0 ? [...FIRST_SEGMENT] : [...NEXT_SEGMENT];
 }
 
-/** 연속 처리를 끝낼지: 변환 수와 (숨김 시간을 뺀) 경과 시간 둘 다 하한을 넘었을 때, 또는 안전 상한. */
+/** 연속 처리를 끝낼지: 변환 수와 (숨김 시간을 뺀) 경과 시간 둘 다 하한을 넘었을 때만(횟수 상한 없음). */
 export function sustainedDone(conversions, activeMs, minConversions = SUSTAINED_MIN_CONVERSIONS,
   minMs = SUSTAINED_MIN_MS) {
-  if (conversions >= MAX_SUSTAINED_CONVERSIONS) return true;
   return conversions >= minConversions && activeMs >= minMs;
+}
+
+/** 연속 구간 n번째(1부터) 변환 기록을 보낼지: 앞 SUSTAINED_RECORD_LIMIT회는 모두, 그 뒤는 실패만. */
+export function sustainedShouldSend(n, ok, limit = SUSTAINED_RECORD_LIMIT) {
+  return n <= limit || !ok;
+}
+
+// ---------------------------------------------------------------- 저장소(벤치 Service Worker)
+// sw.js가 Cache Storage에 쓰지 못하면(cache.put 실패, 저장 한도) 받기 실패와 구분되는 코드로 남긴다.
+export const STORE_ERROR_HEADER = "x-flowbench-error";
+export const STORE_ERROR_CODES = Object.freeze(["cache_put_quota_exceeded", "cache_put_failed"]);
+
+/** cache.put 예외 → 오류 코드(sw.js와 같은 규칙). QuotaExceededError만 한도 초과로 본다. */
+export function storeErrorCode(err) {
+  return err && err.name === "QuotaExceededError" ? "cache_put_quota_exceeded" : "cache_put_failed";
+}
+
+/** SW 통계 두 시점 사이에 새로 생긴 저장 실패가 있으면 그 코드(한도 초과 우선), 없으면 null. */
+export function storeFailureCode(before, after) {
+  const b = (before && before.storeFailures) || {};
+  const a = (after && after.storeFailures) || {};
+  for (const code of STORE_ERROR_CODES) if ((a[code] || 0) > (b[code] || 0)) return code;
+  return null;
+}
+
+/** 소프트웨어(대체) WebGPU 어댑터인지(DEC-349): isFallbackAdapter 참 또는 알려진 소프트웨어 렌더러 이름. */
+export function softwareAdapter(adapter) {
+  if (!adapter) return false;
+  const i = adapter.info || {};
+  if (adapter.isFallbackAdapter === true || i.isFallbackAdapter === true) return true;
+  return /swiftshader|llvmpipe|lavapipe/i.test(`${i.vendor || ""} ${i.architecture || ""} ${i.device || ""} `
+    + `${i.description || ""}`);
+}
+
+/**
+ * fp32-webgpu 측정을 시작할 수 있는지(DEC-349). WSL2 Chrome은 미수행, 소프트웨어 어댑터도 판정 대상 실측이 아니므로
+ * 시작하지 않는다. 그 밖 경로는 null(문제 없음).
+ */
+export function webgpuPlanBlock(path, envId, adapter) {
+  if (path !== "fp32-webgpu") return null;
+  if (envId === "wsl2-chrome") return "fp32_webgpu_not_measured_wsl2";
+  if (softwareAdapter(adapter)) return "webgpu_software_adapter";
+  return null;
+}
+
+/**
+ * 회차 사이 저장소 정리 전후 사용량(navigator.storage.estimate). 서버 스키마에 `storage` 칸이 있을 때만 기록에 넣는다
+ * (사본 RESULT_SPEC에는 없다: 스키마 변경은 serve.py와 같이 한다). spec에 없는 하위 키는 뺀다.
+ */
+export function storageField(spec, st) {
+  const fs = spec && spec.storage && spec.storage.kind === "object" ? spec.storage.fields : null;
+  if (!fs || !st) return undefined;
+  const all = { usageBeforeClearBytes: nint(st.usageBefore), usageAfterClearBytes: nint(st.usageAfter),
+    quotaBytes: nint(st.quota) };
+  return Object.fromEntries(Object.entries(all).filter(([k]) => Object.hasOwn(fs, k)));
 }
 
 /** 자산 목록(asset_download에서 미리 받는 같은 출처 경로). 모델 경로는 ORT·pdf.js·모델 파일 포함. */

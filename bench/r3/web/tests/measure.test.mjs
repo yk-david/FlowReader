@@ -105,8 +105,57 @@ test("mock: T38 C4 sustained loop needs both 30 conversions and 5 active minutes
   assert.equal(M.sustainedDone(29, 10 * 60 * 1000), false);
   assert.equal(M.sustainedDone(30, 299_999), false);
   assert.equal(M.sustainedDone(30, 300_000), true);
-  assert.equal(M.sustainedDone(M.MAX_SUSTAINED_CONVERSIONS, 0), true);
+  // 재작업 1(C4): 횟수 상한으로 5분 전에 끝나지 않는다(nomodel 400회·13.4초에 끝나던 문제)
+  assert.equal(M.sustainedDone(400, 13_400), false);
+  assert.equal(M.sustainedDone(100_000, 299_999), false);
+  assert.equal(M.sustainedDone(9_000, 300_000), true);
+  assert.equal(M.MAX_SUSTAINED_CONVERSIONS, undefined);
   assert.deepEqual([0, 1, 2, 3].map(M.sustainedSegment), [[1, 5], [6, 10], [1, 5], [6, 10]]);
+});
+
+test("mock: T38 C4 sustained per-conversion records: first 400 loop conversions always, later only failures", () => {
+  assert.equal(M.SUSTAINED_RECORD_LIMIT, 400);
+  assert.equal(M.sustainedShouldSend(1, true), true);
+  assert.equal(M.sustainedShouldSend(400, true), true);
+  assert.equal(M.sustainedShouldSend(401, true), false);
+  assert.equal(M.sustainedShouldSend(5_000, false), true);
+  assert.equal(M.SUSTAINED_FAILURE_LIMIT, 30);
+});
+
+test("mock: T38 DEC-349 fp32-webgpu is not measured on WSL2 Chrome or a software (fallback) adapter", () => {
+  const hw = { isFallbackAdapter: false, info: { vendor: "apple", architecture: "metal-3" } };
+  const swiftshader = { isFallbackAdapter: false, info: { vendor: "google", architecture: "swiftshader" } };
+  const fallback = { isFallbackAdapter: null, info: { vendor: "x", architecture: "y", isFallbackAdapter: true } };
+  assert.equal(M.softwareAdapter(hw), false);
+  assert.equal(M.softwareAdapter(swiftshader), true);
+  assert.equal(M.softwareAdapter(fallback), true);
+  assert.equal(M.softwareAdapter({ isFallbackAdapter: true, info: {} }), true);
+  assert.equal(M.softwareAdapter(null), false);
+  assert.equal(M.webgpuPlanBlock("fp32-webgpu", "wsl2-chrome", hw), "fp32_webgpu_not_measured_wsl2");
+  assert.equal(M.webgpuPlanBlock("fp32-webgpu", "mac-chrome", swiftshader), "webgpu_software_adapter");
+  assert.equal(M.webgpuPlanBlock("fp32-webgpu", "mac-chrome", hw), null);
+  assert.equal(M.webgpuPlanBlock("int8-cpu", "wsl2-chrome", swiftshader), null);
+  assert.equal(M.webgpuPlanBlock("nomodel", "wsl2-chrome", null), null);
+  for (const c of ["fp32_webgpu_not_measured_wsl2", "webgpu_software_adapter"]) assert.equal(M.normCode(c), c);
+});
+
+test("mock: T38 SW store failure codes and storage field only when the server schema has it", () => {
+  assert.equal(M.storeErrorCode({ name: "QuotaExceededError" }), "cache_put_quota_exceeded");
+  assert.equal(M.storeErrorCode(new TypeError("x")), "cache_put_failed");
+  for (const c of M.STORE_ERROR_CODES) {
+    assert.match(c, /^[a-z][a-z0-9_]{0,39}$/);
+    assert.notEqual(c, "asset_fetch_failed");
+    assert.notEqual(c, "model_fetch_failed");
+  }
+  assert.equal(M.storeFailureCode({ storeFailures: { cache_put_failed: 1 } }, { storeFailures: { cache_put_failed: 1 } }),
+    null);
+  assert.equal(M.storeFailureCode({}, { storeFailures: { cache_put_quota_exceeded: 1 } }), "cache_put_quota_exceeded");
+  assert.equal(M.storeFailureCode(null, { storeFailures: { cache_put_failed: 2 } }), "cache_put_failed");
+  const st = { usageBefore: 123456.7, usageAfter: 1000, quota: 5e9 };
+  assert.equal(M.storageField(M.RESULT_SPEC, st), undefined, "copy has no storage field: nothing is added");
+  const spec = { storage: { kind: "object", fields: { usageBeforeClearBytes: {}, usageAfterClearBytes: {} } } };
+  assert.deepEqual(M.storageField(spec, st), { usageBeforeClearBytes: 123457, usageAfterClearBytes: 1000 });
+  assert.equal(M.storageField(spec, null), undefined);
 });
 
 test("mock: T38 C5 asset list per path (model only on model paths) and transfer categories", () => {
@@ -384,6 +433,37 @@ test("mock: T38 SW does not store error responses and ignores non-GET", async ()
   listeners.fetch({ request: { url: `${o}/api/results`, method: "POST" }, respondWith: () => (responded = true) });
   listeners.fetch({ request: { url: `${o}/vendor/x`, method: "HEAD" }, respondWith: () => (responded = true) });
   assert.equal(responded, false);
+});
+
+test("mock: T38 SW cache.put failure (quota) -> 507 with its own code, counted apart from fetch failures", async () => {
+  const fetchImpl = async () => new Response(new Uint8Array(10), { status: 200, headers: { "content-length": "10" } });
+  const { sw, caches } = loadSW(fetchImpl);
+  const o = "http://127.0.0.1:8020";
+  const realOpen = caches.open.bind(caches);
+  caches.open = async (name) => {
+    const c = await realOpen(name);
+    if (name !== M.CACHE_ASSETS) return c;
+    return { ...c, put: async () => {
+      throw Object.assign(new Error("quota"), { name: "QuotaExceededError" });
+    } };
+  };
+  const r = await sw.handle({ url: `${o}/models/layout_heron_int8.onnx`, mode: "cors", method: "GET" }, o);
+  assert.equal(r.status, 507);
+  assert.equal(r.headers.get(M.STORE_ERROR_HEADER), "cache_put_quota_exceeded");
+  assert.equal(sw.STORE_ERROR_HEADER, M.STORE_ERROR_HEADER);
+  assert.deepEqual([...sw.STORE_ERROR_CODES], [...M.STORE_ERROR_CODES]);
+  const stats = await (await (await realOpen(M.CACHE_META)).match(M.SW_STATS_KEY)).json();
+  assert.equal(stats.storeFailures.cache_put_quota_exceeded, 1);
+  assert.equal(stats.storeFailures.cache_put_failed, 0);
+  assert.deepEqual(stats.network.model, { requests: 1, bytes: 10 });
+  assert.equal(M.storeFailureCode(sw.emptyStats(), stats), "cache_put_quota_exceeded");
+  // 다른 예외는 cache_put_failed
+  caches.open = async (name) => {
+    const c = await realOpen(name);
+    return name !== M.CACHE_ASSETS ? c : { ...c, put: async () => { throw new TypeError("x"); } };
+  };
+  const r2 = await sw.handle({ url: `${o}/vendor/a.wasm`, mode: "cors", method: "GET" }, o);
+  assert.equal(r2.headers.get(M.STORE_ERROR_HEADER), "cache_put_failed");
 });
 
 test("mock: T38 standalone meta is bench-only (start_url measure.html, display standalone)", () => {

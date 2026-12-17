@@ -121,6 +121,29 @@ async function loadSegment(key) {
   return r ? r.json() : null;
 }
 
+/** 자산 하나 받기. SW가 저장하지 못하면(507 + 오류 코드 머리글) 받기 실패와 다른 코드로 던진다. */
+async function fetchAsset(u) {
+  const r = await fetch(u);
+  if (r.status === 507) {
+    const code = r.headers.get(M.STORE_ERROR_HEADER);
+    throw Object.assign(new Error(`asset store ${code}`),
+      { code: M.STORE_ERROR_CODES.includes(code) ? code : "cache_put_failed" });
+  }
+  if (!r.ok) throw Object.assign(new Error(`asset ${r.status}`), { code: "asset_fetch_failed" });
+  await r.arrayBuffer();
+}
+
+/** 저장소 사용량(navigator.storage.estimate). 못 재면 null. */
+async function storageEstimate() {
+  try {
+    if (!navigator.storage || !navigator.storage.estimate) return null;
+    const e = await navigator.storage.estimate();
+    return { usage: Number.isFinite(e.usage) ? e.usage : null, quota: Number.isFinite(e.quota) ? e.quota : null };
+  } catch {
+    return null;
+  }
+}
+
 async function clearStores() {
   await caches.delete(M.CACHE_ASSETS);
   await caches.delete(M.CACHE_SEGMENTS);
@@ -298,7 +321,13 @@ function relaunch(state) {
 
 async function phaseClear(state) {
   say(`회차 ${state.runIndex}: 저장소 비우는 중`);
+  const before = await storageEstimate();
   await clearStores();
+  const after = await storageEstimate();
+  // 회차 사이 정리가 실제 사용량을 줄였는지 확인할 값(서버 스키마에 칸이 있을 때만 download 기록에 넣는다)
+  state.storage = { usageBefore: before ? before.usage : null, usageAfter: after ? after.usage : null,
+    quota: after ? after.quota : (before ? before.quota : null) };
+  logRow(`회차 ${state.runIndex} 정리: 저장소 사용량 ${before ? before.usage : "—"} → ${after ? after.usage : "—"} B`);
   state.snap = await swStats();
   state.phase = "A";
   saveState(state);
@@ -320,7 +349,10 @@ async function measureSegment(plan, bytes, seg, prep) {
   } catch (e) {
     out.error = e.code || "convert_failed";
   }
-  const d = M.statsDelta(s0, await swStats());
+  const s1 = await swStats();
+  // 모델·자산을 저장소에 쓰지 못해 실패했으면 받기 실패 코드 대신 저장 실패 코드를 남긴다
+  if (out.error) out.error = M.storeFailureCode(s0, s1) || out.error;
+  const d = M.statsDelta(s0, s1);
   out.conversions = H.stats().convertCalls - c0.convertCalls;
   out.documentRequests = d.document.requests;
   out.cacheHit = out.result ? !!out.result.cacheHit : null;
@@ -338,14 +370,10 @@ async function phaseA(state) {
   const list = M.assetList(plan.path, PATHS, ORT_FILES, PDFJS_FILES);
   const t0 = now();
   try {
-    await Promise.all(list.map(async (u) => {
-      const r = await fetch(u);
-      if (!r.ok) throw Object.assign(new Error(`asset ${r.status}`), { code: "asset_fetch_failed" });
-      await r.arrayBuffer();
-    }));
+    await Promise.all(list.map(fetchAsset));
     m.assetDownloadMs = now() - t0;
   } catch (e) {
-    m.errors.asset_download = e.code || "asset_fetch_failed";
+    m.errors.asset_download = M.storeFailureCode(state.snap, await swStats()) || e.code || "asset_fetch_failed";
   }
 
   // 첫 5쪽: 기기에 있는 파일을 고른 것과 같은 자리(입력 저장소에서 읽기, 문서 네트워크 요청 0)부터 첫 문단 표시까지.
@@ -426,7 +454,10 @@ async function phaseB(state) {
   m.connectionNoticeShown = plan.connectionNoticeShown;
   const ctx = await context(state);
   ctx.backend = m.backend || ctx.backend;
-  const sent = await sendAll(M.runRecords(ctx, m));
+  const records = M.runRecords(ctx, m);
+  const storage = M.storageField(serverSpec, state.storage);
+  if (storage) for (const r of records) if (r.metric === "download") r.storage = storage;
+  const sent = await sendAll(records);
   logRow(`회차 ${state.runIndex} B: 재열기 ${fmt(m.reopenMs)}, 엔진 초기화 ${fmt(m.engineInitMs)}, ` +
     `전송 ${sent.ok ? "완료" : `실패 ${sent.failed}건(${sent.code})`}`);
   state.results = [...(state.results || []), { runIndex: state.runIndex, sent: sent.ok, failed: sent.failed,
@@ -499,11 +530,7 @@ function memorySampler() {
 }
 
 async function prefetchAssets(plan) {
-  for (const u of M.assetList(plan.path, PATHS, ORT_FILES, PDFJS_FILES)) {
-    const r = await fetch(u);
-    if (!r.ok) throw Object.assign(new Error(`asset ${r.status}`), { code: "asset_fetch_failed" });
-    await r.arrayBuffer();
-  }
+  for (const u of M.assetList(plan.path, PATHS, ORT_FILES, PDFJS_FILES)) await fetchAsset(u);
 }
 
 async function runSustained(state) {
@@ -517,17 +544,22 @@ async function runSustained(state) {
   const refHash = new Map();
   let rep = 0;
   let lastCtx = null;
+  const prep0 = await swStats();
   try {
     say("지속 실행: 자산 준비");
     await prefetchAssets(plan);
     bytes = await readInput(plan.doc);
     await prepareEngine(plan);
   } catch (e) {
-    s.error = e.code || "prepare_failed";
+    s.error = M.storeFailureCode(prep0, await swStats()) || e.code || "prepare_failed";
   }
+  let failures = 0;
 
-  /** 변환 하나: 워치독(과부하) → 워커를 끊고 다시 시작 → 같은 구간 재시도. 기록 1건을 보낸다. 성공이면 ms. */
-  async function one(seg, tag, forceOverload = false) {
+  /**
+   * 변환 하나: 워치독(과부하) → 워커를 끊고 다시 시작 → 같은 구간 재시도. 성공이면 ms.
+   * 기록은 loopN이 없으면(전후 표본) 늘 보내고, 연속 구간은 sustainedShouldSend(앞 400회 + 실패)일 때만 보낸다.
+   */
+  async function one(seg, tag, forceOverload = false, loopN = null) {
     await waitVisible();
     const hiddenBefore = hidden.interruptions;
     const t0 = now();
@@ -554,9 +586,10 @@ async function runSustained(state) {
     const overlapped = hidden.interruptions !== hiddenBefore;
     const ms = now() - t0;
     mem.sample();
-    const ok = !!(r && !r.watchdog && !r.error);
+    let ok = !!(r && !r.watchdog && !r.error);
     let hash = null;
     let counts = null;
+    let saveErr = null;
     if (ok) {
       if (hidden.pendingRecovery > 0) {
         s.hiddenRecoveries += hidden.pendingRecovery;
@@ -564,19 +597,32 @@ async function runSustained(state) {
       }
       hash = await hashBlocks(r.blocks);
       counts = M.blockCounts(r.blocks);
+      // 저장 키는 구간별 하나를 덮어쓴다(수천 회 연속 처리에서 저장소가 회차 수만큼 커지지 않게). 오저장 검사는 그대로.
       const key = segKey(plan, seg[0], seg[1], `sustained-${tag}`);
-      await saveSegment(key, r);
-      const back = await loadSegment(key);
-      const hb = back ? await hashBlocks(back.blocks) : null;
-      const ref = refHash.get(seg.join("-"));
-      if (!ref) refHash.set(seg.join("-"), hash);
-      if (hb !== hash || (ref && ref !== hash)) s.wrongSaves += 1;
+      try {
+        await saveSegment(key, r);
+      } catch (e) {
+        saveErr = M.storeErrorCode(e); // 저장소에 쓰지 못함(한도 등): 오저장이 아니라 저장 실패로 이 변환을 실패 처리
+      }
+      if (saveErr) {
+        ok = false;
+      } else {
+        const back = await loadSegment(key);
+        const hb = back ? await hashBlocks(back.blocks) : null;
+        const ref = refHash.get(seg.join("-"));
+        if (!ref) refHash.set(seg.join("-"), hash);
+        if (hb !== hash || (ref && ref !== hash)) s.wrongSaves += 1;
+      }
     }
     rep += 1;
-    lastCtx = await context(state);
-    const err = ok ? null : (r && r.watchdog ? "overload_not_recovered" : (r && r.error && r.error.code) || "failed");
-    await send(M.sustainedRecord(lastCtx, { rep, seg, ms: ok && !overlapped ? ms : null, ok, error: err, hash,
-      counts }));
+    if (!ok) failures += 1;
+    const err = ok ? null : saveErr
+      || (r && r.watchdog ? "overload_not_recovered" : (r && r.error && r.error.code) || "failed");
+    if (loopN === null || M.sustainedShouldSend(loopN, ok)) {
+      lastCtx = await context(state);
+      await send(M.sustainedRecord(lastCtx, { rep, seg, ms: ok && !overlapped ? ms : null, ok, error: err, hash,
+        counts }));
+    }
     saveState(state);
     return ok && !overlapped ? ms : null;
   }
@@ -596,12 +642,16 @@ async function runSustained(state) {
       const seg = M.sustainedSegment(n);
       n += 1;
       say(`지속 실행: 연속 ${n}회째 (${seg.join("–")}쪽, ${Math.round(active / 1000)}초)`);
-      const ms = await one(seg, `loop-${n}`, plan.overloadAt === n);
+      const ms = await one(seg, "loop", plan.overloadAt === n, n);
       if (ms !== null) s.conversionMs.push(ms);
+      if (failures >= M.SUSTAINED_FAILURE_LIMIT) {
+        s.error = "sustained_failure_limit";
+        break;
+      }
     }
     s.loopConversions = n;
     s.elapsedMs = now() - loopStart - (hidden.totalMs - hiddenAtStart);
-    for (let i = 0; i < M.SUSTAINED_SAMPLE_RUNS; i++) {
+    for (let i = 0; i < M.SUSTAINED_SAMPLE_RUNS && !s.error; i++) {
       say(`지속 실행: 이후 표본 ${i + 1}/${M.SUSTAINED_SAMPLE_RUNS}`);
       const ms = await one(M.FIRST_SEGMENT, `after-${i}`);
       if (ms !== null) s.afterMs.push(ms);
@@ -639,7 +689,19 @@ async function start(params) {
   if (p.errors.length) return { ok: false, errors: p.errors };
   const cur = loadState();
   if (cur && cur.phase !== "done") return { ok: false, errors: ["measure_in_progress"] };
-  if (!M.envIdOf(navigator.userAgent, isStandalone(), p.envId)) return { ok: false, errors: ["unknown_env_id"] };
+  const envId = M.envIdOf(navigator.userAgent, isStandalone(), p.envId);
+  if (!envId) return { ok: false, errors: ["unknown_env_id"] };
+  if (p.path === "fp32-webgpu") {
+    // DEC-349: WSL2 Chrome·소프트웨어(대체) WebGPU 어댑터에서는 fp32-webgpu를 판정 대상 실측으로 내지 않는다(미수행)
+    let adapter = null;
+    try {
+      adapter = (await H.envInfo()).webgpu.adapter;
+    } catch {
+      adapter = null;
+    }
+    const block = M.webgpuPlanBlock(p.path, envId, adapter);
+    if (block) return { ok: false, errors: [block] };
+  }
   try {
     await ensureServiceWorker();
   } catch (e) {

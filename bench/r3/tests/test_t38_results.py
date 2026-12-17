@@ -82,13 +82,16 @@ def test_t38_c1_mock_schema_description_lists_every_allowed_key():
 
 @pytest.fixture
 def server(tmp_path):
-    store = serve.ResultStore(tmp_path / "raw", limit=3)
+    store = serve.ResultStore(tmp_path / "raw", limit=3, evidence_prefix=TEST_PREFIX)
     srv = serve.ThreadingHTTPServer(("127.0.0.1", 0), serve.make_handler(serve.default_mounts(), True, False, store))
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
     yield srv.server_address[1], tmp_path / "raw"
     srv.shutdown()
     srv.server_close()
+
+
+TEST_PREFIX = "docs/evidence/T38/test-raw"
 
 
 def post(port, body: bytes, path="/api/results"):
@@ -115,7 +118,8 @@ def test_t38_c1_mock_post_results_stores_only_allowed_keys(server):
     lines = (raw / "wsl2-chrome.jsonl").read_text().splitlines()
     assert len(lines) == 1
     stored = json.loads(lines[0])
-    assert stored == serve.validate_result(rec())
+    # 서버가 저장 파일 경로로 evidencePath를 채운다(PRD3 §8.2 증거 경로, C8)
+    assert stored == {**serve.validate_result(rec()), "evidencePath": f"{TEST_PREFIX}/wsl2-chrome.jsonl"}
     assert "문단" not in lines[0] and ".pdf" not in lines[0]
     # 스키마 조회
     c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
@@ -170,10 +174,18 @@ def sample_records():
                                                                   "documentRequests": 0}))
     rs.append(rec(rep=9, ms=None, ok=False, error="parse_failed"))
     rs.append(rec(metric="sustained-summary", ms=None, bytes=None, sustained={
-        "runs": 30, "crashes": 0, "reloads": 0, "wrongSaves": 0, "beforeMedianMs": 1000.0, "afterMedianMs": 1600.0}))
-    rs.append(rec(metric="transfer", ms=None, path="int8-cpu", bytes={"app": 5_000_000, "extra": 80_000_000},
+        "runs": 30, "crashes": 0, "reloads": 0, "wrongSaves": 0, "beforeMedianMs": 1000.0, "afterMedianMs": 1600.0,
+        "elapsedS": 300.5}))
+    # 전송량: 상한은 엔진·런타임 + 모델 합계와 대조(PRD3 K8 'INT8 포함')
+    rs.append(rec(metric="transfer", ms=None, path="int8-cpu", bytes={"app": 5_000_000, "extra": 9_830_333,
+                                                                       "model": 55_803_257},
                   transfer={"autoModelDownloads": 0, "sizeShownBeforeDownload": True}))
-    rs.append(rec(metric="transfer", ms=None, path="fp32-webgpu", bytes={"app": 5_000_000, "extra": 210_000_000},
+    rs.append(rec(metric="transfer", ms=None, path="int8-cpu", rep=2,  # extra만 보면 통과, 모델 포함 110 MB → 미달
+                  bytes={"app": 5_000_000, "extra": 50_000_000, "model": 60_000_000},
+                  transfer={"autoModelDownloads": 0, "sizeShownBeforeDownload": True}))
+    rs.append(rec(metric="transfer", ms=None, path="fp32-webgpu", bytes={"app": 5_000_000, "extra": 12_769_008,
+                                                                          "model": 190_000_000},
+                  env={"envId": "mac-chrome", "device": "Mac mini", "os": "macOS 26"},
                   transfer={"autoModelDownloads": 0, "sizeShownBeforeDownload": True}))
     rs.append(rec(env={"envId": "iphone-safari", "device": "iPhone 18 Pro Max", "os": "iOS 26",
                        "browser": "Safari", "displayMode": "browser"}, ms=3000.0))
@@ -205,8 +217,10 @@ def test_t38_c6_mock_aggregate_targets_misses_and_ratios(tmp_path):
     assert row(agg, envId="iphone-safari")["verdict"] == "표본 부족"
     s = agg["sustained"][0]
     assert (s["increasePct"], s["verdict"], s["thermal"]) == (60.0, "미달", "unmeasured")
-    t = {r["path"]: r["verdict"] for r in agg["transfer"]}
-    assert t == {"int8-cpu": "충족", "fp32-webgpu": "미달"}
+    t = {(r["envId"], r["path"], r["extra"]): (r["added"], r["verdict"]) for r in agg["transfer"]}
+    assert t == {("wsl2-chrome", "int8-cpu", 9_830_333): (65_633_590, "충족"),
+                 ("wsl2-chrome", "int8-cpu", 50_000_000): (110_000_000, "미달"),
+                 ("mac-chrome", "fp32-webgpu", 12_769_008): (202_769_008, "미달")}
     envs = {e["envId"]: e for e in agg["environments"]}
     assert envs["wsl2-chrome"]["missing"]["전송량"] == 1  # bytes 없는 기록(지속 실행 요약)이 누락으로 잡힘
     assert envs["iphone-safari"]["missing"]["기기"] == 0
@@ -420,3 +434,162 @@ def test_t38_c8_mock_measure_md_lists_every_allowed_key_and_record_items():
     for item in ("기기", "OS", "브라우저", "실행 모드", "커밋", "엔진 버전", "연결 상태", "구간", "시간", "전송량", "증거 경로"):
         assert item in md
     assert "0b11d07d65a43a66da5f9a883a8defe8aa5da0d69b4cfcf461601cd32cbf7657" in md  # DEC-332 SHA256
+
+
+# ---------- 재작업 1 (라운드 1 C4·C5·C8, DEC-349·350, 통합 지적) ----------
+
+def test_t38_c8_mock_store_fills_evidence_path_and_refuses_unknown_dir(tmp_path):
+    with pytest.raises(ValueError):  # docs/evidence/T38 밖 폴더 + 접두사 없음 → 증거 경로를 채울 수 없어 기동 거절
+        serve.ResultStore(tmp_path / "raw")
+    with pytest.raises(ValueError):
+        serve.ResultStore(tmp_path / "raw", evidence_prefix="docs/evidence/T38/../x")
+    store = serve.ResultStore(tmp_path / "raw", evidence_prefix=TEST_PREFIX)
+    target, clean = store.add(rec(evidencePath="docs/evidence/T38/elsewhere.jsonl"))  # 보낸 값은 덮어씀
+    assert clean["evidencePath"] == f"{TEST_PREFIX}/wsl2-chrome.jsonl"
+    _, clean2 = store.add(rec(env={"envId": "iphone-safari"}))  # 보내지 않아도 채움
+    assert clean2["evidencePath"] == f"{TEST_PREFIX}/iphone-safari.jsonl"
+    for line in target.read_text().splitlines():
+        assert json.loads(line)["evidencePath"] == f"{TEST_PREFIX}/wsl2-chrome.jsonl"
+    default = serve.ResultStore(serve.RESULTS_DIR_DEFAULT)  # 기본 폴더는 저장소 기준 경로로 자동(쓰기 없음)
+    assert default.evidence_path("wsl2-chrome") == "docs/evidence/T38/raw/wsl2-chrome.jsonl"
+    assert serve.main(["--port", "0", "--results-dir", str(tmp_path / "raw")]) == 2
+
+
+def test_t38_c8_mock_aggregate_links_bytes_by_run_and_rep_and_counts_missing(tmp_path):
+    common = dict(runId="run-a", path="int8-cpu", bytes=None)
+    rs = [rec(metric="first", rep=1, **common), rec(metric="next", rep=1, start=6, end=10, **common),
+          rec(metric="transfer", rep=1, ms=None, runId="run-a", path="int8-cpu",
+              bytes={"app": 1, "extra": 2, "model": 3, "total": 6}),
+          rec(metric="first", rep=2, **common),  # 회차 2의 전송량 기록 없음 → 같은 실행 연결
+          rec(metric="sustained", rep=7, runId="run-s", path="nomodel", bytes=None),  # 전송량 기록 없는 실행 → 누락
+          rec(metric="first", rep=1, runId="run-b", path="nomodel")]  # 자기 bytes.total
+    write_raw(tmp_path / "raw", rs)
+    env = aggregate.aggregate(tmp_path / "raw")["environments"][0]
+    assert env["bytesLink"] == {"own": 2, "rep": 2, "run": 1, "missing": 1}
+    assert env["missing"]["전송량"] == 1
+    assert env["missing"]["증거 경로"] == len(rs)  # write_raw는 evidencePath를 넣지 않음 → 전부 누락으로 셈
+    store = serve.ResultStore(tmp_path / "raw2", evidence_prefix=TEST_PREFIX)
+    for r in rs:
+        store.add(r)
+    env2 = aggregate.aggregate(tmp_path / "raw2")["environments"][0]
+    assert env2["missing"]["증거 경로"] == 0 and env2["values"]["증거 경로"] == [f"{TEST_PREFIX}/wsl2-chrome.jsonl"]
+
+
+def summary(**s):
+    base = {"runs": 30, "crashes": 0, "reloads": 0, "wrongSaves": 0, "beforeMedianMs": 100.0,
+            "afterMedianMs": 110.0, "elapsedS": 300.0}
+    return rec(metric="sustained-summary", ms=None, sustained={**base, **s})
+
+
+def test_t38_c4_mock_sustained_needs_thirty_runs_and_five_active_minutes(tmp_path):
+    write_raw(tmp_path / "raw", [
+        summary(runs=400, elapsedS=13.4, afterMedianMs=101.0),  # 400회 상한에 걸려 13초에 끝남 → 충족 아님
+        summary(runs=30, elapsedS=300.0),
+        summary(runs=31, elapsedS=None),
+        summary(runs=29, elapsedS=400.0),
+        summary(runs=60, elapsedS=310.0, afterMedianMs=160.0)])
+    got = sorted((r["runs"], r["elapsedS"], r["verdict"]) for r in aggregate.aggregate(tmp_path / "raw")["sustained"])
+    assert got == [(29, 400.0, "표본 부족"), (30, 300.0, "충족"), (31, None, "미기록"), (60, 310.0, "미달"),
+                   (400, 13.4, "조건 미충족")]
+    md = aggregate.render_md(aggregate.aggregate(tmp_path / "raw"))
+    assert "| 400 | 13.4 |" in md and "조건 미충족" in md
+
+
+def test_t38_c5_mock_transfer_limit_counts_engine_and_model_bytes(tmp_path):
+    t = dict(metric="transfer", ms=None, transfer={"autoModelDownloads": 0, "sizeShownBeforeDownload": True})
+    write_raw(tmp_path / "raw", [
+        rec(path="nomodel", bytes={"app": 1, "extra": 5_498_329, "model": 0}, **t),
+        rec(path="nomodel", rep=2, bytes={"app": 1, "extra": 10_000_000, "model": 6_000_000}, **t),  # 16 MB > 15
+        rec(path="int8-cpu", bytes={"app": 1, "extra": 40_000_000, "model": 60_000_001}, **t),  # 100 MB 초과 1 B
+        rec(path="int8-cpu", rep=2, bytes={"app": 1, "extra": 9_830_333, "model": None}, **t),  # 모델 바이트 없음
+        rec(path="int8-cpu", rep=3, bytes={"app": 1, "extra": 1, "model": 1},
+            metric="transfer", ms=None, transfer={"autoModelDownloads": 1, "sizeShownBeforeDownload": True})])
+    agg = aggregate.aggregate(tmp_path / "raw")
+    got = sorted((r["path"], r["added"] or -1, r["verdict"]) for r in agg["transfer"])
+    assert got == [("int8-cpu", -1, "미기록"), ("int8-cpu", 2, "미달"), ("int8-cpu", 100_000_001, "미달"),
+                   ("nomodel", 5_498_329, "충족"), ("nomodel", 16_000_000, "미달")]
+    assert agg["targets"]["extraLimitIncludesModel"] is True
+    md = aggregate.render_md(agg)
+    assert "추가 합계(모델 포함) B" in md and "| 100000001 |" in md
+
+
+def test_t38_dec349_mock_wsl2_fp32_webgpu_is_not_performed(tmp_path):
+    fp = dict(path="fp32-webgpu")
+    rs = [rec(rep=i, ms=293609.0, **fp) for i in range(5)]
+    rs += [rec(rep=i, ms=4000.0, path="railway", serverState="ready", basis="playwright-ui",
+               env={"servedFrom": "railway"}) for i in range(5)]
+    rs += [{**summary(), "path": "fp32-webgpu"},
+           rec(metric="transfer", ms=None, transfer={"autoModelDownloads": 0, "sizeShownBeforeDownload": True},
+               bytes={"app": 1, "extra": 12_769_008, "model": 158_986_546}, **fp)]
+    mac = {"envId": "mac-chrome", "device": "Mac mini", "os": "macOS 26"}
+    rs += [rec(rep=i, ms=3000.0, env=mac, **fp) for i in range(5)]
+    write_raw(tmp_path / "raw", rs)
+    agg = aggregate.aggregate(tmp_path / "raw")
+    w = row(agg, envId="wsl2-chrome", path="fp32-webgpu", metric="first")
+    assert w["verdict"] == "미수행" and w["ratioVerdict"] == "미수행" and w["medianMs"] == 293609.0  # 값은 참고로 남김
+    assert "DEC-349" in w["notPerformed"]
+    assert row(agg, envId="mac-chrome", path="fp32-webgpu", metric="first")["verdict"] == "충족"
+    assert [r["verdict"] for r in agg["sustained"]] == ["미수행"]
+    assert [r["verdict"] for r in agg["transfer"]] == ["미수행"]
+    assert agg["notPerformed"] == [{"envId": "wsl2-chrome", "path": "fp32-webgpu",
+                                    "reason": aggregate.NOT_PERFORMED[("wsl2-chrome", "fp32-webgpu")]}]
+    md = aggregate.render_md(agg)
+    assert "## 미수행 (판정 제외)" in md and "미수행 (소프트웨어 WebGPU" in md
+
+
+def test_t38_dec350_mock_c6a_pool_is_counted_separately(tmp_path):
+    led = rm.Ledger(tmp_path / "ledger.json")
+    assert led.caps_c6a == {"convert": 3, "upload": 1, "wake": 0}
+    for _ in range(25):
+        led.reserve("wsl2-chrome", "rep", upload=2, convert=4, wake=1)  # 측정 몫 소진
+    led.reserve("c6a", "c6a", pool="c6a", upload=1, convert=3)  # 측정 몫과 무관하게 C6a 몫 안
+    assert led.data["used"] == {"convert": 100, "upload": 50, "wake": 25}
+    assert led.data["usedC6a"] == {"convert": 3, "upload": 1, "wake": 0}
+    with pytest.raises(rm.BudgetExceeded, match="DEC-350"):
+        led.reserve("c6a", "again", pool="c6a", convert=1)
+    with pytest.raises(rm.BudgetExceeded):
+        led.reserve("c6a", "wake", pool="c6a", wake=1)  # C6a 깨우기는 측정 몫(25)에서 센다
+    led.release("c6a", "cache hit", pool="c6a", convert=1)
+    assert led.data["usedC6a"]["convert"] == 2 and led.data["used"]["convert"] == 100
+    s = rm.Ledger(tmp_path / "ledger.json").summary()  # 파일에서 다시 읽어도 두 몫이 따로
+    assert s["measure"]["remaining"] == {"convert": 0, "upload": 0, "wake": 0}
+    assert s["c6a"]["remaining"] == {"convert": 1, "upload": 0, "wake": 0}
+    with pytest.raises(ValueError):
+        led.reserve("x", "bad", pool="other", convert=1)
+    legacy = tmp_path / "old.json"  # 재작업 전 장부(usedC6a 없음)도 읽힘
+    legacy.write_text(json.dumps({"caps": rm.CAPS, "used": {"convert": 2, "upload": 1, "wake": 1}, "entries": [],
+                                  "usage": [], "lastRequestAt": None, "lastWakeAt": None, "lastConversionAt": None}))
+    old = rm.Ledger(legacy)
+    assert old.data["usedC6a"] == {"convert": 0, "upload": 0, "wake": 0} and old.remaining("convert") == 98
+
+
+def test_t38_dec350_mock_ledger_cli_adds_to_chosen_pool(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(rm, "EVID", tmp_path)
+    assert rm.main(["ledger", "--rehearsal", "--env", "c6a", "--note", "manual", "--pool", "c6a",
+                    "--add-upload", "1", "--add-convert", "3"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["used"] == {"convert": 0, "upload": 0, "wake": 0}
+    assert out["c6a"]["used"] == {"convert": 3, "upload": 1, "wake": 0}
+    assert rm.main(["ledger", "--rehearsal", "--env", "c6a", "--note", "manual", "--pool", "c6a",
+                    "--add-convert", "1"]) == 5
+
+
+def test_t38_int_mock_rehearsal_records_state_mismatch_and_continues(capsys):
+    assert rm.state_mismatch(True, "not 'ready'") is False  # 루프백 리허설: 출력만 하고 진행
+    assert "recorded only" in capsys.readouterr().out
+    assert rm.state_mismatch(False, "not 'ready'") is True  # 실측: 멈춤(exit 6)
+    assert "stop" in capsys.readouterr().out
+
+
+def test_t38_c8_mock_snippet_import_carries_rep_bytes():
+    head = {"schema": "t38-v1", "runId": "rw-1",
+            "env": {"envId": "iphone-safari", "device": "iPhone 18 Pro Max", "os": "iOS 26.2", "browser": "Safari",
+                    "displayMode": "browser", "servedFrom": "railway", "connection": "wifi"},
+            "build": {"commit": "a24a44c", "engineVersion": "docling-2.157.0"}, "path": "railway", "doc": "sample-11p"}
+    entries = [{"metric": "first", "start": 1, "end": 5, "ms": 8000}, {"kind": "bytes", "total": 1000},
+               {"kind": "bytes", "total": 123456}, {"metric": "next", "start": 6, "end": 10, "ms": 6000}]
+    recs = rm.records_from_snippet(entries, head, 1, "ready")
+    assert [r["bytes"] for r in recs] == [{"total": 123456}, {"total": 123456}]  # 회차 끝 합계
+    assert [r["bytes"] for r in rm.records_from_snippet(entries[:1], head, 1, "ready")] == [{"total": None}]
+    for r in recs:
+        serve.validate_result(r)

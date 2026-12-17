@@ -1,8 +1,8 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-17(WSL2), T38 라운드 1 FAIL(STOPPED_ROUTING), 재작업 1 재개 대기. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-17(WSL2), T38 재작업 1 구현 뒤 STOPPED_APPROVAL(DEC-351~358 기록), 재개(재평가) 대기. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`, 라운드 1 FAIL, 누적 FAIL 1)
+- 현재 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`, 라운드 1 FAIL → 재작업 1 구현, 평가 전, 누적 FAIL 1)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
 - 목표: 3차 PRD(`docs/product/PRD3.md`, R3-001~011) 구현. SPEC §13(PR #38), G0 DEC-263~271(PR #39), T35~T37·T52 `done`, T38 `in_progress`, T39~T51 `todo`
 
@@ -22,7 +22,7 @@
 - T28 라운드 1 FAIL(누적 1): 운영 K1~K4·K6·K7 PASS, static·unit PASS, 로컬 e2e 20 failed(10은 T27 재작업 2 ab1ffbf 스크롤 잠금이 Linux Chrome에서 폭 1px 축소 추정, 9는 환경 추정, 1은 T15 증거 파일 없음). 이 기기에 uv Python 3.11 venv·npm ci 설치.
 
 ## 바로 다음 할 일
-1. T38: 사용자 결정 DEC-348~350 기록함(측정 중에만 터널, WSL2 fp32 미수행, C6a 별도 승인) → 재작업 1 재개 지시(resume_hint) → 재검증. 그 뒤 Railway(깨운 직후 25회, 절전 끄기)·iPhone(PO, 터널) 실측. 맥 항목 대기.
+1. T38: 사용자 지시로 재작업 1 재개(resume_hint 그대로 → 통합 C1 재수집·재평가). DEC-352 일반화 확인. 그 뒤 Railway(깨운 직후 25회, 절전 끄기)·iPhone(PO, 터널) 실측. 맥 항목 대기.
 2. 그다음 T39 G1 판정(T52 품질 값 사용). 서브에이전트 모델·effort 고정 여부(사용자 검토 중, HARNESS §1 변경·DEC 필요).
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 

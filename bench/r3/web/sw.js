@@ -23,6 +23,14 @@ function classify(url, origin) {
   return "app";
 }
 
+// cache.put 실패(저장 한도 등)는 받기 실패(asset_fetch_failed·model_fetch_failed)와 구분해 센다(measure.js와 같은 코드).
+const STORE_ERROR_HEADER = "x-flowbench-error";
+const STORE_ERROR_CODES = ["cache_put_quota_exceeded", "cache_put_failed"];
+
+function storeErrorCode(err) {
+  return err && err.name === "QuotaExceededError" ? "cache_put_quota_exceeded" : "cache_put_failed";
+}
+
 function emptyStats() {
   const network = {};
   const stored = {};
@@ -30,7 +38,9 @@ function emptyStats() {
     network[c] = { requests: 0, bytes: 0 };
     stored[c] = { requests: 0 };
   }
-  return { network, stored };
+  const storeFailures = {};
+  for (const code of STORE_ERROR_CODES) storeFailures[code] = 0;
+  return { network, stored, storeFailures };
 }
 
 let stats = null;
@@ -52,6 +62,8 @@ function loadStats() {
         stats.network[c] = stats.network[c] || { requests: 0, bytes: 0 };
         stats.stored[c] = stats.stored[c] || { requests: 0 };
       }
+      stats.storeFailures = stats.storeFailures || {};
+      for (const code of STORE_ERROR_CODES) stats.storeFailures[code] = stats.storeFailures[code] || 0;
       return stats;
     })();
   }
@@ -72,6 +84,8 @@ async function count(kind, category, bytes) {
   if (kind === "network") {
     stats.network[category].requests += 1;
     stats.network[category].bytes += bytes;
+  } else if (kind === "storeFailure") {
+    stats.storeFailures[category] = (stats.storeFailures[category] || 0) + 1; // category 자리에 오류 코드
   } else {
     stats.stored[category].requests += 1;
   }
@@ -107,7 +121,17 @@ async function handle(request, origin) {
     // 페이지가 다 받았을 때 저장도 끝나 있게 한다: 최초 다운로드 시간 = 받기 + 저장)
     const len = Number(resp.headers.get("content-length"));
     const key = navigate ? new URL(request.url).pathname : request;
-    await cache.put(key, resp);
+    try {
+      await cache.put(key, resp);
+    } catch (err) {
+      // 저장 한도 등으로 쓰지 못했다: 네트워크 바이트는 센 뒤 507 + 오류 코드 머리글로 돌려준다
+      // (페이지가 받기 실패와 구분한다. 본문은 cache.put이 이미 읽었으므로 다시 보내지 않는다).
+      const code = storeErrorCode(err);
+      await count("network", category, Number.isFinite(len) && len > 0 ? len : 0);
+      await count("storeFailure", code);
+      return new Response(null, { status: 507, statusText: "Insufficient Storage",
+        headers: { [STORE_ERROR_HEADER]: code } });
+    }
     const stored = await cache.match(key, { ignoreVary: true });
     const bytes = Number.isFinite(len) && len > 0 ? len : (await stored.clone().arrayBuffer()).byteLength;
     await count("network", category, bytes);
@@ -140,5 +164,6 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function") 
 }
 
 // Node 단위 테스트용(vm 컨텍스트에서 읽는다). 브라우저에서는 쓰지 않는다.
-self.__flowbenchSW = { classify, handle, emptyStats, CATEGORIES, CACHE_ASSETS, CACHE_META, STATS_KEY,
+self.__flowbenchSW = { classify, handle, emptyStats, storeErrorCode, CATEGORIES, CACHE_ASSETS, CACHE_META, STATS_KEY,
+  STORE_ERROR_HEADER, STORE_ERROR_CODES,
   resetForTest: () => { stats = null; loading = null; writing = Promise.resolve(); } };

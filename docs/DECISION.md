@@ -372,6 +372,14 @@
 | DEC-348 | T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부 | DEC-332·333, T38 C3·C9 | 승인 (사용자, 2026-12-17) |
 | DEC-349 | T38 WSL2 Chrome의 fp32-webgpu 경로는 미수행(SwiftShader, 하드웨어 GPU 아님) | PRD3 K5~K8, DEC-271·316·345, T38 C2·C4·C5 | 승인 (사용자, 2026-12-17) |
 | DEC-350 | T38 C6a 호출을 측정 상한과 따로 별도 승인(업로드 1·변환 최대 3) | DEC-269·274·331·336·337, T38 C6a·C7 | 승인 (사용자, 2026-12-17) |
+| DEC-351 | T38 벤치 저장 실패 코드(`cache_put_*`)와 저장소 사용량 측정 | PRD3 K5·K8, DEC-333·341, T38 C2·C5 | 확인 대기 |
+| DEC-352 | T38 소프트웨어 WebGPU 어댑터에서 fp32-webgpu 측정 시작 거절(DEC-349 구현·일반화) | PRD3 K6, DEC-316·349 | 확인 대기 |
+| DEC-353 | T38 증거 경로(evidencePath)는 수집 서버가 채운다 | PRD3 §8.2, T38 C8, DEC-333 | 확인 대기 |
+| DEC-354 | T38 시간 기록과 전송량의 연결 규칙 | PRD3 §8.2·K8, T38 C8 | 확인 대기 |
+| DEC-355 | T38 집계 판정 보완: 지속 실행 5분, K8 모델 포함 상한, DEC-349 미수행 | PRD3 K7·K8, DEC-338·345·349, T38 C4·C5 | 확인 대기 |
+| DEC-356 | T38 Railway 장부의 C6a 몫(DEC-350 구현) | DEC-331·336·350, T38 C6a·C7 | 확인 대기 |
+| DEC-357 | T38 루프백 리허설에서 서버 상태 조건은 기록만 함 | DEC-335, T38 C2 | 확인 대기 |
+| DEC-358 | T38 측정 저장소 조건: 디스크 영속 프로필, iPhone 누적 확인, 터널 닫힘 확인 | DEC-341·348·351, T38 C2·C3 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -3400,7 +3408,7 @@
 - **Related Requirement**: T38 C1·C8, PRD3 §8.2, DEC-268
 - **Issue**: 수집 엔드포인트의 키·값·오류·저장 방식이 정해져 있지 않았다.
 - **Options**: ① 허용 목록(평면 기록, 기록 하나에 시점 하나) ② 자유 JSON에서 금지 키만 빼기
-- **Decision**: (generator-backend 초안) ①. 정본은 `bench/r3/serve.py` `RESULT_SCHEMA`. 문자열은 정규식 값만(라벨 60자 ASCII, 문서 ID는 점 없는 소문자, 해시 hex64, 오류 snake_case 40자), `.pdf` 끝·`..` 포함 문자열 거절. 본문 16 KB 초과 413, 프로세스당 20,000건 초과 429, 길이 머리글 없음 411, 400 응답은 `{error,key}`만. 저장 `docs/evidence/T38/raw/<envId>.jsonl`(키 정렬 한 줄). `GET /api/results/schema`는 `{schema,fields}`. 수집은 `main()` 기동 때만 켜지고 `--no-results`로 끔, `--models`는 `/models/` 연결. 라운드 1 C8 FAIL: 원자료에 `evidencePath`가 채워지지 않음 → 재작업에서 보완.
+- **Decision**: (generator-backend 초안) ①. 정본은 `bench/r3/serve.py` `RESULT_SCHEMA`. 문자열은 정규식 값만(라벨 60자 ASCII, 문서 ID는 점 없는 소문자, 해시 hex64, 오류 snake_case 40자), `.pdf` 끝·`..` 포함 문자열 거절. 본문 16 KB 초과 413, 프로세스당 20,000건 초과 429, 길이 머리글 없음 411, 400 응답은 `{error,key}`만. 저장 `docs/evidence/T38/raw/<envId>.jsonl`(키 정렬 한 줄). `GET /api/results/schema`는 `{schema,fields}`. 수집은 `main()` 기동 때만 켜지고 `--no-results`로 끔, `--models`는 `/models/` 연결. 라운드 1 C8 FAIL: 원자료에 `evidencePath`가 채워지지 않음 → DEC-353(서버가 채움)으로 보완.
 - **Reason**: 블록 텍스트·파일명·PDF 바이트가 들어올 자리를 없애고, 터널로 열린 동안 디스크가 차지 않게 한다.
 - **Impact**: 프런트 측정 모드(`measure.js` `RESULT_SPEC`)가 이 표의 사본이며 테스트로 대조한다. 키 변경은 양쪽 동시 갱신.
 - **Status**: 확인 대기
@@ -3427,7 +3435,7 @@
 - **Related Requirement**: DEC-269·331, T38 C6a·C7
 - **Issue**: 상한을 언제 어떻게 세는지, C6a 호출을 어디에 넣는지 정해져 있지 않았다.
 - **Options**: ① 요청 전 예약·모든 환경 합계·실제 깨움만 셈 ② 측정 뒤 집계. C6a: (a) 계획 안에서 C6a 몫을 뺌 (b) C6a용 소량 별도 승인
-- **Decision**: (generator-backend 초안) ①. 장부 `docs/evidence/T38/railway/ledger.json`. 예약이 상한을 넘으면 아무것도 더하지 않고 exit 5. 캐시 적중으로 확인된 변환·깨움이 아닌 깨우기는 예약 반환. 수동 측정(iPhone·맥 Safari)은 회차 전 `ledger --add-*`. `usage`로 금액 기록, $5 이상 exit 5. 루프백 리허설은 별도 장부. C6a(업로드 1·변환 1~3)는 (b) 별도 승인(DEC-350, 사용자 2026-12-17): 장부에서 측정 상한과 따로 센다.
+- **Decision**: (generator-backend 초안) ①. 장부 `docs/evidence/T38/railway/ledger.json`. 예약이 상한을 넘으면 아무것도 더하지 않고 exit 5. 캐시 적중으로 확인된 변환·깨움이 아닌 깨우기는 예약 반환. 수동 측정(iPhone·맥 Safari)은 회차 전 `ledger --add-*`. `usage`로 금액 기록, $5 이상 exit 5. 루프백 리허설은 별도 장부. C6a(업로드 1·변환 1~3)는 (b) 별도 승인(DEC-350, 사용자 2026-12-17): 장부에서 측정 상한과 따로 센다(구현 DEC-356).
 - **Reason**: 비용 상한을 요청 전에 지킨다.
 - **Impact**: 장부가 C7 근거다. 맥 환경 NOT TESTED로 실제 여유가 남을 수 있다.
 - **Status**: 확인 대기
@@ -3445,7 +3453,7 @@
 - **Related Requirement**: PRD3 §4·K5~K8, DEC-266, T38 C6
 - **Issue**: 판정 값, 비율 기준, 표본 부족, 중앙값 정의가 정해져 있지 않았다.
 - **Options**: ① 아래 규칙 ② 목표만 표시
-- **Decision**: (generator-backend 초안) ①. 중앙값 statistics.median, n<5 '표본 부족'(MIN_REPS). 판정 값: 충족/미달/표본 부족/미기록/기록만/비교 불가. first·next·reopen 목표는 Railway 포함 모든 경로, reopen은 재변환 0·문서 전송 0도 요구. 기기/Railway 비는 같은 환경·문서·구간·시점의 Railway(준비됨·캐시 미적중) 행이 하나일 때만. 지속 실행: 30회 이상·강제 종료·새로고침·오저장 0·증가율 ≤50%. 전송량 상한 15/100/200 MB(십진), 자동 모델 내려받기 0, 내려받기 전 크기 표시. 허용 밖 줄 제외·수 셈, 시각 없이 정렬 출력. 라운드 1 FAIL: 지속 실행 5분 조건 미검사(C4), K8 상한에 모델 바이트 제외(C5) → 재작업에서 고침.
+- **Decision**: (generator-backend 초안) ①. 중앙값 statistics.median, n<5 '표본 부족'(MIN_REPS). 판정 값: 충족/미달/표본 부족/미기록/기록만/비교 불가. first·next·reopen 목표는 Railway 포함 모든 경로, reopen은 재변환 0·문서 전송 0도 요구. 기기/Railway 비는 같은 환경·문서·구간·시점의 Railway(준비됨·캐시 미적중) 행이 하나일 때만. 지속 실행: 30회 이상·강제 종료·새로고침·오저장 0·증가율 ≤50%. 전송량 상한 15/100/200 MB(십진), 자동 모델 내려받기 0, 내려받기 전 크기 표시. 허용 밖 줄 제외·수 셈, 시각 없이 정렬 출력. 라운드 1 FAIL: 지속 실행 5분 조건 미검사(C4), K8 상한에 모델 바이트 제외(C5) → DEC-355로 보완.
 - **Reason**: 미달을 미달로 남기고 같은 입력이면 같은 표를 낸다.
 - **Impact**: T39 비교표 입력.
 - **Status**: 확인 대기
@@ -3508,7 +3516,7 @@
 - **Related Requirement**: PRD3 K7
 - **Issue**: 30회와 5분의 관계, 전후 표본 수, 과부하·숨김·오저장 정의가 정해져 있지 않다.
 - **Options**: ① 아래 값 ② 다른 값
-- **Decision**: (generator-frontend 초안) ①. 1–5 이전 5회 → 1–5·6–10 번갈아 30회 이상이면서 활성 5분 이상(숨김 시간 제외, 안전 상한 MAX_SUSTAINED 400회, 측정 회차 MAX_RUNS 50) → 1–5 이후 5회, 증가율 (이후 ÷ 이전 − 1)×100 소수 1자리. 숨김이 낀 변환 시간은 표본 제외. 오저장 = 저장 후 다시 읽은 해시가 결과 해시·같은 구간 첫 결과와 다름. crashes = 결과 없이 예외로 끝난 변환, reloads = localStorage 표지가 남은 채 다시 열림. 과부하 = 워치독 120초(WATCHDOG_MS) 초과 시 워커 끊고 모델 다시 읽어 1회 재시도, `overload_at=n`이면 n번째에 1 ms 워치독. 숨김: 새 변환 멈춤, 보인 뒤 첫 성공을 복구. 메모리 measureUserAgentSpecificMemory → performance.memory → null, 배터리 getBattery 또는 null, 발열 unmeasured. 라운드 1 FAIL(C4): 400회 상한이 5분보다 먼저 끝내 nomodel이 13~19초에 '충족' → 재작업. WSL2 headless Chrome의 fp32-webgpu(SwiftShader, 구간당 약 300초)는 DEC-349로 미수행.
+- **Decision**: (generator-frontend 초안, 재작업 1에서 갱신) ①. 1–5 이전 5회 → 1–5·6–10 번갈아 30회 이상이면서 활성 5분 이상(숨김 시간 제외, 측정 회차 MAX_RUNS 50; 재작업 1에서 400회 종료 상한 삭제) → 1–5 이후 5회, 증가율 (이후 ÷ 이전 − 1)×100 소수 1자리. 숨김이 낀 변환 시간은 표본 제외. 오저장 = 저장 후 다시 읽은 해시가 결과 해시·같은 구간 첫 결과와 다름. crashes = 결과 없이 예외로 끝난 변환, reloads = localStorage 표지가 남은 채 다시 열림. 과부하 = 워치독 120초(WATCHDOG_MS) 초과 시 워커 끊고 모델 다시 읽어 1회 재시도, `overload_at=n`이면 n번째에 1 ms 워치독. 숨김: 새 변환 멈춤, 보인 뒤 첫 성공을 복구. 메모리 measureUserAgentSpecificMemory → performance.memory → null, 배터리 getBattery 또는 null, 발열 unmeasured. 라운드 1 FAIL(C4): 400회 상한이 5분보다 먼저 끝내 nomodel이 13~19초에 '충족' → 재작업 1: 종료 상한 삭제(30회·5분 둘 다 채울 때만 끝남), 변환별 기록은 연속 구간 앞 400회(`SUSTAINED_RECORD_LIMIT`)와 모든 실패만 전송(전후 표본은 항상), 실패 30회(`SUSTAINED_FAILURE_LIMIT`)에서 멈추고 요약 `sustained_failure_limit`·ok=false, 연속 구간 저장 키는 구간마다 하나(`sustained-loop`)를 덮어씀, 구간 저장 실패는 그 변환의 실패(`cache_put_*`). 판정 쪽은 DEC-355. WSL2 headless Chrome의 fp32-webgpu(SwiftShader, 구간당 약 300초)는 DEC-349로 미수행.
 - **Reason**: K7 문구를 그대로 잴 수 있게 한다.
 - **Impact**: Safari는 메모리·배터리 미측정. 데스크톱 자동화로는 숨김 시험 불가(흉내 훅 없음, 실제 visibilitychange만).
 - **Status**: 확인 대기
@@ -3557,6 +3565,78 @@
 - **Reason**: K5 측정 횟수를 줄이지 않으면서 DEC-274 대조를 한다. 추가 비용은 무시할 수준이다.
 - **Impact**: `railway_measure.py` 장부에 C6a 별도 칸이 필요하다(재작업). C7 판정은 측정 몫·C6a 몫을 각각 상한과 대조한다.
 - **Status**: 승인 (사용자, 2026-12-17)
+
+### DEC-351 · T38 벤치 저장 실패 코드(`cache_put_*`)와 저장소 사용량 측정
+- **Related Requirement**: PRD3 K5·K8, DEC-333·341, T38 C2·C5
+- **Issue**: 시크릿·tmpfs 프로필에서 SW cache.put이 실패했는데 받기 실패(asset_fetch_failed, ERR_FAILED)와 구분되지 않았다.
+- **Options**: ① 별도 코드와 507 응답 ② 받기 실패로 유지
+- **Decision**: (generator-frontend 재작업 1 초안) ①. `cache_put_quota_exceeded`(QuotaExceededError)와 `cache_put_failed`(그 밖). SW는 `507`과 머리글 `x-flowbench-error`로 돌려주고 `storeFailures`로 센다. 페이지는 저장 실패 코드를 받기 실패 코드보다 먼저 쓴다. 회차 정리 전후 `navigator.storage.estimate`를 재 상태·화면 로그에 남기고, 서버 스키마에 `storage` 칸이 있을 때만 기록에 넣는다(현재 serve.py에 칸 없음 → 기록 안 됨, 계약 추가는 미정).
+- **Reason**: 저장 한도 문제와 네트워크 문제를 나눠 판정한다.
+- **Impact**: 507 응답에는 본문이 없다. 시크릿 창에서는 정리 뒤에도 사용량이 줄지 않는다(실측: 회차마다 약 105 MB 누적, 5회차 한도).
+- **Status**: 확인 대기
+
+### DEC-352 · T38 소프트웨어 WebGPU 어댑터에서 fp32-webgpu 측정 시작 거절(DEC-349 구현·일반화)
+- **Related Requirement**: PRD3 K6, DEC-316·349
+- **Issue**: DEC-349는 WSL2 Chrome만 정했다. 다른 환경에서 소프트웨어 어댑터가 잡히는 경우는 정해져 있지 않다.
+- **Options**: ① wsl2-chrome과 모든 소프트웨어 어댑터에서 fp32-webgpu 시작 거절 ② wsl2만 거절, 나머지는 기록만
+- **Decision**: (generator-frontend 재작업 1 초안) ① 임시안. 코드 `fp32_webgpu_not_measured_wsl2`(envId wsl2-chrome), `webgpu_software_adapter`(isFallbackAdapter 또는 info.isFallbackAdapter 참, 또는 이름에 swiftshader·llvmpipe·lavapipe). 다른 환경으로 넓히는 부분은 사용자 확인 필요.
+- **Reason**: K6은 실제 WebGPU 실행을 요구하고 소프트웨어 값은 지원 근거가 될 수 없다.
+- **Impact**: 하드웨어 GPU가 없는 환경에서는 fp32 측정이 시작되지 않고 미수행이 된다.
+- **Status**: 확인 대기
+
+### DEC-353 · T38 증거 경로(evidencePath)는 수집 서버가 채운다
+- **Related Requirement**: PRD3 §8.2, T38 C8, DEC-333
+- **Issue**: 원자료에 evidencePath를 누가 채울지 정해져 있지 않아 587건 모두 비어 있었다.
+- **Options**: ① 서버가 저장 파일 경로로 채움 ② 페이지가 보냄
+- **Decision**: (generator-backend 재작업 1 초안) ①. `ResultStore.add`가 저장소 기준 경로(`<접두사>/<envId>.jsonl`)를 채우고 보낸 값은 덮어쓴다. 저장 폴더가 `docs/evidence/T38/` 밖이면 `--evidence-prefix` 필요, 없으면 기동 거절(exit 2). `railway_measure.py` run·import도 같은 저장소를 거친다.
+- **Reason**: 저장 위치는 서버만 정확히 안다.
+- **Impact**: DEC-333의 '재작업에서 보완'을 이 항목이 대체한다. 페이지 사본 스키마는 바꾸지 않는다.
+- **Status**: 확인 대기
+
+### DEC-354 · T38 시간 기록과 전송량의 연결 규칙
+- **Related Requirement**: PRD3 §8.2·K8, T38 C8
+- **Issue**: 기기 경로 시간 기록 529건에 bytes가 없었다.
+- **Options**: ① 회차 단위 전송량 기록에 집계가 연결 ② 모든 기록에 bytes 복제
+- **Decision**: (generator-backend 재작업 1 초안) ①. 연결 순서: 기록 자신의 `bytes.total` → 같은 환경·runId·rep·경로의 transfer(없으면 download) → 같은 환경·runId·경로(실행 연결) → 누락. §8.2 표는 '기록 n · 회차 연결 n · 실행 연결 n (누락 n)'. Railway는 회차별 응답 머리글+본문 합, wake는 health 본문, 실패 회차는 실패 전까지 받은 바이트. iPhone 스니펫 `__t38bytes()`(transferSize, 없으면 encodedBodySize 합)를 회차의 모든 기록에 붙인다.
+- **Reason**: 전송량은 회차 단위로 잰다.
+- **Impact**: 지속 실행 실행에 전송량 기록이 없으면 누락으로 잡힌다(라운드 1 원자료 411건).
+- **Status**: 확인 대기
+
+### DEC-355 · T38 집계 판정 보완: 지속 실행 5분, K8 모델 포함 상한, DEC-349 미수행
+- **Related Requirement**: PRD3 K7·K8, DEC-338·345·349, T38 C4·C5
+- **Issue**: 지속 실행의 5분 조건과 K8의 모델 포함 상한이 판정에 빠져 있었고, DEC-349를 표에 어떻게 반영할지 정해져 있지 않았다.
+- **Options**: ① 아래 규칙 ② 기록만 하고 판정하지 않음
+- **Decision**: (generator-backend 재작업 1 초안) ①. 지속 실행은 runs ≥ 30이고 elapsedS ≥ 300일 때만 판정, 5분 미만 '조건 미충족', elapsedS 없음 '미기록'. K8 상한은 extra+model 합계와 대조, 하나라도 없으면 '미기록', 표에 엔진·런타임·모델·합계 열과 `targets.extraLimitIncludesModel=true`. (wsl2-chrome, fp32-webgpu)는 시간·비·지속 실행·전송량 모두 '미수행 (소프트웨어 WebGPU(SwiftShader), DEC-349)', 값은 참고 표시, `notPerformed` 목록 출력. 판정 값에 '조건 미충족'·'미수행' 추가.
+- **Reason**: PRD3 문장과 DEC-349를 그대로 반영한다.
+- **Impact**: DEC-338·345 본문의 '재작업에서 고침'을 이 항목이 대체한다.
+- **Status**: 확인 대기
+
+### DEC-356 · T38 Railway 장부의 C6a 몫(DEC-350 구현)
+- **Related Requirement**: DEC-331·336·350, T38 C6a·C7
+- **Issue**: C6a 호출을 측정 몫과 따로 세는 방법이 장부에 없었다.
+- **Options**: ① 장부에 몫 두 개 ② 장부 파일 두 개
+- **Decision**: (generator-backend 재작업 1 초안) ①. 측정 몫 `used`/`caps`(100/50/25), C6a 몫 `usedC6a`/`capsC6a`(변환 3·업로드 1·깨우기 0), 각 몫은 자기 상한하고만 대조. C6a가 서버를 깨우면 그 깨우기는 측정 몫 25에서 센다. `ledger --pool measure|c6a`, `Ledger.summary()`, 초과 메시지에 DEC-350. 재작업 전 장부 파일도 읽는다.
+- **Reason**: DEC-350 총 상한(변환 103·업로드 51·깨우기 25)을 지킨다.
+- **Impact**: C7은 몫별 summary()로 대조한다.
+- **Status**: 확인 대기
+
+### DEC-357 · T38 루프백 리허설에서 서버 상태 조건은 기록만 함
+- **Related Requirement**: DEC-335, T38 C2
+- **Issue**: 로컬 서버는 잠들지 않고 리허설 장부는 비어 있어, 절차대로 돌리면 exit 6으로 멈췄다.
+- **Options**: ① 루프백에서는 조건을 기록만 함 ② 장부를 미리 준비하는 절차
+- **Decision**: (generator-backend 재작업 1 초안) ①. 루프백이면 `state_mismatch()`로 불일치를 출력하고 진행, serverState는 관측 값. 실측(https)은 그대로 exit 6. 리허설은 임시 비밀번호 파일(`--password-file`)과 `FLOWREADER_STATIC_DIR=frontend/dist`, 순서 ready → after-wake(`--idle-wait-min 0`) → c6a → ledger(MEASURE §5.2).
+- **Reason**: 장부를 꾸며 적지 않는다.
+- **Impact**: 리허설 원자료의 serverState는 대부분 ready다.
+- **Status**: 확인 대기
+
+### DEC-358 · T38 측정 저장소 조건: 디스크 영속 프로필, iPhone 누적 확인, 터널 닫힘 확인
+- **Related Requirement**: DEC-341·348·351, T38 C2·C3
+- **Issue**: 시크릿 컨텍스트와 tmpfs 프로필에서는 지운 캐시 용량이 돌아오지 않았고, 터널을 닫았는지 확인하는 방법이 없었다.
+- **Options**: ① 절차서에 조건과 확인 방법 고정 ② 자동 검사 추가
+- **Decision**: (generator-backend 재작업 1 초안) ①. 데스크톱 자동 측정은 디스크 영속 프로필(`launch_persistent_context`)만, `findmnt -T <폴더> -o FSTYPE`로 tmpfs 아님 확인. iPhone FP32 반복 때는 `cache_put_*` 코드와 설정 → Safari → 고급 → 웹사이트 데이터 크기를 보고 이상하면 멈추고 데이터를 지운 뒤 같은 터널에서 처음부터. 터널은 측정 중에만 열고 Ctrl+C로 닫은 뒤 `pgrep -af cloudflared-linux-amd64`로 확인(MEASURE §2·§4).
+- **Reason**: 통합 확인에서 재현된 실패를 막는다.
+- **Impact**: 측정 시간이 늘 수 있다.
+- **Status**: 확인 대기
 
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
@@ -3894,10 +3974,19 @@
 | DEC-348 | PRD 작성자 확인 대상 아님(G1 측정) | T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부 | 승인 (사용자, 2026-12-17) |
 | DEC-349 | PRD 작성자 확인 대상 아님(G1 측정) | T38 WSL2 Chrome의 fp32-webgpu 경로는 미수행(SwiftShader, 하드웨어 GPU 아님) | 승인 (사용자, 2026-12-17) |
 | DEC-350 | PRD 작성자 확인 대상 아님(G1 측정) | T38 C6a 호출을 측정 상한과 따로 별도 승인(업로드 1·변환 최대 3) | 승인 (사용자, 2026-12-17) |
+| DEC-351 | PRD 작성자 확인 대상 아님(G1 측정) | T38 벤치 저장 실패 코드(`cache_put_*`)와 저장소 사용량 측정 | 확인 대기 |
+| DEC-352 | PRD 작성자 확인 대상 아님(G1 측정) | T38 소프트웨어 WebGPU 어댑터에서 fp32-webgpu 측정 시작 거절(DEC-349 구현·일반화) | 확인 대기 |
+| DEC-353 | PRD 작성자 확인 대상 아님(G1 측정) | T38 증거 경로(evidencePath)는 수집 서버가 채운다 | 확인 대기 |
+| DEC-354 | PRD 작성자 확인 대상 아님(G1 측정) | T38 시간 기록과 전송량의 연결 규칙 | 확인 대기 |
+| DEC-355 | PRD 작성자 확인 대상 아님(G1 측정) | T38 집계 판정 보완: 지속 실행 5분, K8 모델 포함 상한, DEC-349 미수행 | 확인 대기 |
+| DEC-356 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 장부의 C6a 몫(DEC-350 구현) | 확인 대기 |
+| DEC-357 | PRD 작성자 확인 대상 아님(G1 측정) | T38 루프백 리허설에서 서버 상태 조건은 기록만 함 | 확인 대기 |
+| DEC-358 | PRD 작성자 확인 대상 아님(G1 측정) | T38 측정 저장소 조건: 디스크 영속 프로필, iPhone 누적 확인, 터널 닫힘 확인 | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-17: DEC-351~358 추가(T38 재작업 1: generator-frontend 초안 351·352, generator-backend 초안 353~358 — Generator 번호 충돌로 메인 세션이 재번호), DEC-345·333·338·336 본문 보충. 확인 대기.
 - 2026-12-17: T38 사용자 결정 — DEC-348 ③ 승인(측정 중에만 터널), DEC-349 추가(WSL2 fp32 미수행), DEC-350 추가(C6a 별도 승인), DEC-336·345 본문 보충.
 - 2026-12-17: DEC-333~348 추가(T38 구현 1·라운드 1: generator-backend 초안 333~340, generator-frontend 초안 341~347, 터널 공개 범위 348 임시안, 메인 세션 기록, 확인 대기).
 - 2026-12-17: DEC-331·332 추가(T38 착수 전 사용자 결정: Railway 측정 계획, iPhone HTTPS 방법, 승인).

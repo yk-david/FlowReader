@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`)
-- 마지막 평가: T38 라운드 1 · 전체 FAIL (STOPPED_ROUTING, 2026-12-17)
+- 마지막 평가: T38 라운드 1 · 전체 FAIL (재작업 1 구현 뒤 STOPPED_APPROVAL, 평가 전)
 - 누적 전체 FAIL: T38 1
-- 남은 항목·확인 주체: FAIL C4·C5·C8(재작업), 의사결정 기록(DEC-333~348 기록, 재검증). NOT TESTED C2·C6a·C7(Railway·맥 실측), C3(PO iPhone). 사용자 결정 DEC-348~350 반영(WSL2 fp32 미수행, C6a 별도 승인 → 장부 수정 필요). 맥 필요 항목은 DEC-332 대기
+- 남은 항목·확인 주체: 재작업 1 재평가(C4·C5·C8·의사결정 기록 + 회귀). NOT TESTED C2·C6a·C7(Railway·맥 실측), C3(PO iPhone). 사용자 확인: DEC-352 일반화. 맥 필요 항목은 DEC-332 대기
 - 증거: `docs/evidence/T38/` (WSL2, Git 제외)
-- 다음 단계: 사용자 지시로 재작업 1 재개(rework: backend C8·C5·C4 집계, frontend C4; recheck: resume_hint). 그 뒤 Railway·iPhone 실측 일정
+- 다음 단계: 사용자 지시로 resume_hint 그대로 재개(같은 rework·recheck, 통합 확인에서 브라우저 C1 재수집 포함) → 재평가
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -1995,6 +1995,14 @@ task-pipeline wf_69ca342e-3de(사용자 지시). 공용 기록 해시는 workflo
 - FAIL 담당: C8 → generator-backend, C4 → generator-frontend(5분 조건)·generator-backend(집계 판정), C5 → generator-backend, 의사결정 기록 → 메인 세션(기록 완료, 재검증 대상).
 - 사용자 확인 필요: DEC-336 C6a 호출 몫((a) 계획 안 / (b) 별도 소량 승인), DEC-345 WSL2 fp32 SwiftShader와 워치독 120초, DEC-348 터널로 쓰기 엔드포인트·`/models/` 공개.
 - 사용자 결정(2026-12-17): C6a는 별도 승인(DEC-350, 변환 103·업로드 51 총 상한), WSL2 fp32-webgpu는 미수행(DEC-349), 터널은 측정 중에만(DEC-348 ③ 승인).
+
+### T38 · 재작업 1 → STOPPED_APPROVAL (평가 전, 누적 FAIL 1, 2026-12-17 WSL2)
+
+task-pipeline wf_fa82dd2d-d2f(사용자 지시, rework: 평가 FAIL C4·C5·C8 + 사용자 결정 DEC-348~350 + 통합 지적 INT-rehearsal·INT-sw-cache 포함). 공용 기록 해시는 workflow 전후 변경 0. Generator 두 역할이 DEC 초안 기록을 needs_approval로 올려(C-06) 평가 전에 멈춤.
+- 재작업 1(generator-frontend): `measure.js`·`measure-page.js` 지속 실행 400회 종료 상한 삭제(30회·5분 둘 다), 변환별 기록 상한 400·실패 30회 중단·덮어쓰는 저장 키. `sw.js` cache.put 실패 → 507·`cache_put_quota_exceeded`/`cache_put_failed`, 회차 전후 storage.estimate(스키마 칸 없어 기록 안 됨). DEC-349 시작 거절(`fp32_webgpu_not_measured_wsl2`, 소프트웨어 어댑터 `webgpu_software_adapter`). node 57 passed. R: nomodel 지속 실행 300 s·8975회·증가율 −2.8%·오류 0, 시크릿 int8 5회차 `cache_put_quota_exceeded`(회차마다 약 105 MB 누적), DEC-349 거절 확인. COMPOUND 확인함: C-06·C-08·C-13·C-20.
+- 재작업 1(generator-backend): `serve.py` evidencePath 서버 채움·`--evidence-prefix`, `aggregate.py` 5분 조건·K8 모델 포함·DEC-349 미수행·전송량 연결, `railway_measure.py` C6a 몫 장부·루프백 리허설 조건 기록만·wake/실패 bytes·스니펫 bytes, MEASURE §0·§2·§4·§5.1~5.3·§6~§8, 테스트 41 → 50(bench 131 passed). R: 실제 POST evidencePath 덮어쓰기, 루프백 리허설(로컬 제품 서버) ready·after-wake·c6a 모두 exit 0·same=True, 장부 측정 몫 변환 4·업로드 2, C6a 몫 변환 3·업로드 1. Railway 호출 0. 브라우저 C1 재수집은 프런트 동시 수정으로 미실행. COMPOUND 확인함: C-01·C-02·C-05·C-06·C-08·C-13·C-20.
+- 메인 세션 기록: DEC-351~358(Generator 번호 충돌로 재번호: 프런트 351·352, 백엔드 353~358), DEC-333·336·338·345 본문 보충.
+- 남은 관찰: `storage` 스키마 칸 미합의(값은 로그에만), 통합 원자료의 int8 transfer 중 `model: 0` 행이 '충족'으로 집계됨(Evaluator 확인 필요), 화면 숨김 복구는 PO 실기기.
 
 ## 블로커·열린 항목
 

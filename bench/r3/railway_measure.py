@@ -15,13 +15,17 @@
   copies  iPhone·Safari 수동 측정용 바이트만 다른 사본(serve.py `--extra`로 iPhone에 내려받게 한다).
   import  맥 Safari 원격 웹 속성 보기 콘솔 스니펫(MEASURE.md) 출력 JSON 한 회차를 허용 키 검사 뒤 원자료에 덧붙인다.
 
-호출 수 상한(DEC-331, 모든 환경 합계): 실제 변환 100 · 업로드 50 · 깨우기 25. 요청을 보내기 **전에** 장부에 예약하고 상한을
-넘으면 보내지 않고 멈춘다(exit 5). 캐시 적중으로 확인된 변환은 예약을 돌려준다. 장부: docs/evidence/T38/railway/ledger.json.
+호출 수 상한(DEC-331, 모든 환경 합계): 실제 변환 100 · 업로드 50 · 깨우기 25. C6a(DEC-350 별도 승인)는 업로드 1 · 변환 3을
+측정 몫과 **따로** 센다(장부 `usedC6a`, C6a의 깨우기는 측정 몫 25 안에서 셈 — 총 상한 변환 103·업로드 51·깨우기 25).
+요청을 보내기 **전에** 장부에 예약하고 상한을 넘으면 보내지 않고 멈춘다(exit 5). 캐시 적중으로 확인된 변환은 예약을 돌려준다.
+장부: docs/evidence/T38/railway/ledger.json.
 마지막 요청 뒤 `AWAKE_WINDOW_S`(10분) 안이면 서버가 깨어 있다고 보고 깨우기 예약을 하지 않는다.
 
 비밀번호는 `~/.flowreader_pw`(HANDOFF 방식)에서만 읽고 `Secret`으로 감싼다. 증거·로그·출력·기본값에 넣지 않는다.
 배포 주소는 `--base-url` 또는 환경 변수 `FLOWREADER_BASE_URL`(기본값 없음). 주소가 127.0.0.1·localhost면 리허설로 보고
-장부·원자료를 `docs/evidence/T38/rehearsal/`에 따로 쓴다(실측 원자료·장부와 섞지 않음).
+장부·원자료를 `docs/evidence/T38/rehearsal/`에 따로 쓴다(실측 원자료·장부와 섞지 않음). 리허설에서는 로컬 서버가 잠들지
+않고 장부도 비어 있으므로 '깨운 직후'·'준비됨' 조건을 검사만 하고 멈추지 않는다(조건 불일치를 출력하고, 기록의
+serverState는 요청 값이 아니라 관측 값: health가 깨움이면 after-wake, 아니면 ready).
 
 원자료: docs/evidence/T38/raw/<envId>.jsonl (serve.validate_result로 검사한 허용 키만). 블록 원문·파일명·PDF 바이트 0.
 """
@@ -56,6 +60,8 @@ SAMPLE_DOC = "sample-11p"
 EVID = ROOT / "docs" / "evidence" / "T38"
 PW_FILE = Path.home() / ".flowreader_pw"
 CAPS = {"convert": 100, "upload": 50, "wake": 25}  # DEC-331(사용자 승인 2026-12-17), 모든 환경 합계
+CAPS_C6A = {"convert": 3, "upload": 1, "wake": 0}  # DEC-350(사용자 승인 2026-12-17), 측정 몫과 따로. 깨우기는 측정 몫에서
+POOLS = ("measure", "c6a")
 AWAKE_WINDOW_S = 600  # 마지막 요청 뒤 이 시간 안이면 깨어 있다고 본다(잠들기까지 약 30분, 여유 20분)
 AFTER_WAKE_S = 3.0  # /api/health가 이보다 오래 걸리거나 재시도했으면 '깨움'으로 본다(T28과 같은 기준)
 WAKE_TIMEOUT_S = 600
@@ -132,17 +138,30 @@ def dirs_for(base_url: str) -> tuple[Path, Path]:
 # ---------- 호출 수 장부 (C7, DEC-331) ----------
 
 class Ledger:
-    """예약 → 요청 → (캐시 적중이면) 반환. 파일은 바뀔 때마다 바로 쓴다(중간에 죽어도 예약은 남음 = 보수적)."""
+    """예약 → 요청 → (캐시 적중이면) 반환. 파일은 바뀔 때마다 바로 쓴다(중간에 죽어도 예약은 남음 = 보수적).
 
-    def __init__(self, path: Path, caps: dict | None = None):
+    몫(pool) 두 개를 따로 센다(DEC-350): `measure`(측정, `caps`/`used`, DEC-331) · `c6a`(C6a 표본 대조, `capsC6a`/`usedC6a`).
+    각 몫은 자기 상한하고만 대조한다(측정 몫을 다 써도 C6a 몫은 남고, 그 반대도 같다)."""
+
+    def __init__(self, path: Path, caps: dict | None = None, caps_c6a: dict | None = None):
         self.path = Path(path)
         self.caps = dict(caps or CAPS)
+        self.caps_c6a = dict(caps_c6a or CAPS_C6A)
         if self.path.is_file():
             self.data = json.loads(self.path.read_text(encoding="utf-8"))
         else:
             self.data = {"caps": self.caps, "used": {k: 0 for k in self.caps}, "entries": [], "usage": [],
                          "lastRequestAt": None, "lastWakeAt": None, "lastConversionAt": None}
-        self.data["caps"] = self.caps  # 상한은 코드 상수(DEC-331)만 쓴다
+        self.data["caps"] = self.caps  # 상한은 코드 상수(DEC-331·350)만 쓴다
+        self.data["capsC6a"] = self.caps_c6a
+        self.data.setdefault("usedC6a", {k: 0 for k in self.caps_c6a})
+
+    def _pool(self, pool: str) -> tuple[dict, dict]:
+        if pool == "measure":
+            return self.caps, self.data["used"]
+        if pool == "c6a":
+            return self.caps_c6a, self.data["usedC6a"]
+        raise ValueError(f"unknown pool: {pool}")
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -150,27 +169,40 @@ class Ledger:
         tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         os.replace(tmp, self.path)
 
-    def remaining(self, kind: str) -> int:
-        return self.caps[kind] - self.data["used"][kind]
+    def remaining(self, kind: str, pool: str = "measure") -> int:
+        caps, used = self._pool(pool)
+        return caps[kind] - used[kind]
 
-    def reserve(self, env: str, note: str, **kinds: int) -> None:
-        """모든 종류가 상한 안일 때만 한꺼번에 더한다. 하나라도 넘으면 아무것도 더하지 않고 BudgetExceeded."""
-        over = {k: n for k, n in kinds.items() if n and self.data["used"][k] + n > self.caps[k]}
+    def reserve(self, env: str, note: str, pool: str = "measure", **kinds: int) -> None:
+        """그 몫의 모든 종류가 상한 안일 때만 한꺼번에 더한다. 하나라도 넘으면 아무것도 더하지 않고 BudgetExceeded."""
+        caps, used = self._pool(pool)
+        over = {k: n for k, n in kinds.items() if n and used[k] + n > caps[k]}
         if over:
-            raise BudgetExceeded(f"DEC-331 cap reached: {over} (used={self.data['used']}, caps={self.caps})")
+            dec = "DEC-350" if pool == "c6a" else "DEC-331"
+            raise BudgetExceeded(f"{dec} {pool} cap reached: {over} (used={used}, caps={caps})")
         for k, n in kinds.items():
             if n:
-                self.data["used"][k] += n
-        self.data["entries"].append({"at": now_iso(), "env": env, "note": note, "delta": {k: n for k, n in kinds.items() if n}})
+                used[k] += n
+        self.data["entries"].append({"at": now_iso(), "env": env, "note": note, "pool": pool,
+                                     "delta": {k: n for k, n in kinds.items() if n}})
         self.save()
 
-    def release(self, env: str, note: str, **kinds: int) -> None:
+    def release(self, env: str, note: str, pool: str = "measure", **kinds: int) -> None:
+        _, used = self._pool(pool)
         for k, n in kinds.items():
             if n:
-                self.data["used"][k] = max(0, self.data["used"][k] - n)
-        self.data["entries"].append({"at": now_iso(), "env": env, "note": note,
+                used[k] = max(0, used[k] - n)
+        self.data["entries"].append({"at": now_iso(), "env": env, "note": note, "pool": pool,
                                      "delta": {k: -n for k, n in kinds.items() if n}})
         self.save()
+
+    def summary(self) -> dict:
+        """C7 대조용: 몫별 사용·상한·남은 수."""
+        out = {}
+        for pool in POOLS:
+            caps, used = self._pool(pool)
+            out[pool] = {"used": dict(used), "caps": dict(caps), "remaining": {k: caps[k] - used[k] for k in caps}}
+        return out
 
     def touch(self, wake: bool = False, conversion: bool = False) -> None:
         t = time.time()
@@ -311,12 +343,13 @@ def probe_health(base_url: str, ledger: Ledger, env: str, timeout_s: float = WAK
     if not ledger.recently_awake():
         ledger.reserve(env, "health probe (possible wake)", wake=1)
         reserved = True
-    t0, attempts, last, body = time.perf_counter(), 0, None, None
+    t0, attempts, last, body, nbytes = time.perf_counter(), 0, None, None, 0
     while time.perf_counter() - t0 < timeout_s:
         attempts += 1
         try:
             r = httpx.get(f"{base_url}/api/health", timeout=60)
             last = r.status_code
+            nbytes += len(r.content)  # 응답 본문 바이트(전송량, 머리글 제외)
             if r.status_code == 200:
                 body = r.json()
                 break
@@ -330,13 +363,14 @@ def probe_health(base_url: str, ledger: Ledger, env: str, timeout_s: float = WAK
         ledger.release(env, "health probe: server was already awake", wake=1)
     if body is None:
         raise RuntimeError(f"/api/health not 200 within {timeout_s}s (last: {last})")
-    return {"ms": ms, "attempts": attempts, "woke": woke, "parserVersion": body.get("parserVersion")}
+    return {"ms": ms, "attempts": attempts, "woke": woke, "parserVersion": body.get("parserVersion"), "bytes": nbytes}
 
 
 class RepFailed(RuntimeError):
-    def __init__(self, code: str):
+    def __init__(self, code: str, total_bytes: int | None = None):
         super().__init__(code)
         self.code = code
+        self.total_bytes = total_bytes  # 실패 전까지 받은 바이트(전송량 기록용)
 
 
 def base_record(args, chrome_version: str | None, commit: str, parser_version: str | None) -> dict:
@@ -439,10 +473,10 @@ def run_rep(browser, args, ledger: Ledger, password: Secret, rep: int, state: st
             r.setdefault("basis", "playwright-ui")
             r["bytes"] = {"total": sizes["total"]}
         return recs
-    except RepFailed:
-        raise
+    except RepFailed as e:
+        raise RepFailed(e.code, sizes["total"]) from None
     except Exception as e:  # noqa: BLE001  (원인 이름만 남긴다. 메시지에 값이 섞일 수 있어 쓰지 않음)
-        raise RepFailed("rep_" + type(e).__name__.lower()[:30]) from None
+        raise RepFailed("rep_" + type(e).__name__.lower()[:30], sizes["total"]) from None
     finally:
         ctx.close()
 
@@ -456,7 +490,8 @@ def cmd_run(args) -> int:
     password = read_password(args.password_file)
     commit = git_commit()
     original_id = document_id(SAMPLE.read_bytes())
-    evidence_path = store.dir.relative_to(ROOT).as_posix() + f"/{args.env}.jsonl"
+    evidence_path = store.evidence_path(args.env)  # ResultStore가 저장 때 같은 값으로 채운다(C8)
+    rehearsal = is_loopback(args.base_url)
     tmp = Path(tempfile.mkdtemp(prefix="t38-railway-"))
     seq = 0
     exit_code = 0
@@ -471,40 +506,46 @@ def cmd_run(args) -> int:
                         print(f"rep {rep}: waiting {args.idle_wait_min} min with no requests (server sleep)", flush=True)
                         time.sleep(wait_s)
                         if ledger.recently_awake():  # 다른 프로세스가 그사이 요청했다
-                            print("server was used during the wait; not 'after-wake'. stop.", flush=True)
-                            return 6
+                            if state_mismatch(rehearsal, "server was used during the wait; not 'after-wake'"):
+                                return 6
                     elif not ledger.warm():
-                        print("not 'ready': no recent request or no conversion since the last wake. Run after-wake "
-                              "reps first (they warm the converter), then ready reps within 10 minutes.", flush=True)
-                        return 6
+                        if state_mismatch(rehearsal, "not 'ready': no recent request or no conversion since the last "
+                                          "wake. Run after-wake reps first (they warm the converter), then ready reps "
+                                          "within 10 minutes"):
+                            return 6
                     probe = probe_health(args.base_url, ledger, args.env)
                     if args.state == "ready" and probe["woke"]:
-                        print(f"rep {rep}: server was asleep (health {probe['ms']} ms); not 'ready'. stop.", flush=True)
-                        return 6
+                        if state_mismatch(rehearsal, f"rep {rep}: server was asleep (health {probe['ms']} ms); "
+                                          "not 'ready'"):
+                            return 6
                     if args.state == "after-wake" and not probe["woke"]:
-                        print(f"rep {rep}: server was not asleep (health {probe['ms']} ms). stop.", flush=True)
-                        return 6
+                        if state_mismatch(rehearsal, f"rep {rep}: server was not asleep (health {probe['ms']} ms)"):
+                            return 6
+                    observed = "after-wake" if probe["woke"] else "ready"
+                    # 실측은 위 검사로 요청 상태 == 관측 상태. 리허설은 관측 상태를 그대로 적는다(조건을 꾸며 적지 않음).
+                    state = observed if rehearsal else args.state
                     head = base_record(args, chrome_version, commit, probe.get("parserVersion"))
                     wake_rec = {**head, "seq": seq, "at": now_iso(), "metric": "wake", "rep": rep,
                                 "start": FIRST_SEG[0], "end": FIRST_SEG[1],
                                 "ms": probe["ms"], "wakeAttempts": probe["attempts"], "ok": True,
-                                "serverState": "after-wake" if probe["woke"] else "ready",
+                                "serverState": observed, "bytes": {"total": probe["bytes"]},
                                 "basis": "api-response", "evidencePath": evidence_path}
                     store.add(wake_rec)
                     seq += 1
                     try:
-                        recs = run_rep(browser, args, ledger, password, rep, args.state, probe, tmp, original_id)
+                        recs = run_rep(browser, args, ledger, password, rep, state, probe, tmp, original_id)
                     except RepFailed as e:
                         store.add({**head, "seq": seq, "at": now_iso(), "metric": "first", "rep": rep,
                                    "start": 1, "end": 5, "ms": None, "ok": False, "error": e.code,
-                                   "serverState": args.state, "basis": "playwright-ui", "evidencePath": evidence_path})
+                                   "bytes": {"total": e.total_bytes},
+                                   "serverState": state, "basis": "playwright-ui", "evidencePath": evidence_path})
                         print(f"rep {rep}: failed ({e.code}); stopping to protect the budget", flush=True)
                         return 7
                     for r in recs:
                         pver = r.pop("parserVersion", None)
                         rec = {**head, "build": {**head["build"], "engineVersion": pver or head["build"]["engineVersion"],
                                                  "parserVersion": pver},
-                               "seq": seq, "at": now_iso(), "rep": rep, "serverState": args.state,
+                               "seq": seq, "at": now_iso(), "rep": rep, "serverState": state,
                                "evidencePath": evidence_path, **r}
                         store.add(rec)
                         seq += 1
@@ -517,8 +558,18 @@ def cmd_run(args) -> int:
         exit_code = 5
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    print(f"ledger used={ledger.data['used']} caps={ledger.caps} -> {ledger.path}", flush=True)
+    print(f"ledger {json.dumps(ledger.summary(), sort_keys=True)} -> {ledger.path}", flush=True)
     return exit_code
+
+
+def state_mismatch(rehearsal: bool, message: str) -> bool:
+    """서버 상태 조건이 어긋났을 때: 실측이면 멈춤(True → exit 6), 루프백 리허설이면 출력만 하고 진행(False).
+    리허설의 로컬 서버는 잠들지 않고 장부도 비어 있어 조건을 만족시킬 수 없기 때문이다(장부를 손으로 꾸미지 않는다)."""
+    if rehearsal:
+        print(f"rehearsal: {message} (state condition recorded only, continuing)", flush=True)
+        return False
+    print(f"{message}. stop.", flush=True)
+    return True
 
 
 def cmd_c6a(args) -> int:
@@ -539,8 +590,8 @@ def cmd_c6a(args) -> int:
             if not (s[1] <= 10 and C6A_FILES.get(s) in measured)]
     password = read_password(args.password_file)
     try:
-        probe_health(args.base_url, ledger, "c6a")
-        ledger.reserve("c6a", f"c6a: upload 1 + convert {len(segs)}", upload=1, convert=len(segs))
+        probe_health(args.base_url, ledger, "c6a")  # 깨우기는 측정 몫(25) 안에서 센다(DEC-350 총 상한)
+        ledger.reserve("c6a", f"c6a: upload 1 + convert {len(segs)}", pool="c6a", upload=1, convert=len(segs))
     except BudgetExceeded as e:
         print(f"STOP: {e}", flush=True)
         return 5
@@ -559,7 +610,7 @@ def cmd_c6a(args) -> int:
             body = r.json()
             ledger.touch(conversion=not body.get("cacheHit"))
             if body.get("cacheHit"):
-                ledger.release("c6a", f"c6a {s}-{e}: cache hit", convert=1)
+                ledger.release("c6a", f"c6a {s}-{e}: cache hit", pool="c6a", convert=1)
             st, en = body["startPage"], body["endPage"]
             assets = []
             for b in body.get("blocks", []):
@@ -596,12 +647,16 @@ def make_copies(out_dir: Path, n: int, tag: str) -> list[Path]:
 
 
 def records_from_snippet(entries: list, head: dict, rep: int, state: str) -> list[dict]:
-    """원격 웹 속성 보기 콘솔 스니펫 출력(MEASURE.md) → 원자료 기록. 시간 항목 {metric,start,end,ms}와
-    구간 응답 항목 {kind:'seg',start,end,cacheHit}만 읽는다(그 밖 키는 버린다)."""
-    hits = {}
+    """원격 웹 속성 보기 콘솔 스니펫 출력(MEASURE.md) → 원자료 기록. 시간 항목 {metric,start,end,ms}, 구간 응답 항목
+    {kind:'seg',start,end,cacheHit}, 회차 전송량 항목 {kind:'bytes',total}(마지막 값)만 읽는다(그 밖 키는 버린다).
+    전송량은 회차(파일 선택 → 6–10쪽 표시) 동안 받은 바이트 합계라 그 회차의 모든 기록에 같은 값을 붙인다."""
+    hits, total = {}, None
     for e in entries:
         if isinstance(e, dict) and e.get("kind") == "seg":
             hits[(e.get("start"), e.get("end"))] = e.get("cacheHit")
+        if isinstance(e, dict) and e.get("kind") == "bytes" and isinstance(e.get("total"), int) \
+                and not isinstance(e.get("total"), bool):
+            total = e["total"]
     out = []
     for e in entries:
         if not isinstance(e, dict) or e.get("metric") not in ("first", "next"):
@@ -609,7 +664,8 @@ def records_from_snippet(entries: list, head: dict, rep: int, state: str) -> lis
         hit = hits.get((e.get("start"), e.get("end")))
         out.append({**head, "metric": e["metric"], "start": e.get("start"), "end": e.get("end"), "ms": e.get("ms"),
                     "rep": rep, "serverState": state, "basis": "inspector-console",
-                    "cacheHit": hit if isinstance(hit, bool) else None, "ok": isinstance(e.get("ms"), (int, float))})
+                    "cacheHit": hit if isinstance(hit, bool) else None, "ok": isinstance(e.get("ms"), (int, float)),
+                    "bytes": {"total": total}})
     return out
 
 
@@ -633,8 +689,7 @@ def cmd_import(args) -> int:
                     "servedFrom": "railway", "connection": args.connection, "tunnel": False},
             "build": {"commit": git_commit(), "engineVersion": args.parser_version,
                       "parserVersion": args.parser_version},
-            "path": "railway", "backend": "server", "doc": SAMPLE_DOC,
-            "evidencePath": f"docs/evidence/T38/raw/{args.env}.jsonl"}
+            "path": "railway", "backend": "server", "doc": SAMPLE_DOC}  # evidencePath는 ResultStore가 채운다
     recs = records_from_snippet(entries, head, args.rep, args.state)
     try:
         for r in recs:
@@ -657,12 +712,13 @@ def cmd_ledger(args) -> int:
             print("--env and a short --note (letters, digits, -, _) are required when adding", flush=True)
             return 2
         try:
-            ledger.reserve(args.env, args.note, **kinds)
+            ledger.reserve(args.env, args.note, pool=args.pool, **kinds)
         except BudgetExceeded as e:
             print(f"STOP: {e}", flush=True)
             return 5
-    print(json.dumps({"path": str(ledger.path), "used": ledger.data["used"], "caps": ledger.caps,
-                      "remaining": {k: ledger.remaining(k) for k in ledger.caps}, "usage": ledger.data["usage"]},
+    summ = ledger.summary()
+    print(json.dumps({"path": str(ledger.path), "used": summ["measure"]["used"], "caps": summ["measure"]["caps"],
+                      "remaining": summ["measure"]["remaining"], "c6a": summ["c6a"], "usage": ledger.data["usage"]},
                      ensure_ascii=False, indent=1))
     return 0
 
@@ -707,6 +763,7 @@ def main(argv=None) -> int:
     p.add_argument("--rehearsal", action="store_true")
     p.add_argument("--env", choices=serve.ENV_IDS + ("c6a",))
     p.add_argument("--note", default="manual")
+    p.add_argument("--pool", choices=POOLS, default="measure", help="measure(DEC-331) 또는 c6a(DEC-350) 몫")
     for k in ("upload", "convert", "wake"):
         p.add_argument(f"--add-{k}", type=int, default=0)
     p = sub.add_parser("copies")

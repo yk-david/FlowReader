@@ -9,13 +9,14 @@
   gzip(수준 9, mtime 0)으로 보낸다. `--no-gzip`으로 끈다. 캐시 헤더는 `no-store`(매 측정이 빈 캐시에서 시작).
 - 경로 밖 접근(`..`, 심볼릭 링크로 루트 밖)은 404.
 - T38 결과 수집(`main()`으로 띄울 때만 켜짐, `--no-results`로 끔): `POST /api/results`는 아래 `RESULT_SCHEMA`의
-  허용 키·값 형식만 받아 `docs/evidence/T38/raw/<envId>.jsonl`에 한 줄씩 덧붙인다. 허용 밖 키·값·필수 누락·잘못된 JSON은
+  허용 키·값 형식만 받아 `docs/evidence/T38/raw/<envId>.jsonl`에 한 줄씩 덧붙인다. 모든 기록의 `evidencePath`는 서버가
+  그 저장 파일의 저장소 기준 경로로 채운다(PRD3 §8.2 증거 경로, 보낸 값은 덮어씀). 허용 밖 키·값·필수 누락·잘못된 JSON은
   400, 16 KB 초과는 413(저장 0). `GET /api/results/schema`는 허용 키 목록(정본)을 JSON으로 돌려준다. 블록 텍스트·파일명·
   PDF 바이트는 받을 자리가 없다(문자열은 짧은 정규식 값만). `run_quality.py`처럼 `make_handler`를 직접 쓰면 꺼져 있다.
 - T38 `--models`: `/models/` → `bench/r3/models/`(Git 제외, 승인된 Heron 모델). 터널로 iPhone에서 모델 경로를 잴 때만 켠다.
 
 사용: backend/.venv/bin/python bench/r3/serve.py [--port 8020] [--extra DIR] [--no-isolation] [--no-gzip]
-      [--models] [--results-dir DIR] [--no-results]
+      [--models] [--results-dir DIR] [--no-results] [--evidence-prefix docs/evidence/T38/...]
 """
 
 from __future__ import annotations
@@ -252,17 +253,40 @@ def canonical_line(record: dict) -> str:
     return json.dumps(record, sort_keys=True, ensure_ascii=True, separators=(",", ":"))
 
 
-class ResultStore:
-    """검증한 결과를 `<dir>/<envId>.jsonl`에 덧붙인다(스레드 잠금, 프로세스당 상한)."""
+def evidence_prefix_for(directory: Path) -> str | None:
+    """저장 폴더 → 저장소 기준 증거 경로 접두사(`docs/evidence/T38/...`). 그 밖 폴더면 None."""
+    try:
+        rel = Path(directory).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return None
+    return rel if _EVID.fullmatch(rel + "/x.jsonl") and ".." not in rel else None
 
-    def __init__(self, directory: Path, limit: int = MAX_RECORDS_PER_PROCESS):
+
+class ResultStore:
+    """검증한 결과를 `<dir>/<envId>.jsonl`에 덧붙인다(스레드 잠금, 프로세스당 상한).
+
+    PRD3 §8.2 '증거 경로'(C8): 저장하는 모든 기록의 `evidencePath`를 서버가 실제 저장 파일의 저장소 기준 경로
+    (`<접두사>/<envId>.jsonl`)로 채운다. 보낸 쪽 값은 쓰지 않고 덮어쓴다(저장 위치는 서버만 안다). 폴더가
+    `docs/evidence/T38/` 밖이면(테스트 임시 폴더 등) `evidence_prefix`를 명시해야 하며, 없으면 ValueError(기동 거절)."""
+
+    def __init__(self, directory: Path, limit: int = MAX_RECORDS_PER_PROCESS, evidence_prefix: str | None = None):
         self.dir = Path(directory)
         self.limit = limit
         self.count = 0
         self.lock = threading.Lock()
+        prefix = (evidence_prefix or evidence_prefix_for(self.dir) or "").rstrip("/")
+        if not prefix or ".." in prefix or not _EVID.fullmatch(prefix + "/x.jsonl"):
+            raise ValueError("results dir is outside docs/evidence/T38/; pass evidence_prefix "
+                             "(docs/evidence/T38/...) so every record gets evidencePath")
+        self.evidence_prefix = prefix
+
+    def evidence_path(self, env_id: str) -> str:
+        return f"{self.evidence_prefix}/{env_id}.jsonl"
 
     def add(self, record) -> tuple[Path, dict]:
         clean = validate_result(record)
+        clean["evidencePath"] = self.evidence_path(clean["env"]["envId"])
+        clean = validate_result(clean)  # 채운 값도 허용 형식인지 다시 확인
         with self.lock:
             if self.count >= self.limit:
                 raise ResultRejected("too_many_results", "")
@@ -425,8 +449,8 @@ def make_handler(mounts, isolation: bool, use_gzip: bool, results: ResultStore |
 
 def make_server(host: str = "127.0.0.1", port: int = DEFAULT_PORT, extra: Path | None = None,
                 isolation: bool = True, use_gzip: bool = True, models: bool = False,
-                results_dir: Path | None = None) -> ThreadingHTTPServer:
-    store = ResultStore(results_dir) if results_dir is not None else None
+                results_dir: Path | None = None, evidence_prefix: str | None = None) -> ThreadingHTTPServer:
+    store = ResultStore(results_dir, evidence_prefix=evidence_prefix) if results_dir is not None else None
     return ThreadingHTTPServer((host, port), make_handler(default_mounts(extra, models), isolation, use_gzip, store))
 
 
@@ -441,13 +465,18 @@ def main(argv=None) -> int:
     ap.add_argument("--results-dir", type=Path, default=RESULTS_DIR_DEFAULT,
                     help="T38 결과 수집 저장 폴더(기본 docs/evidence/T38/raw)")
     ap.add_argument("--no-results", action="store_true", help="POST /api/results 끄기")
+    ap.add_argument("--evidence-prefix", help="--results-dir가 docs/evidence/T38/ 밖일 때 evidencePath 접두사")
     args = ap.parse_args(argv)
     if args.host not in ("127.0.0.1", "localhost", "::1"):
         print("local only: --host must be loopback", file=sys.stderr)
         return 2
     results_dir = None if args.no_results else args.results_dir
-    srv = make_server(args.host, args.port, args.extra, not args.no_isolation, not args.no_gzip, args.models,
-                      results_dir)
+    try:
+        srv = make_server(args.host, args.port, args.extra, not args.no_isolation, not args.no_gzip, args.models,
+                          results_dir, args.evidence_prefix)
+    except ValueError as e:
+        print(str(e), file=sys.stderr)
+        return 2
     print(f"serving http://{args.host}:{args.port}/ (isolation={not args.no_isolation}, gzip={not args.no_gzip}, "
           f"models={args.models}, results={results_dir})", flush=True)
     try:
