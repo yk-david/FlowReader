@@ -1,6 +1,6 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-17(WSL2), T38 라운드 3 PARTIAL(FAIL 0, 누적 2): WSL2 자동 검증 끝, 실측(Railway·iPhone·맥) 대기. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-17(WSL2, 세션 종료), T38 라운드 3 PARTIAL(FAIL 0, 누적 2): WSL2 자동 검증 끝, 실측(Railway·iPhone·맥) 대기. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
 - 현재 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`, 라운드 3 PARTIAL·FAIL 0, 누적 FAIL 2, 남은 것은 실측 몫)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
@@ -22,12 +22,12 @@
 - T28 라운드 1 FAIL(누적 1): 운영 K1~K4·K6·K7 PASS, static·unit PASS, 로컬 e2e 20 failed(10은 T27 재작업 2 ab1ffbf 스크롤 잠금이 Linux Chrome에서 폭 1px 축소 추정, 9는 환경 추정, 1은 T15 증거 파일 없음). 이 기기에 uv Python 3.11 venv·npm ci 설치.
 
 ## 바로 다음 할 일
-1. T38 실측: Railway 데스크톱(깨운 직후 25회, 절전 끄기, 사용자 확인)·iPhone(PO, 터널 측정 중에만)·맥(DEC-332 대기) → 원자료로 평가만 재개. DEC-352 일반화 확인. 그 뒤 Railway(깨운 직후 25회, 절전 끄기)·iPhone(PO, 터널) 실측. 맥 항목 대기.
+1. T38 실측: Railway 데스크톱(깨운 직후 25회, 절전 끄기, 사용자 확인)·iPhone 기기 경로(PO, 1~2시간 어림, 터널 하나로 끝내기, MEASURE.md §2·§4)·iPhone Railway 경로와 맥(DEC-332 대기) → 원자료로 평가만 재개. DEC-352 일반화 확인. 그 뒤 Railway(깨운 직후 25회, 절전 끄기)·iPhone(PO, 터널) 실측. 맥 항목 대기.
 2. 그다음 T39 G1 판정(T52 품질 값 사용). 서브에이전트 모델·effort 고정 여부(사용자 검토 중, HARNESS §1 변경·DEC 필요).
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 
 ## 열린 PR·브랜치
-- `t38-measure`(T38 진행, `docs/t38-prep`에서 분기). `docs/t38-prep`은 인계 커밋만(push됨·PR 전, 이 브랜치에 포함). PR #44까지 병합됨(main ed97367).
+- `t38-measure`(T38 진행, `docs/t38-prep`에서 분기, **push 안 됨 — 로컬 WSL2에만 커밋 8개**, 다른 기기에서 이어 하려면 먼저 push). `docs/t38-prep`은 인계 커밋만(push됨·PR 전, 이 브랜치에 포함). PR #44까지 병합됨(main ed97367).
 
 ## 사용자에게 받을 것
 - T18분 DEC-258·259·261·262, DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
