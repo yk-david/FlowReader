@@ -545,6 +545,9 @@ async function runSustained(state) {
   let rep = 0;
   let lastCtx = null;
   const prep0 = await swStats();
+  // PRD3 §8.2 전송량: 요약은 이 시점(자산 준비 전)부터의 SW 네트워크 바이트. 새로고침 뒤 중단 요약도 같은 기준을 쓴다.
+  state.sustainedStats0 = prep0;
+  saveState(state);
   try {
     say("지속 실행: 자산 준비");
     await prefetchAssets(plan);
@@ -561,6 +564,7 @@ async function runSustained(state) {
    */
   async function one(seg, tag, forceOverload = false, loopN = null) {
     await waitVisible();
+    const st0 = await swStats(); // 이 변환의 전송량 기준(시간 측정 밖)
     const hiddenBefore = hidden.interruptions;
     const t0 = now();
     let r;
@@ -619,9 +623,10 @@ async function runSustained(state) {
     const err = ok ? null : saveErr
       || (r && r.watchdog ? "overload_not_recovered" : (r && r.error && r.error.code) || "failed");
     if (loopN === null || M.sustainedShouldSend(loopN, ok)) {
+      const bytes = M.bytesFromDelta(M.statsDelta(st0, await swStats())); // 변환·재시도·저장 확인 동안 받은 바이트
       lastCtx = await context(state);
       await send(M.sustainedRecord(lastCtx, { rep, seg, ms: ok && !overlapped ? ms : null, ok, error: err, hash,
-        counts }));
+        counts, bytes }));
     }
     saveState(state);
     return ok && !overlapped ? ms : null;
@@ -661,7 +666,8 @@ async function runSustained(state) {
   if (mem.running) await Promise.race([mem.running, new Promise((r) => setTimeout(r, 3000))]);
   const bat1 = await battery();
   Object.assign(s, { hiddenInterruptions: hidden.interruptions, maxMemoryBytes: mem.max,
-    batteryStart: bat0 ? bat0.level : null, batteryEnd: bat1 ? bat1.level : null });
+    batteryStart: bat0 ? bat0.level : null, batteryEnd: bat1 ? bat1.level : null,
+    bytes: M.bytesFromDelta(M.statsDelta(prep0, await swStats())) });
   localStorage.removeItem(M.SUSTAINED_ACTIVE_KEY);
   const sent = await send(M.sustainedSummaryRecord(await context(state), s));
   state.phase = "done";
@@ -675,8 +681,10 @@ async function runSustained(state) {
 /** 지속 실행 도중 페이지가 다시 열렸다(강제 탭 종료·새로고침): 중단 요약을 보낸다. */
 async function reportUnexpectedReload(state) {
   localStorage.removeItem(M.SUSTAINED_ACTIVE_KEY);
+  // 전송량: 중단된 실행의 시작 통계(state.sustainedStats0)부터 다시 열린 지금까지(다시 받은 앱 본체 포함). 기준이 없으면 null
+  const bytes = state.sustainedStats0 ? M.bytesFromDelta(M.statsDelta(state.sustainedStats0, await swStats())) : null;
   const sent = await send(M.sustainedSummaryRecord(await context(state), { unexpectedReloads: 1,
-    error: "unexpected_reload" }));
+    error: "unexpected_reload", bytes }));
   state.phase = "done";
   state.results = [{ runIndex: 1, sent: sent.ok, code: sent.code || null }];
   saveState(state);

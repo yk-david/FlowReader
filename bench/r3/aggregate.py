@@ -10,14 +10,16 @@
 - 지속 실행(PRD3 K7)은 30회 이상 **그리고** 활성 연속 처리 5분(`sustained.elapsedS` ≥ 300) 이상일 때만 판정한다. 5분을
   채우지 못하고 끝난 기록(안전 상한·중단 등)은 '조건 미충족'(통과로 세지 않음), elapsedS가 없으면 '미기록'.
 - 전송량(PRD3 K8)은 경로별 추가 전송량 전체 = 엔진·런타임(`bytes.extra`) + 모델(`bytes.model`)을 상한과 대조한다
-  ('INT8 포함 100 MB'). 둘 중 하나라도 없으면 '미기록'.
+  ('INT8 포함 100 MB'). 둘 중 하나라도 없으면 '미기록'. 상한·자동 내려받기·크기 표시 판정은 전송이 끝난 성공 회차
+  (`ok: true`이고 `error` 없음)만 한다. 실패 회차(`ok: false` 또는 `error` 있음)는 바이트를 표에 참고로 남기되 판정을
+  '실패 회차'로 적고 충족·미달로 세지 않는다(표에 성공·오류 열).
 - DEC-349: WSL2 Chrome(`wsl2-chrome`)의 `fp32-webgpu`는 소프트웨어 WebGPU(SwiftShader)라 시간·지속 실행·전송량 판정을
   '미수행'으로 적는다(값은 참고로만 표에 남기고 충족·미달로 세지 않는다).
 - §8.2 기록 항목: '증거 경로'는 각 기록의 `evidencePath`(serve.py ResultStore가 저장 파일 경로로 채움), '전송량'은 기록의
   `bytes.total`, 없으면 같은 환경·실행(runId)·회차(rep)·경로의 `transfer`(없으면 `download`) 기록 `bytes.total`에 연결한다
   (회차 연결). 회차가 없는 기록(지속 실행 등)은 같은 환경·runId·경로의 전송량 기록에 연결한다. 둘 다 없으면 누락.
 - 판정 값: 충족 · 미달 · 표본 부족 · 조건 미충족 · 미수행 · 미기록(필요한 값이 원자료에 없음) · 기록만(목표 없는 시점) ·
-  비교 불가.
+  비교 불가 · 실패 회차(전송량 기록이 실패로 끝남, 판정 제외).
 
 사용: backend/.venv/bin/python bench/r3/aggregate.py [--raw docs/evidence/T38/raw] [--out docs/evidence/T38/aggregate]
 """
@@ -64,6 +66,7 @@ GROUP_KEYS = ("envId", "path", "doc", "start", "end", "metric", "serverState", "
 
 OK, MISS, FEW, NOREC, INFO, NA = "충족", "미달", "표본 부족", "미기록", "기록만", "비교 불가"
 COND, SKIP = "조건 미충족", "미수행"
+FAILED_RUN = "실패 회차"  # 전송량 기록이 실패로 끝남(ok=false 또는 error): 충족·미달로 세지 않는다
 
 
 def not_performed(env_id: str, path: str) -> str | None:
@@ -244,9 +247,12 @@ def transfer_rows(records: list[tuple[str, dict]]) -> list[dict]:
         extra, model = b.get("extra"), b.get("model")
         added = None if extra is None or model is None else extra + model  # PRD3 K8 경로별 추가 전송량(모델 포함)
         auto, shown = t.get("autoModelDownloads"), t.get("sizeShownBeforeDownload")
+        ok, err = bool(rec.get("ok")), rec.get("error")
         skip = not_performed(rec["env"]["envId"], rec["path"])
         if skip:
             verdict = SKIP
+        elif not ok or err:  # 전송이 끝나지 않은 회차: 바이트가 부분·중복일 수 있어 상한과 대조하지 않는다
+            verdict = FAILED_RUN
         elif limit is None:
             verdict = INFO
         elif added is None or auto is None or shown is None:
@@ -255,9 +261,10 @@ def transfer_rows(records: list[tuple[str, dict]]) -> list[dict]:
             verdict = OK if (added <= limit and auto == 0 and shown) else MISS
         out.append({"envId": rec["env"]["envId"], "path": rec["path"], "doc": rec["doc"], "app": b.get("app"),
                     "extra": extra, "model": model, "added": added, "limit": limit, "autoModelDownloads": auto,
-                    "sizeShownBeforeDownload": shown, "verdict": verdict, "notPerformed": skip, "source": src})
-    out.sort(key=lambda r: (r["envId"], r["path"], r["doc"], r["source"], r["added"] or 0, r["extra"] or 0,
-                            r["model"] or 0, r["app"] or 0))
+                    "sizeShownBeforeDownload": shown, "ok": ok, "error": err, "verdict": verdict,
+                    "notPerformed": skip, "source": src})
+    out.sort(key=lambda r: (r["envId"], r["path"], r["doc"], r["source"], not r["ok"], r["error"] or "",
+                            r["added"] or 0, r["extra"] or 0, r["model"] or 0, r["app"] or 0))
     return out
 
 
@@ -380,12 +387,15 @@ def render_md(agg: dict) -> str:
                  f"{'미측정' if r['thermal'] == 'unmeasured' else r['thermal']} | {_c(r['hidden'])} | "
                  f"{_c(r['overload'])} | {_verdict(r)} |")
     L += ["", "## 전송량 (PRD3 K8, 1 MB = 1,000,000 B)", "",
-          "상한은 경로별 추가 전송량 전체(엔진·런타임 + 모델, 'INT8 포함')와 대조한다.", "",
-          "| 환경 | 경로 | 문서 | 앱 본체 B | 엔진·런타임 B | 모델 B | 추가 합계(모델 포함) B | 상한 B | 자동 모델 내려받기 "
-          "| 내려받기 전 크기 표시 | 판정 |",
-          "|---|---|---|---|---|---|---|---|---|---|---|"]
+          "상한은 경로별 추가 전송량 전체(엔진·런타임 + 모델, 'INT8 포함')와 대조한다. 판정은 전송이 끝난 성공 회차만 "
+          f"한다. 실패 회차(성공 '아니오' 또는 오류 있음)는 값을 참고로 남기고 '{FAILED_RUN}'로 적는다(충족·미달로 "
+          "세지 않음).", "",
+          "| 환경 | 경로 | 문서 | 성공 | 오류 | 앱 본체 B | 엔진·런타임 B | 모델 B | 추가 합계(모델 포함) B | 상한 B "
+          "| 자동 모델 내려받기 | 내려받기 전 크기 표시 | 판정 |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in agg["transfer"]:
-        L.append(f"| {r['envId']} | {r['path']} | {r['doc']} | {_c(r['app'])} | {_c(r['extra'])} | "
+        L.append(f"| {r['envId']} | {r['path']} | {r['doc']} | {_c(r['ok'])} | {_c(r['error'])} | "
+                 f"{_c(r['app'])} | {_c(r['extra'])} | "
                  f"{_c(r['model'])} | {_c(r['added'])} | {_c(r['limit'])} | {_c(r['autoModelDownloads'])} | "
                  f"{_c(r['sizeShownBeforeDownload'])} | {_verdict(r)} |")
     skips = sorted({(e, p, why) for (e, p), why in NOT_PERFORMED.items()})

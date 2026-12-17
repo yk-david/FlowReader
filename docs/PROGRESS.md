@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`)
-- 마지막 평가: T38 라운드 1 · 전체 FAIL (재작업 1 구현 뒤 STOPPED_APPROVAL, 평가 전)
-- 누적 전체 FAIL: T38 1
-- 남은 항목·확인 주체: 재작업 1 재평가(C4·C5·C8·의사결정 기록 + 회귀). NOT TESTED C2·C6a·C7(Railway·맥 실측), C3(PO iPhone). 사용자 확인: DEC-352 일반화. 맥 필요 항목은 DEC-332 대기
+- 마지막 평가: T38 라운드 2 · 전체 FAIL (C5·C8, 재작업 2 구현 뒤 STOPPED_DEC, 평가 전)
+- 누적 전체 FAIL: T38 2 (한 번 더 FAIL이면 3회 상한으로 멈춤)
+- 남은 항목·확인 주체: 재작업 2 재평가(C5·C8 + 회귀). NOT TESTED C4(실제 화면 숨김·iPhone PO·맥), C2·C6a·C7(Railway·맥 실측), C3(PO iPhone). 사용자 확인: DEC-352 일반화, DEC-360·361. 맥 필요 항목은 DEC-332 대기
 - 증거: `docs/evidence/T38/` (WSL2, Git 제외)
-- 다음 단계: 사용자 지시로 resume_hint 그대로 재개(같은 rework·recheck, 통합 확인에서 브라우저 C1 재수집 포함) → 재평가
+- 다음 단계: 사용자 확인 뒤 resume_hint 그대로 평가만 재개(verify_only, recheck C5·C8 + 회귀, DEC-359)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -2003,6 +2003,30 @@ task-pipeline wf_fa82dd2d-d2f(사용자 지시, rework: 평가 FAIL C4·C5·C8 +
 - 재작업 1(generator-backend): `serve.py` evidencePath 서버 채움·`--evidence-prefix`, `aggregate.py` 5분 조건·K8 모델 포함·DEC-349 미수행·전송량 연결, `railway_measure.py` C6a 몫 장부·루프백 리허설 조건 기록만·wake/실패 bytes·스니펫 bytes, MEASURE §0·§2·§4·§5.1~5.3·§6~§8, 테스트 41 → 50(bench 131 passed). R: 실제 POST evidencePath 덮어쓰기, 루프백 리허설(로컬 제품 서버) ready·after-wake·c6a 모두 exit 0·same=True, 장부 측정 몫 변환 4·업로드 2, C6a 몫 변환 3·업로드 1. Railway 호출 0. 브라우저 C1 재수집은 프런트 동시 수정으로 미실행. COMPOUND 확인함: C-01·C-02·C-05·C-06·C-08·C-13·C-20.
 - 메인 세션 기록: DEC-351~358(Generator 번호 충돌로 재번호: 프런트 351·352, 백엔드 353~358), DEC-333·336·338·345 본문 보충.
 - 남은 관찰: `storage` 스키마 칸 미합의(값은 로그에만), 통합 원자료의 int8 transfer 중 `model: 0` 행이 '충족'으로 집계됨(Evaluator 확인 필요), 화면 숨김 복구는 PO 실기기.
+
+### T38 · 라운드 2 (재검증, verify_only) · 전체: FAIL (누적 FAIL 2, 2026-12-17 WSL2) → 재작업 2 → STOPPED_DEC
+
+task-pipeline wf_e2c15eea-144(사용자 지시: 평가만 하는 방식으로 재개). DEC-359 반영 뒤 첫 실행. 평가부터 시작해 recheck(C4·C5·C8·의사결정 기록·USER-DEC-348~350 + 회귀 C1·C6·C9·C10·INT 2건, 변경 파일은 재작업 1의 9개). 라운드 2가 FAIL이라 같은 실행 안에서 재작업 2가 돌았고(HARNESS §6 같은 동의 범위), Generator 두 역할이 `dec_drafts`를 내 평가 전에 `STOPPED_DEC`로 멈췄다. integration_owner를 넘기지 않아 통합 확인은 없었다. 공용 기록 해시는 workflow 전후 변경 0.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C8 기록 항목 | FAIL | – | FAIL | **FAIL** — evidencePath는 해결(새 원자료 전부 채워짐, 위조 값 덮어씀, T38 밖 폴더면 serve.py exit 2). 그러나 지속 실행 기록에 §8.2 전송량이 없음: static 502건 중 412건, e2e 1023건 중 933건 누락. `runSustained`가 bytes도, 같은 runId의 transfer 기록도 보내지 않아 DEC-354 실행 연결 0 |
+| C5 전송량 | FAIL | FAIL | FAIL | **FAIL** — 모델 포함 대조(extra+model)는 해결, 정상 회차 int8 65,633,590 B·nomodel 5,498,329 B·자동 모델 0. 그러나 `aggregate.transfer_rows`가 실패 회차(ok:false)도 판정: int8 asset_fetch_failed(모델 0·18 B) '충족', cache_put_quota_exceeded(모델 2배 111,606,514 B) '미달'. 실패 회차 반례 테스트 없음 |
+| C4 지속 실행 | – | – | NOT TESTED | NOT TESTED — WSL2 부분은 고쳐짐: nomodel 8991회·300 s·−1.8%·과부하 중단·복구, int8 100회·302.7 s·+6.5%, 집계 '충족', 5분 미만은 '조건 미충족'. 실제 화면 숨김은 headless·WSLg에서 만들 수 없어 visibilitychange 흉내(M)로만 확인. iPhone(PO)·맥 미측정 |
+| 의사결정 기록 | PASS | PASS | PASS | PASS — 재작업 1 결정이 DEC-345·351~358에 모두 있음, init_check DECISION OK |
+| USER-DEC-348-349 | PASS | – | – | PASS — MEASURE 터널 측정 중에만·pgrep 확인, `webgpuPlanBlock` wsl2 fp32·소프트웨어 어댑터 거절, 집계 '미수행' |
+| USER-DEC-350 | PASS (M) | PASS (M) | – | PASS (M) — 측정 몫 100/50/25·C6a 몫 3/1/0 따로, 총 103/51/25, 초과 차단. 실제 Railway 호출 0 |
+| C1 측정 도구 (회귀) | PASS | – | PASS | PASS — e2e nomodel 5회 30줄 불일치 0·금지 값 0·금지 본문 400/413 저장 0, static JSONL 14개 2128건 재검사 거절 0 |
+| C6 집계 (회귀) | – | PASS | PASS | PASS — 같은 원자료 2회 집계 바이트 동일 |
+| C9 범위·보호 (회귀) | PASS | – | – | PASS — 제품·배포 변경 0, baseline 16/16, 비밀번호 0, 외부 LLM 0, 새 의존성 0 |
+| C10 회귀·기록 (회귀) | PASS | PASS | – | PASS — init_check OK 76·WARN 1·FAIL 0, backend not real 89, bench 130, vitest 299, node 57 |
+| INT-rehearsal | – | – | PASS | PASS — 로컬 제품 서버로 ready·after-wake·c6a·ledger exit 0, 장부 조작 없음, C6a same=True |
+| INT-sw-cache | – | – | PASS | PASS — 시크릿 int8 5회차 `cache_put_quota_exceeded`, 디스크 프로필 5회 실패 0 |
+
+- 지적(FAIL 아님): MEASURE.md 76행 시크릿 누적 '약 68.7 MB/회'가 실측·DEC-351의 약 105 MB/회와 다름(static, C-20). DEC-345 제목 '상한 400회'가 낡음(e2e) → 메인 세션이 제목 수정. 실패 회차 모델 바이트 이중 계수는 프런트 측정 쪽 원인 추정(unit·e2e 참고).
+- 재작업 2(generator-frontend, C8): `measure.js` `bytesFromDelta`·`sustainedRecord`/`sustainedSummaryRecord`에 bytes, `measure-page.js` `runSustained` 변환별 앞뒤 swStats 차이·실행 시작부터 요약까지·`unexpected_reload` 요약은 `state.sustainedStats0`부터. Node 테스트 2개 추가(59 pass), bytes를 뺀 변이로 실패 확인. R: WSL2 Chrome 디스크 프로필 nomodel 지속 실행 305.7 s·8939회, int8-cpu 342.1 s·97회(요약 total 65,637,281 B), 강제 새로고침 요약 5,543,980 B → 원자료 926건 §8.2 전송량 누락 0(own 926), 증거 경로 누락 0. tmpfs 프로필 1회 `cache_put_failed`(DEC-358 조건). 남은 관찰: 실패 요약 2건의 '시간' 누락(ms null). COMPOUND 확인함: C-06·C-08·C-13·C-20.
+- 재작업 2(generator-backend, C5): `aggregate.py` 실패 회차(`ok:false` 또는 `error`) → 판정 값 '실패 회차'(충족·미달 제외), 행 `ok`·`error`, 표 `성공`·`오류` 열. MEASURE.md 판정 값 목록. 반례 테스트 1개(bench not real 131 passed). R: 원자료 세 묶음 재집계에서 실패 회차를 충족·미달로 센 수 0, 두 번 집계 바이트 동일. 보류: C1·C2·C4 장시간 측정·통합 C1 재수집(범위 밖). 미확정: `transfer_index` 연결이 실패 기록 bytes도 씀. COMPOUND 확인함: C-01·C-02·C-06·C-20.
+- 메인 세션 기록(반환 뒤): DEC-360(프런트 초안)·DEC-361(백엔드 초안) 확인 대기, DEC-354 Impact 대체 자리, DEC-345 제목 수정.
 
 ## 블로커·열린 항목
 

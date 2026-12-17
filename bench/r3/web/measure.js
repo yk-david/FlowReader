@@ -476,14 +476,30 @@ export function runRecords(ctx, m) {
   return out;
 }
 
-/** 지속 실행 변환 하나(rep = 1부터 전체 순번). */
-export function sustainedRecord(ctx, { rep, seg, ms, ok, error, hash, counts }) {
-  return baseRecord(ctx, "sustained", { start: seg[0], end: seg[1], rep, ms, ok, error,
-    extra: { cacheUsed: !!ctx.plan.cache, cacheHit: false, blocksSha256: hash ?? null,
-      counts: counts ? { ...counts, conversions: 1 } : { conversions: 1 } } });
+/**
+ * SW 네트워크 통계 차이(statsDelta) → PRD3 §8.2 전송량 {app, extra, model, total}.
+ * 구성은 runRecords와 같다: 앱 본체(app) + 엔진·런타임(assets → extra) + 모델(model), total은 세 값의 합.
+ * 값이 없거나 음수(통계가 초기화된 경우)면 그 칸은 null이고, 하나라도 null이면 total도 null(누락으로 집계).
+ */
+export function bytesFromDelta(d) {
+  const pick = (c) => {
+    const v = d && d[c] ? d[c].bytes : undefined;
+    return Number.isFinite(v) && v >= 0 ? Math.round(v) : null;
+  };
+  const app = pick("app");
+  const extra = pick("assets");
+  const model = pick("model");
+  return { app, extra, model, total: app !== null && extra !== null && model !== null ? app + extra + model : null };
 }
 
-/** 지속 실행 요약(PRD3 K7). s = measure-page.js가 모은 값. */
+/** 지속 실행 변환 하나(rep = 1부터 전체 순번). bytes = 그 변환(재시도·저장 확인 포함) 동안의 전송량(bytesFromDelta). */
+export function sustainedRecord(ctx, { rep, seg, ms, ok, error, hash, counts, bytes = null }) {
+  return baseRecord(ctx, "sustained", { start: seg[0], end: seg[1], rep, ms, ok, error,
+    extra: { cacheUsed: !!ctx.plan.cache, cacheHit: false, blocksSha256: hash ?? null,
+      counts: counts ? { ...counts, conversions: 1 } : { conversions: 1 }, bytes: bytes || null } });
+}
+
+/** 지속 실행 요약(PRD3 K7). s = measure-page.js가 모은 값. s.bytes = 실행 시작(자산 준비 전)부터 요약까지의 전송량. */
 export function sustainedSummaryRecord(ctx, s) {
   const before = (s.beforeMs || []).filter(Number.isFinite);
   const after = (s.afterMs || []).filter(Number.isFinite);
@@ -492,7 +508,7 @@ export function sustainedSummaryRecord(ctx, s) {
   return baseRecord(ctx, "sustained-summary", {
     start: FIRST_SEGMENT[0], end: FIRST_SEGMENT[1], ms: median((s.conversionMs || []).filter(Number.isFinite)),
     ok: !s.error, error: s.error || null,
-    extra: { cacheUsed: !!ctx.plan.cache, sustained: {
+    extra: { cacheUsed: !!ctx.plan.cache, bytes: s.bytes || null, sustained: {
       runs: s.loopConversions ?? 0, crashes: s.crashes ?? 0, reloads: s.unexpectedReloads ?? 0,
       wrongSaves: s.wrongSaves ?? 0, beforeMedianMs: roundMs(median(before)), afterMedianMs: roundMs(median(after)),
       increasePct: growthPct(before, after), elapsedS: Number.isFinite(s.elapsedMs)

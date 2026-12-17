@@ -2,6 +2,7 @@
 // 실행: npm --prefix bench/r3 test
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
@@ -306,6 +307,84 @@ test("mock: T38 C4 sustained per-conversion and summary records (growth, memory,
   assert.deepEqual([aborted.ok, aborted.error, aborted.sustained.reloads, aborted.sustained.increasePct,
     aborted.sustained.maxMemoryBytes, aborted.sustained.hiddenStopped], [false, "unexpected_reload", 1, null, null,
     null]);
+});
+
+test("mock: T38 C8 sustained records carry PRD3 §8.2 transfer bytes (app + extra + model, null when unknown)", () => {
+  // SW 통계 차이 → 전송량. 구성은 runRecords(transfer)와 같다: app + assets(extra) + model. document·api는 넣지 않는다.
+  const d = M.statsDelta({ network: { app: { requests: 1, bytes: 100 }, assets: { requests: 2, bytes: 1000 } } },
+    { network: { app: { requests: 2, bytes: 350 }, assets: { requests: 2, bytes: 1000 },
+      model: { requests: 1, bytes: 7000 }, document: { requests: 1, bytes: 99999 } } });
+  assert.deepEqual(M.bytesFromDelta(d), { app: 250, extra: 0, model: 7000, total: 7250 });
+  // 통계가 초기화돼 차이가 음수면 그 칸과 합계는 null(0으로 꾸미지 않는다)
+  assert.deepEqual(M.bytesFromDelta({ app: { bytes: -5 }, assets: { bytes: 0 }, model: { bytes: 0 } }),
+    { app: null, extra: 0, model: 0, total: null });
+  assert.deepEqual(M.bytesFromDelta(null), { app: null, extra: null, model: null, total: null });
+  const c = ctx(plan({ path: "int8-cpu" }));
+  const one = M.sustainedRecord(c, { rep: 3, seg: [1, 5], ms: 900, ok: true, error: null, hash: H64,
+    counts: { blocks: 3, paragraphs: 2, figures: 0, captions: 0 }, bytes: M.bytesFromDelta(d) });
+  assert.deepEqual(M.validateRecord(one), []);
+  assert.deepEqual(one.bytes, { app: 250, extra: 0, model: 7000, total: 7250 });
+  // 실패 변환 기록도 전송량을 갖는다(0 바이트도 값)
+  const failed = M.sustainedRecord(c, { rep: 4, seg: [6, 10], ms: null, ok: false, error: "cache_put_failed",
+    bytes: { app: 0, extra: 0, model: 0, total: 0 } });
+  assert.deepEqual(M.validateRecord(failed), []);
+  assert.equal(failed.bytes.total, 0);
+  const s = M.sustainedSummaryRecord(c, { loopConversions: 30, elapsedMs: 300000, bytes: { app: 0, extra: 5_498_329,
+    model: 0, total: 5_498_329 } });
+  assert.deepEqual(M.validateRecord(s), []);
+  assert.equal(s.bytes.total, 5_498_329);
+  const aborted = M.sustainedSummaryRecord(c, { unexpectedReloads: 1, error: "unexpected_reload",
+    bytes: { app: 61234, extra: 0, model: 0, total: 61234 } });
+  assert.deepEqual(M.validateRecord(aborted), []);
+  assert.equal(aborted.bytes.total, 61234);
+  // bytes를 주지 않으면 null로 남아 집계에서 누락으로 잡힌다(조용히 0이 되지 않음)
+  assert.equal(M.sustainedRecord(c, { rep: 1, seg: [1, 5], ms: 1, ok: true }).bytes, null);
+});
+
+test("mock: T38 C8 aggregate §8.2 transfer missing 0 for a sustained-only run (skip if backend venv is missing)", (t) => {
+  // 라운드 2 C8: 지속 실행 기록(sustained·sustained-summary)은 같은 runId의 transfer/download 기록이 없어 누락됐다.
+  // 페이지가 쓰는 기록 생성 함수로 지속 실행 하나를 흉내 내 aggregate.py에 넣고, 전송량 누락 0·출처 own을 확인한다.
+  const ROOT = path.resolve(WEB, "..", "..", "..");
+  const py = path.join(ROOT, "backend", ".venv", "bin", "python");
+  if (!fs.existsSync(py)) {
+    t.skip("backend/.venv/bin/python 없음");
+    return;
+  }
+  const c = ctx(plan({ planId: "feedfacecafebeef", path: "nomodel" }));
+  const zero = { app: 0, extra: 0, model: 0, total: 0 };
+  const recs = [];
+  for (let i = 1; i <= 42; i++) {
+    recs.push(M.sustainedRecord(c, { rep: i, seg: M.sustainedSegment(i), ms: 30 + i, ok: true, error: null,
+      hash: H64, counts: { blocks: 3, paragraphs: 2, figures: 0, captions: 0 }, bytes: zero }));
+  }
+  recs.push(M.sustainedSummaryRecord(c, { loopConversions: 32, elapsedMs: 300500, beforeMs: [30, 31, 32, 33, 34],
+    afterMs: [31, 32, 33, 34, 35], conversionMs: [30, 31], bytes: { app: 0, extra: 5_498_329, model: 0,
+      total: 5_498_329 } }));
+  // 반례: 같은 기록에서 bytes를 빼면(라운드 2 원자료 모양) 누락으로 잡혀야 한다
+  const c2 = ctx(plan({ planId: "0badc0de0badc0de", path: "nomodel" }), {
+    env: M.envRecord({ ua: UA_MAC_SAFARI, standalone: false, envId: null, device: "mac", servedFrom: "wsl2",
+      connection: "wifi", tunnel: true, isolated: true, cores: 8, memoryGb: null, battery: null }) });
+  const old = [M.sustainedRecord(c2, { rep: 1, seg: [1, 5], ms: 30, ok: true, error: null, hash: H64 }),
+    M.sustainedSummaryRecord(c2, { loopConversions: 30, elapsedMs: 300000 })];
+  const dir = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "t38-c8-"));
+  try {
+    fs.writeFileSync(path.join(dir, "wsl2-chrome.jsonl"), recs.map((r) => JSON.stringify(r)).join("\n") + "\n");
+    fs.writeFileSync(path.join(dir, "mac-safari.jsonl"), old.map((r) => JSON.stringify(r)).join("\n") + "\n");
+    const out = spawnSync(py, ["-I", "-c", "import sys, json; sys.path.insert(0, sys.argv[1]); import aggregate; "
+      + "from pathlib import Path; a = aggregate.aggregate(Path(sys.argv[2])); "
+      + "print(json.dumps({'rejected': a['rejectedLines'], 'env': [{'envId': e['envId'], 'records': e['records'], "
+      + "'missing': e['missing']['전송량'], 'link': e['bytesLink']} for e in a['environments']]}))",
+    path.join(ROOT, "bench", "r3"), dir], { encoding: "utf8" });
+    assert.equal(out.status, 0, out.stderr);
+    const a = JSON.parse(out.stdout);
+    assert.equal(a.rejected, 0);
+    const byEnv = Object.fromEntries(a.env.map((e) => [e.envId, e]));
+    assert.deepEqual([byEnv["wsl2-chrome"].records, byEnv["wsl2-chrome"].missing], [43, 0]);
+    assert.deepEqual(byEnv["wsl2-chrome"].link, { own: 43, rep: 0, run: 0, missing: 0 });
+    assert.deepEqual([byEnv["mac-safari"].missing, byEnv["mac-safari"].link.missing], [2, 2]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("mock: T38 blocks hash input is order-sensitive and covers text without sending it", () => {

@@ -513,6 +513,40 @@ def test_t38_c5_mock_transfer_limit_counts_engine_and_model_bytes(tmp_path):
     assert "추가 합계(모델 포함) B" in md and "| 100000001 |" in md
 
 
+def test_t38_c5_mock_failed_transfer_runs_are_not_judged(tmp_path):
+    # 재작업 2 반례: 실패 회차(ok=false·error)는 모델 0 B여도 '충족'이 아니고, 모델 2배여도 '미달'이 아니다
+    t = dict(metric="transfer", ms=None, path="int8-cpu",
+             transfer={"autoModelDownloads": 0, "sizeShownBeforeDownload": True})
+    write_raw(tmp_path / "raw", [
+        rec(rep=1, ok=False, error="asset_fetch_failed", bytes={"app": 1, "extra": 549_087, "model": 0}, **t),
+        rec(rep=2, ok=False, error="asset_fetch_failed", bytes={"app": 1, "extra": 9_690_839, "model": 18}, **t),
+        rec(rep=3, ok=False, error="cache_put_quota_exceeded",
+            bytes={"app": 1, "extra": 9_830_333, "model": 111_606_514}, **t),
+        rec(rep=4, ok=False, error=None, bytes={"app": 1, "extra": 1, "model": 1}, **t),  # 코드 없는 실패도 제외
+        rec(rep=5, ok=True, error="asset_fetch_failed", bytes={"app": 1, "extra": 1, "model": 1}, **t),  # 오류 있음
+        rec(rep=6, bytes={"app": 1, "extra": 9_830_333, "model": 55_803_257}, **t),  # 성공 회차만 판정
+        rec(rep=7, bytes={"app": 1, "extra": 9_830_333, "model": 111_606_514}, **t)])  # 성공 회차 초과는 미달
+    agg = aggregate.aggregate(tmp_path / "raw")
+    got = sorted((r["ok"], r["error"] or "", r["added"], r["verdict"]) for r in agg["transfer"])
+    assert got == [(False, "", 2, "실패 회차"),
+                   (False, "asset_fetch_failed", 549_087, "실패 회차"),
+                   (False, "asset_fetch_failed", 9_690_857, "실패 회차"),
+                   (False, "cache_put_quota_exceeded", 121_436_847, "실패 회차"),
+                   (True, "", 65_633_590, "충족"),
+                   (True, "", 121_436_847, "미달"),
+                   (True, "asset_fetch_failed", 2, "실패 회차")]
+    failed = [r for r in agg["transfer"] if r["verdict"] == "실패 회차"]
+    assert len(failed) == 5 and not any(r["verdict"] in ("충족", "미달") for r in failed)
+    md = aggregate.render_md(agg)
+    assert "| 성공 | 오류 |" in md
+    assert "| wsl2-chrome | int8-cpu | sample-11p | 아니오 | cache_put_quota_exceeded |" in md
+    assert md.count("| 실패 회차 |") == 5 and md.count("| 충족 |") == 1 and md.count("| 미달 |") == 1
+    write_raw(tmp_path / "raw2", [rec(rep=1, ok=False, error="asset_fetch_failed",
+                                      bytes={"app": 1, "extra": 1, "model": 1}, **t)])
+    assert aggregate.render_md(aggregate.aggregate(tmp_path / "raw2")) == \
+        aggregate.render_md(aggregate.aggregate(tmp_path / "raw2"))  # 같은 입력이면 같은 출력
+
+
 def test_t38_dec349_mock_wsl2_fp32_webgpu_is_not_performed(tmp_path):
     fp = dict(path="fp32-webgpu")
     rs = [rec(rep=i, ms=293609.0, **fp) for i in range(5)]
