@@ -91,13 +91,14 @@ Generator → Evaluator 3종 병렬 → 판정 → FAIL 재작업 루프를 코�
 | `CONFLICT` | 역할 간 판정이 다르다. PASS로 확정하지 않고 해당 역할 `recheck`를 제안한다 |
 | `STOPPED_FAIL_LIMIT` | 누적 전체 FAIL 3회. 멈추고 원인·선택지를 보고한다. 설계 오류가 의심되면 Planner |
 | `STOPPED_APPROVAL` | `pending_approvals`를 그대로 사용자에게 묻는다. 승인 전에는 재개하지 않는다. 재개는 `resume_hint`를 그대로 쓴다: 평가 이력 없이 Generator 단계에서 멈췄으면 `generators`로만(`rework`·`recheck` 없음), FAIL 뒤 재작업 단계에서 멈췄으면 힌트의 `rework`·`recheck`를 그대로 쓴다. workflow는 `prior_fail_rounds` ≥ 1과 비어 있지 않은 `recheck` 없이 온 `rework`를 `INVALID_ARGS`로 막는다(DEC-129) |
+| `STOPPED_DEC` | Generator·통합 확인이 `dec_drafts`(새 결정 초안)를 냈거나 Generator 응답이 무효라 평가 전에 멈췄다(DEC-359). FAIL 수에 넣지 않는다. 메인 세션이 `dec_drafts`(무효면 보고 원문)를 DECISION.md에 기록하고 구현 보고와 함께 알린 뒤, 사용자 확인을 받아 `resume_hint`를 그대로 쓴다: 최초 구현에서 멈췄으면 `verify_only`만(`recheck` 없음 = 작업 ID만 받는 최초 평가), 재작업에서 멈췄으면 `verify_only`와 힌트의 `recheck`. Generator를 다시 돌리지 않는다 |
 | `STOPPED_PLANNER` | Generator 또는 Evaluator가 설계 문제를 알렸다(DEC-123). Planner를 부르고 지시서가 바뀐 뒤 사용자 지시로 재개한다. 이 라운드는 FAIL 수에 넣지 않는다 |
 | `STOPPED_ROUTING` | FAIL 담당 Generator를 정할 수 없다. 담당을 정해 `rework`에 넣고 사용자 지시로 재개한다 |
 | `INVALID_ARGS` | 에이전트 호출 0회. args를 고쳐 다시 실행한다(DEC-122) |
 
 **재개**: 이전 반환값의 `resume_hint`를 초안으로 쓰고 사용자 지시에 맞게 고친다. 재개에도 새 사용자 지시가 필요하다. `remarks`에 `COMPOUND 확인함` 누락이 있으면 기록에 남기고, 보류(`held`)는 NOT TESTED로 기록한다. `rework`에는 기록된 FAIL 라운드의 Evaluator FAIL 항목과 원문만 넣는다. 메인 세션이 수정 요구를 새로 짓거나, 평가 이력이 없는 작업에 `rework`·`recheck`를 쓰지 않는다.
 
-**기록 순서**: 반환마다 그 반환의 구현 보고와 평가 라운드를 함께 기록하고 사용자에게 알린 뒤에만 재개·재실행한다(DEC-120). 미리 재개 지시를 받았어도 순서는 같다. 여러 반환을 묶어 나중에 기록하지 않는다. 승인 대기(`STOPPED_APPROVAL`) 뒤 Generator 재개 구간은 `재작업 N`이 아니라 `승인 뒤 재개 N`으로 적는다(`재작업`은 FAIL 대응만). `done` 전에는 그 작업의 첫 평가가 작업 ID만 받은 최초 평가였는지 `rounds` 원문으로 확인한다.
+**기록 순서**: 반환마다 그 반환의 구현 보고와 평가 라운드를 함께 기록하고 사용자에게 알린 뒤에만 재개·재실행한다(DEC-120). 미리 재개 지시를 받았어도 순서는 같다. 여러 반환을 묶어 나중에 기록하지 않는다. 승인 대기(`STOPPED_APPROVAL`) 뒤 Generator 재개 구간은 `재작업 N`이 아니라 `승인 뒤 재개 N`으로 적는다(`재작업`은 FAIL 대응만). `STOPPED_DEC`는 `구현 N → STOPPED_DEC`(재작업이면 `재작업 N → STOPPED_DEC`)로 적고, 이어지는 평가는 `DEC 기록 뒤 평가`로 적는다. `done` 전에는 그 작업의 첫 평가가 작업 ID만 받은 최초 평가였는지 `rounds` 원문으로 확인한다.
 
 ## 7. 문서 규칙과 경계
 - 변경 없는 문서를 다시 쓰지 않는다(부분 편집만). 에이전트 보고는 변경 사항·경로·ID 중심으로 짧게 쓰고 지시서·보고 전문을 다시 붙이지 않는다. 평가 정본은 `PROGRESS.md`다.

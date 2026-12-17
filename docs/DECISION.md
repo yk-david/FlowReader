@@ -380,6 +380,7 @@
 | DEC-356 | T38 Railway 장부의 C6a 몫(DEC-350 구현) | DEC-331·336·350, T38 C6a·C7 | 확인 대기 |
 | DEC-357 | T38 루프백 리허설에서 서버 상태 조건은 기록만 함 | DEC-335, T38 C2 | 확인 대기 |
 | DEC-358 | T38 측정 저장소 조건: 디스크 영속 프로필, iPhone 누적 확인, 터널 닫힘 확인 | DEC-341·348·351, T38 C2·C3 | 확인 대기 |
+| DEC-359 | task-pipeline: Generator DEC 초안(`dec_drafts`)이 있으면 평가 전에 멈춤(STOPPED_DEC) | HARNESS §3·§6, DEC-119·120·127·129, COMPOUND C-06, task-pipeline.js, generator-frontend·backend.md | 승인 (사용자, 2026-12-17) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -3638,6 +3639,15 @@
 - **Impact**: 측정 시간이 늘 수 있다.
 - **Status**: 확인 대기
 
+### DEC-359 · task-pipeline: Generator DEC 초안(`dec_drafts`)이 있으면 평가 전에 멈춤(STOPPED_DEC)
+- **Related Requirement**: HARNESS §3·§6, DEC-119·120·127·129, COMPOUND C-06, `.claude/workflows/task-pipeline.js`, `.claude/agents/generator-frontend.md`·`generator-backend.md`
+- **Issue**: Generator는 DECISION.md를 쓸 수 없어 구현 중 정한 결정을 보고 본문에 초안으로만 적고, `needs_approval`에는 승인이 필요한 것만 넣는다. 그래서 workflow가 곧바로 평가로 넘어가고, Evaluator는 DECISION.md에 아직 없는 결정을 '의사결정 기록' FAIL로 판정한다. T35 라운드 1·2, T36 라운드 1, T52 라운드 1, T38 라운드 1이 이 원인으로 FAIL했고(C-06 10회 넘게 재발), 구현 결함 없이 FAIL 상한 3회와 평가 3종 실행을 소모했다.
+- **Options**: ① Generator 응답에 필수 `dec_drafts`를 두고, 비어 있지 않으면 평가 전에 새 상태 `STOPPED_DEC`로 멈춰 메인 세션 기록 뒤 평가만 재개 ② Evaluator가 보고에 있는 초안을 '기록 대기'로 보고 FAIL 대신 NOT TESTED ③ Generator가 DECISION.md에 초안을 직접 씀 ④ 현행 유지
+- **Decision**: ①. (a) Generator 응답 JSON 필수 필드 `dec_drafts: [{title, decision}]`(문자열도 허용), 새 결정이 없으면 `[]`. 필드가 없으면 응답 무효다(Generator에만 적용). (b) 멈춤 순서는 `needs_approval`·`needs_planner`가 먼저이고, 그다음 통합 확인까지 끝낸 뒤 Generator·통합 응답에 `dec_drafts`가 하나라도 있거나 Generator 응답이 무효(초안 유무를 알 수 없음)면 평가 전에 `STOPPED_DEC`로 반환한다. (c) 반환에 `dec_drafts`(무효 응답은 표시 항목)와 `resume_hint`(`verify_only: true`, 재작업에서 멈췄으면 그 `recheck`, `prior_fail_rounds` 유지)를 담는다. 재개 때 Generator를 다시 돌리지 않으며, 최초 구현에서 멈췄으면 `recheck` 없이 작업 ID만 받는 최초 평가가 된다. (d) `STOPPED_DEC`는 FAIL 라운드로 세지 않고 PROGRESS에 `구현 N → STOPPED_DEC`로 적는다. (e) 재개는 지금처럼 매번 사용자 확인을 받는다(DEC-119·127 변경 없음, 사용자 결정 2026-12-17). (f) 핵심 기능·보안·비용 결정은 지금처럼 `needs_approval`.
+- **Reason**: ②는 기록 점검을 약하게 하고, ③은 공용 기록 단일 작성자 원칙(HARNESS §1, DEC-118 경계)을 깬다. ①은 점검 기준을 그대로 두고 기록 시점만 평가 앞으로 옮긴다.
+- **Impact**: 결정을 만든 실행은 평가 전에 한 번 멈추지만, 이 원인의 FAIL과 같은 재작업 반복이 사라진다. 변경: `task-pipeline.js`(검사·`draftsOf`·새 상태·`resume_hint`·응답 형식 문구), Generator 정의 2개(공유 블록: JSON 형식·작성 규칙), HARNESS §6(반환 상태 표·기록 순서), COMPOUND C-06 규칙. workflow에는 자동 테스트가 없어 가짜 에이전트로 7개 경로(초안 없음·Generator 초안·통합 초안·필드 누락·재개 재작업 초안·verify_only 재개·같은 실행 안 FAIL 뒤 재작업 초안)를 모의 실행해 확인했고, 실제 동작은 다음 task-pipeline 실행(T38 재개)에서 확인한다.
+- **Status**: 승인 (사용자, 2026-12-17)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -3982,10 +3992,12 @@
 | DEC-356 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 장부의 C6a 몫(DEC-350 구현) | 확인 대기 |
 | DEC-357 | PRD 작성자 확인 대상 아님(G1 측정) | T38 루프백 리허설에서 서버 상태 조건은 기록만 함 | 확인 대기 |
 | DEC-358 | PRD 작성자 확인 대상 아님(G1 측정) | T38 측정 저장소 조건: 디스크 영속 프로필, iPhone 누적 확인, 터널 닫힘 확인 | 확인 대기 |
+| DEC-359 | PRD 작성자 확인 대상 아님(개발 운영) | task-pipeline: Generator `dec_drafts`가 있으면 평가 전 STOPPED_DEC, 재개는 verify_only·매번 사용자 확인 | 승인 (사용자, 2026-12-17) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-17: DEC-359 추가·승인(task-pipeline이 Generator DEC 초안을 평가 전에 받아 기록하게 함, C-06 반복 FAIL 대응, 재개는 매번 사용자 확인).
 - 2026-12-17: DEC-351~358 추가(T38 재작업 1: generator-frontend 초안 351·352, generator-backend 초안 353~358 — Generator 번호 충돌로 메인 세션이 재번호), DEC-345·333·338·336 본문 보충. 확인 대기.
 - 2026-12-17: T38 사용자 결정 — DEC-348 ③ 승인(측정 중에만 터널), DEC-349 추가(WSL2 fp32 미수행), DEC-350 추가(C6a 별도 승인), DEC-336·345 본문 보충.
 - 2026-12-17: DEC-333~348 추가(T38 구현 1·라운드 1: generator-backend 초안 333~340, generator-frontend 초안 341~347, 터널 공개 범위 348 임시안, 메인 세션 기록, 확인 대기).

@@ -1,6 +1,6 @@
 export const meta = {
   name: 'task-pipeline',
-  description: 'FlowReader 작업 하나를 Generator(frontend·backend) → Evaluator 3종 병렬 → 취합 판정 → FAIL 재작업 루프로 진행한다. 공용 기록은 쓰지 않고 구조화된 결과만 반환한다. 승인 필요·Planner 필요·누적 전체 FAIL 3회면 멈춰 반환한다.',
+  description: 'FlowReader 작업 하나를 Generator(frontend·backend) → Evaluator 3종 병렬 → 취합 판정 → FAIL 재작업 루프로 진행한다. 공용 기록은 쓰지 않고 구조화된 결과만 반환한다. 승인 필요·DEC 기록 필요(Generator dec_drafts, DEC-359)·Planner 필요·누적 전체 FAIL 3회면 멈춰 반환한다.',
   whenToUse: '사용자가 해당 작업 ID의 task-pipeline 실행 또는 재개를 명시 지시했거나 확인 질문에 동의했을 때만(DEC-119). 호출 전에 공용 기록 해시를 남기고, 반환 뒤에는 CLAUDE.md가 불러오는 docs/HARNESS.md의 반환 상태별 처리와 1회 기록을 따른다. args: {task_id: "T20", generators?: [{role: "generator-frontend"|"generator-backend", scope: "담당 파일·완료 조건", contract?: "공유 API·오류 계약"}], parallel?: true, integration_owner?: "generator-frontend"|"generator-backend", rework?: {"generator-frontend"?: [{id, fix_request, evidence?}] 또는 "Evaluator 원문"} (평가 FAIL 이력이 있을 때만: prior_fail_rounds ≥ 1과 recheck 필수, 없으면 INVALID_ARGS), prior_fail_rounds?: 0, verify_only?: false, recheck?: {"evaluator-static"?: {fail_items?: [], owned_fail_items?: [], regression?: [], changed_files?: []}, ...}} (owned_fail_items: 그 역할이 직전 라운드에 FAIL·NOT TESTED·CONFLICT로 남겨 다시 판정해야 하는 ID. 없으면 fail_items 전체를 그 역할 몫으로 본다)',
   phases: [
     { title: 'Generate', detail: 'generator-frontend · generator-backend 구현 또는 재작업' },
@@ -22,7 +22,7 @@ const KNOWN_ARGS = ['task_id', 'generators', 'parallel', 'integration_owner', 'r
 // 모든 프롬프트 끝에 붙는 고정 문구. 작업별 내용이 들어가지 않는다.
 const WRITE_BAN = [
   '[기록 금지] `docs/PROGRESS.md`·`docs/QUALITY.md`·`docs/COMPOUND.md`·`docs/DECISION.md`·`docs/tasks/*`·`CLAUDE.md`를 쓰지 마라. 결과·보고·DEC 초안·교훈은 응답으로만 돌려준다. 다른 역할을 호출하지 마라.',
-  '[응답 형식] 응답의 마지막에 네 역할 정의의 "응답 끝 JSON 블록" 형식대로 ```json 코드 블록 하나를 두고, 그 뒤에는 아무것도 쓰지 마라: {task_id, role, items:[{id, verdict:"PASS"|"FAIL"|"NOT TESTED", rm:"R"|"M", evidence, fix_request?}], held:[], needs_approval:[], needs_planner:null|"사유", compound_line?}. 블록이 없거나 형식이 틀리면 이 응답은 판정 근거로 쓰이지 않는다.',
+  '[응답 형식] 응답의 마지막에 네 역할 정의의 "응답 끝 JSON 블록" 형식대로 ```json 코드 블록 하나를 두고, 그 뒤에는 아무것도 쓰지 마라: {task_id, role, items:[{id, verdict:"PASS"|"FAIL"|"NOT TESTED", rm:"R"|"M", evidence, fix_request?}], held:[], needs_approval:[], needs_planner:null|"사유", compound_line?}. Generator는 dec_drafts:[{title, decision}]도 반드시 둔다(이번에 코드·문서에 넣은 새 결정 전부, 없으면 []). 블록이 없거나 형식이 틀리면 이 응답은 판정 근거로 쓰이지 않는다.',
 ].join('\n')
 
 // ---------------------------------------------------------------- 순수 함수
@@ -57,6 +57,11 @@ function validate(json, taskId, role) {
   if (!Array.isArray(json.held)) return 'held 배열 없음'
   if (!Array.isArray(json.needs_approval)) return 'needs_approval 배열 없음'
   if (!(json.needs_planner === null || typeof json.needs_planner === 'string')) return 'needs_planner는 null 또는 문자열'
+  // DEC-359: Generator는 새 결정 초안을 dec_drafts로 따로 낸다(없으면 []). 평가 전에 메인 세션이 기록하게 하려는 신호다.
+  if (GENERATORS.includes(role)) {
+    if (!Array.isArray(json.dec_drafts)) return 'dec_drafts 배열 없음(새 결정이 없으면 [])'
+    for (const d of json.dec_drafts) if (!(typeof d === 'string' ? d : isObj(d) && typeof d.title === 'string' && d.title)) return 'dec_drafts[] 항목은 {title, decision} 또는 문자열'
+  }
   return null
 }
 
@@ -138,6 +143,7 @@ const TASK = A.task_id
 const rounds = []
 const heldAll = []
 const pendingApprovals = []
+const decDrafts = []
 let failRoundsThisRun = 0
 
 function finish(status, resumeHint) {
@@ -148,6 +154,7 @@ function finish(status, resumeHint) {
     fail_rounds_this_run: failRoundsThisRun,
     fail_rounds_total: (Number.isInteger(priorFail) ? priorFail : 0) + failRoundsThisRun,
     pending_approvals: pendingApprovals,
+    dec_drafts: decDrafts,
     held: heldAll,
     remarks,
     resume_hint: resumeHint === undefined ? null : resumeHint,
@@ -249,6 +256,18 @@ function approvalsOf(results) {
   return out
 }
 
+// DEC-359: Generator·통합 응답의 dec_drafts를 모은다. 응답이 무효(dec_drafts 누락 포함)면 초안 유무를 알 수 없으므로
+// 표시 항목을 넣어 평가 전에 멈추게 한다(메인 세션이 보고 원문에서 결정을 확인한다).
+function draftsOf(results, n) {
+  const out = []
+  for (const r of results) {
+    if (!r) continue
+    if (!r.valid) out.push({ round: n, role: r.role, label: r.label, draft: `응답 무효(${r.error}) — 보고 원문에서 DEC 초안 확인 필요` })
+    else for (const d of r.json.dec_drafts) out.push({ round: n, role: r.role, label: r.label, draft: d })
+  }
+  return out
+}
+
 // needs_planner가 문자열인 응답. 어느 역할(label)이 무슨 사유로 요청했는지 남긴다.
 function plannersOf(results) {
   return results.filter((r) => r && r.valid && r.json.needs_planner).map((r) => ({ role: r.role, label: r.label, reason: r.json.needs_planner }))
@@ -293,6 +312,9 @@ async function runGenerators(round, mode, failByRole) {
     if (a2.length) return { stop: 'STOPPED_APPROVAL', approvals: a2 }
     if (res.valid && res.json.needs_planner) return { stop: 'STOPPED_PLANNER', planner: [{ role: res.role, reason: res.json.needs_planner }] }
   }
+  // DEC-359: 승인·Planner 다음 순위. 통합 확인까지 끝낸 뒤 새 결정 초안이 하나라도 있으면 평가 전에 멈춘다.
+  const drafts = draftsOf(round.generators, round.n)
+  if (drafts.length) return { stop: 'STOPPED_DEC', drafts }
   return { stop: null }
 }
 
@@ -490,6 +512,19 @@ while (true) {
         const owned = Array.isArray(prev.owned_fail_items) ? prev.owned_fail_items : Array.isArray(prev.fail_items) ? prev.fail_items : []
         recheck[role] = { fail_items: fi, owned_fail_items: owned, regression: prev.regression || [], changed_files: files.length ? files : prev.changed_files || [] }
       }
+    }
+    // DEC-359: 평가 전 멈춤. FAIL 라운드로 세지 않는다. 재개는 Generator를 다시 돌리지 않고 평가부터(verify_only).
+    // 최초 구현에서 멈췄으면 recheck 없이(최초 평가는 작업 ID만), 재작업에서 멈췄으면 위에서 만든 recheck를 그대로 넘긴다.
+    if (g.stop === 'STOPPED_DEC') {
+      round.verdict = 'STOPPED_DEC'
+      decDrafts.push(...g.drafts)
+      return finish('STOPPED_DEC', {
+        task_id: TASK, generators: genSpecs, prior_fail_rounds: priorFail + failRoundsThisRun, verify_only: true,
+        recheck: mode === 'rework' ? recheck : undefined,
+        note: mode === 'rework'
+          ? '재작업 구현 완료, 평가 전 멈춤: 메인 세션이 dec_drafts를 DECISION.md에 기록한 뒤 사용자 확인을 받아 이 recheck로 평가만 실행'
+          : '최초 구현 완료, 평가 전 멈춤: 메인 세션이 dec_drafts를 DECISION.md에 기록한 뒤 사용자 확인을 받아 평가만 실행(recheck 없음 = 작업 ID만 받는 최초 평가)',
+      })
     }
   }
 
