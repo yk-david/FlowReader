@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`)
-- 마지막 평가: 없음 (T38 평가 전. 직전 작업 T52 라운드 2 전체 PASS)
-- 누적 전체 FAIL: T38 0
-- 남은 항목·확인 주체: 구현 전. 맥 필요 항목(맥 Safari·맥 Chrome 측정, iPhone Railway 경로 계측)은 맥을 쓸 수 있을 때까지 NOT TESTED 대기(DEC-332). iPhone 실측은 PO
+- 마지막 평가: T38 라운드 1 · 전체 FAIL (STOPPED_ROUTING, 2026-12-17)
+- 누적 전체 FAIL: T38 1
+- 남은 항목·확인 주체: FAIL C4·C5·C8(재작업), 의사결정 기록(DEC-333~348 기록, 재검증). NOT TESTED C2·C6a·C7(Railway·맥 실측), C3(PO iPhone). 사용자 확인: DEC-336·345·348. 맥 필요 항목은 DEC-332 대기
 - 증거: `docs/evidence/T38/` (WSL2, Git 제외)
-- 다음 단계: task-pipeline 실행 동의를 받고 Generator(frontend·backend) 구현 → 평가. 착수 전 승인: DEC-331(Railway 계획·깨운 직후 25회 전부), DEC-332(cloudflared WSL2 `bench/r3/tools/`)
+- 다음 단계: 사용자 지시로 재작업 1 재개(rework: backend C8·C5·C4 집계, frontend C4; recheck: resume_hint). 그 뒤 Railway·iPhone 실측 일정
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -1966,6 +1966,34 @@ task-pipeline wf_13562ed6-b21(사용자 지시). 공용 기록 해시는 workflo
 | C8·C10 (회귀) | PASS | – | – | PASS |
 
 - 최종(2026-12-16): 메인 세션이 rounds 원문을 대조했다. 최초 평가는 작업 ID만 받은 평가(라운드 1 initial). 모든 완료 조건 PASS(C1은 M이 지시서 R/M 기준), R 증거(맥미니 하드웨어 WebGPU 세 경로) 있음, 의사결정 기록 점검 통과 → **전체 PASS → `done`**. static 지적에 따라 COMPOUND C-20 규칙에 문서 요약 수치 대조를 보충. 새 확인 대기: DEC-320~330.
+
+### T38 · 구현 1 → 라운드 1 (initial) · 전체: FAIL (누적 FAIL 1, 2026-12-17 WSL2) → STOPPED_ROUTING
+
+task-pipeline wf_69ca342e-3de(사용자 지시). 공용 기록 해시는 workflow 전후 변경 0. 반환 상태 STOPPED_ROUTING: '의사결정 기록' FAIL 3건(세 Evaluator)은 담당 Generator가 없는 메인 세션 기록 몫이라 자동 라우팅 불가.
+- 구현 1(generator-frontend, `bench/r3/web/**`): `measure.html`·`measure-page.js`·`measure.js`(측정 모드, 다섯 시점, 지속 실행 K7, 전송량 K8, WebGPU K6, serve.py 스키마 사본 `RESULT_SPEC`), `sw.js`(벤치 전용 SW 저장소·네트워크 바이트 계수), `bench-manifest.json`, `bench.js`(+27/−6 noCache·resetEngine·measureHooks), `tests/measure.test.mjs`(17). node 53 passed. COMPOUND 확인함: C-06·C-08·C-13·C-20. DEC 초안 A~G → DEC-341~347.
+- 구현 1(generator-backend): `serve.py`(`RESULT_SCHEMA` t38-v1, `POST /api/results`·`GET /api/results/schema`, `--models`·`--results-dir`·`--no-results`), `aggregate.py`, `railway_measure.py`(run·c6a·ledger·usage·copies·import, 비밀번호 `~/.flowreader_pw`만), `MEASURE.md`, `tests/test_t38_results.py`(41), `.gitignore`에 `bench/r3/tools/`. cloudflared-linux-amd64 2026.12.1을 `bench/r3/tools/`에 받음(SHA256 0b11d07d…7657, 릴리스·digest 일치, DEC-332). pytest not real 121, real 1. COMPOUND 확인함: C-06·C-08·C-09·C-13·C-18·C-20. DEC 초안 → DEC-333~340.
+- 통합 확인(generator-backend, WSL2 Chrome 159 headless): nomodel 5회·int8-cpu 5회 각 30줄 ok, 허용 밖 값 0, 금지 POST 400/413 저장 0. 리허설(로컬 제품 서버) C6a same=True, 실제 Railway 호출 0. 발견: ① 지속 실행 400회 상한이 5분보다 먼저 끝나 '충족' 판정 ② K8 대조에 모델 바이트 제외 ③ 루프백 리허설이 깨움·준비됨 조건으로 절차대로 안 돎(장부 인위 조작으로만 진행) ④ 시크릿 컨텍스트·tmpfs 프로필에서 SW `cache.put` 실패(디스크 영속 프로필만 성공), fp32는 headless SwiftShader(구간 약 300초).
+- 메인 세션 기록(반환 뒤): DEC-333~348(348은 터널 공개 범위 임시안, 사용자 확인 필요).
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C1 측정 도구 | PASS(원자료 595건 재검사 거절 0, 금지 값 12종 중 11종 거절·runId 64자 토큰만 통과) | – | PASS(serve 8020 + 시스템 Chrome nomodel 5회 30줄, 재검사 불일치 0, 금지 본문 400·17KB 413 저장 0) | PASS |
+| C2 데스크톱 실측 | – | – | NOT TESTED(단독: WSL2 Chrome 기기 경로만 int8 first 중앙값 3961.8 ms·next 2880.9 ms·reopen 24.5 ms, fp32 first 293609 ms; Railway·맥 미측정) | NOT TESTED |
+| C3 iPhone 실측 | – | – | NOT TESTED(사람 확인 PO, iPhone Railway는 맥 필요) | NOT TESTED |
+| C4 지속 실행 | – | – | **FAIL**(nomodel이 MAX_SUSTAINED 400회에 걸려 13.4초에 끝났는데 aggregate가 '충족'. int8 300.5초·102회·증가율 −8.2%·과부하 중단·복구 예) | FAIL |
+| C5 전송량 | – | – | **FAIL**(K8 상한을 bytes.extra만과 대조, 모델 제외. int8 9.8+55.8 MB, fp32 12.8+159.0 MB) | FAIL |
+| C6 집계표 | – | PASS(M, 41 passed, 2회 바이트 동일) | PASS(E 부분, 2회 동일) | PASS |
+| C6a 기준선 동일성 | – | – | NOT TESTED(보류: Railway 원자료 필요) | NOT TESTED |
+| C7 비용 준수 | NOT TESTED(Railway 실측 전) | – | NOT TESTED(보류: 측정 전후 사용량 필요) | NOT TESTED |
+| C8 기록 항목 | **FAIL**(원자료 587/587건 evidencePath 없음, 기기 시간 기록 529건 bytes 없음) | – | – | FAIL |
+| C9 범위·보호 | PASS(제품 변경 0, baseline 16/16, 비밀번호 grep 0) | – | – | PASS |
+| C10 회귀·기록 | PASS(init_check FAIL 0) | PASS(backend 89, bench 121, vitest 299, node 44) | – | PASS |
+| 의사결정 기록 | **FAIL** | **FAIL** | **FAIL** | FAIL → 메인 세션이 DEC-333~348 기록 |
+| Q-R3-G1-PERF-1 | – | – | NOT TESTED | NOT TESTED |
+
+- 증거: `docs/evidence/T38/{static,unit,e2e,integration,rehearsal}/`(WSL2, Git 제외).
+- FAIL 담당: C8 → generator-backend, C4 → generator-frontend(5분 조건)·generator-backend(집계 판정), C5 → generator-backend, 의사결정 기록 → 메인 세션(기록 완료, 재검증 대상).
+- 사용자 확인 필요: DEC-336 C6a 호출 몫((a) 계획 안 / (b) 별도 소량 승인), DEC-345 WSL2 fp32 SwiftShader와 워치독 120초, DEC-348 터널로 쓰기 엔드포인트·`/models/` 공개.
 
 ## 블로커·열린 항목
 

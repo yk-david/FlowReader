@@ -354,6 +354,22 @@
 | DEC-330 | 서버 Docling 기준선 값 재해석: DEC-290 참고값(en-a 94.8%·en-c 96.0%)은 T36 WSL2 실행 값 | DEC-290·323, T52 C5·C9, PRD3 K2 | 확인 대기 |
 | DEC-331 | T38 Railway 측정 계획 승인: 최대 변환 100·업로드 50·깨우기 25회, 깨운 직후 25회 전부 측정 | R3-001, PRD3 K5, DEC-269·271, T38 C2·C7 | 승인 (사용자, 2026-12-17) |
 | DEC-332 | T38 iPhone HTTPS: WSL2 프로젝트 폴더(`bench/r3/tools/`, Git 제외)의 cloudflared quick tunnel, 맥 필요 항목은 대기 | R3-001, PRD3 K5·K6, DEC-268·271, T38 C2·C3 | 승인 (사용자, 2026-12-17) |
+| DEC-333 | T38 결과 수집 계약: serve.py `RESULT_SCHEMA`(t38-v1) 허용 목록·크기 상한 | T38 C1·C8, PRD3 §8.2, DEC-268 | 확인 대기 |
+| DEC-334 | T38 측정 시점·기준(basis) 정의 | PRD3 K5, T38 위험(iPhone 계측 방식) | 확인 대기 |
+| DEC-335 | T38 Railway 데스크톱 측정 방법: 화면 조작·회차별 사본·준비됨/깨운 직후 판정 | PRD3 K5, DEC-269·331, T38 C2 | 확인 대기 |
+| DEC-336 | T38 Railway 호출 수 장부: 요청 전 예약, C6a도 같은 상한 안 | DEC-269·331, T38 C6a·C7 | 확인 대기 |
+| DEC-337 | T38 C6a 비교 규칙: documentId 접두사 정규화, T36 manifest 기준 | DEC-274, T38 C6a | 확인 대기 |
+| DEC-338 | T38 집계 규칙(`aggregate.py`): 판정 값·표본 부족·비 계산·상한 | PRD3 §4·K5~K8, DEC-266, T38 C6 | 확인 대기 |
+| DEC-339 | T38 cloudflared 판·검증: 2026.12.1, 릴리스 본문·GitHub digest 이중 대조 | DEC-332 | 확인 대기 |
+| DEC-340 | T38 iPhone·맥 Safari Railway 계측: 원격 웹 속성 보기 콘솔 스니펫 + import | PRD3 K5·K6, T38 C3 | 확인 대기 |
+| DEC-341 | T38 벤치 저장소: 벤치 전용 Service Worker + Cache Storage | PRD3 K5·K8, T38 범위(재실행 후 초기화·저장 구간 재열기) | 확인 대기 |
+| DEC-342 | T38 다섯 시점의 측정 범위와 순서 | PRD3 §4·K5 | 확인 대기 |
+| DEC-343 | T38 측정 입력: 시험 문서 목록 + 입력 저장소(파일 선택기 없음) | PRD3 K5 '파일 선택→첫 문단' | 확인 대기 |
+| DEC-344 | T38 구간 결과 캐시 기본 끔 | PRD3 K5·K7, T38 '캐시 사용 안 함 기본' | 확인 대기 |
+| DEC-345 | T38 지속 실행(K7) 설계값: 30회·5분, 전후 5회, 워치독 120초, 상한 400회 | PRD3 K7 | 확인 대기 |
+| DEC-346 | T38 브라우저 값을 serve.py 스키마로 옮기는 규칙(envId 판별·기본값·commit 필수) | PRD3 §8.2, T38 C1·C8 | 확인 대기 |
+| DEC-347 | T38 벤치 전용 standalone 메타(`bench-manifest.json`) | PRD3 K6(홈 화면 웹앱), T38 범위 | 확인 대기 |
+| DEC-348 | T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부 | DEC-332·333, T38 C3·C9 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -3378,6 +3394,150 @@
 - **Impact**: 터널을 다시 열면 주소와 브라우저 저장소가 바뀌므로 재실행·재열기 측정은 터널 하나 안에서 끝내야 한다(MEASURE.md). 측정 중 Windows 절전을 끈다. 서빙 기기(WSL2)를 원자료에 기록한다.
 - **Status**: 승인 (사용자, 2026-12-17)
 
+### DEC-333 · T38 결과 수집 계약: serve.py `RESULT_SCHEMA`(t38-v1) 허용 목록·크기 상한
+- **Related Requirement**: T38 C1·C8, PRD3 §8.2, DEC-268
+- **Issue**: 수집 엔드포인트의 키·값·오류·저장 방식이 정해져 있지 않았다.
+- **Options**: ① 허용 목록(평면 기록, 기록 하나에 시점 하나) ② 자유 JSON에서 금지 키만 빼기
+- **Decision**: (generator-backend 초안) ①. 정본은 `bench/r3/serve.py` `RESULT_SCHEMA`. 문자열은 정규식 값만(라벨 60자 ASCII, 문서 ID는 점 없는 소문자, 해시 hex64, 오류 snake_case 40자), `.pdf` 끝·`..` 포함 문자열 거절. 본문 16 KB 초과 413, 프로세스당 20,000건 초과 429, 길이 머리글 없음 411, 400 응답은 `{error,key}`만. 저장 `docs/evidence/T38/raw/<envId>.jsonl`(키 정렬 한 줄). `GET /api/results/schema`는 `{schema,fields}`. 수집은 `main()` 기동 때만 켜지고 `--no-results`로 끔, `--models`는 `/models/` 연결. 라운드 1 C8 FAIL: 원자료에 `evidencePath`가 채워지지 않음 → 재작업에서 보완.
+- **Reason**: 블록 텍스트·파일명·PDF 바이트가 들어올 자리를 없애고, 터널로 열린 동안 디스크가 차지 않게 한다.
+- **Impact**: 프런트 측정 모드(`measure.js` `RESULT_SPEC`)가 이 표의 사본이며 테스트로 대조한다. 키 변경은 양쪽 동시 갱신.
+- **Status**: 확인 대기
+
+### DEC-334 · T38 측정 시점·기준(basis) 정의
+- **Related Requirement**: PRD3 K5, T38 위험(iPhone 계측 방식)
+- **Issue**: 벤치 계측, 원격 웹 속성 보기 계측, Playwright 계측의 기준 시점이 정해져 있지 않았다.
+- **Options**: ① 사건 기준 공통 정의 + basis 기록 ② 계측 방식별 정의
+- **Decision**: (generator-backend 초안) ①. first 시작은 파일 입력 change(고정 문서는 측정 버튼 click), next 시작은 '다음 구간' click, 끝은 요청 구간 문단 블록 높이 > 0인 첫 rAF. basis: bench-performance-now, playwright-ui(자동화 왕복 포함), inspector-console(bench와 같은 사건), api-response(wake·캐시 적중 전용). 깨움 판정은 /api/health 3초 이상 또는 재시도(T28과 같음). 정의와 다르게 잰 값은 `error: basis_mismatch`.
+- **Reason**: 같은 사건 기준이어야 경로끼리 비교할 수 있다.
+- **Impact**: 집계 그룹 키에 basis가 들어가 기준을 섞지 않는다. e2e 지적: 벤치 first 시작점(입력 저장소 읽기 직전, DEC-343)과 MEASURE §3 표현이 다르다.
+- **Status**: 확인 대기
+
+### DEC-335 · T38 Railway 데스크톱 측정 방법: 화면 조작·회차별 사본·준비됨/깨운 직후 판정
+- **Related Requirement**: PRD3 K5, DEC-269·331, T38 C2
+- **Issue**: 회차 구성, 서버 상태 판정, 캐시 회피 방법이 정해져 있지 않았다.
+- **Options**: ① 화면 그대로 조작, 회차마다 사본 ② API 직접 호출
+- **Decision**: (generator-backend 초안) ①. 회차 = 새 컨텍스트(390×844) → 로그인 → 샘플 끝에 PDF 주석 한 줄을 붙인 사본(T28 방식) → 1–5 → 6–10(업로드 1·변환 2). 깨운 직후: 요청 없이 35분 대기 뒤 health로 깨움(IDLE_WAIT 35분, AFTER_WAKE 3초). 준비됨: 마지막 요청이 10분(AWAKE_WINDOW 600초) 안이고 마지막 깨움 뒤 실제 변환 1회 이상. 상태 불일치 exit 6, 회차 실패 ok=false 기록 뒤 exit 7. 캐시 적중 표본은 업로드 없이 같은 문서 1–5 재요청(api-response). 블록 해시는 사본 documentId를 원본 ID로 바꾼 뒤 계산. 통합 지적: 루프백 리허설에서는 깨움·준비됨 조건 때문에 절차대로 돌지 않음(재작업 검토).
+- **Reason**: 제품 코드를 바꾸지 않고 상한 안에서 K5 조건을 그대로 잰다.
+- **Impact**: 환경마다 '깨운 직후 → 10분 안에 준비됨' 순서로 잰다.
+- **Status**: 확인 대기
+
+### DEC-336 · T38 Railway 호출 수 장부: 요청 전 예약, C6a도 같은 상한 안
+- **Related Requirement**: DEC-269·331, T38 C6a·C7
+- **Issue**: 상한을 언제 어떻게 세는지, C6a 호출을 어디에 넣는지 정해져 있지 않았다.
+- **Options**: ① 요청 전 예약·모든 환경 합계·실제 깨움만 셈 ② 측정 뒤 집계. C6a: (a) 계획 안에서 C6a 몫을 뺌 (b) C6a용 소량 별도 승인
+- **Decision**: (generator-backend 초안) ①. 장부 `docs/evidence/T38/railway/ledger.json`. 예약이 상한을 넘으면 아무것도 더하지 않고 exit 5. 캐시 적중으로 확인된 변환·깨움이 아닌 깨우기는 예약 반환. 수동 측정(iPhone·맥 Safari)은 회차 전 `ledger --add-*`. `usage`로 금액 기록, $5 이상 exit 5. 루프백 리허설은 별도 장부. C6a(업로드 1·변환 1~3)의 (a)/(b)는 사용자 확인 필요.
+- **Reason**: 비용 상한을 요청 전에 지킨다.
+- **Impact**: 장부가 C7 근거다. 맥 환경 NOT TESTED로 실제 여유가 남을 수 있다.
+- **Status**: 확인 대기
+
+### DEC-337 · T38 C6a 비교 규칙: documentId 접두사 정규화, T36 manifest 기준
+- **Related Requirement**: DEC-274, T38 C6a
+- **Issue**: 사본은 documentId가 달라 blockId가 다르다. 기준선 선택과 그림 비교 범위가 정해져 있지 않았다.
+- **Options**: ① 원본 업로드로 직접 비교 ② 사본 해시를 정규화해 재사용
+- **Decision**: (generator-backend 초안) 둘 다 지원. 기본은 원본 업로드 세 구간(업로드 1·변환 최대 3), `--measured-raw`이면 1–5·6–10은 측정 원자료(회차 간 해시 하나여야 함), 11만 요청. 정규화는 blockId·figureBlockId·captionBlockId의 `<documentId>:` 접두사만 바꿈. 기준선은 T36 최신 manifest, 없으면 out manifest, 둘 다 없으면 exit 2. 그림 해시는 직접 요청한 구간만. 다르면 exit 4로 멈추고 보고.
+- **Reason**: 비용을 줄이면서 DEC-274 대조를 한다.
+- **Impact**: 다르면 DEC-274 재결정이 필요하다.
+- **Status**: 확인 대기
+
+### DEC-338 · T38 집계 규칙(`aggregate.py`): 판정 값·표본 부족·비 계산·상한
+- **Related Requirement**: PRD3 §4·K5~K8, DEC-266, T38 C6
+- **Issue**: 판정 값, 비율 기준, 표본 부족, 중앙값 정의가 정해져 있지 않았다.
+- **Options**: ① 아래 규칙 ② 목표만 표시
+- **Decision**: (generator-backend 초안) ①. 중앙값 statistics.median, n<5 '표본 부족'(MIN_REPS). 판정 값: 충족/미달/표본 부족/미기록/기록만/비교 불가. first·next·reopen 목표는 Railway 포함 모든 경로, reopen은 재변환 0·문서 전송 0도 요구. 기기/Railway 비는 같은 환경·문서·구간·시점의 Railway(준비됨·캐시 미적중) 행이 하나일 때만. 지속 실행: 30회 이상·강제 종료·새로고침·오저장 0·증가율 ≤50%. 전송량 상한 15/100/200 MB(십진), 자동 모델 내려받기 0, 내려받기 전 크기 표시. 허용 밖 줄 제외·수 셈, 시각 없이 정렬 출력. 라운드 1 FAIL: 지속 실행 5분 조건 미검사(C4), K8 상한에 모델 바이트 제외(C5) → 재작업에서 고침.
+- **Reason**: 미달을 미달로 남기고 같은 입력이면 같은 표를 낸다.
+- **Impact**: T39 비교표 입력.
+- **Status**: 확인 대기
+
+### DEC-339 · T38 cloudflared 판·검증: 2026.12.1, 릴리스 본문·GitHub digest 이중 대조
+- **Related Requirement**: DEC-332
+- **Issue**: 어느 판을 받고 무엇과 대조할지 정해져 있지 않았다.
+- **Options**: ① 최신 릴리스 ② 고정 구판
+- **Decision**: (generator-backend 초안) ①. `bench/r3/tools/cloudflared-linux-amd64` 2026.12.1, SHA256 `0b11d07d65a43a66da5f9a883a8defe8aa5da0d69b4cfcf461601cd32cbf7657`(릴리스 본문·GitHub 자산 digest 일치), chmod 755, PATH 등록 없음. 절차·기대 해시는 MEASURE.md.
+- **Reason**: 두 출처 일치를 확인할 수 있다.
+- **Impact**: 다른 판을 쓰면 MEASURE.md 해시 갱신.
+- **Status**: 확인 대기
+
+### DEC-340 · T38 iPhone·맥 Safari Railway 계측: 원격 웹 속성 보기 콘솔 스니펫 + import
+- **Related Requirement**: PRD3 K5·K6, T38 C3
+- **Issue**: 제품 코드를 바꾸지 않고 iPhone에서 Railway 경로를 잴 방법이 정해져 있지 않았다.
+- **Options**: ① 콘솔 스니펫과 import ② 제품에 계측 추가
+- **Decision**: (generator-backend 초안) ①. 스니펫은 change·click·rAF로 시간을 재고 콘솔에서만 fetch를 감싸 cacheHit을 모음. `copy()` → 파일 → `railway_measure.py import`(허용 키 검사) → 원자료. 사본은 `copies`로 만들어 `serve.py --extra`. 웹앱이 원격 속성 보기에 안 나타나면 NOT TESTED.
+- **Reason**: 제품 코드 변경 0.
+- **Impact**: 맥이 필요하므로 DEC-332대로 대기.
+- **Status**: 확인 대기
+
+### DEC-341 · T38 벤치 저장소: 벤치 전용 Service Worker + Cache Storage
+- **Related Requirement**: PRD3 K5·K8, T38 범위(재실행 후 초기화·저장 구간 재열기)
+- **Issue**: serve.py가 `no-store`라 재실행하면 자산을 다시 받아 재실행 후 초기화·재열기를 잴 수 없다.
+- **Options**: ① SW로 앱 본체·자산·모델 저장 ② 페이지가 바이트를 직접 넘김 ③ 브라우저 HTTP 캐시
+- **Decision**: (generator-frontend 초안) ①. `/vendor/`·`/models/`·앱 본체는 저장소 우선, 없으면 받아 저장 뒤 저장본. `/samples/`·`/extra/`·`/api/` 통과, GET 아닌 요청은 손대지 않음. 네트워크 요청은 분류(app/assets/model/document/api/external)별 건수·바이트(Content-Length, 없으면 본문 길이)로 `flowbench-meta-v1`에 남김. 회차마다 자산·구간 저장소 비우고 새로고침. measure.html에서만 등록. 통합 지적: Playwright 기본(시크릿) 컨텍스트·tmpfs 프로필에서는 지운 캐시 용량이 반환되지 않아 int8 5회차 `cache.put` 실패, 디스크 영속 프로필에서만 성공(재작업·MEASURE 보완 검토).
+- **Reason**: 재실행 뒤 네트워크 없이 열리는 웹앱 조건에 가깝고 엔진·ORT 코드를 바꾸지 않는다.
+- **Impact**: 같은 프로필에서는 index.html도 SW가 제어한다. 최초 다운로드 시간에 저장소 쓰기 시간이 들어간다. iPhone FP32 반복 시 저장소 누적 위험.
+- **Status**: 확인 대기
+
+### DEC-342 · T38 다섯 시점의 측정 범위와 순서
+- **Related Requirement**: PRD3 §4·K5
+- **Issue**: 시점별 시작과 끝이 PRD에 정확히 적혀 있지 않다.
+- **Options**: ① 아래 정의 ② 시점마다 따로 새로고침
+- **Decision**: (generator-frontend 초안) ①. 회차 = 비움 → 새로고침 → A(자산 병렬 받기·저장 = download / 입력 저장소 읽기 + [모델 경로는 저장소 모델 읽기·SHA-256·세션] + 워커·엔진 초기화 + 1–5 변환 + 그리기 = first / 6–10 요청 → 그리기 = next / 두 구간 저장) → 재실행(데스크톱 `location.reload`, iPhone 수동 종료 후 다시 열기) → B(저장 구간 1–5 읽어 첫 문단 = reopen, 변환 수·문서 요청 수 기록 → 엔진 초기화 = init). 실패 시점은 ms null·ok false·오류 코드. download·init·transfer 기록의 start/end는 1–5.
+- **Reason**: §4의 최초 다운로드와 실행 초기화 구분을 따르고 reopen이 엔진과 겨루지 않게 init보다 먼저 잰다.
+- **Impact**: 모델 경로 init에 SHA-256 확인이 들어간다(제품과 다를 수 있음). 데스크톱 재실행은 새로고침 근사.
+- **Status**: 확인 대기
+
+### DEC-343 · T38 측정 입력: 시험 문서 목록 + 입력 저장소(파일 선택기 없음)
+- **Related Requirement**: PRD3 K5 '파일 선택→첫 문단'
+- **Issue**: 반복 측정을 자동화해야 하고, 터널로 PDF를 받으면 그 네트워크 시간이 들어간다.
+- **Options**: ① 시작 때 1회 받아 입력 저장소(`flowbench-input-v1`)에 두고 회차마다 읽기 ② 회차마다 파일 선택기
+- **Decision**: (generator-frontend 초안) ①. 문서 ID sample-11p, ko-a~c, en-a~c 7개, 기록에는 ID만.
+- **Reason**: 반복 가능하고 기기에 있는 파일과 같은 조건이다.
+- **Impact**: 파일 선택 대화상자 시간은 들어가지 않는다.
+- **Status**: 확인 대기
+
+### DEC-344 · T38 구간 결과 캐시 기본 끔
+- **Related Requirement**: PRD3 K5·K7, T38 '캐시 사용 안 함 기본'
+- **Issue**: 기존 벤치는 같은 세션의 구간 결과를 재사용한다.
+- **Options**: ① 기본 끔 ② 기본 켬
+- **Decision**: (generator-frontend 초안) ①. `cache=1`일 때만 쓰고, 끄면 조회·채우기 모두 안 함. `cacheUsed`·`cacheHit` 기록. `bench.js` `convertBytes(..., {noCache})`·`resetEngine()`·`measureHooks` 추가(기존 `window.flowBench` 계약 유지).
+- **Reason**: K7 '캐시를 재사용하지 않고'.
+- **Impact**: 기존 `flowBench.convert` 동작은 그대로.
+- **Status**: 확인 대기
+
+### DEC-345 · T38 지속 실행(K7) 설계값: 30회·5분, 전후 5회, 워치독 120초, 상한 400회
+- **Related Requirement**: PRD3 K7
+- **Issue**: 30회와 5분의 관계, 전후 표본 수, 과부하·숨김·오저장 정의가 정해져 있지 않다.
+- **Options**: ① 아래 값 ② 다른 값
+- **Decision**: (generator-frontend 초안) ①. 1–5 이전 5회 → 1–5·6–10 번갈아 30회 이상이면서 활성 5분 이상(숨김 시간 제외, 안전 상한 MAX_SUSTAINED 400회, 측정 회차 MAX_RUNS 50) → 1–5 이후 5회, 증가율 (이후 ÷ 이전 − 1)×100 소수 1자리. 숨김이 낀 변환 시간은 표본 제외. 오저장 = 저장 후 다시 읽은 해시가 결과 해시·같은 구간 첫 결과와 다름. crashes = 결과 없이 예외로 끝난 변환, reloads = localStorage 표지가 남은 채 다시 열림. 과부하 = 워치독 120초(WATCHDOG_MS) 초과 시 워커 끊고 모델 다시 읽어 1회 재시도, `overload_at=n`이면 n번째에 1 ms 워치독. 숨김: 새 변환 멈춤, 보인 뒤 첫 성공을 복구. 메모리 measureUserAgentSpecificMemory → performance.memory → null, 배터리 getBattery 또는 null, 발열 unmeasured. 라운드 1 FAIL(C4): 400회 상한이 5분보다 먼저 끝내 nomodel이 13~19초에 '충족' → 재작업. 미결: WSL2 headless Chrome의 fp32-webgpu는 SwiftShader라 구간당 약 300초로 120초 워치독에 전부 과부하가 된다(처리 방침 필요).
+- **Reason**: K7 문구를 그대로 잴 수 있게 한다.
+- **Impact**: Safari는 메모리·배터리 미측정. 데스크톱 자동화로는 숨김 시험 불가(흉내 훅 없음, 실제 visibilitychange만).
+- **Status**: 확인 대기
+
+### DEC-346 · T38 브라우저 값을 serve.py 스키마로 옮기는 규칙(envId 판별·기본값·commit 필수)
+- **Related Requirement**: PRD3 §8.2, T38 C1·C8
+- **Issue**: 브라우저 값을 정본 스키마(DEC-333)에 넣는 방법을 정해야 했다.
+- **Options**: ① 아래 규칙 ② 다른 규칙
+- **Decision**: (generator-frontend 초안) ①. envId는 UA·standalone으로 판별(Linux Chrome → wsl2-chrome, macOS Safari/Chrome → mac-*, iPhone → iphone-safari/-webapp), `env_id`로 고칠 수 있고 판별 안 되면 시작 안 함. 기본값 `served_from` wsl2(DEC-332), `connection` unknown, `tunnel`은 루프백 아닐 때 참. 레이블은 `_LABEL`과 같은 영문 식별자. 오류 코드 `^[a-z][a-z0-9_]{0,39}$`, 아니면 other_error. bytes는 app/extra(/vendor/)/model(/models/)/total. `sizeShownBeforeDownload`·`connectionNoticeShown`은 엔진 파일 HEAD 모두 200일 때 같은 화면 문장이 나오면 참, `autoModelDownloads`는 시작 전 모델 요청 수. webgpu adapter 레이블 'vendor architecture'. 못 보낸 기록은 localStorage pending, 다시 보내기 버튼. `build.commit`은 페이지가 알 수 없어 `commit` 매개변수 필수(없으면 `commit_required`), engineVersion은 vendor.json(2.100.1).
+- **Reason**: 정본 스키마를 따르면서 §8.2 항목을 채운다.
+- **Impact**: commit 입력 없이 측정 시작 불가.
+- **Status**: 확인 대기
+
+### DEC-347 · T38 벤치 전용 standalone 메타(`bench-manifest.json`)
+- **Related Requirement**: PRD3 K6(홈 화면 웹앱), T38 범위
+- **Issue**: 홈 화면에 추가했을 때 standalone으로 열려야 한다.
+- **Options**: ① 제품 매니페스트 재사용 ② 벤치 전용
+- **Decision**: (generator-frontend 초안) ②. `bench/r3/web/bench-manifest.json`(start_url `./measure.html`, display standalone, 아이콘 없음) + `apple-mobile-web-app-capable`·`mobile-web-app-capable` 메타. 제품 `frontend/public` 매니페스트는 참조하지 않음.
+- **Reason**: 제품과 분리한다.
+- **Impact**: 홈 화면 아이콘은 iOS 기본 스냅샷.
+- **Status**: 확인 대기
+
+### DEC-348 · T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부
+- **Related Requirement**: DEC-332·333, T38 C3·C9
+- **Issue**: DEC-332는 터널로 '벤치 페이지와 자체 제작 시험 PDF'만 보인다고 했다. 구현은 `serve.py --models`로 `/models/`(공개 모델 파일)를, 수집 켜짐 기본으로 `POST /api/results`(쓰기)를 같은 터널에 연다. 주소를 아는 사람이 허용 키 범위의 가짜 기록을 넣을 수 있다(16 KB·20,000건 상한).
+- **Options**: ① 그대로 허용(DEC-332 범위 확장) ② 수집 엔드포인트에 측정 세션 토큰 요구 ③ iPhone 측정 중에만 `--models`·수집을 켜고 끝나면 터널 종료
+- **Decision**: 임시안 ③(메인 세션 기록, evaluator-static 지적): MEASURE.md대로 측정하는 동안만 터널을 열고, 원자료의 envId·runId로 이상 기록을 걸러 낸다. 확정은 사용자 확인.
+- **Reason**: 보안 범위를 늘리는 결정이라 임의로 확정하지 않는다(DECISION 원칙).
+- **Impact**: ①이면 DEC-332 Decision 본문에 범위를 보충한다. ②면 프런트·서버 재작업.
+- **Status**: 확인 대기
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -3696,10 +3856,27 @@
 | DEC-330 | PRD 작성자 확인 대상 아님(G1 벤치) | 서버 Docling 기준선 값 재해석: DEC-290 참고값(en-a 94.8%·en-c 96.0%)은 T36 WSL2 실행 값 | 확인 대기 |
 | DEC-331 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 측정 계획 승인: 최대 변환 100·업로드 50·깨우기 25회, 깨운 직후 25회 전부 측정 | 승인 (사용자, 2026-12-17) |
 | DEC-332 | PRD 작성자 확인 대상 아님(G1 측정) | T38 iPhone HTTPS: WSL2 프로젝트 폴더의 cloudflared quick tunnel, 맥 필요 항목은 대기 | 승인 (사용자, 2026-12-17) |
+| DEC-333 | PRD 작성자 확인 대상 아님(G1 측정) | T38 결과 수집 계약: serve.py `RESULT_SCHEMA`(t38-v1) 허용 목록·크기 상한 | 확인 대기 |
+| DEC-334 | PRD 작성자 확인 대상 아님(G1 측정) | T38 측정 시점·기준(basis) 정의 | 확인 대기 |
+| DEC-335 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 데스크톱 측정 방법: 화면 조작·회차별 사본·준비됨/깨운 직후 판정 | 확인 대기 |
+| DEC-336 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 호출 수 장부: 요청 전 예약, C6a도 같은 상한 안 | 확인 대기 |
+| DEC-337 | PRD 작성자 확인 대상 아님(G1 측정) | T38 C6a 비교 규칙: documentId 접두사 정규화, T36 manifest 기준 | 확인 대기 |
+| DEC-338 | PRD 작성자 확인 대상 아님(G1 측정) | T38 집계 규칙(`aggregate.py`): 판정 값·표본 부족·비 계산·상한 | 확인 대기 |
+| DEC-339 | PRD 작성자 확인 대상 아님(G1 측정) | T38 cloudflared 판·검증: 2026.12.1, 릴리스 본문·GitHub digest 이중 대조 | 확인 대기 |
+| DEC-340 | PRD 작성자 확인 대상 아님(G1 측정) | T38 iPhone·맥 Safari Railway 계측: 원격 웹 속성 보기 콘솔 스니펫 + import | 확인 대기 |
+| DEC-341 | PRD 작성자 확인 대상 아님(G1 측정) | T38 벤치 저장소: 벤치 전용 Service Worker + Cache Storage | 확인 대기 |
+| DEC-342 | PRD 작성자 확인 대상 아님(G1 측정) | T38 다섯 시점의 측정 범위와 순서 | 확인 대기 |
+| DEC-343 | PRD 작성자 확인 대상 아님(G1 측정) | T38 측정 입력: 시험 문서 목록 + 입력 저장소(파일 선택기 없음) | 확인 대기 |
+| DEC-344 | PRD 작성자 확인 대상 아님(G1 측정) | T38 구간 결과 캐시 기본 끔 | 확인 대기 |
+| DEC-345 | PRD 작성자 확인 대상 아님(G1 측정) | T38 지속 실행(K7) 설계값: 30회·5분, 전후 5회, 워치독 120초, 상한 400회 | 확인 대기 |
+| DEC-346 | PRD 작성자 확인 대상 아님(G1 측정) | T38 브라우저 값을 serve.py 스키마로 옮기는 규칙(envId 판별·기본값·commit 필수) | 확인 대기 |
+| DEC-347 | PRD 작성자 확인 대상 아님(G1 측정) | T38 벤치 전용 standalone 메타(`bench-manifest.json`) | 확인 대기 |
+| DEC-348 | PRD 작성자 확인 대상 아님(G1 측정) | T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부 | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-17: DEC-333~348 추가(T38 구현 1·라운드 1: generator-backend 초안 333~340, generator-frontend 초안 341~347, 터널 공개 범위 348 임시안, 메인 세션 기록, 확인 대기).
 - 2026-12-17: DEC-331·332 추가(T38 착수 전 사용자 결정: Railway 측정 계획, iPhone HTTPS 방법, 승인).
 - 2026-12-16: DEC-324~330 추가(T52 라운드 1 C11 FAIL 대응: Generator 초안 324~329, 서버 기준선 재해석 330, 메인 세션 기록, 확인 대기).
 - 2026-12-16: DEC-320~323 추가(T52 지시서: 어댑터 캡션 수정·재채점·미달 진단, T38 선행 변경, Planner, 확인 대기).

@@ -32,3 +32,6 @@ bench/r3/web/vendor/
 
 # T37 벤치 선택 모델(Heron INT8·FP32, 내려받은 원본, 커밋 금지)
 bench/r3/models/
+
+# T38 iPhone HTTPS용 cloudflared 실행 파일(DEC-332, 프로젝트 폴더에만, PATH 등록 없음, 커밋 금지)
+bench/r3/tools/

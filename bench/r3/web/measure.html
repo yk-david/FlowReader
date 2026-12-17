@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 벤치 전용 standalone 메타(제품 매니페스트와 무관, 배포하지 않음). 홈 화면에 추가하면 standalone으로 열린다. -->
+<link rel="manifest" href="./bench-manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FR bench">
+<link rel="icon" href="data:,">
+<title>FlowReader T38 측정 벤치</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 16px; max-width: 720px; }
+  label { display: block; margin: 4px 0; }
+  input, select, button { font-size: 16px; }
+  input[type=number] { width: 5em; }
+  #first-paragraph { border-left: 4px solid #888; padding-left: 8px; min-height: 1.5em; }
+  ol { font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>T38 측정 벤치</h1>
+<p>제품 화면이 아니다. 배포하지 않는다. 결과는 시간·바이트·건수·해시만 <code>/api/results</code>로 보낸다(본문·파일 이름 없음).
+자동화 계약은 <code>window.flowBenchMeasure</code>.</p>
+<p>실행 모드: <span id="display-mode">?</span> · cross-origin isolation: <span id="isolation">?</span></p>
+<form id="measure-form">
+  <label>경로 <select name="path">
+    <option value="nomodel">모델 없음(텍스트층만)</option>
+    <option value="int8-cpu">Heron INT8 · CPU(wasm)</option>
+    <option value="fp32-webgpu">Heron FP32 · WebGPU</option>
+  </select></label>
+  <label>문서 <select name="doc">
+    <option value="sample-11p">sample-11p</option>
+    <option value="ko-a">ko-a</option><option value="ko-b">ko-b</option><option value="ko-c">ko-c</option>
+    <option value="en-a">en-a</option><option value="en-b">en-b</option><option value="en-c">en-c</option>
+  </select></label>
+  <label>시나리오 <select name="scenario">
+    <option value="run">다섯 시점(K5) 반복</option>
+    <option value="sustained">지속 실행(K7)</option>
+  </select></label>
+  <label>반복 횟수 <input name="runs" type="number" min="1" max="50" value="5"></label>
+  <label>재실행 방법 <select name="relaunch">
+    <option value="reload">자동 새로고침</option>
+    <option value="manual">직접 종료 후 다시 열기</option>
+  </select></label>
+  <label><input name="cache" type="checkbox"> 구간 결과 캐시 사용(기본 끔)</label>
+  <label>환경 ID(비우면 자동: <span id="env-id">?</span>) <select name="env_id">
+    <option value="">자동</option>
+    <option value="wsl2-chrome">wsl2-chrome</option><option value="mac-safari">mac-safari</option>
+    <option value="mac-chrome">mac-chrome</option><option value="iphone-safari">iphone-safari</option>
+    <option value="iphone-webapp">iphone-webapp</option>
+  </select></label>
+  <label>기기(영문) <input name="device" maxlength="60" placeholder="예: iPhone 18 Pro Max"></label>
+  <label>서빙 기기 <select name="served_from">
+    <option value="wsl2">wsl2</option><option value="macmini">macmini</option>
+  </select></label>
+  <label>연결 상태 <select name="connection">
+    <option value="unknown">unknown</option><option value="wifi">wifi</option>
+    <option value="wired">wired</option><option value="cellular">cellular</option>
+  </select></label>
+  <label>화면 밝기(영문, 선택) <input name="brightness" maxlength="60" placeholder="예: 50pct auto-off"></label>
+  <label>절전 끔 <select name="power_save_off">
+    <option value="">기록 안 함</option><option value="1">예</option><option value="0">아니오</option>
+  </select></label>
+  <label>커밋(필수) <input name="commit" maxlength="40" placeholder="git rev-parse --short HEAD"></label>
+  <label>과부하 시험 회차(지속 실행, 비우면 없음) <input name="overload_at" type="number" min="1"></label>
+  <button type="submit">측정 시작</button>
+  <button type="button" id="measure-cancel">취소·저장소 비우기</button>
+  <button type="button" id="measure-resend">못 보낸 결과 다시 보내기(<span id="pending-count">0</span>)</button>
+</form>
+<p>다운로드 전 크기: <span id="pre-download">확인 중</span></p>
+<p>단계: <span id="measure-phase">대기</span></p>
+<p role="status" id="measure-status"></p>
+<p role="status" id="status"></p>
+<h2>첫 문단</h2>
+<p id="first-paragraph" data-testid="first-paragraph"></p>
+<h2>기록</h2>
+<ol id="measure-log"></ol>
+<script type="module" src="./measure-page.js"></script>
+</body>
+</html>

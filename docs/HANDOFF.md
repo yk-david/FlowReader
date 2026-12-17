@@ -1,12 +1,13 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-17(WSL2), T38 착수(`in_progress`). 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-17(WSL2), T38 라운드 1 FAIL(STOPPED_ROUTING), 재작업 1 재개 대기. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`, 평가 전, 누적 FAIL 0)
+- 현재 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`, 라운드 1 FAIL, 누적 FAIL 1)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
 - 목표: 3차 PRD(`docs/product/PRD3.md`, R3-001~011) 구현. SPEC §13(PR #38), G0 DEC-263~271(PR #39), T35~T37·T52 `done`, T38 `in_progress`, T39~T51 `todo`
 
 ## 마지막으로 한 일
+- 2026-12-17(WSL2): T38 task-pipeline 구현 1 → 라운드 1 FAIL(C4 지속 실행 5분 미검사, C5 K8 모델 제외, C8 evidencePath 없음, 의사결정 기록) → 메인 세션 DEC-333~348 기록. WSL2 Chrome 기기 경로 일부 실측(int8 first 약 4초). Railway 호출 0. cloudflared `bench/r3/tools/`.
 - 2026-12-17(WSL2): `git fetch`로 맥미니 작업(T37·T52 `done`, PR #43·#44) 확인 → 사용자 결정 DEC-331(Railway 계획 승인·깨운 직후 25회 전부)·DEC-332(cloudflared는 WSL2 `bench/r3/tools/`에 직접 받기, 맥 필요 항목 대기) → T38 착수.
 - 2026-12-16 밤(맥미니): T52 `done` — 어댑터 캡션 수정 뒤 두 모델 경로 11쪽 76/76·캡션 3/3, T35 캡션 n/n·재현율 99.9~100%, 통과 INT8 1·FP32 2. 남은 미달(영어 순서쌍 93~96%, 그림 좌표 비율 1.0~1.6%, 생성 의심 3)은 엔진·미확정. 라운드 1 FAIL(C9 README 수치, C11 DEC → 324~330) → 재작업 1 → 라운드 2 PASS.
 - 2026-12-16 밤(맥미니): PR #43 병합 뒤 진단 — 캡션 0/3은 엔진이 아니라 벤치 어댑터가 그림 자식(캡션)을 순회하지 않아서(투영 11쪽 76/76). Planner T52 정의(DEC-320~323, T38 선행 → T52), 6d24017. 사용자: 서브에이전트 모델 고정은 보류(검토 중).
@@ -19,10 +20,9 @@
 - 2026-12-14 저녁(맥미니): T18 처음부터 구현(843c78c, DEC-262 확인 대기) → 라운드 1 PARTIAL: K1~K10·K12~K16 PASS(K12 macOS 실측은 이 맥미니에서 evaluator-e2e), K11 WSL2 NOT TESTED. WSL2 `wip/t18-init-sh`는 쓰지 않음(버려도 됨).
 - 2026-12-14 오후: T28 `done`(운영 42 passed, 로컬 e2e 316/0, K5·K8 iPhone), T27(Mac 미수행 수용 DEC-253)·T30·T32 재개 수정 `done`, T34 PLAN 목차화 `done`(PR #34), T17 미수행 수용 `done`(DEC-257), T18 착수·Planner 지시서 갱신(DEC-258~261, DEC-260 승인)·HARNESS 대기 규칙 보완. 정리: T20 패치 삭제, 병합 브랜치 10개 삭제.
 - T28 라운드 1 FAIL(누적 1): 운영 K1~K4·K6·K7 PASS, static·unit PASS, 로컬 e2e 20 failed(10은 T27 재작업 2 ab1ffbf 스크롤 잠금이 Linux Chrome에서 폭 1px 축소 추정, 9는 환경 추정, 1은 T15 증거 파일 없음). 이 기기에 uv Python 3.11 venv·npm ci 설치.
-- T28: PR #29·#30 병합(main 716b852) 뒤 착수. generator-backend가 `e2e_deployed` 확장(e5c66af), 운영 42 passed·K6 30분 삭제 관찰. DEC-244~246 확인 대기. 평가: unit PASS, static·e2e는 세션 종료로 중단.
 
 ## 바로 다음 할 일
-1. T38: task-pipeline 실행 동의 → Generator 구현 → 평가. 맥 필요 항목(맥 Safari·Chrome, iPhone Railway 계측)은 맥을 쓸 수 있을 때. iPhone 기기 경로 실측은 PO가 WSL2 터널로(측정 중 Windows 절전 끄기).
+1. T38: 사용자 확인 DEC-336(C6a 호출 몫)·345(WSL2 fp32 SwiftShader·워치독)·348(터널 공개 범위) → 재작업 1 재개 지시(resume_hint) → 재검증. 그 뒤 Railway(깨운 직후 25회, 절전 끄기)·iPhone(PO, 터널) 실측. 맥 항목 대기.
 2. 그다음 T39 G1 판정(T52 품질 값 사용). 서브에이전트 모델·effort 고정 여부(사용자 검토 중, HARNESS §1 변경·DEC 필요).
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 
