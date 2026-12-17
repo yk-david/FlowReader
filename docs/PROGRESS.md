@@ -11,7 +11,7 @@
 - 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`)
 - 마지막 평가: T38 라운드 1 · 전체 FAIL (STOPPED_ROUTING, 2026-12-17)
 - 누적 전체 FAIL: T38 1
-- 남은 항목·확인 주체: FAIL C4·C5·C8(재작업), 의사결정 기록(DEC-333~348 기록, 재검증). NOT TESTED C2·C6a·C7(Railway·맥 실측), C3(PO iPhone). 사용자 확인: DEC-336·345·348. 맥 필요 항목은 DEC-332 대기
+- 남은 항목·확인 주체: FAIL C4·C5·C8(재작업), 의사결정 기록(DEC-333~348 기록, 재검증). NOT TESTED C2·C6a·C7(Railway·맥 실측), C3(PO iPhone). 사용자 결정 DEC-348~350 반영(WSL2 fp32 미수행, C6a 별도 승인 → 장부 수정 필요). 맥 필요 항목은 DEC-332 대기
 - 증거: `docs/evidence/T38/` (WSL2, Git 제외)
 - 다음 단계: 사용자 지시로 재작업 1 재개(rework: backend C8·C5·C4 집계, frontend C4; recheck: resume_hint). 그 뒤 Railway·iPhone 실측 일정
 
@@ -1994,6 +1994,7 @@ task-pipeline wf_69ca342e-3de(사용자 지시). 공용 기록 해시는 workflo
 - 증거: `docs/evidence/T38/{static,unit,e2e,integration,rehearsal}/`(WSL2, Git 제외).
 - FAIL 담당: C8 → generator-backend, C4 → generator-frontend(5분 조건)·generator-backend(집계 판정), C5 → generator-backend, 의사결정 기록 → 메인 세션(기록 완료, 재검증 대상).
 - 사용자 확인 필요: DEC-336 C6a 호출 몫((a) 계획 안 / (b) 별도 소량 승인), DEC-345 WSL2 fp32 SwiftShader와 워치독 120초, DEC-348 터널로 쓰기 엔드포인트·`/models/` 공개.
+- 사용자 결정(2026-12-17): C6a는 별도 승인(DEC-350, 변환 103·업로드 51 총 상한), WSL2 fp32-webgpu는 미수행(DEC-349), 터널은 측정 중에만(DEC-348 ③ 승인).
 
 ## 블로커·열린 항목
 

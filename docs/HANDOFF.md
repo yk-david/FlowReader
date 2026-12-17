@@ -22,7 +22,7 @@
 - T28 라운드 1 FAIL(누적 1): 운영 K1~K4·K6·K7 PASS, static·unit PASS, 로컬 e2e 20 failed(10은 T27 재작업 2 ab1ffbf 스크롤 잠금이 Linux Chrome에서 폭 1px 축소 추정, 9는 환경 추정, 1은 T15 증거 파일 없음). 이 기기에 uv Python 3.11 venv·npm ci 설치.
 
 ## 바로 다음 할 일
-1. T38: 사용자 확인 DEC-336(C6a 호출 몫)·345(WSL2 fp32 SwiftShader·워치독)·348(터널 공개 범위) → 재작업 1 재개 지시(resume_hint) → 재검증. 그 뒤 Railway(깨운 직후 25회, 절전 끄기)·iPhone(PO, 터널) 실측. 맥 항목 대기.
+1. T38: 사용자 결정 DEC-348~350 기록함(측정 중에만 터널, WSL2 fp32 미수행, C6a 별도 승인) → 재작업 1 재개 지시(resume_hint) → 재검증. 그 뒤 Railway(깨운 직후 25회, 절전 끄기)·iPhone(PO, 터널) 실측. 맥 항목 대기.
 2. 그다음 T39 G1 판정(T52 품질 값 사용). 서브에이전트 모델·effort 고정 여부(사용자 검토 중, HARNESS §1 변경·DEC 필요).
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 

@@ -369,7 +369,9 @@
 | DEC-345 | T38 지속 실행(K7) 설계값: 30회·5분, 전후 5회, 워치독 120초, 상한 400회 | PRD3 K7 | 확인 대기 |
 | DEC-346 | T38 브라우저 값을 serve.py 스키마로 옮기는 규칙(envId 판별·기본값·commit 필수) | PRD3 §8.2, T38 C1·C8 | 확인 대기 |
 | DEC-347 | T38 벤치 전용 standalone 메타(`bench-manifest.json`) | PRD3 K6(홈 화면 웹앱), T38 범위 | 확인 대기 |
-| DEC-348 | T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부 | DEC-332·333, T38 C3·C9 | 확인 대기 |
+| DEC-348 | T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부 | DEC-332·333, T38 C3·C9 | 승인 (사용자, 2026-12-17) |
+| DEC-349 | T38 WSL2 Chrome의 fp32-webgpu 경로는 미수행(SwiftShader, 하드웨어 GPU 아님) | PRD3 K5~K8, DEC-271·316·345, T38 C2·C4·C5 | 승인 (사용자, 2026-12-17) |
+| DEC-350 | T38 C6a 호출을 측정 상한과 따로 별도 승인(업로드 1·변환 최대 3) | DEC-269·274·331·336·337, T38 C6a·C7 | 승인 (사용자, 2026-12-17) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -3425,7 +3427,7 @@
 - **Related Requirement**: DEC-269·331, T38 C6a·C7
 - **Issue**: 상한을 언제 어떻게 세는지, C6a 호출을 어디에 넣는지 정해져 있지 않았다.
 - **Options**: ① 요청 전 예약·모든 환경 합계·실제 깨움만 셈 ② 측정 뒤 집계. C6a: (a) 계획 안에서 C6a 몫을 뺌 (b) C6a용 소량 별도 승인
-- **Decision**: (generator-backend 초안) ①. 장부 `docs/evidence/T38/railway/ledger.json`. 예약이 상한을 넘으면 아무것도 더하지 않고 exit 5. 캐시 적중으로 확인된 변환·깨움이 아닌 깨우기는 예약 반환. 수동 측정(iPhone·맥 Safari)은 회차 전 `ledger --add-*`. `usage`로 금액 기록, $5 이상 exit 5. 루프백 리허설은 별도 장부. C6a(업로드 1·변환 1~3)의 (a)/(b)는 사용자 확인 필요.
+- **Decision**: (generator-backend 초안) ①. 장부 `docs/evidence/T38/railway/ledger.json`. 예약이 상한을 넘으면 아무것도 더하지 않고 exit 5. 캐시 적중으로 확인된 변환·깨움이 아닌 깨우기는 예약 반환. 수동 측정(iPhone·맥 Safari)은 회차 전 `ledger --add-*`. `usage`로 금액 기록, $5 이상 exit 5. 루프백 리허설은 별도 장부. C6a(업로드 1·변환 1~3)는 (b) 별도 승인(DEC-350, 사용자 2026-12-17): 장부에서 측정 상한과 따로 센다.
 - **Reason**: 비용 상한을 요청 전에 지킨다.
 - **Impact**: 장부가 C7 근거다. 맥 환경 NOT TESTED로 실제 여유가 남을 수 있다.
 - **Status**: 확인 대기
@@ -3506,7 +3508,7 @@
 - **Related Requirement**: PRD3 K7
 - **Issue**: 30회와 5분의 관계, 전후 표본 수, 과부하·숨김·오저장 정의가 정해져 있지 않다.
 - **Options**: ① 아래 값 ② 다른 값
-- **Decision**: (generator-frontend 초안) ①. 1–5 이전 5회 → 1–5·6–10 번갈아 30회 이상이면서 활성 5분 이상(숨김 시간 제외, 안전 상한 MAX_SUSTAINED 400회, 측정 회차 MAX_RUNS 50) → 1–5 이후 5회, 증가율 (이후 ÷ 이전 − 1)×100 소수 1자리. 숨김이 낀 변환 시간은 표본 제외. 오저장 = 저장 후 다시 읽은 해시가 결과 해시·같은 구간 첫 결과와 다름. crashes = 결과 없이 예외로 끝난 변환, reloads = localStorage 표지가 남은 채 다시 열림. 과부하 = 워치독 120초(WATCHDOG_MS) 초과 시 워커 끊고 모델 다시 읽어 1회 재시도, `overload_at=n`이면 n번째에 1 ms 워치독. 숨김: 새 변환 멈춤, 보인 뒤 첫 성공을 복구. 메모리 measureUserAgentSpecificMemory → performance.memory → null, 배터리 getBattery 또는 null, 발열 unmeasured. 라운드 1 FAIL(C4): 400회 상한이 5분보다 먼저 끝내 nomodel이 13~19초에 '충족' → 재작업. 미결: WSL2 headless Chrome의 fp32-webgpu는 SwiftShader라 구간당 약 300초로 120초 워치독에 전부 과부하가 된다(처리 방침 필요).
+- **Decision**: (generator-frontend 초안) ①. 1–5 이전 5회 → 1–5·6–10 번갈아 30회 이상이면서 활성 5분 이상(숨김 시간 제외, 안전 상한 MAX_SUSTAINED 400회, 측정 회차 MAX_RUNS 50) → 1–5 이후 5회, 증가율 (이후 ÷ 이전 − 1)×100 소수 1자리. 숨김이 낀 변환 시간은 표본 제외. 오저장 = 저장 후 다시 읽은 해시가 결과 해시·같은 구간 첫 결과와 다름. crashes = 결과 없이 예외로 끝난 변환, reloads = localStorage 표지가 남은 채 다시 열림. 과부하 = 워치독 120초(WATCHDOG_MS) 초과 시 워커 끊고 모델 다시 읽어 1회 재시도, `overload_at=n`이면 n번째에 1 ms 워치독. 숨김: 새 변환 멈춤, 보인 뒤 첫 성공을 복구. 메모리 measureUserAgentSpecificMemory → performance.memory → null, 배터리 getBattery 또는 null, 발열 unmeasured. 라운드 1 FAIL(C4): 400회 상한이 5분보다 먼저 끝내 nomodel이 13~19초에 '충족' → 재작업. WSL2 headless Chrome의 fp32-webgpu(SwiftShader, 구간당 약 300초)는 DEC-349로 미수행.
 - **Reason**: K7 문구를 그대로 잴 수 있게 한다.
 - **Impact**: Safari는 메모리·배터리 미측정. 데스크톱 자동화로는 숨김 시험 불가(흉내 훅 없음, 실제 visibilitychange만).
 - **Status**: 확인 대기
@@ -3533,10 +3535,28 @@
 - **Related Requirement**: DEC-332·333, T38 C3·C9
 - **Issue**: DEC-332는 터널로 '벤치 페이지와 자체 제작 시험 PDF'만 보인다고 했다. 구현은 `serve.py --models`로 `/models/`(공개 모델 파일)를, 수집 켜짐 기본으로 `POST /api/results`(쓰기)를 같은 터널에 연다. 주소를 아는 사람이 허용 키 범위의 가짜 기록을 넣을 수 있다(16 KB·20,000건 상한).
 - **Options**: ① 그대로 허용(DEC-332 범위 확장) ② 수집 엔드포인트에 측정 세션 토큰 요구 ③ iPhone 측정 중에만 `--models`·수집을 켜고 끝나면 터널 종료
-- **Decision**: 임시안 ③(메인 세션 기록, evaluator-static 지적): MEASURE.md대로 측정하는 동안만 터널을 열고, 원자료의 envId·runId로 이상 기록을 걸러 낸다. 확정은 사용자 확인.
+- **Decision**: ③(사용자 선택 2026-12-17). 터널은 측정하는 동안만 열고 끝나면 바로 닫는다(MEASURE.md에 명시). 그 동안 `/models/`와 수집 엔드포인트가 함께 열리는 것은 DEC-332 범위를 이만큼 넓힌 것으로 본다. 원자료의 envId·runId로 이상 기록을 걸러 낸다. 토큰 요구(②)는 하지 않는다.
 - **Reason**: 보안 범위를 늘리는 결정이라 임의로 확정하지 않는다(DECISION 원칙).
 - **Impact**: ①이면 DEC-332 Decision 본문에 범위를 보충한다. ②면 프런트·서버 재작업.
-- **Status**: 확인 대기
+- **Status**: 승인 (사용자, 2026-12-17)
+
+### DEC-349 · T38 WSL2 Chrome의 fp32-webgpu 경로는 미수행(SwiftShader, 하드웨어 GPU 아님)
+- **Related Requirement**: PRD3 K5·K6·K7·K8, DEC-271·316·345, T38 C2·C4·C5
+- **Issue**: WSL2 Chrome(headless)의 WebGPU 어댑터는 `google swiftshader`(fallback, 소프트웨어)라 fp32-webgpu 구간당 약 294~300초가 걸린다. 지속 실행 워치독 120초(DEC-345)에 전부 과부하로 기록되고, 하드웨어 GPU 성능을 대표하지 않는다.
+- **Options**: ① 기록만 하고 판정에 포함 ② WSL2 fp32-webgpu는 미수행으로 두고 하드웨어 GPU 환경(iPhone·맥)에서만 잼 ③ 워치독을 늘려 지속 실행 강행
+- **Decision**: ②(사용자 선택 2026-12-17). WSL2 Chrome 환경의 fp32-webgpu 경로는 C2·C4·C5 모두 미수행(이유: 소프트웨어 WebGPU)으로 기록한다. 라운드 1 단독 평가의 fp32 5회 값(first 중앙값 293609 ms)은 참고 원자료로만 남기고 판정·지원 목록 근거로 쓰지 않는다. WSL2 Chrome의 nomodel·int8-cpu 경로와 다른 환경의 fp32는 그대로 잰다.
+- **Reason**: 소프트웨어 렌더러 값은 K6의 실제 WebGPU 실행 조건과 다르고, 측정 시간만 크게 늘린다(DEC-316과 같은 판단).
+- **Impact**: WSL2 Chrome은 fp32 경로 지원 목록 근거가 없다(DEC-266·271). T39 비교표에 '미수행(소프트웨어 WebGPU)'으로 적는다.
+- **Status**: 승인 (사용자, 2026-12-17)
+
+### DEC-350 · T38 C6a 호출을 측정 상한과 따로 별도 승인(업로드 1·변환 최대 3)
+- **Related Requirement**: DEC-269·274·331·336·337, T38 C6a·C7
+- **Issue**: DEC-331 측정 계획(변환 100·업로드 50·깨우기 25)을 다 쓰면 C6a 표본 대조(업로드 1·변환 1~3)의 여유가 없다.
+- **Options**: (a) 계획 안에서 C6a 몫을 뺌 (b) C6a용 소량을 별도 승인
+- **Decision**: (b)(사용자 선택 2026-12-17). C6a는 업로드 1·변환 최대 3을 측정 상한과 따로 승인한다(총 상한 변환 103·업로드 51·깨우기 25). 장부는 C6a 호출을 측정 몫과 구분해 센다. 사용량 알림 $5·하드 한도 $10에 닿으면 멈추는 규칙(DEC-269·331)은 그대로다.
+- **Reason**: K5 측정 횟수를 줄이지 않으면서 DEC-274 대조를 한다. 추가 비용은 무시할 수준이다.
+- **Impact**: `railway_measure.py` 장부에 C6a 별도 칸이 필요하다(재작업). C7 판정은 측정 몫·C6a 몫을 각각 상한과 대조한다.
+- **Status**: 승인 (사용자, 2026-12-17)
 
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
@@ -3871,11 +3891,14 @@
 | DEC-345 | PRD 작성자 확인 대상 아님(G1 측정) | T38 지속 실행(K7) 설계값: 30회·5분, 전후 5회, 워치독 120초, 상한 400회 | 확인 대기 |
 | DEC-346 | PRD 작성자 확인 대상 아님(G1 측정) | T38 브라우저 값을 serve.py 스키마로 옮기는 규칙(envId 판별·기본값·commit 필수) | 확인 대기 |
 | DEC-347 | PRD 작성자 확인 대상 아님(G1 측정) | T38 벤치 전용 standalone 메타(`bench-manifest.json`) | 확인 대기 |
-| DEC-348 | PRD 작성자 확인 대상 아님(G1 측정) | T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부 | 확인 대기 |
+| DEC-348 | PRD 작성자 확인 대상 아님(G1 측정) | T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부 | 승인 (사용자, 2026-12-17) |
+| DEC-349 | PRD 작성자 확인 대상 아님(G1 측정) | T38 WSL2 Chrome의 fp32-webgpu 경로는 미수행(SwiftShader, 하드웨어 GPU 아님) | 승인 (사용자, 2026-12-17) |
+| DEC-350 | PRD 작성자 확인 대상 아님(G1 측정) | T38 C6a 호출을 측정 상한과 따로 별도 승인(업로드 1·변환 최대 3) | 승인 (사용자, 2026-12-17) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-17: T38 사용자 결정 — DEC-348 ③ 승인(측정 중에만 터널), DEC-349 추가(WSL2 fp32 미수행), DEC-350 추가(C6a 별도 승인), DEC-336·345 본문 보충.
 - 2026-12-17: DEC-333~348 추가(T38 구현 1·라운드 1: generator-backend 초안 333~340, generator-frontend 초안 341~347, 터널 공개 범위 348 임시안, 메인 세션 기록, 확인 대기).
 - 2026-12-17: DEC-331·332 추가(T38 착수 전 사용자 결정: Railway 측정 계획, iPhone HTTPS 방법, 승인).
 - 2026-12-16: DEC-324~330 추가(T52 라운드 1 C11 FAIL 대응: Generator 초안 324~329, 서버 기준선 재해석 330, 메인 세션 기록, 확인 대기).
