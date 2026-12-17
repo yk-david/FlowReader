@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`)
-- 마지막 평가: T38 라운드 2 · 전체 FAIL (C5·C8, 재작업 2 구현 뒤 STOPPED_DEC, 평가 전)
-- 누적 전체 FAIL: T38 2 (한 번 더 FAIL이면 3회 상한으로 멈춤)
-- 남은 항목·확인 주체: 재작업 2 재평가(C5·C8 + 회귀). NOT TESTED C4(실제 화면 숨김·iPhone PO·맥), C2·C6a·C7(Railway·맥 실측), C3(PO iPhone). 사용자 확인: DEC-352 일반화, DEC-360·361. 맥 필요 항목은 DEC-332 대기
+- 마지막 평가: T38 라운드 3 · workflow CONFLICT → 메인 세션 판정 PARTIAL (FAIL 0, C8 PASS, C5는 집계 몫 PASS·실기기 몫 NOT TESTED)
+- 누적 전체 FAIL: T38 2 (라운드 3은 FAIL 아님. 한 번 더 FAIL이면 3회 상한)
+- 남은 항목·확인 주체: WSL2 자동 검증은 끝남. NOT TESTED C5(iPhone PO·맥 전송량), C4(실제 화면 숨김·iPhone PO·맥), C2·C6a·C7(Railway·맥 실측), C3(PO iPhone). 사용자 확인: DEC-352 일반화, DEC-360·361. 맥 필요 항목은 DEC-332 대기
 - 증거: `docs/evidence/T38/` (WSL2, Git 제외)
-- 다음 단계: 사용자 확인 뒤 resume_hint 그대로 평가만 재개(verify_only, recheck C5·C8 + 회귀, DEC-359)
+- 다음 단계: 실측 단계 — Railway 데스크톱 측정(DEC-331·350, 사용자 확인·절전 끄기), iPhone(PO, 터널 측정 중에만), 맥은 DEC-332 대기. 실측 원자료가 생기면 해당 항목을 평가만 재개로 판정
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -2027,6 +2027,27 @@ task-pipeline wf_e2c15eea-144(사용자 지시: 평가만 하는 방식으로 �
 - 재작업 2(generator-frontend, C8): `measure.js` `bytesFromDelta`·`sustainedRecord`/`sustainedSummaryRecord`에 bytes, `measure-page.js` `runSustained` 변환별 앞뒤 swStats 차이·실행 시작부터 요약까지·`unexpected_reload` 요약은 `state.sustainedStats0`부터. Node 테스트 2개 추가(59 pass), bytes를 뺀 변이로 실패 확인. R: WSL2 Chrome 디스크 프로필 nomodel 지속 실행 305.7 s·8939회, int8-cpu 342.1 s·97회(요약 total 65,637,281 B), 강제 새로고침 요약 5,543,980 B → 원자료 926건 §8.2 전송량 누락 0(own 926), 증거 경로 누락 0. tmpfs 프로필 1회 `cache_put_failed`(DEC-358 조건). 남은 관찰: 실패 요약 2건의 '시간' 누락(ms null). COMPOUND 확인함: C-06·C-08·C-13·C-20.
 - 재작업 2(generator-backend, C5): `aggregate.py` 실패 회차(`ok:false` 또는 `error`) → 판정 값 '실패 회차'(충족·미달 제외), 행 `ok`·`error`, 표 `성공`·`오류` 열. MEASURE.md 판정 값 목록. 반례 테스트 1개(bench not real 131 passed). R: 원자료 세 묶음 재집계에서 실패 회차를 충족·미달로 센 수 0, 두 번 집계 바이트 동일. 보류: C1·C2·C4 장시간 측정·통합 C1 재수집(범위 밖). 미확정: `transfer_index` 연결이 실패 기록 bytes도 씀. COMPOUND 확인함: C-01·C-02·C-06·C-20.
 - 메인 세션 기록(반환 뒤): DEC-360(프런트 초안)·DEC-361(백엔드 초안) 확인 대기, DEC-354 Impact 대체 자리, DEC-345 제목 수정.
+
+### T38 · 라운드 3 (재검증, verify_only) · workflow CONFLICT → 판정 PARTIAL (FAIL 0, 누적 FAIL 2, 2026-12-17 WSL2)
+
+task-pipeline wf_f9cad250-6c4(사용자 지시: 재작업 2를 평가만 하는 방식으로 재개). recheck C5·C8 + 회귀, 변경 파일은 재작업 2의 6개. Generator 호출 0. 공용 기록 해시는 workflow 전후 변경 0.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C8 기록 항목 | PASS | – | PASS | PASS — 재작업 2 원자료 926건(static)·e2e 새 원자료 1018건(0470de2) §8.2 전송량 누락 0(라운드 2 누락 933), evidencePath 누락 0, 지속 실행 nomodel 815·int8 110건 자기 bytes null 0, 금지 값 0 |
+| C5 전송량 | NOT TESTED | PASS | NOT TESTED | **NOT TESTED** — FAIL 원인(실패 회차 판정)은 세 역할 모두 해결 확인: 실패 회차를 충족·미달로 센 수 0, 성공 int8 65,633,590 B ≤ 100 MB·nomodel 5,498,329 B ≤ 15 MB·자동 모델 0, 경계 입력도 '실패 회차'. unit은 자기 몫(집계)만 PASS, static·e2e는 iPhone(PO)·맥 전송량이 없어 항목 전체 NOT TESTED. 판정 차이는 범위 차이라 재확인 없이 NOT TESTED로 확정 |
+| 의사결정 기록 | PASS | PASS | PASS | PASS — DEC-360·361 7필드·확인 대기·목록·부록 B |
+| USER-DEC-348-349 | PASS | – | – | PASS |
+| USER-DEC-350 | PASS (M, 이전 증거 유지) | PASS (M) | – | PASS (M) — railway_measure.py·serve.py 변경 0, Railway 호출 0 |
+| C1 (회귀) | PASS | – | PASS | PASS — e2e 390×844 nomodel 5회 전송 실패 0, 1018줄 재검사 불일치 0, 금지 값 400·17 KB 413, 위조 evidencePath 덮어씀 |
+| C6 (회귀) | – | PASS | PASS | PASS — 같은 원자료 2회 집계 동일 |
+| C9 (회귀) | PASS | – | – | PASS |
+| C10 (회귀) | PASS | PASS | – | PASS — init_check FAIL 0, backend 89, bench 131, vitest 299, node 59 |
+| INT-rehearsal | – | – | PASS | PASS (관련 코드 변경 0, 이전 증거 유지, 새 집계로 리허설 원자료 누락 0) |
+| INT-sw-cache | – | – | PASS | PASS — 시크릿 int8 5회차 507·실패 회차로 기록, 디스크 프로필 실패 0 |
+
+- 지적(FAIL 아님, static): 예전 코드로 만든 개발 원자료(integration/raw, e2e/hold/raw)는 최종 측정 원자료로 쓰지 않는다. MEASURE.md 76행 '약 68.7 MB/회'가 DEC-351의 약 105 MB/회와 여전히 다름. DEC-361 Impact의 미해결 두 가지(`transfer_index`가 실패 기록 bytes도 연결, 실패 회차 모델 이중 계수)가 남음.
+- 이번 라운드로 WSL2에서 자동으로 판정할 수 있는 항목은 모두 PASS. 남은 NOT TESTED는 실측(Railway·iPhone·맥) 몫.
 
 ## 블로커·열린 항목
 
