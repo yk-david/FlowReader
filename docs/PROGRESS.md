@@ -8,12 +8,12 @@
 
 ## 현재 작업 (WIP)
 
-- 작업: 없음 (T52 `done` 2026-12-16 맥미니)
-- 마지막 평가: T52 라운드 2 · 전체 PASS (누적 FAIL 1)
-- 누적 전체 FAIL: T52 1
-- 남은 항목·확인 주체: 없음. 확인 대기 DEC-320~330
-- 증거: `docs/evidence/T52/` (맥미니, Git 제외)
-- 다음 단계: T38 착수 전 사용자 승인 대기(2026-12-16 맥미니에서 질문함, PR #44 병합 완료): ① Railway 측정 계획·예상 비용 약 $0.5~1(T28 단가 기준 추정)과 이번 달 사용량 값 ② iPhone HTTPS 방법(맥에 cloudflared 없음 → brew 설치 터널 또는 다른 방법) ③ 깨운 직후 25회 전부 측정 여부(재수면 약 33분 대기). WSL2 Chrome 환경은 Windows 기기 필요
+- 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`)
+- 마지막 평가: 없음 (T38 평가 전. 직전 작업 T52 라운드 2 전체 PASS)
+- 누적 전체 FAIL: T38 0
+- 남은 항목·확인 주체: 구현 전. 맥 필요 항목(맥 Safari·맥 Chrome 측정, iPhone Railway 경로 계측)은 맥을 쓸 수 있을 때까지 NOT TESTED 대기(DEC-332). iPhone 실측은 PO
+- 증거: `docs/evidence/T38/` (WSL2, Git 제외)
+- 다음 단계: task-pipeline 실행 동의를 받고 Generator(frontend·backend) 구현 → 평가. 착수 전 승인: DEC-331(Railway 계획·깨운 직후 25회 전부), DEC-332(cloudflared WSL2 `bench/r3/tools/`)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -63,7 +63,7 @@ T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12
 | T36 | G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 | done | R3-001 (PRD3 K1~K4, K8·K9, DEC-274) + 신규 초안 Q-R3-G1-QUALITY-1 | `docs/tasks/T36.md`. 선행: T35. R3(DEC-263·272), Planner 2026-12-16. 라운드 1 FAIL(C9·C11) → 라운드 2 PASS(누적 FAIL 1). WASM 모델 없는 경로 11쪽 1/76·그림 0/3 |
 | T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | done | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
 | T52 | G1-B2 기기 경로 어댑터 캡션 누락 수정·재채점·남은 미달 진단 | done | R3-001 (PRD3 K1·K2·K4, K9, DEC-320~323) + Q-R3-G1-QUALITY-1 | `docs/tasks/T52.md`. 선행: T37. R3, Planner 2026-12-16(사용자 새 방향). T38 선행을 T52로 변경(DEC-320) |
-| T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | todo | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T52 (DEC-320). R3(DEC-263·272), Planner 2026-12-16 |
+| T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | in_progress | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T52 (DEC-320). R3(DEC-263·272), Planner 2026-12-16 |
 | T39 | G1-D 비교표·재현 자료·G1 판정 | todo | R3-001 (PRD3 K10·K11, K23 일부, DEC-266·272) + 신규 초안 Q-R3-G1-REPORT-1, Q-R3-DEPEND-1(추정) | `docs/tasks/T39.md`. 선행: T38. R3(DEC-263·272), Planner 2026-12-16 |
 | T40 | R3-003 엔진별 저장 구간과 재사용 | todo | R3-003 (PRD3 K12~K15, DEC-267·277) + 신규 초안 Q-R3-STORE-1, Q-R3-REUSE-1, 회귀 Q-R2-LIB-1~3, Q-FR003-3, Q-FR004-1~3, Q-NF-DATA-1, Q-R2-SEARCH-1·2, Q-R2-SEG-1 | `docs/tasks/T40.md`. 선행: T39. R3(DEC-263·272), Planner 2026-12-16 |
 | T41 | R3-005 처리 방식 선택·전송 동의·자동 업로드 제거 | todo | R3-005 (PRD3 K15 동의 적용, K19 일부, K20~K22, K32, DEC-264·265·278) + 신규 초안 Q-R3-CONSENT-1, Q-R3-NOSEND-1, 회귀 Q-R2-AUTH-1, Q-R2-RETENTION-1, Q-NF-SEC-1, Q-FR001-1~3, Q-NF-A11Y-1 | `docs/tasks/T41.md`. 선행: T40, 디자인 라운드 DR-07 승인 (DEC-276). R3(DEC-263·272), Planner 2026-12-16 |
