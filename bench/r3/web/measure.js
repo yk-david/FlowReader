@@ -250,7 +250,7 @@ export const RESULT_SPEC = Object.freeze({
     "webgpu"])),
   rep: int(),
   ms: nul(num()),
-  basis: nul(en(["bench-performance-now", "playwright-ui", "api-response", "inspector-console"])),
+  basis: nul(en(["bench-performance-now", "playwright-ui", "api-response", "inspector-console", "bookmarklet"])),
   cacheUsed: nul(bool()),
   cacheHit: nul(bool()),
   serverState: nul(en(["ready", "after-wake"])),
@@ -536,6 +536,57 @@ export function sustainedDone(conversions, activeMs, minConversions = SUSTAINED_
 /** 연속 구간 n번째(1부터) 변환 기록을 보낼지: 앞 SUSTAINED_RECORD_LIMIT회는 모두, 그 뒤는 실패만. */
 export function sustainedShouldSend(n, ok, limit = SUSTAINED_RECORD_LIMIT) {
   return n <= limit || !ok;
+}
+
+// ---------------------------------------------------------------- 회차 종료(DEC-362·366 ①, 지시서 G4·G5)
+// 15분 규칙으로 회차를 끝내거나 터널이 끊겼을 때 '회차 종료'가 보내는 오류 코드(서버 error 형식 안).
+export const SESSION_END_CODES = Object.freeze(["session_timeout", "tunnel_lost"]);
+
+/**
+ * 다섯 시점 회차 하나의 시점별 "끝났는지". 끝남 = 시간 값이 있거나 실제 오류 코드가 이미 있음(실패도 끝난 결과).
+ * transfer는 A 단계(다운로드·첫·다음·전송량 계산)가 끝났을 때(m.aDone), webgpu는 그 결과가 있을 때만 끝난 것이다.
+ */
+export function runPointsDone(m) {
+  const e = (m && m.errors) || {};
+  const has = (x) => Number.isFinite(x);
+  return {
+    download: has(m.assetDownloadMs) || !!e.asset_download,
+    first: has(m.firstParagraphMs) || !!e.first_paragraph,
+    next: has(m.nextSegmentMs) || !!e.next_segment,
+    reopen: has(m.reopenMs) || !!e.reopen,
+    init: has(m.engineInitMs) || !!e.engine_init,
+    transfer: m.aDone === true,
+    webgpu: !!m.webgpu,
+  };
+}
+
+/**
+ * '회차 종료' 기록(다섯 시점 시나리오). current = 진행 중 회차에서 모은 값(runRecords의 m, 없으면 그 회차는 시작 전).
+ * 진행 중 회차의 끝난 시점은 runRecords 그대로, 끝나지 않은 시점과 runIndex 뒤 남은 계획 회차의 모든 시점은
+ * `ms: null, ok: false, error: reason`. 회차 번호(rep)는 계획 순번 그대로다.
+ */
+export function sessionEndRecords(ctx, { runIndex, current = null, reason }) {
+  if (!SESSION_END_CODES.includes(reason)) throw new Error(`reason must be one of ${SESSION_END_CODES.join(", ")}`);
+  const out = [];
+  const one = (m) => {
+    const done = runPointsDone(m);
+    for (const r of runRecords(ctx, m)) {
+      out.push(done[r.metric] ? r : { ...r, ms: null, ok: false, error: reason });
+    }
+  };
+  let i = runIndex;
+  if (current) {
+    one({ ...current, runIndex });
+    i += 1;
+  }
+  for (; i <= ctx.plan.runs; i++) one({ runIndex: i, errors: {} });
+  return out;
+}
+
+/** '회차 종료' 지속 실행 요약 한 건: 그때까지 모은 값 + 오류 코드(집계는 '실패 회차'로 분리한다, DEC-361). */
+export function sessionEndSummaryRecord(ctx, s, reason) {
+  if (!SESSION_END_CODES.includes(reason)) throw new Error(`reason must be one of ${SESSION_END_CODES.join(", ")}`);
+  return sustainedSummaryRecord(ctx, { ...(s || {}), error: reason });
 }
 
 // ---------------------------------------------------------------- 저장소(벤치 Service Worker)

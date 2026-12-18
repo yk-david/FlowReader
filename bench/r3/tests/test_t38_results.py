@@ -198,7 +198,25 @@ def row(agg, **kw):
     return hits[0]
 
 
-def test_t38_c6_mock_aggregate_targets_misses_and_ratios(tmp_path):
+# 갱신(2026-12-18) 뒤 실제 미수행 표(DEC-349·363·364·365·367)는 wsl2-chrome·mac-*·iPhone nomodel을 모두 미수행으로 만든다.
+# 아래 판정 로직 테스트(목표·표본·지속 실행·전송량·DEC-349)는 원래 단언을 그대로 지키도록 그 테스트 동안만 표를 바꾼다.
+# 실제 표의 동작은 test_t38_g7_* 테스트가 따로 확인한다.
+DEC349_ONLY = {("wsl2-chrome", "fp32-webgpu"): "소프트웨어 WebGPU(SwiftShader), DEC-349"}
+
+
+@pytest.fixture
+def no_env_skips(monkeypatch):
+    """판정 로직만 보기: 미수행 표를 비운다(DEC-363~367 환경 미수행 없이 목표 대조 로직 확인)."""
+    monkeypatch.setattr(aggregate, "NOT_PERFORMED", {})
+
+
+@pytest.fixture
+def dec349_only(monkeypatch):
+    """재작업 1 시점 표(DEC-349 하나)로 DEC-349 동작만 확인."""
+    monkeypatch.setattr(aggregate, "NOT_PERFORMED", dict(DEC349_ONLY))
+
+
+def test_t38_c6_mock_aggregate_targets_misses_and_ratios(tmp_path, no_env_skips):
     write_raw(tmp_path / "raw", sample_records())
     agg = aggregate.aggregate(tmp_path / "raw")
     first = row(agg, envId="wsl2-chrome", path="nomodel", metric="first")
@@ -254,7 +272,9 @@ def test_t38_c6_mock_median_even_count_and_empty_raw(tmp_path):
     r = row(aggregate.aggregate(tmp_path / "raw"), metric="first")
     assert (r["n"], r["medianMs"]) == (6, 3500.0)
     empty = aggregate.aggregate(tmp_path / "none")
-    assert empty["records"] == 0 and empty["timing"] == []
+    # 갱신(DEC-363~367): 원자료가 없어도 미수행 조합 행은 남는다. 원자료에서 온 행은 0이다.
+    assert empty["records"] == 0 and [r for r in empty["timing"] if not r["placeholder"]] == []
+    assert empty["timing"] and all(r["verdict"] == "미수행" and r["n"] == 0 for r in empty["timing"])
 
 
 # ---------- railway_measure.py ----------
@@ -481,7 +501,7 @@ def summary(**s):
     return rec(metric="sustained-summary", ms=None, sustained={**base, **s})
 
 
-def test_t38_c4_mock_sustained_needs_thirty_runs_and_five_active_minutes(tmp_path):
+def test_t38_c4_mock_sustained_needs_thirty_runs_and_five_active_minutes(tmp_path, no_env_skips):
     write_raw(tmp_path / "raw", [
         summary(runs=400, elapsedS=13.4, afterMedianMs=101.0),  # 400회 상한에 걸려 13초에 끝남 → 충족 아님
         summary(runs=30, elapsedS=300.0),
@@ -495,7 +515,7 @@ def test_t38_c4_mock_sustained_needs_thirty_runs_and_five_active_minutes(tmp_pat
     assert "| 400 | 13.4 |" in md and "조건 미충족" in md
 
 
-def test_t38_c5_mock_transfer_limit_counts_engine_and_model_bytes(tmp_path):
+def test_t38_c5_mock_transfer_limit_counts_engine_and_model_bytes(tmp_path, no_env_skips):
     t = dict(metric="transfer", ms=None, transfer={"autoModelDownloads": 0, "sizeShownBeforeDownload": True})
     write_raw(tmp_path / "raw", [
         rec(path="nomodel", bytes={"app": 1, "extra": 5_498_329, "model": 0}, **t),
@@ -513,7 +533,7 @@ def test_t38_c5_mock_transfer_limit_counts_engine_and_model_bytes(tmp_path):
     assert "추가 합계(모델 포함) B" in md and "| 100000001 |" in md
 
 
-def test_t38_c5_mock_failed_transfer_runs_are_not_judged(tmp_path):
+def test_t38_c5_mock_failed_transfer_runs_are_not_judged(tmp_path, no_env_skips):
     # 재작업 2 반례: 실패 회차(ok=false·error)는 모델 0 B여도 '충족'이 아니고, 모델 2배여도 '미달'이 아니다
     t = dict(metric="transfer", ms=None, path="int8-cpu",
              transfer={"autoModelDownloads": 0, "sizeShownBeforeDownload": True})
@@ -547,7 +567,7 @@ def test_t38_c5_mock_failed_transfer_runs_are_not_judged(tmp_path):
         aggregate.render_md(aggregate.aggregate(tmp_path / "raw2"))  # 같은 입력이면 같은 출력
 
 
-def test_t38_dec349_mock_wsl2_fp32_webgpu_is_not_performed(tmp_path):
+def test_t38_dec349_mock_wsl2_fp32_webgpu_is_not_performed(tmp_path, dec349_only):
     fp = dict(path="fp32-webgpu")
     rs = [rec(rep=i, ms=293609.0, **fp) for i in range(5)]
     rs += [rec(rep=i, ms=4000.0, path="railway", serverState="ready", basis="playwright-ui",
@@ -627,3 +647,255 @@ def test_t38_c8_mock_snippet_import_carries_rep_bytes():
     assert [r["bytes"] for r in rm.records_from_snippet(entries[:1], head, 1, "ready")] == [{"total": None}]
     for r in recs:
         serve.validate_result(r)
+
+
+# ---------- 갱신 2026-12-18 (G5·G7: DEC-362~369) ----------
+
+IPHONE = {"envId": "iphone-safari", "device": "iPhone 18 Pro Max", "os": "iOS 26.2", "browser": "Safari",
+          "browserVersion": "26.2", "displayMode": "browser", "servedFrom": "wsl2", "connection": "wifi",
+          "tunnel": True}
+WEBAPP = {**IPHONE, "envId": "iphone-webapp", "displayMode": "standalone"}
+
+
+def iph(env=None, **kw):
+    """iPhone 기록(기본 iphone-safari, int8-cpu, 첫 구간)."""
+    return rec(env=dict(env or IPHONE), path=kw.pop("path", "int8-cpu"), **kw)
+
+
+def rail(env=None, **kw):
+    """iPhone Safari Railway 북마클릿 기록(준비됨, 캐시 미적중)."""
+    e = {**(env or IPHONE), "servedFrom": "railway", "tunnel": False}
+    base = dict(path="railway", serverState="ready", basis="bookmarklet", cacheHit=False,
+                build={"engineVersion": "docling-2.157.0"})
+    base.update(kw)
+    return rec(env=e, **base)
+
+
+EXPECTED_SKIPS = {
+    **{("iphone-safari", "nomodel"): "DEC-363", ("iphone-webapp", "nomodel"): "DEC-363"},
+    **{(m, p): "DEC-364" for m in ("mac-safari", "mac-chrome")
+       for p in ("nomodel", "int8-cpu", "fp32-webgpu", "railway")},
+    **{("wsl2-chrome", p): "DEC-365" for p in ("nomodel", "int8-cpu", "fp32-webgpu", "railway")},
+    ("iphone-webapp", "railway"): "DEC-367",
+}
+
+
+def test_t38_g7_c6_mock_not_performed_rows_exist_without_raw(tmp_path):
+    agg = aggregate.aggregate(tmp_path / "none")  # 원자료 0
+    listed = {(x["envId"], x["path"]): x["reason"] for x in agg["notPerformed"]}
+    assert set(listed) == set(EXPECTED_SKIPS)  # 측정하는 조합(iPhone 두 환경 int8·fp32, Safari Railway)은 없음
+    for key, dec in EXPECTED_SKIPS.items():
+        assert dec in listed[key], (key, listed[key])
+    assert "DEC-349" in listed[("wsl2-chrome", "fp32-webgpu")]
+    for kept in (("iphone-safari", "int8-cpu"), ("iphone-safari", "fp32-webgpu"), ("iphone-safari", "railway"),
+                 ("iphone-webapp", "int8-cpu"), ("iphone-webapp", "fp32-webgpu")):
+        assert kept not in listed
+    # 시간 표: 기기 경로는 행 하나, Railway는 준비됨·깨운 직후 각 한 행. 전부 '미수행'과 결정 ID, '원자료 없음'
+    t = {(r["envId"], r["path"], r["serverState"]): r for r in agg["timing"]}
+    expect_rows = {(e, p, s) for (e, p) in EXPECTED_SKIPS
+                   for s in (("ready", "after-wake") if p == "railway" else (None,))}
+    assert set(t) == expect_rows
+    for (e, p, _), r in t.items():
+        assert r["verdict"] == "미수행" and EXPECTED_SKIPS[(e, p)] in r["notPerformed"]
+        assert r["placeholder"] is True and r["n"] == 0 and r["note"] == "원자료 없음"
+    # 지속 실행·전송량 표: 기기 경로 미수행 조합마다 행 하나
+    dev = {k for k in EXPECTED_SKIPS if k[1] != "railway"}
+    for table in ("sustained", "transfer"):
+        rows = {(r["envId"], r["path"]): r for r in agg[table]}
+        assert set(rows) == dev, table
+        assert all(r["verdict"] == "미수행" and r["placeholder"] for r in rows.values())
+    md = aggregate.render_md(agg)
+    assert "| mac-safari | railway | - | - | - | after-wake |" in md
+    assert "미수행 (맥 환경 제외(맥은 도구), DEC-364)" in md and "미수행 (품질 미달 경로 iPhone 미측정, DEC-363)" in md
+    assert "DEC-367" in md and "DEC-365" in md and "원자료 없음" in md
+    assert md == aggregate.render_md(aggregate.aggregate(tmp_path / "none"))  # 같은 입력 → 같은 표
+
+
+def test_t38_g7_c2_mock_existing_wsl2_raw_is_reference_only(tmp_path):
+    write_raw(tmp_path / "raw", sample_records())  # 라운드 1~3 같은 WSL2 원자료(+맥·iPhone nomodel)
+    agg = aggregate.aggregate(tmp_path / "raw")
+    first = row(agg, envId="wsl2-chrome", path="nomodel", metric="first")
+    assert first["verdict"] == "미수행" and "DEC-365" in first["notPerformed"]
+    assert (first["n"], first["medianMs"]) == (5, 5500.0)  # 값은 참고로 남는다
+    assert first["ratioVerdict"] == "미수행" and first["ratio"] is None and first["placeholder"] is False
+    wrail = row(agg, envId="wsl2-chrome", path="railway", metric="first")
+    assert wrail["verdict"] == "미수행" and wrail["medianMs"] == 4200.0
+    # 원자료가 없는 WSL2 Railway 깨운 직후는 '원자료 없음' 행
+    ph = row(agg, envId="wsl2-chrome", path="railway", serverState="after-wake")
+    assert ph["placeholder"] and ph["verdict"] == "미수행"
+    assert [r["verdict"] for r in agg["sustained"] if r["envId"] == "wsl2-chrome" and not r["placeholder"]] == ["미수행"]
+    assert {r["verdict"] for r in agg["transfer"] if r["envId"] in ("wsl2-chrome", "mac-chrome")} == {"미수행"}
+    assert row(agg, envId="iphone-safari", path="nomodel")["verdict"] == "미수행"  # DEC-363
+    verdicts = [r["verdict"] for r in agg["timing"]] + [r["verdict"] for r in agg["sustained"] + agg["transfer"]]
+    assert "충족" not in verdicts and "미달" not in verdicts  # 미수행 조합 값은 판정에 들어가지 않음
+
+
+def test_t38_g7_c3_mock_iphone_after_wake_three_is_few_with_dec362_note(tmp_path):
+    rs = [rail(rep=i, ms=40000.0 + i, serverState="after-wake") for i in range(3)]
+    rs += [rail(rep=i, ms=4000.0 + i) for i in range(5)]
+    write_raw(tmp_path / "raw", rs)
+    agg = aggregate.aggregate(tmp_path / "raw")
+    wake = row(agg, envId="iphone-safari", path="railway", serverState="after-wake", metric="first")
+    assert (wake["n"], wake["verdict"]) == (3, "표본 부족") and "DEC-362" in wake["note"]
+    assert wake["basis"] == "bookmarklet"
+    ready = row(agg, envId="iphone-safari", path="railway", serverState="ready", metric="first")
+    assert (ready["n"], ready["verdict"], ready["note"]) == (5, "충족", None)
+    assert "| DEC-362(깨운 직후 3회차, 판정에 쓰지 않음) |" in aggregate.render_md(agg)
+    # 기기 경로 표본 부족에는 DEC-362 비고를 달지 않는다
+    write_raw(tmp_path / "raw2", [iph(rep=i) for i in range(3)])
+    r = row(aggregate.aggregate(tmp_path / "raw2"), envId="iphone-safari", path="int8-cpu")
+    assert (r["verdict"], r["note"]) == ("표본 부족", None)
+
+
+def test_t38_g7_c6_mock_session_timeout_is_failure_and_not_counted(tmp_path):
+    rs = [iph(rep=i, ms=1000.0 * (i + 1)) for i in range(5)]  # 1000..5000 → 중앙값 3000
+    rs += [iph(rep=6, ms=None, ok=False, error="session_timeout"),
+           iph(rep=7, ms=None, ok=False, error="tunnel_lost"),
+           iph(rep=8, ms=100.0, ok=True, error="session_timeout")]  # 반례: ok인데 회차 종료 코드 → n에 넣지 않음
+    rs += [iph(rep=i, ms=1000.0, metric="next", start=6, end=10) for i in range(4)]
+    rs += [iph(rep=5, ms=None, ok=False, error="session_timeout", metric="next", start=6, end=10)]
+    write_raw(tmp_path / "raw", rs)
+    agg = aggregate.aggregate(tmp_path / "raw")
+    first = row(agg, envId="iphone-safari", path="int8-cpu", metric="first")
+    assert (first["n"], first["failures"], first["medianMs"], first["minMs"]) == (5, 3, 3000.0, 1000.0)
+    assert first["errors"] == ["session_timeout", "tunnel_lost"] and first["verdict"] == "충족"
+    nxt = row(agg, envId="iphone-safari", path="int8-cpu", metric="next")
+    assert (nxt["n"], nxt["failures"], nxt["verdict"]) == (4, 1, "표본 부족")  # 회차 종료 기록으로 5회를 채우지 않음
+    # 지속 실행 요약이 회차 종료로 끝났으면 값이 통과처럼 보여도 '실패 회차'
+    s_ok = {"runs": 30, "crashes": 0, "reloads": 0, "wrongSaves": 0, "beforeMedianMs": 100.0,
+            "afterMedianMs": 110.0, "elapsedS": 301.0}
+    write_raw(tmp_path / "raw2", [
+        iph(metric="sustained-summary", ms=None, ok=False, error="session_timeout", sustained=s_ok),
+        iph(metric="sustained-summary", ms=None, ok=False, error="tunnel_lost", path="fp32-webgpu",
+            sustained={**s_ok, "afterMedianMs": 1000.0}),  # 값만 보면 미달
+        iph(metric="sustained-summary", ms=None, env=WEBAPP, sustained=s_ok)])
+    got = sorted((r["envId"], r["path"], r["error"] or "", r["verdict"])
+                 for r in aggregate.aggregate(tmp_path / "raw2")["sustained"] if not r["placeholder"])
+    assert got == [("iphone-safari", "fp32-webgpu", "tunnel_lost", "실패 회차"),
+                   ("iphone-safari", "int8-cpu", "session_timeout", "실패 회차"),
+                   ("iphone-webapp", "int8-cpu", "", "충족")]
+    md = aggregate.render_md(aggregate.aggregate(tmp_path / "raw2"))
+    assert "| session_timeout | 실패 회차 |" in md
+
+
+def test_t38_g7_dec367_mock_webapp_ratio_uses_safari_railway(tmp_path):
+    rs = [rail(rep=i, ms=4000.0) for i in range(5)]  # iPhone Safari Railway 준비됨·캐시 미적중
+    rs += [rail(env=WEBAPP, rep=i, ms=1000.0) for i in range(5)]  # 웹앱 Railway(미수행) 값은 기준이 아니다
+    rs += [iph(env=WEBAPP, rep=i, ms=4800.0) for i in range(5)]  # 웹앱 int8 → 4800/4000 = 1.2
+    rs += [iph(rep=i, ms=6000.0) for i in range(5)]  # Safari int8 → 1.5
+    write_raw(tmp_path / "raw", rs)
+    agg = aggregate.aggregate(tmp_path / "raw")
+    web = row(agg, envId="iphone-webapp", path="int8-cpu", metric="first")
+    assert (web["ratioBasis"], web["railwayMedianMs"], web["ratio"], web["ratioVerdict"]) == \
+        ("iphone-safari Railway(DEC-367)", 4000.0, 1.2, "충족")
+    saf = row(agg, envId="iphone-safari", path="int8-cpu", metric="first")
+    assert (saf["ratioBasis"], saf["ratio"], saf["ratioVerdict"]) == ("iphone-safari Railway", 1.5, "미달")
+    wrail = row(agg, envId="iphone-webapp", path="railway", metric="first")
+    assert wrail["verdict"] == "미수행" and "DEC-367" in wrail["notPerformed"]
+    md = aggregate.render_md(agg)
+    assert "| 비교 기준 |" in md and "| iphone-safari Railway(DEC-367) | 4000.0 | 1.2 | 충족 |" in md
+
+
+# ---------- 북마클릿 가져오기 동일성 (G2a·C12, DEC-368·369) ----------
+
+FIXTURES = serve.HERE / "tests" / "fixtures"
+
+
+def load_fixtures():
+    files = sorted(FIXTURES.glob("t38-bookmarklet-*.json"))
+    return [(p.name, json.loads(p.read_text(encoding="utf-8"))) for p in files]
+
+
+def test_t38_c12_mock_bookmarklet_fixtures_equal_records_from_import():
+    fx = load_fixtures()
+    assert [n for n, _ in fx] == ["t38-bookmarklet-after-wake.json", "t38-bookmarklet-ready.json",
+                                  "t38-bookmarklet-timeout.json"]
+    for name, doc in fx:
+        got = rm.records_from_import(doc["input"]["snippet"], doc["input"]["form"])
+        assert got == doc["expected"], name
+        assert [r["seq"] for r in got] == list(range(len(got)))
+        for r in got:
+            assert serve.validate_result(r) == r  # 허용 키 검사를 그대로 통과(버려지는 키 없음)
+            assert r["basis"] == "bookmarklet" and r["path"] == "railway" and "evidencePath" not in r
+            line = serve.canonical_line(r)
+            assert "text" not in r and "본문" not in line and ".pdf" not in line.lower()
+
+
+def test_t38_c12_mock_bookmarklet_timeout_fixture_values():
+    doc = dict(load_fixtures())["t38-bookmarklet-timeout.json"]
+    got = [(r["metric"], r["start"], r["end"], r["ok"], r.get("error"), r["ms"], r["cacheHit"], r["bytes"])
+           for r in doc["expected"]]
+    assert got == [("first", 1, 5, True, None, 9001.5, False, {"total": 512000}),
+                   ("next", 6, 10, False, "session_timeout", None, None, {"total": 512000})]
+    ready = dict(load_fixtures())["t38-bookmarklet-ready.json"]["expected"]
+    assert [(r["metric"], r["ms"], r["cacheHit"], r["bytes"]["total"], r["serverState"]) for r in ready] == [
+        ("first", 8123.4, False, 845210, "ready"), ("next", 6012, False, 845210, "ready")]  # bytes는 마지막 값
+    assert ready[0]["env"]["battery"] == {"level": 0.82, "charging": False} and ready[0]["env"]["tunnel"] is False
+
+
+def test_t38_c12_mock_bookmarklet_records_accepted_by_results_endpoint(server):
+    port, raw = server  # 같은 출처 POST /api/results(새 엔드포인트 없음), 프로세스 상한 3
+    expected = [r for _, doc in load_fixtures() for r in doc["expected"]][:3]
+    for r in expected:
+        st, body = post(port, json.dumps(r).encode())
+        assert (st, body) == (201, {"ok": True, "stored": "iphone-safari.jsonl"})
+    stored = [json.loads(x) for x in (raw / "iphone-safari.jsonl").read_text().splitlines()]
+    assert stored == [{**r, "evidencePath": f"{TEST_PREFIX}/iphone-safari.jsonl"} for r in expected]
+
+
+def test_t38_c12_mock_import_cli_writes_same_records_as_form(tmp_path, monkeypatch, capsys):
+    doc = dict(load_fixtures())["t38-bookmarklet-ready.json"]
+    snip = tmp_path / "snippet.json"
+    snip.write_text(json.dumps(doc["input"]["snippet"]), encoding="utf-8")
+    real_store = serve.ResultStore
+    monkeypatch.setattr(rm, "EVID", tmp_path)
+    monkeypatch.setattr(serve, "ResultStore", lambda d: real_store(d, evidence_prefix=TEST_PREFIX))
+    assert rm.main(["import", "--file", str(snip), "--env", "iphone-safari", "--state", "ready", "--rep", "2",
+                    "--device", "iPhone 18 Pro Max", "--os-label", "iOS 26.2", "--browser-version", "26.2",
+                    "--connection", "wifi", "--run-id", "rw-r-safari-1", "--commit", "905bca5",
+                    "--brightness", "50pct", "--battery-level", "0.82", "--charging", "no",
+                    "--power-save-off"]) == 0
+    stored = [json.loads(x) for x in (tmp_path / "raw" / "iphone-safari.jsonl").read_text().splitlines()]
+    drop = lambda r: {k: v for k, v in r.items() if k not in ("at", "evidencePath")}  # noqa: E731
+    assert [drop(r) for r in stored] == [drop(r) for r in doc["expected"]]  # 예비 경로 = 양식 경로
+    assert all(r["at"] and r["evidencePath"] == f"{TEST_PREFIX}/iphone-safari.jsonl" for r in stored)
+    # 회차 종료 플래그도 같은 규칙
+    assert rm.main(["import", "--file", str(snip), "--env", "iphone-safari", "--state", "ready", "--rep", "3",
+                    "--device", "iPhone 18 Pro Max", "--os-label", "iOS 26.2", "--connection", "wifi",
+                    "--commit", "905bca5", "--session-timeout"]) == 0
+    capsys.readouterr()
+
+
+def test_t38_c12_mock_basis_bookmarklet_allowed_and_documented():
+    assert "bookmarklet" in serve.BASES and "inspector-console" in serve.BASES
+    assert serve.validate_result(rec(basis="bookmarklet"))["basis"] == "bookmarklet"
+    with pytest.raises(serve.ResultRejected):
+        serve.validate_result(rec(basis="bookmarklet-v2"))
+    with pytest.raises(ValueError):
+        rm.records_from_snippet([], {}, 1, "ready", basis="playwright-ui")
+    timeout_only = rm.records_from_snippet([], {"path": "railway"}, 1, "after-wake", basis="bookmarklet",
+                                           session_timeout=True)
+    assert [(r["metric"], r["ok"], r["error"]) for r in timeout_only] == [
+        ("first", False, "session_timeout"), ("next", False, "session_timeout")]
+    assert rm.records_from_snippet([], {"path": "railway"}, 1, "ready") == []  # 플래그 없으면 만들지 않음
+    md = (serve.HERE / "MEASURE.md").read_text(encoding="utf-8")
+    assert "| `basis` | enum | 선택, null 가능 | `bench-performance-now, playwright-ui, api-response, " \
+           "inspector-console, bookmarklet` |" in md
+    assert "- `bookmarklet`:" in md
+
+
+def test_t38_c11_mock_measure_md_session_procedure_sections():
+    md = (serve.HERE / "MEASURE.md").read_text(encoding="utf-8")
+    for needle in (
+            "## 0. 실측 환경과 조합 (G1", "DEC-363", "DEC-364", "DEC-365", "DEC-367",  # G1 환경 표
+            "### 2.3 회차 종류별 체크리스트", "① 다운로드·첫·다음", "② 재실행·재열기·전송량", "③ 지속 실행",
+            "R Railway",  # G3
+            "### 2.2 15분 규칙", "`session_timeout`", "`tunnel_lost`", "### 2.4 회차 기록표",
+            "docs/evidence/T38/sessions.md",  # G4
+            "터널 열기", "터널 닫기", "pgrep -af cloudflared-linux-amd64",  # 회차별 터널
+            "--add-upload 3 --add-convert 6 --add-wake 1", "잠든 상태 확인",  # Railway 장부 예약·잠듦
+            "### 5.3 iPhone Safari 북마클릿", "javascript:", "두 번째로 누르", "Railway 결과 붙여넣기",
+            "railway_measure.py import", "북마크 삭제",  # G2a
+            "### 5.4 C6a", "WSL2에서", "### 2.5 정본 위치", "sha256sum",  # C6a·정본(DEC-366)
+            "DEC-332", "리허설·참고", "이력"):
+        assert needle in md, needle

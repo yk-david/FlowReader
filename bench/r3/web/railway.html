@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>FlowReader T38 Railway 북마클릿·결과 붙여넣기</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 16px; max-width: 720px; }
+  label { display: block; margin: 4px 0; }
+  input, select, button, textarea { font-size: 16px; }
+  input[type=number] { width: 5em; }
+  textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; }
+  ol, .note { font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>T38 Railway 북마클릿·결과 붙여넣기</h1>
+<p class="note">제품 화면이 아니다. 배포하지 않는다. 운영 주소는 이 페이지·저장소·기록에 저장하지 않는다(입력 칸에만).
+결과는 같은 출처 <code>/api/results</code>로만 보낸다. 절차는 <code>bench/r3/MEASURE.md</code> §5.3.</p>
+
+<h2 id="bookmarklet">Railway 북마클릿</h2>
+<form id="bookmarklet-form" autocomplete="off">
+  <label>운영 앱 주소(https) <input name="origin" type="url" inputmode="url" autocapitalize="off" spellcheck="false"
+    placeholder="https://..." data-testid="origin-input"></label>
+  <button type="submit">북마클릿 만들기</button>
+</form>
+<p role="status" id="bookmarklet-status"></p>
+<label>북마크 주소로 붙여 넣을 문자열 <textarea id="bookmarklet-url" rows="4" readonly data-testid="bookmarklet-url"></textarea></label>
+<button type="button" id="bookmarklet-copy">복사</button>
+<ol>
+  <li>Safari에서 아무 쪽이나 책갈피에 추가한다.</li>
+  <li>책갈피 편집에서 이름을 <code>t38</code>, 주소를 위 문자열로 바꾼다.</li>
+  <li>운영 앱(로그인 화면)을 새로 열고 파일을 고르기 전에 <code>t38</code>을 한 번 누른다(확인 표시가 잠깐 나왔다 사라짐).</li>
+  <li>6–10쪽 첫 문단이 보이면 <code>t38</code>을 다시 누른다 → 결과 창에서 복사 → 메모 앱에 붙여 둔다.</li>
+  <li>반복마다 운영 앱을 새로 고친 뒤 다시 건다. 측정이 모두 끝나면 <code>t38</code> 책갈피를 지운다.</li>
+</ol>
+
+<h2 id="import">Railway 결과 붙여넣기</h2>
+<form id="import-form" autocomplete="off">
+  <label>북마클릿 결과 JSON(반복 하나) <textarea name="snippet" rows="6" spellcheck="false" data-testid="snippet-input"></textarea></label>
+  <label>환경 <select name="env_id"><option value="iphone-safari">iphone-safari</option></select></label>
+  <label>서버 상태 <select name="state">
+    <option value="after-wake">after-wake(깨운 직후)</option><option value="ready">ready(준비됨)</option>
+  </select></label>
+  <label>반복 번호(rep) <input name="rep" type="number" min="1" max="1000" value="1"></label>
+  <label>runId(회차 하나에 같은 값) <input name="run_id" maxlength="64"></label>
+  <label>기기(영문) <input name="device" maxlength="60" placeholder="예: iPhone 18 Pro Max"></label>
+  <label>OS(설정 → 일반 → 정보) <input name="os" maxlength="60" placeholder="예: iOS 26.2"></label>
+  <label>Safari 버전(선택) <input name="browser_version" maxlength="60"></label>
+  <label>연결 상태 <select name="connection">
+    <option value="wifi">wifi</option><option value="cellular">cellular</option>
+    <option value="wired">wired</option><option value="unknown">unknown</option>
+  </select></label>
+  <label>화면 밝기(영문, 선택) <input name="brightness" maxlength="60" placeholder="예: 50pct"></label>
+  <label>배터리 %(선택) <input name="battery_pct" type="number" min="0" max="100" step="1"></label>
+  <label>충전 중 <select name="charging">
+    <option value="">기록 안 함</option><option value="yes">예</option><option value="no">아니오</option>
+  </select></label>
+  <label>저전력 모드 끔 <select name="power_save_off">
+    <option value="">기록 안 함</option><option value="1">예</option><option value="0">아니오</option>
+  </select></label>
+  <label>커밋(필수) <input name="commit" maxlength="40" placeholder="git rev-parse --short HEAD"></label>
+  <label>파서 버전 <input name="parser_version" maxlength="60" value="docling-2.157.0"></label>
+  <label><input name="session_timeout" type="checkbox"> 회차 종료(15분이 되어 이 반복을 끝내지 못함 → 값 없는 구간을
+    session_timeout으로)</label>
+  <button type="submit" id="import-send">보내기</button>
+  <button type="button" id="import-resend" hidden>남은 기록 다시 보내기</button>
+</form>
+<p role="status" id="import-status" data-testid="import-status"></p>
+<script type="module" src="./railway-page.js"></script>
+</body>
+</html>

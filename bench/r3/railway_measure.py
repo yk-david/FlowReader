@@ -13,7 +13,8 @@
   ledger  호출 수 장부 보기, 맥·iPhone처럼 이 스크립트 밖에서 쓴 호출을 손으로 더하기(`--add-upload` 등).
   usage   Railway 사용량 화면 값(달러)을 측정 시작·끝에 기록(C7).
   copies  iPhone·Safari 수동 측정용 바이트만 다른 사본(serve.py `--extra`로 iPhone에 내려받게 한다).
-  import  맥 Safari 원격 웹 속성 보기 콘솔 스니펫(MEASURE.md) 출력 JSON 한 회차를 허용 키 검사 뒤 원자료에 덧붙인다.
+  import  iPhone Safari 북마클릿(MEASURE.md §5.3, DEC-368·369) 결과 JSON 반복 하나를 허용 키 검사 뒤 원자료에 덧붙인다
+          (벤치 페이지 붙여넣기 양식의 예비 경로, 같은 `records_from_import`). `--basis inspector-console`은 이력용.
 
 호출 수 상한(DEC-331, 모든 환경 합계): 실제 변환 100 · 업로드 50 · 깨우기 25. C6a(DEC-350 별도 승인)는 업로드 1 · 변환 3을
 측정 몫과 **따로** 센다(장부 `usedC6a`, C6a의 깨우기는 측정 몫 25 안에서 셈 — 총 상한 변환 103·업로드 51·깨우기 25).
@@ -646,10 +647,19 @@ def make_copies(out_dir: Path, n: int, tag: str) -> list[Path]:
     return paths
 
 
-def records_from_snippet(entries: list, head: dict, rep: int, state: str) -> list[dict]:
-    """원격 웹 속성 보기 콘솔 스니펫 출력(MEASURE.md) → 원자료 기록. 시간 항목 {metric,start,end,ms}, 구간 응답 항목
+SNIPPET_BASES = ("bookmarklet", "inspector-console")  # 같은 시작·끝 정의(MEASURE §3), 출처만 다름(DEC-369)
+SESSION_TIMEOUT = "session_timeout"  # 15분 회차 규칙으로 끝내지 못한 몫(DEC-366 ①)
+
+
+def records_from_snippet(entries: list, head: dict, rep: int, state: str, basis: str = "inspector-console",
+                         session_timeout: bool = False) -> list[dict]:
+    """북마클릿·콘솔 스니펫 출력(MEASURE.md §5.3) → 원자료 기록. 시간 항목 {metric,start,end,ms}, 구간 응답 항목
     {kind:'seg',start,end,cacheHit}, 회차 전송량 항목 {kind:'bytes',total}(마지막 값)만 읽는다(그 밖 키는 버린다).
-    전송량은 회차(파일 선택 → 6–10쪽 표시) 동안 받은 바이트 합계라 그 회차의 모든 기록에 같은 값을 붙인다."""
+    전송량은 회차(파일 선택 → 6–10쪽 표시) 동안 받은 바이트 합계라 그 회차의 모든 기록에 같은 값을 붙인다.
+    session_timeout=True(15분이 되어 그 반복을 끝내지 못함)면 시간 값이 없는 `first`(1–5)·`next`(6–10)마다
+    `ms: null, ok: false, error: "session_timeout"` 기록을 뒤에 붙인다(끝난 몫은 그대로, DEC-366 ①)."""
+    if basis not in SNIPPET_BASES:
+        raise ValueError(f"basis must be one of {SNIPPET_BASES}")
     hits, total = {}, None
     for e in entries:
         if isinstance(e, dict) and e.get("kind") == "seg":
@@ -663,10 +673,53 @@ def records_from_snippet(entries: list, head: dict, rep: int, state: str) -> lis
             continue
         hit = hits.get((e.get("start"), e.get("end")))
         out.append({**head, "metric": e["metric"], "start": e.get("start"), "end": e.get("end"), "ms": e.get("ms"),
-                    "rep": rep, "serverState": state, "basis": "inspector-console",
+                    "rep": rep, "serverState": state, "basis": basis,
                     "cacheHit": hit if isinstance(hit, bool) else None, "ok": isinstance(e.get("ms"), (int, float)),
                     "bytes": {"total": total}})
+    if session_timeout:
+        done = {r["metric"] for r in out if r["ok"]}
+        for metric, (s, e) in (("first", FIRST_SEG), ("next", NEXT_SEG)):
+            if metric in done:
+                continue
+            hit = hits.get((s, e))
+            out.append({**head, "metric": metric, "start": s, "end": e, "ms": None, "rep": rep,
+                        "serverState": state, "basis": basis, "cacheHit": hit if isinstance(hit, bool) else None,
+                        "ok": False, "error": SESSION_TIMEOUT, "bytes": {"total": total}})
     return out
+
+
+# 붙여넣기 양식(벤치 페이지 'Railway 결과 붙여넣기', DEC-369)과 `import`가 받는 회차 값. 이 키만 읽는다.
+IMPORT_FORM_KEYS = ("envId", "state", "rep", "runId", "device", "os", "browserVersion", "connection", "brightness",
+                    "battery", "powerSaveOff", "commit", "parserVersion", "at", "basis", "sessionTimeout")
+
+
+def import_head(form: dict) -> dict:
+    """회차 값 → 기록 공통 부분. 공용 기대 파일(tests/fixtures/t38-bookmarklet-*.json)이 이 결과를 고정한다.
+    선택 값(browserVersion·brightness·battery·powerSaveOff)은 없으면 null로 항상 둔다. `at`은 있을 때만."""
+    bat = form.get("battery")
+    battery = None if bat is None else {"level": bat.get("level"), "charging": bat.get("charging")}
+    head = {"schema": serve.SCHEMA_VERSION, "runId": form["runId"],
+            "env": {"envId": form["envId"], "device": form["device"], "os": form["os"], "browser": "Safari",
+                    "browserVersion": form.get("browserVersion"),
+                    "displayMode": "standalone" if form["envId"] == "iphone-webapp" else "browser",
+                    "servedFrom": "railway", "connection": form["connection"], "tunnel": False,
+                    "brightness": form.get("brightness"), "battery": battery,
+                    "powerSaveOff": form.get("powerSaveOff")},
+            "build": {"commit": form["commit"], "engineVersion": form["parserVersion"],
+                      "parserVersion": form["parserVersion"]},
+            "path": "railway", "backend": "server", "doc": SAMPLE_DOC}  # evidencePath는 ResultStore가 채운다
+    if form.get("at") is not None:
+        head["at"] = form["at"]
+    return head
+
+
+def records_from_import(entries: list, form: dict) -> list[dict]:
+    """붙여넣기 양식·`import` 공용: 스니펫 출력 + 회차 값 → `POST /api/results`로 보낼 기록(순서대로 seq 0..).
+    basis 기본은 `bookmarklet`(DEC-369). 허용 키 검사는 보내는 쪽에서 `serve.validate_result`로 한다."""
+    head = import_head(form)
+    recs = records_from_snippet(entries, head, form["rep"], form["state"], basis=form.get("basis") or "bookmarklet",
+                                session_timeout=bool(form.get("sessionTimeout")))
+    return [{**r, "seq": i} for i, r in enumerate(recs)]
 
 
 def cmd_copies(args) -> int:
@@ -676,29 +729,30 @@ def cmd_copies(args) -> int:
 
 
 def cmd_import(args) -> int:
-    """스니펫 출력 JSON(회차 하나)을 검사해 원자료에 덧붙인다. 장부는 건드리지 않는다(회차 전에 `ledger`로 예약)."""
+    """북마클릿·스니펫 출력 JSON(반복 하나)을 검사해 원자료에 덧붙인다(붙여넣기 양식의 예비 경로, DEC-369).
+    붙여넣기 양식과 같은 `records_from_import`를 쓴다. 장부는 건드리지 않는다(회차 전에 `ledger`로 예약)."""
     entries = json.loads(Path(args.file).read_text(encoding="utf-8"))
     if not isinstance(entries, list):
         print("snippet output must be a JSON array", file=sys.stderr)
         return 2
     store = serve.ResultStore(EVID / "raw")
-    head = {"schema": serve.SCHEMA_VERSION, "runId": args.run_id, "at": now_iso(),
-            "env": {"envId": args.env, "device": args.device, "os": args.os_label, "browser": "Safari",
-                    "browserVersion": args.browser_version,
-                    "displayMode": "standalone" if args.env == "iphone-webapp" else "browser",
-                    "servedFrom": "railway", "connection": args.connection, "tunnel": False},
-            "build": {"commit": git_commit(), "engineVersion": args.parser_version,
-                      "parserVersion": args.parser_version},
-            "path": "railway", "backend": "server", "doc": SAMPLE_DOC}  # evidencePath는 ResultStore가 채운다
-    recs = records_from_snippet(entries, head, args.rep, args.state)
+    battery = None
+    if args.battery_level is not None or args.charging is not None:
+        battery = {"level": args.battery_level, "charging": {"yes": True, "no": False}.get(args.charging)}
+    form = {"envId": args.env, "state": args.state, "rep": args.rep, "runId": args.run_id, "device": args.device,
+            "os": args.os_label, "browserVersion": args.browser_version, "connection": args.connection,
+            "brightness": args.brightness, "battery": battery, "powerSaveOff": True if args.power_save_off else None,
+            "commit": args.commit or git_commit(), "parserVersion": args.parser_version, "at": now_iso(),
+            "basis": args.basis, "sessionTimeout": args.session_timeout}
+    recs = records_from_import(entries, form)
     try:
         for r in recs:
             serve.validate_result(r)  # 하나라도 허용 밖이면 아무것도 쓰지 않는다
     except serve.ResultRejected as e:
         print(f"rejected: {e.code} {e.key}", file=sys.stderr)
         return 2
-    for i, r in enumerate(recs):
-        store.add({**r, "seq": i})
+    for r in recs:
+        store.add(r)
     print(f"imported {len(recs)} records -> {store.dir / (args.env + '.jsonl')}")
     return 0
 
@@ -781,6 +835,15 @@ def main(argv=None) -> int:
     p.add_argument("--connection", required=True, choices=("wifi", "wired", "cellular", "unknown"))
     p.add_argument("--parser-version", default="docling-2.157.0", help="/api/health parserVersion 값")
     p.add_argument("--run-id", default="rw-" + secrets.token_hex(4))
+    p.add_argument("--basis", choices=SNIPPET_BASES, default="bookmarklet",
+                   help="bookmarklet(DEC-368·369, 기본) 또는 inspector-console(이력)")
+    p.add_argument("--session-timeout", action="store_true",
+                   help="15분이 되어 이 반복을 끝내지 못함: 값 없는 first·next를 ok:false session_timeout으로")
+    p.add_argument("--commit", help="build.commit(기본: git rev-parse HEAD)")
+    p.add_argument("--brightness", help="화면 밝기(짧은 표기, 예: 50pct)")
+    p.add_argument("--battery-level", type=float, help="배터리 0~1")
+    p.add_argument("--charging", choices=("yes", "no"))
+    p.add_argument("--power-save-off", action="store_true", help="저전력 모드 끔을 확인했으면 표시")
     p = sub.add_parser("usage")
     p.add_argument("--phase", required=True, choices=("start", "end", "check"))
     p.add_argument("--usd", required=True, type=float)

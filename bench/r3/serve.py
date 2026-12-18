@@ -9,7 +9,7 @@
   gzip(수준 9, mtime 0)으로 보낸다. `--no-gzip`으로 끈다. 캐시 헤더는 `no-store`(매 측정이 빈 캐시에서 시작).
 - 경로 밖 접근(`..`, 심볼릭 링크로 루트 밖)은 404.
 - T38 결과 수집(`main()`으로 띄울 때만 켜짐, `--no-results`로 끔): `POST /api/results`는 아래 `RESULT_SCHEMA`의
-  허용 키·값 형식만 받아 `docs/evidence/T38/raw/<envId>.jsonl`에 한 줄씩 덧붙인다. 모든 기록의 `evidencePath`는 서버가
+  허용 키·값 형식만 받아(북마클릿 붙여넣기 양식도 같은 엔드포인트, 새 엔드포인트 없음, DEC-369) `docs/evidence/T38/raw/<envId>.jsonl`에 한 줄씩 덧붙인다. 모든 기록의 `evidencePath`는 서버가
   그 저장 파일의 저장소 기준 경로로 채운다(PRD3 §8.2 증거 경로, 보낸 값은 덮어씀). 허용 밖 키·값·필수 누락·잘못된 JSON은
   400, 16 KB 초과는 413(저장 0). `GET /api/results/schema`는 허용 키 목록(정본)을 JSON으로 돌려준다. 블록 텍스트·파일명·
   PDF 바이트는 받을 자리가 없다(문자열은 짧은 정규식 값만). `run_quality.py`처럼 `make_handler`를 직접 쓰면 꺼져 있다.
@@ -65,7 +65,8 @@ ENV_IDS = ("wsl2-chrome", "mac-safari", "mac-chrome", "iphone-safari", "iphone-w
 RESULT_PATHS = ("nomodel", "int8-cpu", "fp32-webgpu", "railway")
 METRICS = ("download", "init", "first", "next", "reopen", "wake", "sustained", "sustained-summary", "transfer",
            "webgpu")
-BASES = ("bench-performance-now", "playwright-ui", "api-response", "inspector-console")
+# bookmarklet: iPhone Safari 북마클릿(DEC-368·369). 시작·끝 정의는 inspector-console과 같고 출처만 구분한다.
+BASES = ("bench-performance-now", "playwright-ui", "api-response", "inspector-console", "bookmarklet")
 
 _LABEL = re.compile(r"^[A-Za-z0-9 ._()+/-]{1,60}$")  # 기기·OS·브라우저 이름(짧은 식별자만, 문장 불가)
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")

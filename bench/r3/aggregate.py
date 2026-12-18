@@ -13,8 +13,15 @@
   ('INT8 포함 100 MB'). 둘 중 하나라도 없으면 '미기록'. 상한·자동 내려받기·크기 표시 판정은 전송이 끝난 성공 회차
   (`ok: true`이고 `error` 없음)만 한다. 실패 회차(`ok: false` 또는 `error` 있음)는 바이트를 표에 참고로 남기되 판정을
   '실패 회차'로 적고 충족·미달로 세지 않는다(표에 성공·오류 열).
-- DEC-349: WSL2 Chrome(`wsl2-chrome`)의 `fp32-webgpu`는 소프트웨어 WebGPU(SwiftShader)라 시간·지속 실행·전송량 판정을
-  '미수행'으로 적는다(값은 참고로만 표에 남기고 충족·미달로 세지 않는다).
+- 미수행(`NOT_PERFORMED`): DEC-349(WSL2 `fp32-webgpu` 소프트웨어 WebGPU), DEC-363(iPhone 두 환경 `nomodel`),
+  DEC-364(`mac-safari`·`mac-chrome` 모든 경로), DEC-365(`wsl2-chrome` 모든 경로), DEC-367(`iphone-webapp` Railway).
+  시간·비·지속 실행·전송량 판정을 '미수행'과 이유(결정 ID)로 적는다. 원자료가 있으면 값은 참고로만 남기고(충족·미달로
+  세지 않음), 없어도 `notPerformed` 목록과 각 표에 '원자료 없음' 행이 생긴다(Railway는 준비됨·깨운 직후 각 행).
+  판정 순서: 미수행 → 실패 회차 → 그 밖(DEC-361 순서에 미수행 조합을 더함).
+- 실패 기록(`ok: false` 또는 `error` 있음, `session_timeout`·`tunnel_lost` 포함, DEC-366 ①)은 시간 표의 n·중앙값에 넣지
+  않고 '실패' 열에 센다. 지속 실행 요약이 `session_timeout`·`tunnel_lost`면 '실패 회차'(판정 제외).
+- 기기/Railway 비의 `비교 기준` 열: 같은 환경 Railway가 기본, `iphone-webapp`은 `iphone-safari` Railway 준비됨·캐시
+  미적중 중앙값(DEC-367, 칸 'iphone-safari Railway(DEC-367)'). iPhone Railway 깨운 직후 표본 부족 행은 비고 DEC-362.
 - §8.2 기록 항목: '증거 경로'는 각 기록의 `evidencePath`(serve.py ResultStore가 저장 파일 경로로 채움), '전송량'은 기록의
   `bytes.total`, 없으면 같은 환경·실행(runId)·회차(rep)·경로의 `transfer`(없으면 `download`) 기록 `bytes.total`에 연결한다
   (회차 연결). 회차가 없는 기록(지속 실행 등)은 같은 환경·runId·경로의 전송량 기록에 연결한다. 둘 다 없으면 누락.
@@ -54,8 +61,33 @@ RATIO_MAX = 1.25
 INCREASE_MAX_PCT = 50.0
 EXTRA_LIMITS = {"nomodel": 15_000_000, "int8-cpu": 100_000_000, "fp32-webgpu": 200_000_000}  # PRD3 K8
 DEVICE_PATHS = ("nomodel", "int8-cpu", "fp32-webgpu")
-# DEC-349(사용자 2026-12-17): 판정하지 않는 (환경, 경로)와 이유. 값은 참고로만 남긴다.
-NOT_PERFORMED = {("wsl2-chrome", "fp32-webgpu"): "소프트웨어 WebGPU(SwiftShader), DEC-349"}
+ALL_PATHS = DEVICE_PATHS + ("railway",)
+SERVER_STATES = ("ready", "after-wake")
+
+
+def _not_performed_table() -> dict:
+    """판정하지 않는 (환경, 경로)와 이유(결정 ID 포함). 원자료가 있으면 값은 참고로만 남고, 없어도 표 행이 생긴다.
+    DEC-349(사용자 2026-12-17), DEC-363·364·365·367(사용자 2026-12-18)."""
+    t = {}
+    for p in ALL_PATHS:
+        t[("wsl2-chrome", p)] = "데스크톱 실측 제외(iPhone 두 환경만), DEC-365"
+        for mac in ("mac-safari", "mac-chrome"):
+            t[(mac, p)] = "맥 환경 제외(맥은 도구), DEC-364"
+    t[("wsl2-chrome", "fp32-webgpu")] = "소프트웨어 WebGPU(SwiftShader), DEC-349 · 데스크톱 실측 제외, DEC-365"
+    for env in ("iphone-safari", "iphone-webapp"):
+        t[(env, "nomodel")] = "품질 미달 경로 iPhone 미측정, DEC-363"
+    t[("iphone-webapp", "railway")] = "홈 화면 웹앱 Railway 미측정(Safari Railway로 비교), DEC-367"
+    return t
+
+
+NOT_PERFORMED = _not_performed_table()
+# 기기/Railway 비의 비교 기준 환경(DEC-367). 없으면 같은 환경의 Railway.
+RATIO_BASE = {"iphone-webapp": ("iphone-safari", "DEC-367")}
+# 회차 진행 문제로 끝내지 못한 기록(DEC-366 ①, MEASURE §2a): 실패로 세고 n·판정에서 뺀다.
+ABORT_CODES = ("session_timeout", "tunnel_lost")
+# iPhone Railway 깨운 직후는 3회차(DEC-362): 표본 부족 행에 비고로 결정 ID를 단다.
+WAKE_FEW_NOTE = "DEC-362(깨운 직후 3회차, 판정에 쓰지 않음)"
+PLACEHOLDER_NOTE = "원자료 없음"
 # PRD3 §8.2 기록 항목 → 원자료 위치(점 경로). 전송량은 회차 연결(위 설명), 증거 경로는 evidencePath.
 RECORD_ITEMS = {
     "기기": "env.device", "OS": "env.os", "브라우저": "env.browser", "실행 모드": "env.displayMode",
@@ -141,6 +173,11 @@ def timing_verdict(metric: str, n: int, median, maximum, sums: dict) -> tuple[st
     return goal, OK if good else MISS
 
 
+def succeeded(rec: dict) -> bool:
+    """판정에 넣는 기록: ok이고 오류 코드가 없음. `session_timeout`·`tunnel_lost` 등 실패 기록은 n에 세지 않는다."""
+    return bool(rec.get("ok")) and not rec.get("error")
+
+
 def build_rows(records: list[tuple[str, dict]]) -> list[dict]:
     groups: dict[tuple, list[tuple[str, dict]]] = {}
     for src, rec in records:
@@ -149,44 +186,82 @@ def build_rows(records: list[tuple[str, dict]]) -> list[dict]:
     for key in sorted(groups, key=_sort_key):
         items = groups[key]
         recs = [r for _, r in items]
-        good = [r["ms"] for r in recs if r["ok"] and r.get("ms") is not None]
-        fails = sum(1 for r in recs if not r["ok"])
+        good = [r["ms"] for r in recs if succeeded(r) and r.get("ms") is not None]
+        fails = sum(1 for r in recs if not succeeded(r))
         errors = sorted({r["error"] for r in recs if r.get("error")})
         median = _r1(statistics.median(good)) if good else None
         maximum = _r1(max(good)) if good else None
         sums = {}
         for c in ("conversions", "documentRequests"):
-            vals = [_get(r, f"counts.{c}") for r in recs if r["ok"]]
+            vals = [_get(r, f"counts.{c}") for r in recs if succeeded(r)]
             sums[c] = None if not vals or any(v is None for v in vals) else sum(vals)
         goal, verdict = timing_verdict(key[5], len(good), median, maximum, sums)
         skip = not_performed(key[0], key[1])
         if skip:
             verdict = SKIP
         row = dict(zip(GROUP_KEYS, key))
+        note = None
+        if not skip and verdict == FEW and key[1] == "railway" and key[6] == "after-wake" \
+                and str(key[0]).startswith("iphone-"):
+            note = WAKE_FEW_NOTE
         row.update({"n": len(good), "failures": fails, "errors": errors, "medianMs": median, "maxMs": maximum,
                     "minMs": _r1(min(good)) if good else None, "target": goal, "verdict": verdict,
                     "conversions": sums["conversions"], "documentRequests": sums["documentRequests"],
-                    "notPerformed": skip, "sources": sorted({s for s, _ in items})})
+                    "notPerformed": skip, "note": note, "placeholder": False,
+                    "sources": sorted({s for s, _ in items})})
         rows.append(row)
     add_ratios(rows)
+    rows += placeholder_timing_rows(rows)
+    rows.sort(key=lambda r: _sort_key(tuple(r[k] for k in GROUP_KEYS)))
     return rows
 
 
+def placeholder_timing_rows(rows: list[dict]) -> list[dict]:
+    """미수행 (환경, 경로)에 원자료 행이 없으면 '미수행' 행 하나(Railway는 준비됨·깨운 직후 각 하나)를 만든다."""
+    have = {(r["envId"], r["path"]) for r in rows}
+    have_state = {(r["envId"], r["path"], r["serverState"]) for r in rows}
+    out = []
+    for (env, path), why in sorted(NOT_PERFORMED.items()):
+        states = SERVER_STATES if path == "railway" else (None,)
+        for st in states:
+            if (path == "railway" and (env, path, st) in have_state) or (path != "railway" and (env, path) in have):
+                continue
+            row = {k: None for k in GROUP_KEYS}
+            row.update({"envId": env, "path": path, "serverState": st, "n": 0, "failures": 0, "errors": [],
+                        "medianMs": None, "maxMs": None, "minMs": None, "target": "-", "verdict": SKIP,
+                        "conversions": None, "documentRequests": None, "notPerformed": why,
+                        "note": PLACEHOLDER_NOTE, "placeholder": True, "sources": [],
+                        "railwayMedianMs": None, "ratio": None,
+                        "ratioVerdict": SKIP if path in DEVICE_PATHS else "-", "ratioBasis": "-"})
+            out.append(row)
+    return out
+
+
+def ratio_basis(env_id: str) -> tuple[str, str]:
+    """(비교할 Railway 환경, 표의 '비교 기준' 칸). 홈 화면 웹앱은 iphone-safari Railway(DEC-367)."""
+    base, dec = RATIO_BASE.get(env_id, (env_id, None))
+    return base, f"{base} Railway" + (f"({dec})" if dec else "")
+
+
 def add_ratios(rows: list[dict]) -> None:
-    """기기 경로 첫·다음 구간 행에 같은 환경·문서·구간의 Railway(준비됨, 캐시 미적중) 중앙값 비를 붙인다."""
+    """기기 경로 첫·다음 구간 행에 같은 문서·구간의 Railway(준비됨, 캐시 미적중) 중앙값 비를 붙인다. Railway 환경은
+    같은 환경이 기본이고 `RATIO_BASE`(DEC-367)가 바꾼다. 미수행 Railway 행은 기준으로 쓰지 않는다."""
     rail = {}
     for r in rows:
-        if r["path"] == "railway" and r["serverState"] == "ready" and r["cacheHit"] is False and r["n"]:
+        if r["path"] == "railway" and r["serverState"] == "ready" and r["cacheHit"] is False and r["n"] \
+                and not r.get("notPerformed"):
             rail.setdefault((r["envId"], r["doc"], r["start"], r["end"], r["metric"]), []).append(r)
     for r in rows:
         r["railwayMedianMs"] = r["ratio"] = None
         r["ratioVerdict"] = "-"
+        r["ratioBasis"] = "-"
         if r["path"] not in DEVICE_PATHS or r["metric"] not in ("first", "next"):
             continue
         if r.get("notPerformed"):
             r["ratioVerdict"] = SKIP
             continue
-        cands = rail.get((r["envId"], r["doc"], r["start"], r["end"], r["metric"]), [])
+        base_env, r["ratioBasis"] = ratio_basis(r["envId"])
+        cands = rail.get((base_env, r["doc"], r["start"], r["end"], r["metric"]), [])
         if len(cands) != 1:
             r["ratioVerdict"] = NA if cands else NOREC  # 기준(basis)이 다른 Railway 행이 여럿이면 섞지 않는다
             continue
@@ -216,6 +291,8 @@ def sustained_rows(records: list[tuple[str, dict]]) -> list[dict]:
         skip = not_performed(rec["env"]["envId"], rec["path"])
         if skip:
             verdict = SKIP
+        elif rec.get("error") in ABORT_CODES:  # 15분 회차 규칙·터널 끊김으로 멈춘 실행: 다음 ③ 회차에서 다시 잰다
+            verdict = FAILED_RUN
         elif s.get("runs") is None or inc is None or elapsed is None or any(v is None for v in bad):
             verdict = NOREC
         elif s["runs"] < SUSTAINED_RUNS:
@@ -231,10 +308,26 @@ def sustained_rows(records: list[tuple[str, dict]]) -> list[dict]:
                     "thermal": s.get("thermal") or "unmeasured",
                     "hidden": [s.get("hiddenStopped"), s.get("hiddenRecovered")],
                     "overload": [s.get("overloadStopped"), s.get("overloadRecovered")],
-                    "verdict": verdict, "notPerformed": skip, "source": src})
-    out.sort(key=lambda r: (r["envId"], r["path"], r["doc"], r["start"], r["end"], r["source"], r["runs"] or 0,
-                            r["elapsedS"] or 0))
+                    "error": rec.get("error"), "verdict": verdict, "notPerformed": skip, "placeholder": False,
+                    "source": src})
+    have = {(r["envId"], r["path"]) for r in out}
+    for (env, path), why in sorted(NOT_PERFORMED.items()):
+        if path in DEVICE_PATHS and (env, path) not in have:
+            out.append({"envId": env, "path": path, "doc": None, "start": None, "end": None, "runs": None,
+                        "elapsedS": None, "crashes": None, "reloads": None, "wrongSaves": None,
+                        "increasePct": None, "maxMemoryBytes": None, "batteryDelta": None, "thermal": None,
+                        "hidden": [None, None], "overload": [None, None], "error": None, "verdict": SKIP,
+                        "notPerformed": why, "placeholder": True, "source": None})
+    out.sort(key=lambda r: (r["envId"], r["path"], _s(r["doc"]), _s(r["start"]), _s(r["end"]), _s(r["source"]),
+                            r["runs"] or 0, r["elapsedS"] or 0))
     return out
+
+
+def _s(v) -> str:
+    """정렬용: None은 빈 문자열, 정수는 자리 맞춤(결정적 순서)."""
+    if v is None:
+        return ""
+    return f"{v:08d}" if isinstance(v, int) and not isinstance(v, bool) else str(v)
 
 
 def transfer_rows(records: list[tuple[str, dict]]) -> list[dict]:
@@ -262,8 +355,15 @@ def transfer_rows(records: list[tuple[str, dict]]) -> list[dict]:
         out.append({"envId": rec["env"]["envId"], "path": rec["path"], "doc": rec["doc"], "app": b.get("app"),
                     "extra": extra, "model": model, "added": added, "limit": limit, "autoModelDownloads": auto,
                     "sizeShownBeforeDownload": shown, "ok": ok, "error": err, "verdict": verdict,
-                    "notPerformed": skip, "source": src})
-    out.sort(key=lambda r: (r["envId"], r["path"], r["doc"], r["source"], not r["ok"], r["error"] or "",
+                    "notPerformed": skip, "placeholder": False, "source": src})
+    have = {(r["envId"], r["path"]) for r in out}
+    for (env, path), why in sorted(NOT_PERFORMED.items()):
+        if path in DEVICE_PATHS and (env, path) not in have:
+            out.append({"envId": env, "path": path, "doc": None, "app": None, "extra": None, "model": None,
+                        "added": None, "limit": EXTRA_LIMITS.get(path), "autoModelDownloads": None,
+                        "sizeShownBeforeDownload": None, "ok": None, "error": None, "verdict": SKIP,
+                        "notPerformed": why, "placeholder": True, "source": None})
+    out.sort(key=lambda r: (r["envId"], r["path"], _s(r["doc"]), _s(r["source"]), not r["ok"], r["error"] or "",
                             r["added"] or 0, r["extra"] or 0, r["model"] or 0, r["app"] or 0))
     return out
 
@@ -365,27 +465,30 @@ def render_md(agg: dict) -> str:
                  + ", ".join(e["sources"]) + " |")
     L += ["", "## 시간 (환경 × 경로 × 문서 × 구간 × 시점)", "",
           "| 환경 | 경로 | 문서 | 구간 | 시점 | 서버 상태 | 캐시 적중 | 기준 | n | 실패 | 중앙값 ms | 최댓값 ms | 목표 | 판정 "
-          "| Railway 중앙값 ms | 기기/Railway 비(≤ 1.25) | 비 판정 |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| 비교 기준 | Railway 중앙값 ms | 기기/Railway 비(≤ 1.25) | 비 판정 | 비고 |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in agg["timing"]:
         fail = str(r["failures"]) + (f" ({', '.join(r['errors'])})" if r["errors"] else "")
-        L.append(f"| {r['envId']} | {r['path']} | {r['doc']} | {r['start']}–{r['end']} | {r['metric']} | "
+        L.append(f"| {r['envId']} | {r['path']} | {_c(r['doc'])} | {_seg(r)} | {_c(r['metric'])} | "
                  f"{_c(r['serverState'])} | {_c(r['cacheHit'])} | {_c(r['basis'])} | {r['n']} | {fail} | "
-                 f"{_c(r['medianMs'])} | {_c(r['maxMs'])} | {r['target']} | {_verdict(r)} | "
-                 f"{_c(r['railwayMedianMs'])} | {_c(r['ratio'])} | {r['ratioVerdict']} |")
+                 f"{_c(r['medianMs'])} | {_c(r['maxMs'])} | {r['target']} | {_verdict(r)} | {r['ratioBasis']} | "
+                 f"{_c(r['railwayMedianMs'])} | {_c(r['ratio'])} | {r['ratioVerdict']} | {_c(r['note'])} |")
     L += ["", "## 지속 실행 (PRD3 K7)", "",
           f"30회 이상이면서 활성 연속 처리 {SUSTAINED_MIN_S:g}초(5분) 이상일 때만 판정한다. 못 채우면 '{COND}'.", "",
           "| 환경 | 경로 | 문서 | 구간 | 회수 | 활성 처리 초 (≥ 300) | 강제 종료 | 새로고침 | 오저장 | 5분 증가율 % (≤ 50) "
-          "| 최대 메모리 B | 배터리 변화 | 발열 | 숨김 중단·복구 | 과부하 중단·복구 | 판정 |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| 최대 메모리 B | 배터리 변화 | 발열 | 숨김 중단·복구 | 과부하 중단·복구 | 오류 | 판정 |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in agg["sustained"]:
-        L.append(f"| {r['envId']} | {r['path']} | {r['doc']} | {r['start']}–{r['end']} | {_c(r['runs'])} | "
+        if r.get("placeholder"):
+            L.append(f"| {r['envId']} | {r['path']} | - | - |" + " - |" * 12 + f" {_verdict(r)} |")
+            continue
+        L.append(f"| {r['envId']} | {r['path']} | {r['doc']} | {_seg(r)} | {_c(r['runs'])} | "
                  f"{_c(r['elapsedS'])} | "
                  f"{_c(r['crashes'])} | {_c(r['reloads'])} | {_c(r['wrongSaves'])} | {_c(r['increasePct'])} | "
                  f"{_c(r['maxMemoryBytes']) if r['maxMemoryBytes'] is not None else '미측정'} | "
                  f"{_c(r['batteryDelta']) if r['batteryDelta'] is not None else '미측정'} | "
                  f"{'미측정' if r['thermal'] == 'unmeasured' else r['thermal']} | {_c(r['hidden'])} | "
-                 f"{_c(r['overload'])} | {_verdict(r)} |")
+                 f"{_c(r['overload'])} | {_c(r.get('error'))} | {_verdict(r)} |")
     L += ["", "## 전송량 (PRD3 K8, 1 MB = 1,000,000 B)", "",
           "상한은 경로별 추가 전송량 전체(엔진·런타임 + 모델, 'INT8 포함')와 대조한다. 판정은 전송이 끝난 성공 회차만 "
           f"한다. 실패 회차(성공 '아니오' 또는 오류 있음)는 값을 참고로 남기고 '{FAILED_RUN}'로 적는다(충족·미달로 "
@@ -394,14 +497,20 @@ def render_md(agg: dict) -> str:
           "| 자동 모델 내려받기 | 내려받기 전 크기 표시 | 판정 |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in agg["transfer"]:
-        L.append(f"| {r['envId']} | {r['path']} | {r['doc']} | {_c(r['ok'])} | {_c(r['error'])} | "
+        L.append(f"| {r['envId']} | {r['path']} | {_c(r['doc'])} | {_c(r['ok'])} | {_c(r['error'])} | "
                  f"{_c(r['app'])} | {_c(r['extra'])} | "
                  f"{_c(r['model'])} | {_c(r['added'])} | {_c(r['limit'])} | {_c(r['autoModelDownloads'])} | "
                  f"{_c(r['sizeShownBeforeDownload'])} | {_verdict(r)} |")
-    skips = sorted({(e, p, why) for (e, p), why in NOT_PERFORMED.items()})
-    L += ["", "## 미수행 (판정 제외)", "", "| 환경 | 경로 | 이유 |", "|---|---|---|"]
-    L += [f"| {e} | {p} | {why} |" for e, p, why in skips]
+    L += ["", "## 미수행 (판정 제외)", "",
+          "원자료가 없어도 행이 있다('원자료 없음'). 원자료가 있으면 값은 참고로만 표에 남고 충족·미달로 세지 않는다. "
+          "Railway 미수행은 준비됨·깨운 직후 둘 다 해당한다.", "",
+          "| 환경 | 경로 | 이유 |", "|---|---|---|"]
+    L += [f"| {x['envId']} | {x['path']} | {x['reason']} |" for x in agg["notPerformed"]]
     return "\n".join(L) + "\n"
+
+
+def _seg(r: dict) -> str:
+    return "-" if r.get("start") is None else f"{r['start']}–{r['end']}"
 
 
 def _verdict(r: dict) -> str:

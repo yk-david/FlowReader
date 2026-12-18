@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`)
-- 마지막 평가: T38 라운드 3 · workflow CONFLICT → 메인 세션 판정 PARTIAL (FAIL 0, C8 PASS, C5는 집계 몫 PASS·실기기 몫 NOT TESTED)
+- 마지막 평가: T38 라운드 4 (2026-12-18 맥미니, DEC 기록 뒤 평가) · workflow CONFLICT → 판정 PARTIAL (FAIL 0, C1·C2·C6·C9·C10·C11 PASS, C12 자동 몫 PASS·iOS 확인 NOT TESTED)
 - 누적 전체 FAIL: T38 2 (라운드 3은 FAIL 아님. 한 번 더 FAIL이면 3회 상한)
-- 남은 항목·확인 주체: 2026-12-18(맥미니) 사용자 결정으로 측정 범위 축소·재설계(DEC-362~368 승인, DEC-366·369 승인) → Planner가 지시서 `## 갱신 (2026-12-18, Planner)` 절(G1~G9, C2~C12) 작성. 실측은 iPhone Safari·홈 화면 웹앱만(int8·fp32, 15분 회차 15개: 기기 경로 12 + Safari Railway 3, 북마클릿), 맥·WSL2·iPhone nomodel·웹앱 Railway는 미수행. 새 Generator 몫(MEASURE 회차 절차, aggregate 미수행·비교 기준 열, 북마클릿·붙여넣기 양식, C12) 미구현. 사용자 확인: DEC-352 일반화, DEC-360·361
-- 증거: `docs/evidence/T38/` (WSL2, Git 제외)
-- 다음 단계: 갱신 절 Generator 몫 구현(task-pipeline, 사용자 실행 동의 필요) → 평가 → PO가 iOS 북마클릿 동작 확인(C12) → iPhone 15회차 실측(WSL2 서빙·터널, 여러 날) → 원자료로 평가만 재개
+- 남은 항목·확인 주체: NOT TESTED C12 iOS 북마클릿 동작(PO, 첫 Railway 회차 전), C3·C4·C5 iPhone 회차 실측(PO), C6a·C7(WSL2 Railway 실측 뒤), C8(원자료·sessions.md). 범위는 갱신 절(DEC-362~369): iPhone Safari·홈 화면 웹앱 int8·fp32, Safari Railway 3회차. 사용자 확인: DEC-370~375, DEC-352 일반화, DEC-360·361
+- 증거: `docs/evidence/T38/` (라운드 1~3과 실측 정본은 WSL2, 라운드 4는 맥미니, Git 제외)
+- 다음 단계: PO 실측 단계 — WSL2에서 벤치 서버·터널(회차 동안만) → iPhone에서 북마클릿 iOS 동작 확인(C12) → 기기 경로 회차(①③, ①에서 5회 채우면 ② 생략, DEC-372)·Safari Railway 3회차(서버 잠든 상태에서 시작) → C6a(WSL2) → 원자료로 평가만 재개
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -2048,6 +2048,41 @@ task-pipeline wf_f9cad250-6c4(사용자 지시: 재작업 2를 평가만 하는 
 
 - 지적(FAIL 아님, static): 예전 코드로 만든 개발 원자료(integration/raw, e2e/hold/raw)는 최종 측정 원자료로 쓰지 않는다. MEASURE.md 76행 '약 68.7 MB/회'가 DEC-351의 약 105 MB/회와 여전히 다름. DEC-361 Impact의 미해결 두 가지(`transfer_index`가 실패 기록 bytes도 연결, 실패 회차 모델 이중 계수)가 남음.
 - 이번 라운드로 WSL2에서 자동으로 판정할 수 있는 항목은 모두 PASS. 남은 NOT TESTED는 실측(Railway·iPhone·맥) 몫.
+
+### T38 · 구현 2 (갱신 절 G5·G6) → STOPPED_DEC (평가 전, 누적 FAIL 2, 2026-12-18 맥미니)
+
+task-pipeline wf_8746bf91-208(사용자 실행 동의 2026-12-18 "진행하자"). Planner 갱신 절(2026-12-18, DEC-362~369) 뒤 Generator 몫 구현. 순차(generator-backend → generator-frontend, 공용 기대 파일 때문), 통합 확인 generator-frontend. Generator 두 역할이 `dec_drafts`를 내 평가 전에 `STOPPED_DEC`(DEC-359). 평가 0회라 FAIL 수 변화 없음. 실행 전후 공용 기록 해시 동일.
+
+- generator-backend (COMPOUND 확인함): `bench/r3/MEASURE.md` §0~§6 회차 단위 재작성(G1 환경, 회차마다 터널, 15분 규칙 §2.2, 회차 체크리스트 ①②③R §2.3, `sessions.md` 양식, 정본 위치, §5.3 북마클릿, §5.4 C6a WSL2, §5.2·원격 웹 속성 보기는 참고·이력), `aggregate.py`(DEC-363·364·365·367 미수행 행 원자료 없이도, n은 ok·error 없음만, 비교 기준 열, DEC-362 비고), `railway_measure.py`(`records_from_import`, `import` 옵션), `serve.py`(basis `bookmarklet`), `tests/fixtures/t38-bookmarklet-{ready,after-wake,timeout}.json`, `test_t38_results.py`(새 11개, 기존 단언 유지용 fixture, 빈 원자료 단언 1개 새 규칙으로 변경). pytest bench/r3 not real 142 passed, backend not real 89 passed, init_check FAIL 0. 판단: 기존 측정 모드로는 회차 종료 기록을 보낼 수 없음 → frontend 몫.
+- generator-frontend (COMPOUND 확인함): `bench/r3/web/bookmarklet.js`·`railway.html`·`railway-page.js`·`railway-import.js`(북마클릿 생성·설치·붙여넣기 → 같은 출처 `/api/results`), `measure-page.js`·`measure.html`(회차 종료 버튼), `measure.js`(클라이언트 스키마 basis), Node 테스트 `railway.test.mjs`·`session-end.test.mjs`(①~⑤, 변이 시험 포함). Node 76/76.
+- 통합 확인(generator-frontend): 22/22 통과. 시스템 Chrome 390x844, 로컬 제품 앱(실제 Docling)에서 북마클릿 계측(first 9087.5 ms·next 365 ms, 결과 229자, 본문·파일명 0, 5173 밖 요청 0), 다른 출처 무동작, 붙여넣기 저장 기록 = `records_from_import`, 회차 종료 120건(ok 6·session_timeout 114, 중복 0). 첫 시도 시나리오 오류 2건(계획 3회가 너무 빨리 끝남, 상태 문구 단언 범위)은 시나리오를 고쳐 재실행. 스크립트는 scratchpad(영구 아님).
+- 결정 초안 → DEC-370~375(확인 대기). DEC-372에 "①에서 다섯 시점이 5회 채워지면 ② 생략" → 기기 경로 회차가 12보다 줄 수 있음.
+- 교훈 초안 2건(COMPOUND 후보): 판정 표 변경 전 기존 테스트 기본 환경 확인 / 순차 인계 때 담당 영역 기준선 테스트 먼저.
+- 다음: 사용자 확인 뒤 `verify_only`(recheck 없음 = 작업 ID만 받는 최초 평가, DEC 기록 뒤 평가).
+
+### T38 · 라운드 4 (DEC 기록 뒤 평가, verify_only, 작업 ID만) · workflow CONFLICT → 판정 PARTIAL (FAIL 0, 누적 FAIL 2, 2026-12-18 맥미니)
+
+task-pipeline wf_297186cb-19e(사용자 지시 "돌리자"). 구현 2(갱신 절) 뒤 최초 평가, recheck 없음. 실행 전후 공용 기록 해시 동일. Railway 호출 0.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C1 측정 도구 | PASS | – | PASS | PASS — 허용 키 변경은 basis `bookmarklet`뿐, 측정 모드 nomodel 5회 30줄 전송 실패 0·거절 0, 회차 종료 기록 정상 |
+| C2 미수행 표시(집계 몫) | PASS | – | PASS | PASS — 빈 원자료에서 미수행 15조합이 결정 ID와 함께 표시, 가짜 WSL2 원자료는 값 참고·판정 미수행 |
+| C3·C4·C5 iPhone 실측 | – | – | NOT TESTED | NOT TESTED — PO 회차 실측 몫 |
+| C6 집계 | – | PASS | PASS | PASS — 미수행·표본 부족(DEC-362)·`session_timeout` n 제외·비교 기준 열(DEC-367)·결정성. 웹앱 비교 기준 열은 M만 |
+| C6a 기준선 동일성 | – | – | NOT TESTED | NOT TESTED — WSL2에서 Railway 실측 뒤 |
+| C7 비용 준수 | NOT TESTED | – | NOT TESTED | NOT TESTED — 실측 전(장부 없음) |
+| C8 기록 항목 | NOT TESTED | – | – | NOT TESTED — iPhone 원자료·sessions.md 없음, 도구 몫은 확인 |
+| C9 범위·보호 | PASS | – | – | PASS — 제품 변경 0, baseline 16/16, 새 설치·엔드포인트·CORS 0, 운영 주소·비밀번호 0 |
+| C10 회귀 | PASS | PASS | – | PASS — backend 89, vitest 299, bench pytest 142, Node 76, scripts 79, init_check FAIL 0 |
+| C11 절차서 | PASS | – | – | PASS |
+| C12 북마클릿 | NOT TESTED | PASS(자동 몫) | NOT TESTED | NOT TESTED — 자동 몫 ①~⑤는 세 역할 모두 근거 일치(외부 자원 0, 다른 출처 무동작, 스니펫과 같은 항목, 허용 키 밖 0, JS=Python=기대 파일). 남은 것은 iOS 동작 확인(PO) |
+| G4 회차 종료 | – | PASS | (C1에 포함) | PASS |
+| 의사결정 기록 | PASS | – | PASS | PASS — DEC-370~375 형식·목록·부록 B 일치 |
+
+- CONFLICT 처리: C12에서 unit은 자동 몫만 판정(PASS)하고 iOS 확인을 별도 항목(NOT TESTED)으로 나눴고, static·e2e는 한 항목으로 NOT TESTED. 판정 범위 차이이고 근거는 서로 맞아 메인 세션이 C12 = NOT TESTED(자동 몫 PASS)로 확정. FAIL 0 → PARTIAL. 누적 FAIL 2 그대로.
+- 지적(FAIL 아님): ① 붙여넣기 양식 rep 범위 1~1000 미기록(DEC-374 보완 권장) ② MEASURE §4 "약 68.7 MB/회"와 DEC-351 "약 105 MB/회" 불일치(라운드 3부터) ③ 북마클릿 주소 4,897자 → iOS 길이 제한은 C12에서 확인 ④ 집계 §8.2 "시간 누락" 칸이 원래 시간 없는 `transfer`·`session_timeout` 기록을 누락으로 셈(실측 뒤 C8 판정 때 주의) ⑤ 북마클릿은 본문 안 `next-segment` 버튼만 잡음(독 시트 `sheet-next-segment`로 열면 `next` 미기록) → MEASURE §2.3 R 순서에 "본문 안 다음 구간 버튼" 명시 권장 ⑥ 측정 모드 환경 ID 수동 선택은 UA와 안 맞아도 받음(기존 동작, 기록표 대조로 막음).
+- 증거: `docs/evidence/T38/{static,unit,e2e}/` r4-*(맥미니, Git 제외).
 
 ## 블로커·열린 항목
 

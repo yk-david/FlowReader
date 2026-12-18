@@ -68,7 +68,13 @@
   <button type="submit">측정 시작</button>
   <button type="button" id="measure-cancel">취소·저장소 비우기</button>
   <button type="button" id="measure-resend">못 보낸 결과 다시 보내기(<span id="pending-count">0</span>)</button>
+  <label>회차 종료 이유 <select id="measure-end-reason">
+    <option value="session_timeout">15분 규칙(session_timeout)</option>
+    <option value="tunnel_lost">터널 끊김(tunnel_lost)</option>
+  </select></label>
+  <button type="button" id="measure-end">회차 종료</button>
 </form>
+<p><a href="./railway.html">Railway 북마클릿·결과 붙여넣기</a></p>
 <p>다운로드 전 크기: <span id="pre-download">확인 중</span></p>
 <p>단계: <span id="measure-phase">대기</span></p>
 <p role="status" id="measure-status"></p>

@@ -391,6 +391,12 @@
 | DEC-367 | T38 iPhone 홈 화면 웹앱의 Railway 경로는 측정하지 않음(Railway는 Safari 3회차만) | PRD3 §4·K5·K6, DEC-362·365·366, T38 C3·C7 | 승인 (사용자, 2026-12-18) |
 | DEC-368 | T38 iPhone Safari Railway 계측은 북마클릿으로(맥 원격 웹 속성 보기 대신) | PRD3 K5·§8.2, DEC-332·367, T38 C3, MEASURE §5.3 | 승인 (사용자, 2026-12-18) |
 | DEC-369 | T38 북마클릿 결과 가져오기: 벤치 페이지 붙여넣기 양식 → 기존 `POST /api/results`, 두 번 누르기, `basis: bookmarklet` | PRD3 K5·§8.2, DEC-348·366·368, T38 C3·C9·C12 | 승인 (사용자, 2026-12-18) |
+| DEC-370 | T38 북마클릿 가져오기 기록 계약과 Railway 회차 종료 기록 | DEC-366·369, T38 G2a·G4·C12 | 확인 대기 |
+| DEC-371 | T38 집계의 미수행·실패·비교 기준 규칙 | DEC-349·361·362·363·364·365·366·367, T38 C2·C6 | 확인 대기 |
+| DEC-372 | T38 회차 운영 세부값(MEASURE) | DEC-362·366·368·369, T38 G2~G4·C11 | 확인 대기 |
+| DEC-373 | T38 북마클릿 생성·동작 세부값 | DEC-368·369, T38 G2a·C9·C12 | 확인 대기 |
+| DEC-374 | T38 Railway 결과 붙여넣기 양식 정책 | DEC-367·369, T38 G2a·C12 | 확인 대기 |
+| DEC-375 | T38 측정 모드 회차 종료 기록 규칙 | DEC-361·362·366, T38 G4·G5 | 확인 대기 |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -3748,6 +3754,60 @@
 - **Impact**: generator-frontend가 북마클릿 원본·문자열 생성 화면·붙여넣기 양식·Node 테스트를, generator-backend가 공용 기대 파일·pytest·`basis` 허용 값·MEASURE §5.3 개정을 맡는다(T38 갱신 절 G2a·G5·C12). 붙여넣기 때 터널을 잠깐 열어야 한다(DEC-348, 측정 15분 밖). JS 변환과 Python 변환이 어긋나면 기대 파일 테스트가 잡는다. (b)나 다른 방법을 원하면 사용자 결정으로 바꾼다.
 - **Status**: 승인 (사용자, 2026-12-18)
 
+### DEC-370 · T38 북마클릿 가져오기 기록 계약과 Railway 회차 종료 기록
+- **Related Requirement**: DEC-366·369, T38 G2a·G4·C12
+- **Issue**: 붙여넣기 양식·`import`가 만드는 기록 모양과, Railway 반복이 15분에 끊겼을 때의 기록 방법이 정해져 있지 않았다.
+- **Options**: (a) 값이 없는 first·next를 `session_timeout` 기록으로 만드는 표시를 둠 (b) 끊긴 반복은 회차 기록표에만 적음
+- **Decision**: (generator-backend 구현 2 초안) (a). `railway_measure.records_from_import`(양식 키 envId·state·rep·runId·device·os·browserVersion·connection·brightness·battery·powerSaveOff·commit·parserVersion·at·basis·sessionTimeout)가 기록을 만든다. env 선택 값은 없으면 null로 항상 두고, browser Safari·servedFrom railway·tunnel false, engineVersion=parserVersion, seq 0부터. basis 기본값과 `import` 기본값은 `bookmarklet`. sessionTimeout이면 값이 없는 1–5·6–10을 `ok:false`, `error:"session_timeout"`으로 만들고 시작하지 않은 반복은 기록하지 않는다. 공용 기대 파일 `bench/r3/tests/fixtures/t38-bookmarklet-{ready,after-wake,timeout}.json`으로 Python·JS를 고정한다.
+- **Reason**: Python과 JS 변환을 기대 파일 하나로 맞추고 DEC-366 ①(미완 몫 기록)을 원자료에 남긴다.
+- **Impact**: 양식에 회차 종료 표시가 생기고 `import` 옵션이 늘었다(`--basis`·`--session-timeout`·`--commit`·배터리 등).
+- **Status**: 확인 대기
+
+### DEC-371 · T38 집계의 미수행·실패·비교 기준 규칙
+- **Related Requirement**: DEC-349·361·362·363·364·365·366·367, T38 C2·C6
+- **Issue**: 미수행 조합을 원자료 없이 표에 내는 방법, `session_timeout` 처리, 기기/Railway 비의 비교 기준 표시가 정해져 있지 않았다.
+- **Options**: 미수행을 목록에만 둠 / 각 표에도 행으로 둠
+- **Decision**: (generator-backend 구현 2 초안) 각 표에도 행으로 둔다. 미수행 이유에 결정 ID(WSL2 fp32는 "DEC-349 · DEC-365"). 원자료가 없으면 시간 표(Railway는 준비됨·깨운 직후 각 한 행)·지속 실행·전송량 표에 "원자료 없음" 미수행 행. 시간 표 n은 `ok`이고 `error`가 없는 기록만, 실패 열은 `ok:false` 또는 `error`. 지속 실행 요약의 `session_timeout`·`tunnel_lost`는 "실패 회차". 비교 기준 열은 "<환경> Railway(결정)", `iphone-webapp`은 iphone-safari Railway(DEC-367), 미수행 Railway 행은 기준으로 쓰지 않음. iPhone Railway 깨운 직후 "표본 부족" 행에만 비고 DEC-362. 지속 실행 표에 오류 열.
+- **Reason**: C2·C6 문구("원자료 유무와 관계없이", "n에서 뺌")와 COMPOUND C-20(ok·error 먼저 거르기)을 따른다.
+- **Impact**: 기존 판정 로직 테스트 5개는 미수행 표를 고정하는 fixture로 단언을 유지했고, 빈 원자료 단언 1개는 새 규칙(미수행 행만 있음)으로 바뀌었다.
+- **Status**: 확인 대기
+
+### DEC-372 · T38 회차 운영 세부값(MEASURE)
+- **Related Requirement**: DEC-362·366·368·369, T38 G2~G4·C11
+- **Issue**: 지시서에 없는 회차 운영 세부가 필요했다.
+- **Options**: 아래 값으로 정함 / Planner에 되물음
+- **Decision**: (generator-backend 구현 2 초안) 회차 시작은 첫 측정 조작 시각. 회차 ID `S-<환경>-<경로>-<n>`·`R-safari-<n>`. Railway 장부는 회차 전체 몫(업로드 1+n·변환 2(1+n)·깨우기 1)을 한 번에 예약하고 덜 해도 돌려놓지 않으며 기록표에 적는다. 서버가 잠든 상태는 직전 R 회차 끝·C6a 시각·장부 마지막 항목 중 가장 늦은 것에서 35분 이상과 PO 개인 사용 없음으로 확인. 결과는 iPhone 메모에 임시로 두고 가져온 뒤 지움, 북마크 이름 `t38`. ①과 ②는 같은 run 조작이라 ①에서 다섯 시점이 5회 채워지면 ②를 생략하고 기록표에 적는다. ③은 과부하 시점 예 10, 숨김 시험은 다른 앱으로 한 번 나갔다 오기. 다른 기기 장부 줄은 `--note moved-<회차 ID>`로 WSL2 장부에 더함. 지난 회차 홈 화면 아이콘은 쓰지 않음. WSL2 절전은 회차 동안만 끔. C6a는 세 구간 모두 요청(북마클릿 원자료에 블록 해시 없음). `sessions.md`에 옮긴 파일·확인 기록 절.
+- **Reason**: 15분 회차와 비용 추적을 사람이 그대로 따를 수 있게 한다.
+- **Impact**: PO 절차가 정해진다. ② 회차가 줄어 기기 경로 회차 수가 G3의 12보다 적어질 수 있다. 장부는 실제보다 많이 셀 수 있다(보수적).
+- **Status**: 확인 대기
+
+### DEC-373 · T38 북마클릿 생성·동작 세부값
+- **Related Requirement**: DEC-368·369, T38 G2a·C9·C12
+- **Issue**: 출처 입력 규칙, 주소 인코딩, 확인 표시·결과 창 모양이 정해져 있지 않았다.
+- **Options**: (a) 아래 값 (b) Planner에 되물음
+- **Decision**: (generator-frontend 구현 2 초안) (a). 출처 입력은 https만(루프백 http는 리허설), 출처만 쓰고 경로는 버림, 자격 증명이 든 주소는 거절. 코드는 `void (본체)("<출처>")`를 들여쓰기 제거 뒤 `javascript:` + encodeURIComponent(약 4.9 KB). 전역은 스니펫과 같은 `__t38`·`__t38bytes`. 확인 표시 "t38 계측 시작" 0.8초. 결과 창은 읽기 전용 입력 칸 + 복사(clipboard, 안 되면 execCommand) + 닫기. 다시 누를 때마다 bytes 항목 추가(변환은 마지막 값). 원본 fetch는 window를 this로 호출. 운영 주소는 입력 칸에서만 읽고 저장하지 않음.
+- **Reason**: DEC-368 (1)~(4)를 지키면서 iOS 책갈피 주소에서 깨지지 않고 §5.3 스니펫 정의와 같게 한다.
+- **Impact**: iOS의 책갈피 주소 길이 제한은 C12 사람 확인(PO)에서 본다.
+- **Status**: 확인 대기
+
+### DEC-374 · T38 Railway 결과 붙여넣기 양식 정책
+- **Related Requirement**: DEC-367·369, T38 G2a·C12
+- **Issue**: 양식 기본값, 입력 단위, 일부 전송 실패 처리가 정해져 있지 않았다.
+- **Options**: 실패하면 전부 다시 보냄 / 남은 것만 다시 보냄
+- **Decision**: (generator-frontend 구현 2 초안) 남은 것만 다시 보냄. 화면 `/railway.html`, 환경은 `iphone-safari`만(DEC-367). 배터리 %는 level = %/100(소수 셋째). 충전·절전 끔은 예/아니오/기록 안 함. parserVersion 기본 `docling-2.157.0`, `at`은 보낸 시각(초 단위 UTC), runId 기본 `rw-<16진 8자리>`, 기기·OS·Safari 버전은 UA로 채우고 PO가 고침. 보내기 전에 서버 허용 표로 전부 검사해 하나라도 걸리면 0건. 보내다 실패하면 남은 기록만 다시 보냄(메모리, 중복 0). 성공하면 결과 칸 비움·회차 종료 해제·rep+1. JS 변환은 Python `records_from_import`와 같다.
+- **Reason**: 중복 기록이 집계 n을 부풀리지 않게 하고 기대 파일과 같게 한다.
+- **Impact**: 페이지를 닫으면 남은 기록 목록이 사라진다(PO가 같은 결과를 다시 붙여넣을 수 있다).
+- **Status**: 확인 대기
+
+### DEC-375 · T38 측정 모드 회차 종료 기록 규칙
+- **Related Requirement**: DEC-361·362·366, T38 G4·G5
+- **Issue**: 기기 경로 회차를 15분에 멈췄을 때 끝나지 않은 몫을 기록할 방법이 없었다(측정 모드는 한 반복을 B 단계 끝에만 보내고, 취소는 아무것도 보내지 않음).
+- **Options**: (a) 측정 모드에 회차 종료 버튼 (b) 기록표에만 적음
+- **Decision**: (generator-frontend 구현 2 초안) (a). 버튼 + 이유(`session_timeout`|`tunnel_lost`) + 확인 창. 진행 중 반복의 끝난 시점(시간 값이나 실제 오류 코드가 있음, transfer는 A 단계 끝, webgpu는 결과 있음)은 그대로 보내고, 나머지 시점과 남은 계획 반복(rep = 계획 순번)은 `ms:null`·`ok:false`·`error=<이유>`. A 단계 도중이면 bytes는 지금까지의 SW 통계 차이. 보내기 시작한 반복은 끝까지 보내고 다시 보내지 않음. 지속 실행은 진행 중일 때만 그때까지 값으로 요약 1건. 종료 뒤 상태 done·`ended` 기록, 1.5초 뒤 새로고침, 새 측정은 새로고침 뒤에만.
+- **Reason**: G4 "끝난 측정값 유지, 미완 몫 session_timeout"을 원자료로 남긴다.
+- **Impact**: 터널이 끊긴 채면 못 보낸 결과는 같은 출처에서만 다시 보낼 수 있다. 집계는 이 기록을 실패로 세고 n에서 뺀다(DEC-371).
+- **Status**: 확인 대기
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -4103,10 +4163,17 @@
 | DEC-367 | PRD 작성자 확인 대상 아님(G1 측정) | T38 홈 화면 웹앱 Railway 미수행, 비교 기준은 Safari Railway | 승인 (사용자, 2026-12-18) |
 | DEC-368 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Safari Railway 계측 북마클릿(복사 방식, 외부 스크립트 없음) | 승인 (사용자, 2026-12-18) |
 | DEC-369 | PRD 작성자 확인 대상 아님(G1 측정) | T38 북마클릿 결과는 벤치 페이지 붙여넣기 → 기존 수집 엔드포인트(예비 `import`), 두 번 누르기, 운영 주소 입력 칸 | 승인 (사용자, 2026-12-18) |
+| DEC-370 | PRD 작성자 확인 대상 아님(G1 측정) | T38 북마클릿 가져오기 기록 계약과 Railway 회차 종료 기록 | 확인 대기 |
+| DEC-371 | PRD 작성자 확인 대상 아님(G1 측정) | T38 집계의 미수행·실패·비교 기준 규칙 | 확인 대기 |
+| DEC-372 | PRD 작성자 확인 대상 아님(G1 측정) | T38 회차 운영 세부값(MEASURE) | 확인 대기 |
+| DEC-373 | PRD 작성자 확인 대상 아님(G1 측정) | T38 북마클릿 생성·동작 세부값 | 확인 대기 |
+| DEC-374 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 결과 붙여넣기 양식 정책 | 확인 대기 |
+| DEC-375 | PRD 작성자 확인 대상 아님(G1 측정) | T38 측정 모드 회차 종료 기록 규칙 | 확인 대기 |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-18: DEC-370~375 추가(T38 구현 2 → STOPPED_DEC: generator-backend 초안 370~372, generator-frontend 초안 373~375, 확인 대기).
 - 2026-12-18: DEC-362~364 추가·승인(T38 사용자 결정, 맥미니: 손 측정 15분 회차 단위·iPhone Railway 환경당 3회차(깨운 직후 3·준비됨 5), iPhone `nomodel` 미수행, 맥 Safari·Chrome 환경 제외). DEC-365 추가·승인(WSL2 Chrome도 제외, 실측은 iPhone 두 환경만). DEC-366 추가(Planner T38 지시서 갱신: 회차 운영 규칙·C7 대조 기준, 확인 대기). DEC-367 추가·승인(홈 화면 웹앱 Railway 미수행, Railway는 Safari 3회차). DEC-368 추가·승인(Safari Railway 계측 북마클릿, 맥 불필요). DEC-366 승인(사용자, Planner 임시안: 승인 상한 안이면 통과·예상 초과 호출은 이유 기록). DEC-369 승인(사용자). DEC-369 추가(Planner: 북마클릿 결과 가져오기·표시·`basis` 값, 확인 대기).
 - 2026-12-17: DEC-360·361 추가(T38 라운드 2 FAIL 뒤 재작업 2 → STOPPED_DEC: generator-frontend 초안 360, generator-backend 초안 361, 확인 대기). DEC-354 Impact에 대체 자리, DEC-345 제목을 재작업 1 내용(기록 상한 400·실패 30, 종료 상한 없음)에 맞춤.
 - 2026-12-17: DEC-359 추가·승인(task-pipeline이 Generator DEC 초안을 평가 전에 받아 기록하게 함, C-06 반복 FAIL 대응, 재개는 매번 사용자 확인).

@@ -15,6 +15,15 @@ const enc = new TextEncoder();
 const now = () => performance.now();
 const INPUT_PREFIX = "/__flowbench/input/";
 
+// 회차 종료(DEC-362·366 ①): 누른 뒤에는 진행 중이던 단계가 상태를 저장·전송·새로고침하지 않는다(종료 처리만 force로 쓴다).
+let ended = null; // 종료 코드(session_timeout | tunnel_lost)
+let liveState = null; // 지금 돌고 있는 단계가 쓰는 상태 객체(seq를 이어 쓰기 위해)
+let liveRun = null; // 진행 중 회차에서 모은 값(runRecords의 m)
+let liveSustained = null; // 진행 중 지속 실행 값(sustainedSummaryRecord의 s)
+let liveMem = null;
+let inflightSend = null; // B 단계가 회차 기록을 보내는 중이면 그 약속
+let lastSentRun = 0; // 기록을 다 보낸 마지막 회차 번호
+
 // ---------------------------------------------------------------- 상태(localStorage, 텍스트·바이트 없음)
 function loadState() {
   try {
@@ -23,7 +32,8 @@ function loadState() {
     return null;
   }
 }
-function saveState(s) {
+function saveState(s, force = false) {
+  if (ended && !force) return;
   localStorage.setItem(M.STATE_KEY, JSON.stringify(s));
   showPhase(s);
 }
@@ -262,7 +272,8 @@ async function loadServerSpec() {
   }
 }
 
-async function send(record) {
+async function send(record, force = false) {
+  if (ended && !force) return { ok: false, code: "session_ended" };
   let clean;
   try {
     clean = M.sanitizeRecord(record, serverSpec || M.RESULT_SPEC);
@@ -280,11 +291,11 @@ async function send(record) {
   }
 }
 
-async function sendAll(records) {
+async function sendAll(records, force = false) {
   let failed = 0;
   let code = null;
   for (const r of records) {
-    const out = await send(r);
+    const out = await send(r, force);
     if (!out.ok) {
       failed += 1;
       code = code || out.code;
@@ -311,6 +322,7 @@ async function resend() {
 
 // ---------------------------------------------------------------- 다섯 시점 회차
 function relaunch(state) {
+  if (ended) return;
   saveState(state);
   if (state.plan.relaunch === "manual") {
     say("앱(탭)을 완전히 종료한 뒤 다시 여세요. 다시 열면 측정이 이어집니다.");
@@ -320,6 +332,9 @@ function relaunch(state) {
 }
 
 async function phaseClear(state) {
+  if (ended) return;
+  liveState = state;
+  liveRun = null;
   say(`회차 ${state.runIndex}: 저장소 비우는 중`);
   const before = await storageEstimate();
   await clearStores();
@@ -331,6 +346,7 @@ async function phaseClear(state) {
   state.snap = await swStats();
   state.phase = "A";
   saveState(state);
+  if (ended) return;
   location.reload(); // 앱 본체도 빈 저장소에서 다시 받는다(앱 본체 바이트)
 }
 
@@ -366,6 +382,8 @@ async function measureSegment(plan, bytes, seg, prep) {
 async function phaseA(state) {
   const { plan } = state;
   const m = { runIndex: state.runIndex, errors: {} };
+  liveState = state;
+  liveRun = m;
   say(`회차 ${state.runIndex}: 최초 자산 다운로드`);
   const list = M.assetList(plan.path, PATHS, ORT_FILES, PDFJS_FILES);
   const t0 = now();
@@ -408,6 +426,7 @@ async function phaseA(state) {
   m.extraBytes = d.assets.bytes;
   m.modelBytes = d.model.bytes;
   m.backend = backendNow(plan);
+  m.aDone = true; // A 단계 끝(전송량까지 계산함). 회차 종료가 transfer를 끝난 시점으로 본다
   state.partial = m;
   state.phase = "B";
   logRow(`회차 ${state.runIndex} A: 자산 ${fmt(m.assetDownloadMs)}, 첫 문단 ${fmt(m.firstParagraphMs)}, ` +
@@ -419,6 +438,8 @@ async function phaseB(state) {
   const { plan } = state;
   const m = state.partial || { runIndex: state.runIndex, errors: {} };
   m.errors = m.errors || {};
+  liveState = state;
+  liveRun = m;
   // 저장 구간 재열기: 재실행 뒤 목록에서 문서를 고른 자리부터 저장한 본문(첫 문단) 표시까지. 변환·문서 요청 0이어야 한다.
   say(`회차 ${state.runIndex}: 저장 구간 재열기`);
   const c0 = H.stats();
@@ -457,7 +478,15 @@ async function phaseB(state) {
   const records = M.runRecords(ctx, m);
   const storage = M.storageField(serverSpec, state.storage);
   if (storage) for (const r of records) if (r.metric === "download") r.storage = storage;
-  const sent = await sendAll(records);
+  if (ended) return undefined;
+  // 보내기 시작한 회차는 회차 종료가 눌려도 끝까지 보낸다(force). 다 보낸 회차 번호는 같은 약속 안에서 남긴다
+  inflightSend = sendAll(records, true).then((r) => {
+    lastSentRun = state.runIndex;
+    return r;
+  });
+  const sent = await inflightSend;
+  inflightSend = null;
+  if (ended) return undefined;
   logRow(`회차 ${state.runIndex} B: 재열기 ${fmt(m.reopenMs)}, 엔진 초기화 ${fmt(m.engineInitMs)}, ` +
     `전송 ${sent.ok ? "완료" : `실패 ${sent.failed}건(${sent.code})`}`);
   state.results = [...(state.results || []), { runIndex: state.runIndex, sent: sent.ok, failed: sent.failed,
@@ -538,8 +567,12 @@ async function runSustained(state) {
   localStorage.setItem(M.SUSTAINED_ACTIVE_KEY, plan.planId);
   const s = { conversionMs: [], beforeMs: [], afterMs: [], loopConversions: 0, crashes: 0, wrongSaves: 0,
     overloadInterruptions: 0, overloadRecoveries: 0, hiddenRecoveries: 0, unexpectedReloads: 0, error: null };
+  liveState = state;
+  liveSustained = s;
   const bat0 = await battery();
+  s.batteryStart = bat0 ? bat0.level : null;
   const mem = memorySampler();
+  liveMem = mem;
   let bytes;
   const refHash = new Map();
   let rep = 0;
@@ -633,7 +666,7 @@ async function runSustained(state) {
   }
 
   if (!s.error) {
-    for (let i = 0; i < M.SUSTAINED_SAMPLE_RUNS; i++) {
+    for (let i = 0; i < M.SUSTAINED_SAMPLE_RUNS && !ended; i++) {
       say(`지속 실행: 이전 표본 ${i + 1}/${M.SUSTAINED_SAMPLE_RUNS}`);
       const ms = await one(M.FIRST_SEGMENT, `before-${i}`);
       if (ms !== null) s.beforeMs.push(ms);
@@ -642,6 +675,7 @@ async function runSustained(state) {
     const hiddenAtStart = hidden.totalMs;
     let n = 0;
     for (;;) {
+      if (ended) break;
       const active = now() - loopStart - (hidden.totalMs - hiddenAtStart);
       if (M.sustainedDone(n, active, plan.minConversions, plan.minMs)) break;
       const seg = M.sustainedSegment(n);
@@ -649,6 +683,8 @@ async function runSustained(state) {
       say(`지속 실행: 연속 ${n}회째 (${seg.join("–")}쪽, ${Math.round(active / 1000)}초)`);
       const ms = await one(seg, "loop", plan.overloadAt === n, n);
       if (ms !== null) s.conversionMs.push(ms);
+      s.loopConversions = n; // 회차 종료가 그때까지의 값으로 요약을 보낼 수 있게
+      s.elapsedMs = now() - loopStart - (hidden.totalMs - hiddenAtStart);
       if (failures >= M.SUSTAINED_FAILURE_LIMIT) {
         s.error = "sustained_failure_limit";
         break;
@@ -656,19 +692,21 @@ async function runSustained(state) {
     }
     s.loopConversions = n;
     s.elapsedMs = now() - loopStart - (hidden.totalMs - hiddenAtStart);
-    for (let i = 0; i < M.SUSTAINED_SAMPLE_RUNS && !s.error; i++) {
+    for (let i = 0; i < M.SUSTAINED_SAMPLE_RUNS && !s.error && !ended; i++) {
       say(`지속 실행: 이후 표본 ${i + 1}/${M.SUSTAINED_SAMPLE_RUNS}`);
       const ms = await one(M.FIRST_SEGMENT, `after-${i}`);
       if (ms !== null) s.afterMs.push(ms);
     }
   }
   mem.stop = true;
+  if (ended) return;
   if (mem.running) await Promise.race([mem.running, new Promise((r) => setTimeout(r, 3000))]);
   const bat1 = await battery();
   Object.assign(s, { hiddenInterruptions: hidden.interruptions, maxMemoryBytes: mem.max,
     batteryStart: bat0 ? bat0.level : null, batteryEnd: bat1 ? bat1.level : null,
     bytes: M.bytesFromDelta(M.statsDelta(prep0, await swStats())) });
   localStorage.removeItem(M.SUSTAINED_ACTIVE_KEY);
+  liveSustained = null; // 요약을 이 경로가 보낸다(회차 종료가 같은 실행의 요약을 다시 보내지 않게)
   const sent = await send(M.sustainedSummaryRecord(await context(state), s));
   state.phase = "done";
   state.results = [{ runIndex: 1, sent: sent.ok, code: sent.code || null }];
@@ -691,8 +729,66 @@ async function reportUnexpectedReload(state) {
   say("지속 실행 중 페이지가 다시 열렸습니다(중단 기록 전송)");
 }
 
+// ---------------------------------------------------------------- 회차 종료(DEC-362·366 ①)
+/**
+ * 15분 규칙(session_timeout)·터널 끊김(tunnel_lost)으로 회차를 끝낸다. 진행 중 회차의 끝난 시점은 그대로 보내고,
+ * 끝나지 않은 시점과 남은 계획 회차는 ok:false + 종료 코드로 보낸다. 지속 실행은 그때까지의 값으로 요약 한 건.
+ * 이미 기록을 다 보낸 회차는 다시 보내지 않는다. 끝나면 상태는 done(ended = 코드)이고, 새 측정은 새로고침 뒤에 시작한다.
+ */
+async function endSession(reason) {
+  if (!M.SESSION_END_CODES.includes(reason)) return { ok: false, errors: ["bad_reason"] };
+  if (ended) return { ok: false, errors: ["already_ended"] };
+  const state = liveState || loadState();
+  if (!state || state.phase === "done") return { ok: false, errors: ["no_measure_in_progress"] };
+  ended = reason;
+  if (inflightSend) await inflightSend.catch(() => {});
+  if (!serverSpec) await loadServerSpec();
+  const ctx = await context(state);
+  let records = [];
+  if (state.plan.scenario === "sustained") {
+    if (liveSustained || localStorage.getItem(M.SUSTAINED_ACTIVE_KEY) === state.plan.planId) {
+      const s = { ...(liveSustained || {}) };
+      const bat1 = await battery();
+      Object.assign(s, { hiddenInterruptions: hidden.interruptions, maxMemoryBytes: liveMem ? liveMem.max : null,
+        batteryEnd: bat1 ? bat1.level : null,
+        bytes: state.sustainedStats0 ? M.bytesFromDelta(M.statsDelta(state.sustainedStats0, await swStats())) : null });
+      if (liveMem) liveMem.stop = true;
+      records = [M.sessionEndSummaryRecord(ctx, s, reason)];
+    }
+    localStorage.removeItem(M.SUSTAINED_ACTIVE_KEY);
+  } else {
+    let runIndex = state.runIndex || 1;
+    let current = null;
+    if (lastSentRun >= runIndex) runIndex += 1; // 이 회차 기록은 B 단계가 이미 보냈다
+    else if (state.phase === "A" || state.phase === "B") {
+      const m = liveRun && liveRun.runIndex === runIndex ? liveRun : state.partial;
+      if (m) {
+        current = JSON.parse(JSON.stringify(m));
+        if (!current.aDone && state.snap) { // A 단계 도중: 지금까지 받은 바이트(앱 본체·엔진·모델)
+          const d = M.statsDelta(state.snap, await swStats());
+          Object.assign(current, { appBytes: d.app.bytes, extraBytes: d.assets.bytes, modelBytes: d.model.bytes });
+        }
+        ctx.backend = current.backend || ctx.backend;
+      }
+    }
+    records = M.sessionEndRecords(ctx, { runIndex, current, reason });
+  }
+  const sent = await sendAll(records, true);
+  state.phase = "done";
+  state.ended = reason;
+  state.results = [...(state.results || []), { ended: reason, records: records.length, sent: sent.ok,
+    failed: sent.failed, code: sent.code || null }];
+  saveState(state, true);
+  const msg = `회차 종료(${reason}): 기록 ${records.length}건 전송, 실패 ${sent.failed}건`
+    + (sent.failed ? "(못 보낸 결과 다시 보내기)" : "");
+  logRow(msg);
+  say(msg);
+  return { ok: true, records: records.length, failed: sent.failed };
+}
+
 // ---------------------------------------------------------------- 시작·재개
 async function start(params) {
+  if (ended) return { ok: false, errors: ["reload_after_session_end"] };
   const p = M.parseMeasureParams(params);
   if (p.errors.length) return { ok: false, errors: p.errors };
   const cur = loadState();
@@ -816,6 +912,16 @@ function wire() {
     await clearStores();
     say("취소하고 저장소를 비웠습니다");
   });
+  $("measure-end").addEventListener("click", async () => {
+    const reason = $("measure-end-reason").value;
+    if (!confirm(`회차를 끝내고 끝나지 않은 몫을 ${reason}로 보낼까요?`)) return;
+    const r = await endSession(reason);
+    if (!r.ok) {
+      say(`회차 종료 못 함: ${r.errors.join(", ")}`);
+      return;
+    }
+    setTimeout(() => location.reload(), 1500); // 진행 중이던 변환을 끊는다(상태는 done으로 저장됨)
+  });
   $("measure-resend").addEventListener("click", async () => {
     const r = await resend();
     say(`다시 보내기: 성공 ${r.sent}, 남음 ${r.left}`);
@@ -838,6 +944,7 @@ window.flowBenchMeasure = Object.freeze({
   },
   pending,
   resend,
+  endSession,
 });
 
 (async () => {
@@ -852,7 +959,10 @@ window.flowBenchMeasure = Object.freeze({
     const f = $("measure-form");
     await showPreInfo(f ? f.elements.path.value : "nomodel");
     showPhase(st);
-    if (st && st.phase === "done") say(`지난 측정 끝(${st.plan.scenario}, ${st.plan.runs}회). 새로 시작할 수 있습니다.`);
+    if (st && st.phase === "done") {
+      say(`지난 측정 끝(${st.plan.scenario}, ${st.plan.runs}회${st.ended ? `, 회차 종료 ${st.ended}` : ""}). `
+        + "새로 시작할 수 있습니다.");
+    }
     return;
   }
   try {
