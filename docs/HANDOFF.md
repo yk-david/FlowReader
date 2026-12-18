@@ -1,12 +1,13 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-17(WSL2, 세션 종료), T38 라운드 3 PARTIAL(FAIL 0, 누적 2): WSL2 자동 검증 끝, 실측(Railway·iPhone·맥) 대기. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-18(맥미니), T38 측정 범위 재설계(DEC-362~369, Planner 지시서 갱신 절), Generator 몫 구현 대기. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
 - 현재 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`, 라운드 3 PARTIAL·FAIL 0, 누적 FAIL 2, 남은 것은 실측 몫)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
 - 목표: 3차 PRD(`docs/product/PRD3.md`, R3-001~011) 구현. SPEC §13(PR #38), G0 DEC-263~271(PR #39), T35~T37·T52 `done`, T38 `in_progress`, T39~T51 `todo`
 
 ## 마지막으로 한 일
+- 2026-12-18(맥미니): 사용자 결정으로 T38 실측을 iPhone Safari·홈 화면 웹앱(int8·fp32)만으로 줄임 — 15분 회차·여러 날(DEC-362, Railway 깨운 직후 3·준비됨 5), iPhone nomodel·맥·WSL2·웹앱 Railway 미수행(DEC-363·364·365·367), Safari Railway 계측은 북마클릿(DEC-368, 맥 불필요), C7 운영 규칙 DEC-366 승인, 가져오기 DEC-369 승인. Planner가 T38 지시서 갱신 절(G1~G9, C2~C12, 15회차)·PLAN 연결 갱신.
 - 2026-12-17(WSL2): T38 라운드 3(평가만, wf_f9cad250-6c4) — C8 PASS, C5 FAIL 원인 해결(집계 몫 PASS, iPhone·맥 전송량 NOT TESTED), 회귀 모두 PASS. workflow CONFLICT는 범위 차이라 PARTIAL로 확정.
 - 2026-12-17(WSL2): T38 평가만 재개(wf_e2c15eea-144) → 라운드 2 FAIL: C8 지속 실행 기록 전송량 누락, C5 실패 회차를 K8 충족·미달로 셈. C4는 WSL2 부분 고쳐졌으나 실제 숨김·iPhone·맥 NOT TESTED. 같은 실행에서 재작업 2 → STOPPED_DEC(DEC-359 첫 실전 동작) → DEC-360·361.
 - 2026-12-17(WSL2): 하네스 변경 DEC-359 승인 — Generator 응답에 필수 `dec_drafts`, 있으면(또는 응답 무효면) 평가 전 `STOPPED_DEC`, 재개는 `verify_only`·매번 사용자 확인. task-pipeline.js·Generator 정의 2개·HARNESS §6·COMPOUND C-06 수정, 가짜 에이전트 7경로 모의 실행 확인.
@@ -19,10 +20,9 @@
 - 2026-12-16(WSL2): T35 `done` — `samples/r3/` 시험 PDF 6개·14구간·사전 정답·RULES.md(파서 실행 0, e8d2c6b). 라운드 1·2 FAIL(규칙 결정 DEC 미기록) → DEC-282·283 승인, DEC-284 확인 대기 → 라운드 3 PASS. DEC-272·275·281 승인.
 - 2026-12-16(WSL2): PRD3를 SPEC §13으로 옮김(PR #38) → G0 해석 7건·시험 환경 사용자 결정 DEC-263~271(PR #39) → Planner가 T35~T51 지시서·PLAN·DEC-272~280 작성, 메인 세션이 PROGRESS 행·QUALITY §3b(Q-R3 24개)·SPEC 작업 열·작업 지도 갱신(브랜치 `docs/r3-plan`).
 - 2026-12-14 오후: T28 `done`(운영 42 passed, 로컬 e2e 316/0, K5·K8 iPhone), T27(Mac 미수행 수용 DEC-253)·T30·T32 재개 수정 `done`, T34 PLAN 목차화 `done`(PR #34), T17 미수행 수용 `done`(DEC-257), T18 착수·Planner 지시서 갱신(DEC-258~261, DEC-260 승인)·HARNESS 대기 규칙 보완. 정리: T20 패치 삭제, 병합 브랜치 10개 삭제.
-- T28 라운드 1 FAIL(누적 1): 운영 K1~K4·K6·K7 PASS, static·unit PASS, 로컬 e2e 20 failed(10은 T27 재작업 2 ab1ffbf 스크롤 잠금이 Linux Chrome에서 폭 1px 축소 추정, 9는 환경 추정, 1은 T15 증거 파일 없음). 이 기기에 uv Python 3.11 venv·npm ci 설치.
 
 ## 바로 다음 할 일
-1. T38 실측: Railway 데스크톱(깨운 직후 25회, 절전 끄기, 사용자 확인)·iPhone 기기 경로(PO, 1~2시간 어림, 터널 하나로 끝내기, MEASURE.md §2·§4)·iPhone Railway 경로와 맥(DEC-332 대기) → 원자료로 평가만 재개. DEC-352 일반화 확인. 그 뒤 Railway(깨운 직후 25회, 절전 끄기)·iPhone(PO, 터널) 실측. 맥 항목 대기.
+1. T38 갱신 절 Generator 몫 구현(task-pipeline, 사용자 실행 동의) → 평가 → PO iOS 북마클릿 동작 확인(C12) → iPhone 15회차 실측(WSL2 서빙·터널, 회차당 15분 이하, 여러 날) → 평가만 재개.
 2. 그다음 T39 G1 판정(T52 품질 값 사용). 서브에이전트 모델·effort 고정 여부(사용자 검토 중, HARNESS §1 변경·DEC 필요).
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 

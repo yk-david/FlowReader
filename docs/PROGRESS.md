@@ -11,9 +11,9 @@
 - 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`)
 - 마지막 평가: T38 라운드 3 · workflow CONFLICT → 메인 세션 판정 PARTIAL (FAIL 0, C8 PASS, C5는 집계 몫 PASS·실기기 몫 NOT TESTED)
 - 누적 전체 FAIL: T38 2 (라운드 3은 FAIL 아님. 한 번 더 FAIL이면 3회 상한)
-- 남은 항목·확인 주체: WSL2 자동 검증은 끝남. NOT TESTED C5(iPhone PO·맥 전송량), C4(실제 화면 숨김·iPhone PO·맥), C2·C6a·C7(Railway·맥 실측), C3(PO iPhone). 사용자 확인: DEC-352 일반화, DEC-360·361. 맥 필요 항목은 DEC-332 대기
+- 남은 항목·확인 주체: 2026-12-18(맥미니) 사용자 결정으로 측정 범위 축소·재설계(DEC-362~368 승인, DEC-366·369 승인) → Planner가 지시서 `## 갱신 (2026-12-18, Planner)` 절(G1~G9, C2~C12) 작성. 실측은 iPhone Safari·홈 화면 웹앱만(int8·fp32, 15분 회차 15개: 기기 경로 12 + Safari Railway 3, 북마클릿), 맥·WSL2·iPhone nomodel·웹앱 Railway는 미수행. 새 Generator 몫(MEASURE 회차 절차, aggregate 미수행·비교 기준 열, 북마클릿·붙여넣기 양식, C12) 미구현. 사용자 확인: DEC-352 일반화, DEC-360·361
 - 증거: `docs/evidence/T38/` (WSL2, Git 제외)
-- 다음 단계: 실측 단계 — Railway 데스크톱 측정(DEC-331·350, 사용자 확인·절전 끄기), iPhone(PO, 터널 측정 중에만), 맥은 DEC-332 대기. 실측 원자료가 생기면 해당 항목을 평가만 재개로 판정
+- 다음 단계: 갱신 절 Generator 몫 구현(task-pipeline, 사용자 실행 동의 필요) → 평가 → PO가 iOS 북마클릿 동작 확인(C12) → iPhone 15회차 실측(WSL2 서빙·터널, 여러 날) → 원자료로 평가만 재개
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
