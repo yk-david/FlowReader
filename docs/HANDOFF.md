@@ -27,7 +27,7 @@
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 
 ## 열린 PR·브랜치
-- `feat/t53-warmup`(T53, PR 전). PR #46까지 병합됨(main 6bfc5ac). `docs/t38-prep`은 main에 포함됨.
+- `feat/t53-warmup`(T53, 구현 코드까지 푸시함, 평가 전, PR 없음). PR #46까지 병합됨(main 6bfc5ac). `docs/t38-prep`은 main에 포함됨.
 
 ## 사용자에게 받을 것
 - T18분 DEC-258·259·261·262, DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
