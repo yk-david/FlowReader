@@ -165,6 +165,8 @@ def test_q_fr003_2_static_scope_and_routes():
         ("/api/documents/{documentId}/assets/{assetId}", "get"),
         ("/api/session", "get"),  # T25(DEC-155): 공유 비밀번호 세션 API
         ("/api/session", "post"),
+        ("/api/warmup", "get"),  # T53(DEC-383): 변환기 미리 준비
+        ("/api/warmup", "post"),
     }
     r = subprocess.run(
         [sys.executable, "-c",

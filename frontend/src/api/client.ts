@@ -1,5 +1,5 @@
 import type { DictKey } from "../i18n";
-import type { DocumentInfo, Segment, SessionInfo } from "./types";
+import type { DocumentInfo, Segment, SessionInfo, WarmupInfo } from "./types";
 
 /** 서버 오류 코드(ARCHITECTURE §5) + 클라이언트가 만든 `network`. 화면에는 코드로 사전을 찾아 쓴다(서버 message는 쓰지 않는다). */
 export class ApiError extends Error {
@@ -52,6 +52,26 @@ async function call(fetchFn: FetchFn, url: string, init?: RequestInit): Promise<
   return body;
 }
 
+/** T53(DEC-384): 서버가 깨어나는 동안의 일시 오류. 세션 확인과 서버 준비 호출만 다시 시도한다(업로드·구간 요청은 그대로). */
+const TRANSIENT = new Set(["network", "http_502", "http_503", "http_504"]);
+export const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 16000];
+export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+export const isOffline = () => navigator.onLine === false;
+
+/** 일시 오류면 1·2·4·8·16초 뒤 다시(최대 5번). 오프라인이거나 `stopped()`면 더 시도하지 않고 마지막 오류를 던진다. */
+export async function retryTransient<T>(attempt: () => Promise<T>, stopped: () => boolean): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await attempt();
+    } catch (e) {
+      const again = e instanceof ApiError && TRANSIENT.has(e.code) && i < RETRY_DELAYS_MS.length;
+      if (!again || stopped() || isOffline()) throw e;
+      await sleep(RETRY_DELAYS_MS[i]);
+      if (stopped() || isOffline()) throw e;
+    }
+  }
+}
+
 export interface Api {
   uploadDocument(file: File): Promise<DocumentInfo>;
   requestSegment(documentId: string, startPage: number, endPage: number): Promise<Segment>;
@@ -59,6 +79,10 @@ export interface Api {
   getSession?(): Promise<SessionInfo>;
   /** T25(DEC-155): `POST /api/session` → 204. 불일치는 ApiError("auth_failed"). */
   login?(password: string): Promise<void>;
+  /** T53(DEC-383): `POST /api/warmup`. 변환기 준비를 시작시키고 바로 돌아온다. 없으면(테스트용 가짜 api) 준비를 시도하지 않는다. */
+  startWarmup?(): Promise<WarmupInfo>;
+  /** T53(DEC-383): `GET /api/warmup`. 상태 조회만(준비를 시작하지 않음). */
+  getWarmup?(): Promise<WarmupInfo>;
 }
 
 export function createApi(fetchFn: FetchFn = (...a) => fetch(...a)): Api {
@@ -84,6 +108,12 @@ export function createApi(fetchFn: FetchFn = (...a) => fetch(...a)): Api {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
+    },
+    async startWarmup() {
+      return (await call(fetchFn, "/api/warmup", { method: "POST" })) as WarmupInfo;
+    },
+    async getWarmup() {
+      return (await call(fetchFn, "/api/warmup")) as WarmupInfo;
     },
   };
 }

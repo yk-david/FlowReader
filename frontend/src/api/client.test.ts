@@ -101,6 +101,19 @@ describe("api", () => {
   test("q_r2_auth_1 mock: 401 auth_required on protected calls becomes ApiError(auth_required)", async () => {
     expect(await failWith(json(401, { error: { code: "auth_required", message: "m" } }))).toBe("auth_required");
   });
+  test("q_r3_warm_1 mock: POST /api/warmup has no body, GET /api/warmup reads the state, a failed state is a value (not an error)", async () => {
+    const seen: { url: string; init?: RequestInit }[] = [];
+    const api = createApi((async (url: string, init?: RequestInit) => {
+      seen.push({ url, init });
+      return json(200, init?.method === "POST" ? { state: "warming", elapsedMs: null } : { state: "failed", elapsedMs: 12, converterBuilds: 0, events: [] });
+    }) as unknown as typeof fetch);
+    expect(await api.startWarmup!()).toEqual({ state: "warming", elapsedMs: null });
+    expect((await api.getWarmup!()).state).toBe("failed");
+    expect(seen.map((x) => [x.init?.method ?? "GET", x.url, x.init?.body])).toEqual([
+      ["POST", "/api/warmup", undefined],
+      ["GET", "/api/warmup", undefined],
+    ]);
+  });
   test("q_fr002_3 mock: asset url", () => {
     expect(assetUrl("abc", "p2f0")).toBe("/api/documents/abc/assets/p2f0");
   });
