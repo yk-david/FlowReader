@@ -1,12 +1,13 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-18(맥미니), T38 라운드 4 PARTIAL(FAIL 0, 누적 2), 남은 것은 PO 실측. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-23(클라우드 세션), 기기 내 변환 보류·T38 미수행 수용 `done`, 3차 범위 재조정 중. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
-- 현재 작업: T38 `in_progress` (브랜치 `t38-measure`, 라운드 4 PARTIAL·FAIL 0, 누적 FAIL 2, 남은 것은 iPhone 실측·C12 iOS 확인)
+- 현재 작업: 없음 (직전 작업 `done` 2026-12-23, 미수행 수용 DEC-379. 다음 작업은 3차 범위 재정의 뒤)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
-- 목표: 3차 PRD(`docs/product/PRD3.md`, R3-001~011) 구현. SPEC §13(PR #38), G0 DEC-263~271(PR #39), T35~T37·T52 `done`, T38 `in_progress`, T39~T51 `todo`
+- 목표: 3차 PRD(`docs/product/PRD3.md`) 범위 재조정 — 기기 내 변환(R3-002·008) 보류, 서버 변환 대기 줄이기([round-03](product/rounds/round-03-server-wait.md)) 채택(DEC-376·377). T35~T38·T52 `done`, T39~T51은 재정의 전 착수 금지
 
 ## 마지막으로 한 일
+- 2026-12-23(클라우드 세션): 사용자 결정 — 기기 부담·품질 미달로 기기 내 변환 보류, round-03(앱 열 때 서버·모델 미리 깨우기, 다음 한 구간 서버 미리 준비·기본 켜짐) 3차 채택(DEC-376·377), 세부값 임시안 DEC-378 확인 대기, T38 iPhone·Railway 실측 미수행 수용 `done`(DEC-379). 코드 변경 0. PRD3·SPEC·PLAN은 아직 그대로.
 - 2026-12-18(맥미니): T38 구현 2(wf_8746bf91-208, 북마클릿·회차 절차·집계) → STOPPED_DEC → DEC-370~375 → 라운드 4(wf_297186cb-19e) PARTIAL, FAIL 0.
 - 2026-12-18(맥미니): 사용자 결정으로 T38 실측을 iPhone Safari·홈 화면 웹앱(int8·fp32)만으로 줄임 — 15분 회차·여러 날(DEC-362, Railway 깨운 직후 3·준비됨 5), iPhone nomodel·맥·WSL2·웹앱 Railway 미수행(DEC-363·364·365·367), Safari Railway 계측은 북마클릿(DEC-368, 맥 불필요), C7 운영 규칙 DEC-366 승인, 가져오기 DEC-369 승인. Planner가 T38 지시서 갱신 절(G1~G9, C2~C12, 15회차)·PLAN 연결 갱신.
 - 2026-12-17(WSL2): T38 라운드 3(평가만, wf_f9cad250-6c4) — C8 PASS, C5 FAIL 원인 해결(집계 몫 PASS, iPhone·맥 전송량 NOT TESTED), 회귀 모두 PASS. workflow CONFLICT는 범위 차이라 PARTIAL로 확정.
@@ -19,15 +20,14 @@
 - 2026-12-16(WSL2): T37 승인 뒤 재개 1·2 → 라운드 1 PARTIAL. ORT 1.30.0·pdfjs-dist 6.5.438·Heron 모델(스냅샷 df257987d1fc) 설치. INT8 CPU 11쪽 68/76·캡션 0/3, T35 순서쌍 94~100%(완전 통과 0, 3개 판정 보류), FP32 SwiftShader 11쪽 INT8과 같은 블록(DEC-316). C2·C4·C5 NOT TESTED(맥미니). DEC-297~301·316 승인, 302~315·317·318 확인 대기. 커밋 3c72356.
 - 2026-12-16(WSL2): T36 `done` — `bench/r3/`(서버 Docling 기준선·채점·docling.rs-wasm 2.100.1 벤치 페이지). WASM 모델 없는 경로 11쪽 1/76·그림 0/3(제목·그림 없음), 서버 en-a 94.8%. DEC-285·290 승인, DEC-286~289·291~296 확인 대기. RULES §3 동률 규칙 수정(DEC-290).
 - 2026-12-16(WSL2): T35 `done` — `samples/r3/` 시험 PDF 6개·14구간·사전 정답·RULES.md(파서 실행 0, e8d2c6b). 라운드 1·2 FAIL(규칙 결정 DEC 미기록) → DEC-282·283 승인, DEC-284 확인 대기 → 라운드 3 PASS. DEC-272·275·281 승인.
-- 2026-12-16(WSL2): PRD3를 SPEC §13으로 옮김(PR #38) → G0 해석 7건·시험 환경 사용자 결정 DEC-263~271(PR #39) → Planner가 T35~T51 지시서·PLAN·DEC-272~280 작성, 메인 세션이 PROGRESS 행·QUALITY §3b(Q-R3 24개)·SPEC 작업 열·작업 지도 갱신(브랜치 `docs/r3-plan`).
 
 ## 바로 다음 할 일
-1. T38 PO 실측: WSL2 벤치 서버·터널 → iPhone 북마클릿 iOS 확인(C12) → 기기 경로 회차·Safari Railway 3회차(15분 이하, 여러 날, MEASURE §2) → C6a(WSL2) → 평가만 재개. DEC-370~375 확인.
-2. 그다음 T39 G1 판정(T52 품질 값 사용). 서브에이전트 모델·effort 고정 여부(사용자 검토 중, HARNESS §1 변경·DEC 필요).
+1. 사용자 결정 받기: 3차 나머지(R3-003·004 저장 구간 오프라인 읽기, R3-005·007 전송 동의·안내, R3-006 구간 전송) 유지 여부와 PRD3 §5 축소안, DEC-378 세부값.
+2. 결정 뒤 round-03 채택 항목을 PRD3 요구사항 표·SPEC §13으로 옮기고 Planner로 T39 이후 작업 재정의(T39 G1 마감 형식 포함). CLAUDE.md·HARNESS §10 변환 규칙 문장은 구현 작업과 같은 갱신에서 변경(DEC-377). 서브에이전트 모델·effort 고정 여부(사용자 검토 중).
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 
 ## 열린 PR·브랜치
-- `t38-measure`(T38 진행, `docs/t38-prep`에서 분기, push됨 2026-12-17, PR 전). `docs/t38-prep`은 인계 커밋만(push됨·PR 전, 이 브랜치에 포함). PR #44까지 병합됨(main ed97367).
+- `claude/project-thread-l9mohu`(round-03·DEC-376~379·T38 종결 기록, PR #45, 기준 `t38-measure`). `t38-measure`(T38 도구·기록, `main`보다 12커밋 앞, PR 전)와 `docs/t38-prep`은 `main` 병합 필요. PR #44까지 병합됨(main ed97367).
 
 ## 사용자에게 받을 것
 - T18분 DEC-258·259·261·262, DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200)
