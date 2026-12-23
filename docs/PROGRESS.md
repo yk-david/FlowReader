@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T53 `in_progress` (2026-12-23 맥미니 착수, 브랜치 `feat/t53-warmup`, 기준 main 6bfc5ac)
-- 마지막 평가: 없음 (T53 최초 구현 전)
+- 마지막 평가: 없음 (T53 구현 1 → STOPPED_PLANNER, 평가 전. C7 로컬 배율 MPS 1.90·CPU 1.16, 상한 1.25)
 - 누적 전체 FAIL: T53 0
-- 남은 항목·확인 주체: C1~C7·C9~C11 구현·평가(task-pipeline), C8 Railway 실측(로컬 검증 뒤 PR 미리보기에서, DEC-390 상한·DEC-391). 확인 대기 DEC-333~347·351~358·360·361·370~375·381·382·385~389
+- 남은 항목·확인 주체: C7 처리 결정(사용자: 배포와 같은 CPU로 판정 또는 합성 쪽 변환 추가) → Planner 지시서 갱신 → 남은 구현·통합·평가(C1~C7·C9~C11), C8 Railway 실측(DEC-390·391). 확인 대기 DEC-333~347·351~358·360·361·370~375·381·382·385~389·392~403
 - 증거: `docs/evidence/T53/` (맥미니, Git 제외)
-- 다음 단계: task-pipeline 최초 구현 → 평가 → PR → C8 실측 → `done` → T54. DR-07 디자인 라운드 요청(DEC-387)은 T42·T44 전에
+- 다음 단계: 사용자 C7 결정 → Planner → 사용자 지시로 task-pipeline 재개 → 평가 → PR → C8 실측 → `done` → T54. DR-07 디자인 라운드 요청(DEC-387)은 T42·T44 전에
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -2107,6 +2107,23 @@ task-pipeline wf_297186cb-19e(사용자 지시 "돌리자"). 구현 2(갱신 절
 - 새 `확인 대기`: DEC-378(round-03 세부값 임시안).
 - 후속: T39 이후 작업은 3차 나머지 범위 결정과 Planner 재정의 전에는 착수하지 않는다(DEC-376).
 
+### T53 · 구현 1 → STOPPED_PLANNER (평가 전, 누적 FAIL 0, 2026-12-23 맥미니)
+
+task-pipeline wf_a0bee917-ad0(사용자 실행 동의 2026-12-23). generator-backend·generator-frontend 병렬, 통합 단계 전에 멈춤. 평가 0회라 FAIL 수에 넣지 않는다. 실행 전후 공용 기록 해시 동일. Railway 호출 0, 새 패키지 0.
+
+- **멈춘 이유(C7 로컬 사전 확인)**: 이 맥의 기본 실행(MPS)에서 (b)/(c) 1.90으로 DEC-378 배수 1.25를 넘었다. DEC-383에 따라 구현을 멈췄다. 각 3회 중앙값이고 측정 중 프런트 Generator가 함께 돌았다(부하 약 2).
+
+| 환경 | (a) 준비 없음 | (b) 준비 뒤 첫 구간 | (c) 두 번째 문서 | (b)/(c) |
+|---|---|---|---|---|
+| 기본(MPS) | 3.873초 | 0.654초 | 0.344초 | 1.90 |
+| CPU, 스레드 4(배포 이미지와 같은 설정, `Dockerfile` CPU 전용 torch·`OMP_NUM_THREADS=4`) | 3.853초 | 0.788초 | 0.678초 | 1.16 |
+
+- 진단(제품 코드 밖, 새 프로세스 각 3회 중앙값, 두 번째 구간 대비): 합성 1쪽을 먼저 변환하면 MPS 2.12 → 1.30, CPU 1.16 → 1.09.
+- **backend**: `app/warmup.py` 신규, `main.py`·`docling_adapter.py` 수정. pytest `not real` 88 통과·1 실패(`test_q_fr003_2_static_scope_and_routes`의 경로 목록에 `/api/warmup` 두 줄 없음, 재개 때 수정), `real` 10 통과, `init_check` FAIL 0. 미작성: `test_warmup.py`, `t53_wake_measure.py`, `test_deployed_warmup.py`. 미실행: `init_check --parser`.
+- **frontend**: `useWarmup.ts`·`client.ts`·`types.ts`·`AppShell.tsx`, `e2e/test_t53_warmup.py`(10개, 수집만). Vitest 322 통과, build 성공. 실서버 e2e와 기존 e2e 회귀는 통합 단계 전이라 미실행.
+- DEC 초안 12건 → DEC-392~403(확인 대기). 증거 `docs/evidence/T53/generator-backend/`(Git 제외).
+- 수치는 Generator 측정값이다. 메인 세션은 원자료 JSON과 보고가 같은지만 대조했고, 독립 평가는 아직 없다.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -2221,6 +2238,7 @@ task-pipeline wf_297186cb-19e(사용자 지시 "돌리자"). 구현 2(갱신 절
 - 2026-12-23: 사용자 결정 DEC-380(3차 남은 범위: R3-012·013·003·004·007, 전송 동의·구간 전송 보류). PRD3 §11(K42~K47)·SPEC §13.7 추가. Planner가 T39~T47·T51 재정의, T53·T54 신규, DEC-381~389(확인 대기). PROGRESS 행·QUALITY §3b·작업 지도 갱신. 구현은 Claude Code task-pipeline으로 진행 예정(사용자).
 - 2026-12-23: 사용자 "제안대로 하자" → DEC-378 승인, DEC-390(화면 복귀 때 다시 깨우지 않음, T53·T54 Railway 측정 상한 승인).
 - 2026-12-23: PR #46(T38 도구·기록, 3차 범위 재조정) `main` 병합(6bfc5ac, 사용자 승인). T53 착수(task-pipeline 실행 동의, DEC-383·384·391 승인).
+- 2026-12-23: T53 구현 1 → STOPPED_PLANNER(C7 로컬 배율 1.90 > 1.25, 평가 전). DEC-392~403 기록.
 
 ## 지난 현재 작업 문단 (이력, T18에서 이동)
 
