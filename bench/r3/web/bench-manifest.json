@@ -1,0 +1,11 @@
+{
+  "name": "FlowReader T38 bench (measure only)",
+  "short_name": "FR bench",
+  "description": "T38 measurement bench. Not the product, not deployed.",
+  "start_url": "./measure.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": []
+}

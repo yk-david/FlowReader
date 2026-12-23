@@ -352,6 +352,66 @@
 | DEC-328 | T52 C7 채점 불변 확인의 기준 파일: T37 라운드 3 재채점 사본 | T52 C7, DEC-322 | 확인 대기 |
 | DEC-329 | 회전 쪽 래스터 틀: 보이는 방향 유지(벤치 코드 변경 0), 품질 판단은 T39로 | R3-001, PRD3 §5, DEC-299·322, T52 C6 | 확인 대기 |
 | DEC-330 | 서버 Docling 기준선 값 재해석: DEC-290 참고값(en-a 94.8%·en-c 96.0%)은 T36 WSL2 실행 값 | DEC-290·323, T52 C5·C9, PRD3 K2 | 확인 대기 |
+| DEC-331 | T38 Railway 측정 계획 승인: 최대 변환 100·업로드 50·깨우기 25회, 깨운 직후 25회 전부 측정 | R3-001, PRD3 K5, DEC-269·271, T38 C2·C7 | 승인 (사용자, 2026-12-17) |
+| DEC-332 | T38 iPhone HTTPS: WSL2 프로젝트 폴더(`bench/r3/tools/`, Git 제외)의 cloudflared quick tunnel, 맥 필요 항목은 대기 | R3-001, PRD3 K5·K6, DEC-268·271, T38 C2·C3 | 승인 (사용자, 2026-12-17) |
+| DEC-333 | T38 결과 수집 계약: serve.py `RESULT_SCHEMA`(t38-v1) 허용 목록·크기 상한 | T38 C1·C8, PRD3 §8.2, DEC-268 | 확인 대기 |
+| DEC-334 | T38 측정 시점·기준(basis) 정의 | PRD3 K5, T38 위험(iPhone 계측 방식) | 확인 대기 |
+| DEC-335 | T38 Railway 데스크톱 측정 방법: 화면 조작·회차별 사본·준비됨/깨운 직후 판정 | PRD3 K5, DEC-269·331, T38 C2 | 확인 대기 |
+| DEC-336 | T38 Railway 호출 수 장부: 요청 전 예약, C6a도 같은 상한 안 | DEC-269·331, T38 C6a·C7 | 확인 대기 |
+| DEC-337 | T38 C6a 비교 규칙: documentId 접두사 정규화, T36 manifest 기준 | DEC-274, T38 C6a | 확인 대기 |
+| DEC-338 | T38 집계 규칙(`aggregate.py`): 판정 값·표본 부족·비 계산·상한 | PRD3 §4·K5~K8, DEC-266, T38 C6 | 확인 대기 |
+| DEC-339 | T38 cloudflared 판·검증: 2026.12.1, 릴리스 본문·GitHub digest 이중 대조 | DEC-332 | 확인 대기 |
+| DEC-340 | T38 iPhone·맥 Safari Railway 계측: 원격 웹 속성 보기 콘솔 스니펫 + import | PRD3 K5·K6, T38 C3 | 확인 대기 |
+| DEC-341 | T38 벤치 저장소: 벤치 전용 Service Worker + Cache Storage | PRD3 K5·K8, T38 범위(재실행 후 초기화·저장 구간 재열기) | 확인 대기 |
+| DEC-342 | T38 다섯 시점의 측정 범위와 순서 | PRD3 §4·K5 | 확인 대기 |
+| DEC-343 | T38 측정 입력: 시험 문서 목록 + 입력 저장소(파일 선택기 없음) | PRD3 K5 '파일 선택→첫 문단' | 확인 대기 |
+| DEC-344 | T38 구간 결과 캐시 기본 끔 | PRD3 K5·K7, T38 '캐시 사용 안 함 기본' | 확인 대기 |
+| DEC-345 | T38 지속 실행(K7) 설계값: 30회·5분, 전후 5회, 워치독 120초, 기록 상한 400·실패 30(종료 상한 없음) | PRD3 K7 | 확인 대기 |
+| DEC-346 | T38 브라우저 값을 serve.py 스키마로 옮기는 규칙(envId 판별·기본값·commit 필수) | PRD3 §8.2, T38 C1·C8 | 확인 대기 |
+| DEC-347 | T38 벤치 전용 standalone 메타(`bench-manifest.json`) | PRD3 K6(홈 화면 웹앱), T38 범위 | 확인 대기 |
+| DEC-348 | T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부 | DEC-332·333, T38 C3·C9 | 승인 (사용자, 2026-12-17) |
+| DEC-349 | T38 WSL2 Chrome의 fp32-webgpu 경로는 미수행(SwiftShader, 하드웨어 GPU 아님) | PRD3 K5~K8, DEC-271·316·345, T38 C2·C4·C5 | 승인 (사용자, 2026-12-17) |
+| DEC-350 | T38 C6a 호출을 측정 상한과 따로 별도 승인(업로드 1·변환 최대 3) | DEC-269·274·331·336·337, T38 C6a·C7 | 승인 (사용자, 2026-12-17) |
+| DEC-351 | T38 벤치 저장 실패 코드(`cache_put_*`)와 저장소 사용량 측정 | PRD3 K5·K8, DEC-333·341, T38 C2·C5 | 확인 대기 |
+| DEC-352 | T38 소프트웨어 WebGPU 어댑터에서 fp32-webgpu 측정 시작 거절(DEC-349 구현·일반화) | PRD3 K6, DEC-316·349 | 확인 대기 |
+| DEC-353 | T38 증거 경로(evidencePath)는 수집 서버가 채운다 | PRD3 §8.2, T38 C8, DEC-333 | 확인 대기 |
+| DEC-354 | T38 시간 기록과 전송량의 연결 규칙 | PRD3 §8.2·K8, T38 C8 | 확인 대기 |
+| DEC-355 | T38 집계 판정 보완: 지속 실행 5분, K8 모델 포함 상한, DEC-349 미수행 | PRD3 K7·K8, DEC-338·345·349, T38 C4·C5 | 확인 대기 |
+| DEC-356 | T38 Railway 장부의 C6a 몫(DEC-350 구현) | DEC-331·336·350, T38 C6a·C7 | 확인 대기 |
+| DEC-357 | T38 루프백 리허설에서 서버 상태 조건은 기록만 함 | DEC-335, T38 C2 | 확인 대기 |
+| DEC-358 | T38 측정 저장소 조건: 디스크 영속 프로필, iPhone 누적 확인, 터널 닫힘 확인 | DEC-341·348·351, T38 C2·C3 | 확인 대기 |
+| DEC-359 | task-pipeline: Generator DEC 초안(`dec_drafts`)이 있으면 평가 전에 멈춤(STOPPED_DEC) | HARNESS §3·§6, DEC-119·120·127·129, COMPOUND C-06, task-pipeline.js, generator-frontend·backend.md | 승인 (사용자, 2026-12-17) |
+| DEC-360 | T38 지속 실행 기록의 전송량(PRD3 §8.2) 정의: 각 기록이 자기 bytes | PRD3 §8.2·K7, T38 C8, DEC-345·354 | 확인 대기 |
+| DEC-361 | T38 K8 전송량 집계에서 실패 회차를 '실패 회차'로 분리 | PRD3 K8, T38 C5, DEC-338·349·355 | 확인 대기 |
+| DEC-362 | T38 손 측정은 15분 이하 회차 단위로 여러 날에 나눠 진행, iPhone Railway는 환경당 3회차(깨운 직후 3·준비됨 5) | PRD3 K5~K7, DEC-331·348, T38 C2~C5 | 승인 (사용자, 2026-12-18) |
+| DEC-363 | T38 iPhone에서 모델 없는 WASM 경로는 측정하지 않음 | PRD3 K5~K7·K10, DEC-349, T38 C3~C5 | 승인 (사용자, 2026-12-18) |
+| DEC-364 | T38 실측 환경에서 맥미니 Safari·Chrome을 뺌(맥은 iPhone 측정 도구로만 씀) | PRD3 K5·K6·K10, DEC-271·331·332, T38 C2·C4~C7 | 승인 (사용자, 2026-12-18) |
+| DEC-365 | T38 실측 환경을 iPhone 두 환경으로 한정(WSL2 Chrome 제외, 데스크톱 전체 미수행) | PRD3 K5·K6·K10, DEC-271·274·331·364, T38 C2·C4~C7 | 승인 (사용자, 2026-12-18) |
+| DEC-366 | T38 회차 단위 측정의 운영 규칙: 15분 미완 기록, 장부·원자료 정본 한 곳, 예상 초과 호출 대조(C7) | PRD3 K5·§8.2, DEC-331·350·362·365, T38 C3·C7·C8 | 승인 (사용자, 2026-12-18) |
+| DEC-367 | T38 iPhone 홈 화면 웹앱의 Railway 경로는 측정하지 않음(Railway는 Safari 3회차만) | PRD3 §4·K5·K6, DEC-362·365·366, T38 C3·C7 | 승인 (사용자, 2026-12-18) |
+| DEC-368 | T38 iPhone Safari Railway 계측은 북마클릿으로(맥 원격 웹 속성 보기 대신) | PRD3 K5·§8.2, DEC-332·367, T38 C3, MEASURE §5.3 | 승인 (사용자, 2026-12-18) |
+| DEC-369 | T38 북마클릿 결과 가져오기: 벤치 페이지 붙여넣기 양식 → 기존 `POST /api/results`, 두 번 누르기, `basis: bookmarklet` | PRD3 K5·§8.2, DEC-348·366·368, T38 C3·C9·C12 | 승인 (사용자, 2026-12-18) |
+| DEC-370 | T38 북마클릿 가져오기 기록 계약과 Railway 회차 종료 기록 | DEC-366·369, T38 G2a·G4·C12 | 확인 대기 |
+| DEC-371 | T38 집계의 미수행·실패·비교 기준 규칙 | DEC-349·361·362·363·364·365·366·367, T38 C2·C6 | 확인 대기 |
+| DEC-372 | T38 회차 운영 세부값(MEASURE) | DEC-362·366·368·369, T38 G2~G4·C11 | 확인 대기 |
+| DEC-373 | T38 북마클릿 생성·동작 세부값 | DEC-368·369, T38 G2a·C9·C12 | 확인 대기 |
+| DEC-374 | T38 Railway 결과 붙여넣기 양식 정책 | DEC-367·369, T38 G2a·C12 | 확인 대기 |
+| DEC-375 | T38 측정 모드 회차 종료 기록 규칙 | DEC-361·362·366, T38 G4·G5 | 확인 대기 |
+| DEC-376 | 3차 범위 재조정: 기기 내 변환(R3-002·008) 보류, 서버 변환 대기 줄이기(round-03)를 3차에 채택 | R3-001·002·008, PRD3 §5 G1·G2, DEC-263·266·272, round-03 wait-01~07 | 승인 (사용자, 2026-12-23) |
+| DEC-377 | 다음 구간 미리 준비는 기본 켜짐, 자동 선처리 규칙을 '바로 다음 한 구간까지 허용'으로 변경 | FR-003, PRD §9.3, R2-008, PRD3 K35, round-03 wait-04·05 | 승인 (사용자, 2026-12-23) |
+| DEC-378 | round-03 세부값 임시안: 미리 깨우는 시점(앱을 열 때)·미리 준비 시작(70% 읽음)·성공 기준 수치·켜고 끄는 설정 없음 | round-03 §2·§6, DEC-377, PRD3 K35·K36, DEC-269 | 승인 (사용자, 2026-12-23) |
+| DEC-379 | T38 iPhone 실측·Railway 실측 미수행 수용과 종결(기기 내 변환 보류에 따름) | T38 C3~C8·C12, Q-R3-G1-PERF-1, PRD3 K5~K8, DEC-266·271·362~369·376 | 승인 (사용자, 2026-12-23) |
+| DEC-380 | 3차 남은 범위: 서버 대기 줄이기(R3-012·013)와 저장 구간 오프라인 읽기(R3-003·004·007)만, 전송 동의(R3-005)·구간 전송(R3-006) 보류 | R3-003~008·012·013, PRD3 §5 G2·G3·§11, DEC-264·265·272·376·377 | 승인 (사용자, 2026-12-23) |
+| DEC-381 | R3 작업 재정의(2026-12-23): T53·T54 신규, T39 축소, T41·T43·T46·T47 보류 표기, 순서와 선행 변경 | R3-001~013, PRD3 §11, DEC-272·376·377·380 | 확인 대기 |
+| DEC-382 | T39를 G1 마감 기록으로 축소: 새 측정 0, K23 벤치 추정·기기 우선 운영비 추정 해당 없음, PO 판정은 DEC-376·379·380 인용 | R3-001, PRD3 K10·K11·K23, §11.1, DEC-266·272·376·379·380 | 확인 대기 |
+| DEC-383 | 미리 깨우기 서버 계약: `/api/warmup`(인증 필요), 변환기 생성·초기화만(어떤 PDF도 변환 안 함), 서버 준비 기록, 운영 스위치 | R3-012, PRD3 K42~K44, DEC-050·090·146·269·378 | 확인 대기 |
+| DEC-384 | 미리 깨우기 클라이언트 규칙: 페이지 로드·로그인 직후에만, 일시 오류 재시도, 오프라인 시도 0, 화면 복귀 때 다시 깨우지 않음 | R3-012, PRD3 K42·K43, DEC-155·279·378 | 확인 대기 |
+| DEC-385 | 미리 준비 서버 계약: 구간 API `purpose`, 로그 `source` 키와 `prefetch_skipped`, 서버 제한, 락을 기다리지 않음, 재업로드 없음, 보관 갱신 | R3-013, PRD3 K45~K47, DEC-050·055·147·156·269·377 | 확인 대기 |
+| DEC-386 | 미리 준비 클라이언트 규칙: 읽은 비율 정의, 화면 켜짐 정의, 창마다 시도 상한, 결과를 화면·저장소에 미리 넣지 않음 | R3-013, PRD3 K45·K46, DEC-005·159·377·378 | 확인 대기 |
+| DEC-387 | R3-012·013의 화면 표시는 T44(DR-07)에서, T53·T54는 화면 변경 0으로 라운드 없이 진행, DR-07 요청 범위 갱신 | R3-007·012·013, PRD3 K32·K43, §11.1, DEC-276 | 확인 대기 |
+| DEC-388 | T40 범위 축소: 엔진별 저장 구조(IndexedDB v2) 이전을 하지 않고 현행 키 유지, 값에 스키마 버전만 추가 | R3-003, PRD3 K12·K13, §11.1, DEC-267·277·376 | 확인 대기 |
+| DEC-389 | R3-005 보류에 따른 T42·T44·T45 전제 변경: 오프라인에서 서버가 필요한 조작의 처리, 연결 회복 규칙, 상태 목록, K23 대신 K44·K46·K47 재확인 | R3-004·007, PRD3 K16·K19·K30, §11, DEC-279·380 | 확인 대기 |
+| DEC-390 | 화면 복귀 때는 서버를 다시 깨우지 않음(DEC-384 해당 부분 확정), T53·T54 Railway 측정 상한 사전 승인 | R3-012·013, PRD3 K44·K46·K47, DEC-269·378·384, T53 C8, T54 C7 | 승인 (사용자, 2026-12-23) |
 
 **PRD 작성자에게 전달할 확인 요청** (우선순위순): DEC-028(보안·비용) · DEC-004(북마크 ID) · DEC-029(되읽기 조작) · DEC-011(북마크 재열기) · DEC-027(정답표 기준) · DEC-031 · DEC-030 · DEC-033 · DEC-026 · DEC-032 · DEC-034 · DEC-038 · DEC-003 · DEC-005 · DEC-006 · DEC-008 · DEC-009 · DEC-019. 부록 B에 답변 기입용 한 줄 요약이 있다.
 
@@ -3358,6 +3418,545 @@
 - **Impact**: T39는 서버 열로 맥미니 결과를 쓴다. 서버 Docling 출력이 환경(WSL2·맥)에 따라 달라질 수 있다는 점을 T39에 적는다(원인 확인은 후속 후보).
 - **Status**: 확인 대기
 
+### DEC-331 · T38 Railway 측정 계획 승인: 최대 변환 100·업로드 50·깨우기 25회, 깨운 직후 25회 전부 측정
+- **Related Requirement**: R3-001, PRD3 K5, DEC-269·271, T38 C2·C7
+- **Issue**: DEC-269는 T38 착수 전에 Railway 호출 횟수·예상 비용을 올려 승인받도록 했다. '깨운 직후' 조건은 서버가 다시 잠들 때까지 회당 약 33분을 기다려야 해 25회 전부 재면 10시간이 넘는다.
+- **Options**: ① 지시서 계획대로(환경 5 × 구간 2 × 서버 상태 2 × 5회: 실제 변환 최대 100회, 업로드 최대 50회, 깨우기 최대 25회) ② 환경을 줄여 승인(빠진 환경은 미수행) ③ 깨운 직후만 환경당 1회 또는 데스크톱 1환경으로 축소
+- **Decision**: ①(사용자 선택 2026-12-17). 예상 비용 약 $0.5~1(T28 단가 기준 메인 세션 추정). 깨운 직후 25회 전부 측정. 사용량 알림 $5·하드 한도 $10에 닿으면 즉시 멈추고 보고한다(남은 항목 NOT TESTED). 이번 달 사용량은 측정 시작·끝에 기록한다(C7).
+- **Reason**: PRD3 K5 조건(경로별 5회 이상)을 줄이지 않는다(DEC-266). 비용은 한도 안이다.
+- **Impact**: 측정 시간이 길다(깨운 직후만 10시간 이상). 측정하는 동안 측정 기기 절전을 끈다.
+- **Status**: 승인 (사용자, 2026-12-17)
+
+### DEC-332 · T38 iPhone HTTPS: WSL2 프로젝트 폴더(`bench/r3/tools/`, Git 제외)의 cloudflared quick tunnel, 맥 필요 항목은 대기
+- **Related Requirement**: R3-001, PRD3 K5·K6, DEC-268·271, T38 C2·C3
+- **Issue**: iPhone Safari는 HTTPS 페이지에서만 WebGPU 등을 켠다. 착수 시점에 맥미니를 쓸 수 없고 두 기기 모두 cloudflared가 없다. iPhone의 Railway 경로 계측(원격 웹 속성 보기)과 맥 Safari·맥 Chrome 환경은 맥이 필요하다.
+- **Options**: ① 맥미니에 brew로 시스템 설치 ② 맥미니 또는 WSL2의 프로젝트 폴더에 실행 파일만 받아 쓰기 ③ Tailscale ④ mkcert 로컬 인증서(iPhone 프로필 신뢰 필요)
+- **Decision**: ②의 WSL2(사용자 선택 2026-12-17). Cloudflare GitHub 릴리스 `cloudflared-linux-amd64`를 `bench/r3/tools/`에 받고 릴리스 SHA256과 대조, `.gitignore`에 추가, PATH에 올리지 않고 경로로 실행, 계정·로그인 없는 quick tunnel. 터널로 보이는 것은 벤치 페이지와 자체 제작 시험 PDF뿐이다(제품·비밀번호 없음). 맥 Safari·맥 Chrome 측정과 iPhone Railway 경로 측정은 NOT TESTED(맥 필요)로 두고 T38을 `in_progress`로 대기한다. 맥을 끝내 쓸 수 없으면 미수행 수용 여부를 사용자가 따로 정한다(HARNESS §2).
+- **Reason**: 시스템 설치 없이 폴더 삭제로 되돌릴 수 있다. 나가는 연결만 쓰므로 WSL2 NAT에서도 포트 포워딩이 필요 없다.
+- **Impact**: 터널을 다시 열면 주소와 브라우저 저장소가 바뀌므로 재실행·재열기 측정은 터널 하나 안에서 끝내야 한다(MEASURE.md). 측정 중 Windows 절전을 끈다. 서빙 기기(WSL2)를 원자료에 기록한다.
+- **Status**: 승인 (사용자, 2026-12-17)
+
+### DEC-333 · T38 결과 수집 계약: serve.py `RESULT_SCHEMA`(t38-v1) 허용 목록·크기 상한
+- **Related Requirement**: T38 C1·C8, PRD3 §8.2, DEC-268
+- **Issue**: 수집 엔드포인트의 키·값·오류·저장 방식이 정해져 있지 않았다.
+- **Options**: ① 허용 목록(평면 기록, 기록 하나에 시점 하나) ② 자유 JSON에서 금지 키만 빼기
+- **Decision**: (generator-backend 초안) ①. 정본은 `bench/r3/serve.py` `RESULT_SCHEMA`. 문자열은 정규식 값만(라벨 60자 ASCII, 문서 ID는 점 없는 소문자, 해시 hex64, 오류 snake_case 40자), `.pdf` 끝·`..` 포함 문자열 거절. 본문 16 KB 초과 413, 프로세스당 20,000건 초과 429, 길이 머리글 없음 411, 400 응답은 `{error,key}`만. 저장 `docs/evidence/T38/raw/<envId>.jsonl`(키 정렬 한 줄). `GET /api/results/schema`는 `{schema,fields}`. 수집은 `main()` 기동 때만 켜지고 `--no-results`로 끔, `--models`는 `/models/` 연결. 라운드 1 C8 FAIL: 원자료에 `evidencePath`가 채워지지 않음 → DEC-353(서버가 채움)으로 보완.
+- **Reason**: 블록 텍스트·파일명·PDF 바이트가 들어올 자리를 없애고, 터널로 열린 동안 디스크가 차지 않게 한다.
+- **Impact**: 프런트 측정 모드(`measure.js` `RESULT_SPEC`)가 이 표의 사본이며 테스트로 대조한다. 키 변경은 양쪽 동시 갱신.
+- **Status**: 확인 대기
+
+### DEC-334 · T38 측정 시점·기준(basis) 정의
+- **Related Requirement**: PRD3 K5, T38 위험(iPhone 계측 방식)
+- **Issue**: 벤치 계측, 원격 웹 속성 보기 계측, Playwright 계측의 기준 시점이 정해져 있지 않았다.
+- **Options**: ① 사건 기준 공통 정의 + basis 기록 ② 계측 방식별 정의
+- **Decision**: (generator-backend 초안) ①. first 시작은 파일 입력 change(고정 문서는 측정 버튼 click), next 시작은 '다음 구간' click, 끝은 요청 구간 문단 블록 높이 > 0인 첫 rAF. basis: bench-performance-now, playwright-ui(자동화 왕복 포함), inspector-console(bench와 같은 사건), api-response(wake·캐시 적중 전용). 깨움 판정은 /api/health 3초 이상 또는 재시도(T28과 같음). 정의와 다르게 잰 값은 `error: basis_mismatch`.
+- **Reason**: 같은 사건 기준이어야 경로끼리 비교할 수 있다.
+- **Impact**: 집계 그룹 키에 basis가 들어가 기준을 섞지 않는다. e2e 지적: 벤치 first 시작점(입력 저장소 읽기 직전, DEC-343)과 MEASURE §3 표현이 다르다.
+- **Status**: 확인 대기
+
+### DEC-335 · T38 Railway 데스크톱 측정 방법: 화면 조작·회차별 사본·준비됨/깨운 직후 판정
+- **Related Requirement**: PRD3 K5, DEC-269·331, T38 C2
+- **Issue**: 회차 구성, 서버 상태 판정, 캐시 회피 방법이 정해져 있지 않았다.
+- **Options**: ① 화면 그대로 조작, 회차마다 사본 ② API 직접 호출
+- **Decision**: (generator-backend 초안) ①. 회차 = 새 컨텍스트(390×844) → 로그인 → 샘플 끝에 PDF 주석 한 줄을 붙인 사본(T28 방식) → 1–5 → 6–10(업로드 1·변환 2). 깨운 직후: 요청 없이 35분 대기 뒤 health로 깨움(IDLE_WAIT 35분, AFTER_WAKE 3초). 준비됨: 마지막 요청이 10분(AWAKE_WINDOW 600초) 안이고 마지막 깨움 뒤 실제 변환 1회 이상. 상태 불일치 exit 6, 회차 실패 ok=false 기록 뒤 exit 7. 캐시 적중 표본은 업로드 없이 같은 문서 1–5 재요청(api-response). 블록 해시는 사본 documentId를 원본 ID로 바꾼 뒤 계산. 통합 지적: 루프백 리허설에서는 깨움·준비됨 조건 때문에 절차대로 돌지 않음(재작업 검토).
+- **Reason**: 제품 코드를 바꾸지 않고 상한 안에서 K5 조건을 그대로 잰다.
+- **Impact**: 환경마다 '깨운 직후 → 10분 안에 준비됨' 순서로 잰다.
+- **Status**: 확인 대기
+
+### DEC-336 · T38 Railway 호출 수 장부: 요청 전 예약, C6a도 같은 상한 안
+- **Related Requirement**: DEC-269·331, T38 C6a·C7
+- **Issue**: 상한을 언제 어떻게 세는지, C6a 호출을 어디에 넣는지 정해져 있지 않았다.
+- **Options**: ① 요청 전 예약·모든 환경 합계·실제 깨움만 셈 ② 측정 뒤 집계. C6a: (a) 계획 안에서 C6a 몫을 뺌 (b) C6a용 소량 별도 승인
+- **Decision**: (generator-backend 초안) ①. 장부 `docs/evidence/T38/railway/ledger.json`. 예약이 상한을 넘으면 아무것도 더하지 않고 exit 5. 캐시 적중으로 확인된 변환·깨움이 아닌 깨우기는 예약 반환. 수동 측정(iPhone·맥 Safari)은 회차 전 `ledger --add-*`. `usage`로 금액 기록, $5 이상 exit 5. 루프백 리허설은 별도 장부. C6a(업로드 1·변환 1~3)는 (b) 별도 승인(DEC-350, 사용자 2026-12-17): 장부에서 측정 상한과 따로 센다(구현 DEC-356).
+- **Reason**: 비용 상한을 요청 전에 지킨다.
+- **Impact**: 장부가 C7 근거다. 맥 환경 NOT TESTED로 실제 여유가 남을 수 있다.
+- **Status**: 확인 대기
+
+### DEC-337 · T38 C6a 비교 규칙: documentId 접두사 정규화, T36 manifest 기준
+- **Related Requirement**: DEC-274, T38 C6a
+- **Issue**: 사본은 documentId가 달라 blockId가 다르다. 기준선 선택과 그림 비교 범위가 정해져 있지 않았다.
+- **Options**: ① 원본 업로드로 직접 비교 ② 사본 해시를 정규화해 재사용
+- **Decision**: (generator-backend 초안) 둘 다 지원. 기본은 원본 업로드 세 구간(업로드 1·변환 최대 3), `--measured-raw`이면 1–5·6–10은 측정 원자료(회차 간 해시 하나여야 함), 11만 요청. 정규화는 blockId·figureBlockId·captionBlockId의 `<documentId>:` 접두사만 바꿈. 기준선은 T36 최신 manifest, 없으면 out manifest, 둘 다 없으면 exit 2. 그림 해시는 직접 요청한 구간만. 다르면 exit 4로 멈추고 보고.
+- **Reason**: 비용을 줄이면서 DEC-274 대조를 한다.
+- **Impact**: 다르면 DEC-274 재결정이 필요하다.
+- **Status**: 확인 대기
+
+### DEC-338 · T38 집계 규칙(`aggregate.py`): 판정 값·표본 부족·비 계산·상한
+- **Related Requirement**: PRD3 §4·K5~K8, DEC-266, T38 C6
+- **Issue**: 판정 값, 비율 기준, 표본 부족, 중앙값 정의가 정해져 있지 않았다.
+- **Options**: ① 아래 규칙 ② 목표만 표시
+- **Decision**: (generator-backend 초안) ①. 중앙값 statistics.median, n<5 '표본 부족'(MIN_REPS). 판정 값: 충족/미달/표본 부족/미기록/기록만/비교 불가. first·next·reopen 목표는 Railway 포함 모든 경로, reopen은 재변환 0·문서 전송 0도 요구. 기기/Railway 비는 같은 환경·문서·구간·시점의 Railway(준비됨·캐시 미적중) 행이 하나일 때만. 지속 실행: 30회 이상·강제 종료·새로고침·오저장 0·증가율 ≤50%. 전송량 상한 15/100/200 MB(십진), 자동 모델 내려받기 0, 내려받기 전 크기 표시. 허용 밖 줄 제외·수 셈, 시각 없이 정렬 출력. 라운드 1 FAIL: 지속 실행 5분 조건 미검사(C4), K8 상한에 모델 바이트 제외(C5) → DEC-355로 보완.
+- **Reason**: 미달을 미달로 남기고 같은 입력이면 같은 표를 낸다.
+- **Impact**: T39 비교표 입력.
+- **Status**: 확인 대기
+
+### DEC-339 · T38 cloudflared 판·검증: 2026.12.1, 릴리스 본문·GitHub digest 이중 대조
+- **Related Requirement**: DEC-332
+- **Issue**: 어느 판을 받고 무엇과 대조할지 정해져 있지 않았다.
+- **Options**: ① 최신 릴리스 ② 고정 구판
+- **Decision**: (generator-backend 초안) ①. `bench/r3/tools/cloudflared-linux-amd64` 2026.12.1, SHA256 `0b11d07d65a43a66da5f9a883a8defe8aa5da0d69b4cfcf461601cd32cbf7657`(릴리스 본문·GitHub 자산 digest 일치), chmod 755, PATH 등록 없음. 절차·기대 해시는 MEASURE.md.
+- **Reason**: 두 출처 일치를 확인할 수 있다.
+- **Impact**: 다른 판을 쓰면 MEASURE.md 해시 갱신.
+- **Status**: 확인 대기
+
+### DEC-340 · T38 iPhone·맥 Safari Railway 계측: 원격 웹 속성 보기 콘솔 스니펫 + import
+- **Related Requirement**: PRD3 K5·K6, T38 C3
+- **Issue**: 제품 코드를 바꾸지 않고 iPhone에서 Railway 경로를 잴 방법이 정해져 있지 않았다.
+- **Options**: ① 콘솔 스니펫과 import ② 제품에 계측 추가
+- **Decision**: (generator-backend 초안) ①. 스니펫은 change·click·rAF로 시간을 재고 콘솔에서만 fetch를 감싸 cacheHit을 모음. `copy()` → 파일 → `railway_measure.py import`(허용 키 검사) → 원자료. 사본은 `copies`로 만들어 `serve.py --extra`. 웹앱이 원격 속성 보기에 안 나타나면 NOT TESTED.
+- **Reason**: 제품 코드 변경 0.
+- **Impact**: 맥이 필요하므로 DEC-332대로 대기.
+- **Status**: 확인 대기
+
+### DEC-341 · T38 벤치 저장소: 벤치 전용 Service Worker + Cache Storage
+- **Related Requirement**: PRD3 K5·K8, T38 범위(재실행 후 초기화·저장 구간 재열기)
+- **Issue**: serve.py가 `no-store`라 재실행하면 자산을 다시 받아 재실행 후 초기화·재열기를 잴 수 없다.
+- **Options**: ① SW로 앱 본체·자산·모델 저장 ② 페이지가 바이트를 직접 넘김 ③ 브라우저 HTTP 캐시
+- **Decision**: (generator-frontend 초안) ①. `/vendor/`·`/models/`·앱 본체는 저장소 우선, 없으면 받아 저장 뒤 저장본. `/samples/`·`/extra/`·`/api/` 통과, GET 아닌 요청은 손대지 않음. 네트워크 요청은 분류(app/assets/model/document/api/external)별 건수·바이트(Content-Length, 없으면 본문 길이)로 `flowbench-meta-v1`에 남김. 회차마다 자산·구간 저장소 비우고 새로고침. measure.html에서만 등록. 통합 지적: Playwright 기본(시크릿) 컨텍스트·tmpfs 프로필에서는 지운 캐시 용량이 반환되지 않아 int8 5회차 `cache.put` 실패, 디스크 영속 프로필에서만 성공(재작업·MEASURE 보완 검토).
+- **Reason**: 재실행 뒤 네트워크 없이 열리는 웹앱 조건에 가깝고 엔진·ORT 코드를 바꾸지 않는다.
+- **Impact**: 같은 프로필에서는 index.html도 SW가 제어한다. 최초 다운로드 시간에 저장소 쓰기 시간이 들어간다. iPhone FP32 반복 시 저장소 누적 위험.
+- **Status**: 확인 대기
+
+### DEC-342 · T38 다섯 시점의 측정 범위와 순서
+- **Related Requirement**: PRD3 §4·K5
+- **Issue**: 시점별 시작과 끝이 PRD에 정확히 적혀 있지 않다.
+- **Options**: ① 아래 정의 ② 시점마다 따로 새로고침
+- **Decision**: (generator-frontend 초안) ①. 회차 = 비움 → 새로고침 → A(자산 병렬 받기·저장 = download / 입력 저장소 읽기 + [모델 경로는 저장소 모델 읽기·SHA-256·세션] + 워커·엔진 초기화 + 1–5 변환 + 그리기 = first / 6–10 요청 → 그리기 = next / 두 구간 저장) → 재실행(데스크톱 `location.reload`, iPhone 수동 종료 후 다시 열기) → B(저장 구간 1–5 읽어 첫 문단 = reopen, 변환 수·문서 요청 수 기록 → 엔진 초기화 = init). 실패 시점은 ms null·ok false·오류 코드. download·init·transfer 기록의 start/end는 1–5.
+- **Reason**: §4의 최초 다운로드와 실행 초기화 구분을 따르고 reopen이 엔진과 겨루지 않게 init보다 먼저 잰다.
+- **Impact**: 모델 경로 init에 SHA-256 확인이 들어간다(제품과 다를 수 있음). 데스크톱 재실행은 새로고침 근사.
+- **Status**: 확인 대기
+
+### DEC-343 · T38 측정 입력: 시험 문서 목록 + 입력 저장소(파일 선택기 없음)
+- **Related Requirement**: PRD3 K5 '파일 선택→첫 문단'
+- **Issue**: 반복 측정을 자동화해야 하고, 터널로 PDF를 받으면 그 네트워크 시간이 들어간다.
+- **Options**: ① 시작 때 1회 받아 입력 저장소(`flowbench-input-v1`)에 두고 회차마다 읽기 ② 회차마다 파일 선택기
+- **Decision**: (generator-frontend 초안) ①. 문서 ID sample-11p, ko-a~c, en-a~c 7개, 기록에는 ID만.
+- **Reason**: 반복 가능하고 기기에 있는 파일과 같은 조건이다.
+- **Impact**: 파일 선택 대화상자 시간은 들어가지 않는다.
+- **Status**: 확인 대기
+
+### DEC-344 · T38 구간 결과 캐시 기본 끔
+- **Related Requirement**: PRD3 K5·K7, T38 '캐시 사용 안 함 기본'
+- **Issue**: 기존 벤치는 같은 세션의 구간 결과를 재사용한다.
+- **Options**: ① 기본 끔 ② 기본 켬
+- **Decision**: (generator-frontend 초안) ①. `cache=1`일 때만 쓰고, 끄면 조회·채우기 모두 안 함. `cacheUsed`·`cacheHit` 기록. `bench.js` `convertBytes(..., {noCache})`·`resetEngine()`·`measureHooks` 추가(기존 `window.flowBench` 계약 유지).
+- **Reason**: K7 '캐시를 재사용하지 않고'.
+- **Impact**: 기존 `flowBench.convert` 동작은 그대로.
+- **Status**: 확인 대기
+
+### DEC-345 · T38 지속 실행(K7) 설계값: 30회·5분, 전후 5회, 워치독 120초, 기록 상한 400·실패 30(종료 상한 없음)
+- **Related Requirement**: PRD3 K7
+- **Issue**: 30회와 5분의 관계, 전후 표본 수, 과부하·숨김·오저장 정의가 정해져 있지 않다.
+- **Options**: ① 아래 값 ② 다른 값
+- **Decision**: (generator-frontend 초안, 재작업 1에서 갱신) ①. 1–5 이전 5회 → 1–5·6–10 번갈아 30회 이상이면서 활성 5분 이상(숨김 시간 제외, 측정 회차 MAX_RUNS 50; 재작업 1에서 400회 종료 상한 삭제) → 1–5 이후 5회, 증가율 (이후 ÷ 이전 − 1)×100 소수 1자리. 숨김이 낀 변환 시간은 표본 제외. 오저장 = 저장 후 다시 읽은 해시가 결과 해시·같은 구간 첫 결과와 다름. crashes = 결과 없이 예외로 끝난 변환, reloads = localStorage 표지가 남은 채 다시 열림. 과부하 = 워치독 120초(WATCHDOG_MS) 초과 시 워커 끊고 모델 다시 읽어 1회 재시도, `overload_at=n`이면 n번째에 1 ms 워치독. 숨김: 새 변환 멈춤, 보인 뒤 첫 성공을 복구. 메모리 measureUserAgentSpecificMemory → performance.memory → null, 배터리 getBattery 또는 null, 발열 unmeasured. 라운드 1 FAIL(C4): 400회 상한이 5분보다 먼저 끝내 nomodel이 13~19초에 '충족' → 재작업 1: 종료 상한 삭제(30회·5분 둘 다 채울 때만 끝남), 변환별 기록은 연속 구간 앞 400회(`SUSTAINED_RECORD_LIMIT`)와 모든 실패만 전송(전후 표본은 항상), 실패 30회(`SUSTAINED_FAILURE_LIMIT`)에서 멈추고 요약 `sustained_failure_limit`·ok=false, 연속 구간 저장 키는 구간마다 하나(`sustained-loop`)를 덮어씀, 구간 저장 실패는 그 변환의 실패(`cache_put_*`). 판정 쪽은 DEC-355. WSL2 headless Chrome의 fp32-webgpu(SwiftShader, 구간당 약 300초)는 DEC-349로 미수행.
+- **Reason**: K7 문구를 그대로 잴 수 있게 한다.
+- **Impact**: Safari는 메모리·배터리 미측정. 데스크톱 자동화로는 숨김 시험 불가(흉내 훅 없음, 실제 visibilitychange만).
+- **Status**: 확인 대기
+
+### DEC-346 · T38 브라우저 값을 serve.py 스키마로 옮기는 규칙(envId 판별·기본값·commit 필수)
+- **Related Requirement**: PRD3 §8.2, T38 C1·C8
+- **Issue**: 브라우저 값을 정본 스키마(DEC-333)에 넣는 방법을 정해야 했다.
+- **Options**: ① 아래 규칙 ② 다른 규칙
+- **Decision**: (generator-frontend 초안) ①. envId는 UA·standalone으로 판별(Linux Chrome → wsl2-chrome, macOS Safari/Chrome → mac-*, iPhone → iphone-safari/-webapp), `env_id`로 고칠 수 있고 판별 안 되면 시작 안 함. 기본값 `served_from` wsl2(DEC-332), `connection` unknown, `tunnel`은 루프백 아닐 때 참. 레이블은 `_LABEL`과 같은 영문 식별자. 오류 코드 `^[a-z][a-z0-9_]{0,39}$`, 아니면 other_error. bytes는 app/extra(/vendor/)/model(/models/)/total. `sizeShownBeforeDownload`·`connectionNoticeShown`은 엔진 파일 HEAD 모두 200일 때 같은 화면 문장이 나오면 참, `autoModelDownloads`는 시작 전 모델 요청 수. webgpu adapter 레이블 'vendor architecture'. 못 보낸 기록은 localStorage pending, 다시 보내기 버튼. `build.commit`은 페이지가 알 수 없어 `commit` 매개변수 필수(없으면 `commit_required`), engineVersion은 vendor.json(2.100.1).
+- **Reason**: 정본 스키마를 따르면서 §8.2 항목을 채운다.
+- **Impact**: commit 입력 없이 측정 시작 불가.
+- **Status**: 확인 대기
+
+### DEC-347 · T38 벤치 전용 standalone 메타(`bench-manifest.json`)
+- **Related Requirement**: PRD3 K6(홈 화면 웹앱), T38 범위
+- **Issue**: 홈 화면에 추가했을 때 standalone으로 열려야 한다.
+- **Options**: ① 제품 매니페스트 재사용 ② 벤치 전용
+- **Decision**: (generator-frontend 초안) ②. `bench/r3/web/bench-manifest.json`(start_url `./measure.html`, display standalone, 아이콘 없음) + `apple-mobile-web-app-capable`·`mobile-web-app-capable` 메타. 제품 `frontend/public` 매니페스트는 참조하지 않음.
+- **Reason**: 제품과 분리한다.
+- **Impact**: 홈 화면 아이콘은 iOS 기본 스냅샷.
+- **Status**: 확인 대기
+
+### DEC-348 · T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부
+- **Related Requirement**: DEC-332·333, T38 C3·C9
+- **Issue**: DEC-332는 터널로 '벤치 페이지와 자체 제작 시험 PDF'만 보인다고 했다. 구현은 `serve.py --models`로 `/models/`(공개 모델 파일)를, 수집 켜짐 기본으로 `POST /api/results`(쓰기)를 같은 터널에 연다. 주소를 아는 사람이 허용 키 범위의 가짜 기록을 넣을 수 있다(16 KB·20,000건 상한).
+- **Options**: ① 그대로 허용(DEC-332 범위 확장) ② 수집 엔드포인트에 측정 세션 토큰 요구 ③ iPhone 측정 중에만 `--models`·수집을 켜고 끝나면 터널 종료
+- **Decision**: ③(사용자 선택 2026-12-17). 터널은 측정하는 동안만 열고 끝나면 바로 닫는다(MEASURE.md에 명시). 그 동안 `/models/`와 수집 엔드포인트가 함께 열리는 것은 DEC-332 범위를 이만큼 넓힌 것으로 본다. 원자료의 envId·runId로 이상 기록을 걸러 낸다. 토큰 요구(②)는 하지 않는다.
+- **Reason**: 보안 범위를 늘리는 결정이라 임의로 확정하지 않는다(DECISION 원칙).
+- **Impact**: ①이면 DEC-332 Decision 본문에 범위를 보충한다. ②면 프런트·서버 재작업.
+- **Status**: 승인 (사용자, 2026-12-17)
+
+### DEC-349 · T38 WSL2 Chrome의 fp32-webgpu 경로는 미수행(SwiftShader, 하드웨어 GPU 아님)
+- **Related Requirement**: PRD3 K5·K6·K7·K8, DEC-271·316·345, T38 C2·C4·C5
+- **Issue**: WSL2 Chrome(headless)의 WebGPU 어댑터는 `google swiftshader`(fallback, 소프트웨어)라 fp32-webgpu 구간당 약 294~300초가 걸린다. 지속 실행 워치독 120초(DEC-345)에 전부 과부하로 기록되고, 하드웨어 GPU 성능을 대표하지 않는다.
+- **Options**: ① 기록만 하고 판정에 포함 ② WSL2 fp32-webgpu는 미수행으로 두고 하드웨어 GPU 환경(iPhone·맥)에서만 잼 ③ 워치독을 늘려 지속 실행 강행
+- **Decision**: ②(사용자 선택 2026-12-17). WSL2 Chrome 환경의 fp32-webgpu 경로는 C2·C4·C5 모두 미수행(이유: 소프트웨어 WebGPU)으로 기록한다. 라운드 1 단독 평가의 fp32 5회 값(first 중앙값 293609 ms)은 참고 원자료로만 남기고 판정·지원 목록 근거로 쓰지 않는다. WSL2 Chrome의 nomodel·int8-cpu 경로와 다른 환경의 fp32는 그대로 잰다.
+- **Reason**: 소프트웨어 렌더러 값은 K6의 실제 WebGPU 실행 조건과 다르고, 측정 시간만 크게 늘린다(DEC-316과 같은 판단).
+- **Impact**: WSL2 Chrome은 fp32 경로 지원 목록 근거가 없다(DEC-266·271). T39 비교표에 '미수행(소프트웨어 WebGPU)'으로 적는다.
+- **Status**: 승인 (사용자, 2026-12-17)
+
+### DEC-350 · T38 C6a 호출을 측정 상한과 따로 별도 승인(업로드 1·변환 최대 3)
+- **Related Requirement**: DEC-269·274·331·336·337, T38 C6a·C7
+- **Issue**: DEC-331 측정 계획(변환 100·업로드 50·깨우기 25)을 다 쓰면 C6a 표본 대조(업로드 1·변환 1~3)의 여유가 없다.
+- **Options**: (a) 계획 안에서 C6a 몫을 뺌 (b) C6a용 소량을 별도 승인
+- **Decision**: (b)(사용자 선택 2026-12-17). C6a는 업로드 1·변환 최대 3을 측정 상한과 따로 승인한다(총 상한 변환 103·업로드 51·깨우기 25). 장부는 C6a 호출을 측정 몫과 구분해 센다. 사용량 알림 $5·하드 한도 $10에 닿으면 멈추는 규칙(DEC-269·331)은 그대로다.
+- **Reason**: K5 측정 횟수를 줄이지 않으면서 DEC-274 대조를 한다. 추가 비용은 무시할 수준이다.
+- **Impact**: `railway_measure.py` 장부에 C6a 별도 칸이 필요하다(재작업). C7 판정은 측정 몫·C6a 몫을 각각 상한과 대조한다.
+- **Status**: 승인 (사용자, 2026-12-17)
+
+### DEC-351 · T38 벤치 저장 실패 코드(`cache_put_*`)와 저장소 사용량 측정
+- **Related Requirement**: PRD3 K5·K8, DEC-333·341, T38 C2·C5
+- **Issue**: 시크릿·tmpfs 프로필에서 SW cache.put이 실패했는데 받기 실패(asset_fetch_failed, ERR_FAILED)와 구분되지 않았다.
+- **Options**: ① 별도 코드와 507 응답 ② 받기 실패로 유지
+- **Decision**: (generator-frontend 재작업 1 초안) ①. `cache_put_quota_exceeded`(QuotaExceededError)와 `cache_put_failed`(그 밖). SW는 `507`과 머리글 `x-flowbench-error`로 돌려주고 `storeFailures`로 센다. 페이지는 저장 실패 코드를 받기 실패 코드보다 먼저 쓴다. 회차 정리 전후 `navigator.storage.estimate`를 재 상태·화면 로그에 남기고, 서버 스키마에 `storage` 칸이 있을 때만 기록에 넣는다(현재 serve.py에 칸 없음 → 기록 안 됨, 계약 추가는 미정).
+- **Reason**: 저장 한도 문제와 네트워크 문제를 나눠 판정한다.
+- **Impact**: 507 응답에는 본문이 없다. 시크릿 창에서는 정리 뒤에도 사용량이 줄지 않는다(실측: 회차마다 약 105 MB 누적, 5회차 한도).
+- **Status**: 확인 대기
+
+### DEC-352 · T38 소프트웨어 WebGPU 어댑터에서 fp32-webgpu 측정 시작 거절(DEC-349 구현·일반화)
+- **Related Requirement**: PRD3 K6, DEC-316·349
+- **Issue**: DEC-349는 WSL2 Chrome만 정했다. 다른 환경에서 소프트웨어 어댑터가 잡히는 경우는 정해져 있지 않다.
+- **Options**: ① wsl2-chrome과 모든 소프트웨어 어댑터에서 fp32-webgpu 시작 거절 ② wsl2만 거절, 나머지는 기록만
+- **Decision**: (generator-frontend 재작업 1 초안) ① 임시안. 코드 `fp32_webgpu_not_measured_wsl2`(envId wsl2-chrome), `webgpu_software_adapter`(isFallbackAdapter 또는 info.isFallbackAdapter 참, 또는 이름에 swiftshader·llvmpipe·lavapipe). 다른 환경으로 넓히는 부분은 사용자 확인 필요.
+- **Reason**: K6은 실제 WebGPU 실행을 요구하고 소프트웨어 값은 지원 근거가 될 수 없다.
+- **Impact**: 하드웨어 GPU가 없는 환경에서는 fp32 측정이 시작되지 않고 미수행이 된다.
+- **Status**: 확인 대기
+
+### DEC-353 · T38 증거 경로(evidencePath)는 수집 서버가 채운다
+- **Related Requirement**: PRD3 §8.2, T38 C8, DEC-333
+- **Issue**: 원자료에 evidencePath를 누가 채울지 정해져 있지 않아 587건 모두 비어 있었다.
+- **Options**: ① 서버가 저장 파일 경로로 채움 ② 페이지가 보냄
+- **Decision**: (generator-backend 재작업 1 초안) ①. `ResultStore.add`가 저장소 기준 경로(`<접두사>/<envId>.jsonl`)를 채우고 보낸 값은 덮어쓴다. 저장 폴더가 `docs/evidence/T38/` 밖이면 `--evidence-prefix` 필요, 없으면 기동 거절(exit 2). `railway_measure.py` run·import도 같은 저장소를 거친다.
+- **Reason**: 저장 위치는 서버만 정확히 안다.
+- **Impact**: DEC-333의 '재작업에서 보완'을 이 항목이 대체한다. 페이지 사본 스키마는 바꾸지 않는다.
+- **Status**: 확인 대기
+
+### DEC-354 · T38 시간 기록과 전송량의 연결 규칙
+- **Related Requirement**: PRD3 §8.2·K8, T38 C8
+- **Issue**: 기기 경로 시간 기록 529건에 bytes가 없었다.
+- **Options**: ① 회차 단위 전송량 기록에 집계가 연결 ② 모든 기록에 bytes 복제
+- **Decision**: (generator-backend 재작업 1 초안) ①. 연결 순서: 기록 자신의 `bytes.total` → 같은 환경·runId·rep·경로의 transfer(없으면 download) → 같은 환경·runId·경로(실행 연결) → 누락. §8.2 표는 '기록 n · 회차 연결 n · 실행 연결 n (누락 n)'. Railway는 회차별 응답 머리글+본문 합, wake는 health 본문, 실패 회차는 실패 전까지 받은 바이트. iPhone 스니펫 `__t38bytes()`(transferSize, 없으면 encodedBodySize 합)를 회차의 모든 기록에 붙인다.
+- **Reason**: 전송량은 회차 단위로 잰다.
+- **Impact**: 지속 실행 실행에 전송량 기록이 없으면 누락으로 잡힌다(라운드 1 원자료 411건). → 라운드 2 FAIL(C8, 지속 실행 412/502건 누락) 뒤 재작업 2에서 DEC-360(지속 실행 기록이 자기 bytes를 가짐)이 이 누락을 대체한다(2026-12-17).
+- **Status**: 확인 대기
+
+### DEC-355 · T38 집계 판정 보완: 지속 실행 5분, K8 모델 포함 상한, DEC-349 미수행
+- **Related Requirement**: PRD3 K7·K8, DEC-338·345·349, T38 C4·C5
+- **Issue**: 지속 실행의 5분 조건과 K8의 모델 포함 상한이 판정에 빠져 있었고, DEC-349를 표에 어떻게 반영할지 정해져 있지 않았다.
+- **Options**: ① 아래 규칙 ② 기록만 하고 판정하지 않음
+- **Decision**: (generator-backend 재작업 1 초안) ①. 지속 실행은 runs ≥ 30이고 elapsedS ≥ 300일 때만 판정, 5분 미만 '조건 미충족', elapsedS 없음 '미기록'. K8 상한은 extra+model 합계와 대조, 하나라도 없으면 '미기록', 표에 엔진·런타임·모델·합계 열과 `targets.extraLimitIncludesModel=true`. (wsl2-chrome, fp32-webgpu)는 시간·비·지속 실행·전송량 모두 '미수행 (소프트웨어 WebGPU(SwiftShader), DEC-349)', 값은 참고 표시, `notPerformed` 목록 출력. 판정 값에 '조건 미충족'·'미수행' 추가.
+- **Reason**: PRD3 문장과 DEC-349를 그대로 반영한다.
+- **Impact**: DEC-338·345 본문의 '재작업에서 고침'을 이 항목이 대체한다.
+- **Status**: 확인 대기
+
+### DEC-356 · T38 Railway 장부의 C6a 몫(DEC-350 구현)
+- **Related Requirement**: DEC-331·336·350, T38 C6a·C7
+- **Issue**: C6a 호출을 측정 몫과 따로 세는 방법이 장부에 없었다.
+- **Options**: ① 장부에 몫 두 개 ② 장부 파일 두 개
+- **Decision**: (generator-backend 재작업 1 초안) ①. 측정 몫 `used`/`caps`(100/50/25), C6a 몫 `usedC6a`/`capsC6a`(변환 3·업로드 1·깨우기 0), 각 몫은 자기 상한하고만 대조. C6a가 서버를 깨우면 그 깨우기는 측정 몫 25에서 센다. `ledger --pool measure|c6a`, `Ledger.summary()`, 초과 메시지에 DEC-350. 재작업 전 장부 파일도 읽는다.
+- **Reason**: DEC-350 총 상한(변환 103·업로드 51·깨우기 25)을 지킨다.
+- **Impact**: C7은 몫별 summary()로 대조한다.
+- **Status**: 확인 대기
+
+### DEC-357 · T38 루프백 리허설에서 서버 상태 조건은 기록만 함
+- **Related Requirement**: DEC-335, T38 C2
+- **Issue**: 로컬 서버는 잠들지 않고 리허설 장부는 비어 있어, 절차대로 돌리면 exit 6으로 멈췄다.
+- **Options**: ① 루프백에서는 조건을 기록만 함 ② 장부를 미리 준비하는 절차
+- **Decision**: (generator-backend 재작업 1 초안) ①. 루프백이면 `state_mismatch()`로 불일치를 출력하고 진행, serverState는 관측 값. 실측(https)은 그대로 exit 6. 리허설은 임시 비밀번호 파일(`--password-file`)과 `FLOWREADER_STATIC_DIR=frontend/dist`, 순서 ready → after-wake(`--idle-wait-min 0`) → c6a → ledger(MEASURE §5.2).
+- **Reason**: 장부를 꾸며 적지 않는다.
+- **Impact**: 리허설 원자료의 serverState는 대부분 ready다.
+- **Status**: 확인 대기
+
+### DEC-358 · T38 측정 저장소 조건: 디스크 영속 프로필, iPhone 누적 확인, 터널 닫힘 확인
+- **Related Requirement**: DEC-341·348·351, T38 C2·C3
+- **Issue**: 시크릿 컨텍스트와 tmpfs 프로필에서는 지운 캐시 용량이 돌아오지 않았고, 터널을 닫았는지 확인하는 방법이 없었다.
+- **Options**: ① 절차서에 조건과 확인 방법 고정 ② 자동 검사 추가
+- **Decision**: (generator-backend 재작업 1 초안) ①. 데스크톱 자동 측정은 디스크 영속 프로필(`launch_persistent_context`)만, `findmnt -T <폴더> -o FSTYPE`로 tmpfs 아님 확인. iPhone FP32 반복 때는 `cache_put_*` 코드와 설정 → Safari → 고급 → 웹사이트 데이터 크기를 보고 이상하면 멈추고 데이터를 지운 뒤 같은 터널에서 처음부터. 터널은 측정 중에만 열고 Ctrl+C로 닫은 뒤 `pgrep -af cloudflared-linux-amd64`로 확인(MEASURE §2·§4).
+- **Reason**: 통합 확인에서 재현된 실패를 막는다.
+- **Impact**: 측정 시간이 늘 수 있다.
+- **Status**: 확인 대기
+
+### DEC-359 · task-pipeline: Generator DEC 초안(`dec_drafts`)이 있으면 평가 전에 멈춤(STOPPED_DEC)
+- **Related Requirement**: HARNESS §3·§6, DEC-119·120·127·129, COMPOUND C-06, `.claude/workflows/task-pipeline.js`, `.claude/agents/generator-frontend.md`·`generator-backend.md`
+- **Issue**: Generator는 DECISION.md를 쓸 수 없어 구현 중 정한 결정을 보고 본문에 초안으로만 적고, `needs_approval`에는 승인이 필요한 것만 넣는다. 그래서 workflow가 곧바로 평가로 넘어가고, Evaluator는 DECISION.md에 아직 없는 결정을 '의사결정 기록' FAIL로 판정한다. T35 라운드 1·2, T36 라운드 1, T52 라운드 1, T38 라운드 1이 이 원인으로 FAIL했고(C-06 10회 넘게 재발), 구현 결함 없이 FAIL 상한 3회와 평가 3종 실행을 소모했다.
+- **Options**: ① Generator 응답에 필수 `dec_drafts`를 두고, 비어 있지 않으면 평가 전에 새 상태 `STOPPED_DEC`로 멈춰 메인 세션 기록 뒤 평가만 재개 ② Evaluator가 보고에 있는 초안을 '기록 대기'로 보고 FAIL 대신 NOT TESTED ③ Generator가 DECISION.md에 초안을 직접 씀 ④ 현행 유지
+- **Decision**: ①. (a) Generator 응답 JSON 필수 필드 `dec_drafts: [{title, decision}]`(문자열도 허용), 새 결정이 없으면 `[]`. 필드가 없으면 응답 무효다(Generator에만 적용). (b) 멈춤 순서는 `needs_approval`·`needs_planner`가 먼저이고, 그다음 통합 확인까지 끝낸 뒤 Generator·통합 응답에 `dec_drafts`가 하나라도 있거나 Generator 응답이 무효(초안 유무를 알 수 없음)면 평가 전에 `STOPPED_DEC`로 반환한다. (c) 반환에 `dec_drafts`(무효 응답은 표시 항목)와 `resume_hint`(`verify_only: true`, 재작업에서 멈췄으면 그 `recheck`, `prior_fail_rounds` 유지)를 담는다. 재개 때 Generator를 다시 돌리지 않으며, 최초 구현에서 멈췄으면 `recheck` 없이 작업 ID만 받는 최초 평가가 된다. (d) `STOPPED_DEC`는 FAIL 라운드로 세지 않고 PROGRESS에 `구현 N → STOPPED_DEC`로 적는다. (e) 재개는 지금처럼 매번 사용자 확인을 받는다(DEC-119·127 변경 없음, 사용자 결정 2026-12-17). (f) 핵심 기능·보안·비용 결정은 지금처럼 `needs_approval`.
+- **Reason**: ②는 기록 점검을 약하게 하고, ③은 공용 기록 단일 작성자 원칙(HARNESS §1, DEC-118 경계)을 깬다. ①은 점검 기준을 그대로 두고 기록 시점만 평가 앞으로 옮긴다.
+- **Impact**: 결정을 만든 실행은 평가 전에 한 번 멈추지만, 이 원인의 FAIL과 같은 재작업 반복이 사라진다. 변경: `task-pipeline.js`(검사·`draftsOf`·새 상태·`resume_hint`·응답 형식 문구), Generator 정의 2개(공유 블록: JSON 형식·작성 규칙), HARNESS §6(반환 상태 표·기록 순서), COMPOUND C-06 규칙. workflow에는 자동 테스트가 없어 가짜 에이전트로 7개 경로(초안 없음·Generator 초안·통합 초안·필드 누락·재개 재작업 초안·verify_only 재개·같은 실행 안 FAIL 뒤 재작업 초안)를 모의 실행해 확인했고, 실제 동작은 다음 task-pipeline 실행(T38 재개)에서 확인한다.
+- **Status**: 승인 (사용자, 2026-12-17)
+
+### DEC-360 · T38 지속 실행 기록의 전송량(PRD3 §8.2) 정의: 각 기록이 자기 bytes
+- **Related Requirement**: PRD3 §8.2·K7, T38 C8, DEC-345·354
+- **Issue**: 지속 실행 기록(sustained·sustained-summary)에 전송량이 없었고 같은 runId의 전송량 기록도 없어, DEC-354 연결로도 집계에서 412건(static, 502건 중)·933건(e2e, 1023건 중)이 누락됐다(라운드 2 FAIL C8).
+- **Options**: ① 각 지속 실행 기록이 자기 bytes를 가짐 ② 지속 실행 끝에 transfer 기록을 하나 더 보내 실행 연결
+- **Decision**: (generator-frontend 재작업 2 초안) ①. sustained = 그 변환(워치독 재시도·저장 확인 포함) 동안의 SW 네트워크 바이트(시간 측정 구간 밖에서 앞뒤 `swStats()` 차이). sustained-summary = 실행 시작(자산 준비 전 `prep0`)부터 요약까지. unexpected_reload 요약 = localStorage `state.sustainedStats0`부터 다시 열린 시점까지(다시 받은 앱 본체 포함), 기준이 없으면 null. 구성은 runRecords와 같다: app + assets(→extra) + model = total, document·api 제외. 음수·값 없음은 그 칸 null이고 total도 null(0으로 채우지 않음). `measure.js` `bytesFromDelta`가 구현.
+- **Reason**: 지속 실행에는 회차(transfer) 기록이 없으므로, 각 기록이 자기 값을 가져야 연결 실패로 인한 누락이 생기지 않는다.
+- **Impact**: 실측(WSL2 Chrome, nomodel·int8-cpu 지속 실행·강제 새로고침) 원자료 926건의 §8.2 전송량 누락 0(own 926). 변환마다 swStats를 두 번 읽어 5분 안 연속 횟수가 조금 줄 수 있고(nomodel 8939회), SW 통계가 비동기라 변환별 바이트가 다음 기록으로 조금 밀릴 수 있다(요약 합계는 영향 없음). DEC-354 Impact의 지속 실행 누락을 대체한다.
+- **Status**: 확인 대기
+
+### DEC-361 · T38 K8 전송량 집계에서 실패 회차를 '실패 회차'로 분리
+- **Related Requirement**: PRD3 K8, T38 C5, DEC-338·349·355
+- **Issue**: `aggregate.transfer_rows`가 실패로 끝난 회차(`ok:false` 또는 `error`)도 K8 상한과 대조해, 모델을 받기 전에 실패한 int8 회차(모델 0·18 B)는 '충족', `cache_put_quota_exceeded` 회차(모델 2배 111,606,514 B)는 '미달'로 집계됐다(라운드 2 FAIL C5, 세 Evaluator 공통).
+- **Options**: ① 실패 회차를 별도 판정 값으로 보이고 충족·미달에서 뺌 ② 실패 회차를 표에서 제외 ③ 현행 유지
+- **Decision**: (generator-backend 재작업 2 초안) ①. 전송이 끝난 성공 회차(`ok:true`이고 `error` 없음)만 상한(extra+model)·자동 모델 내려받기 0·크기 표시와 대조한다. `ok:false`이거나 `error`가 있으면(ok:true여도) 바이트는 참고로 남기고 판정 값 `실패 회차`로 적는다. 판정 순서: 미수행(DEC-349) > 실패 회차 > 기록만 > 미기록 > 충족/미달. 행에 `ok`·`error`, md 표에 `성공`·`오류` 열. MEASURE.md 판정 값 목록에 반영.
+- **Reason**: 실패 회차의 바이트는 중간에 끊겼거나 중복 계산된 값이라 상한 판정 근거가 될 수 없다. 숨기지 않고 따로 보이게 해야 실패 빈도도 읽힌다.
+- **Impact**: 기존 원자료 세 묶음(integration·generator-frontend-r1·e2e/r2)에서 실패 회차를 충족·미달로 센 수 0. §8.2 전송량 회차 연결(`transfer_index`)은 여전히 실패한 transfer 기록의 bytes도 연결 원천으로 쓴다(이번에 바꾸지 않음, 후속 판단). 실패 회차 모델 바이트 이중 계수의 원인(프런트 측정 쪽 추정)은 고치지 않았다.
+- **Status**: 확인 대기
+
+### DEC-362 · T38 손 측정은 15분 이하 회차 단위로 여러 날에 나눠 진행, iPhone Railway는 환경당 3회차(깨운 직후 3·준비됨 5)
+- **Related Requirement**: R3-001, PRD3 K5·K6·K7, DEC-266·271·331·348, T38 C2·C3·C4·C5, `bench/r3/MEASURE.md` §2·§5.3
+- **Issue**: MEASURE.md는 환경마다 터널 하나 안에서 측정을 끝내도록 했고(iPhone 1~2시간 어림), iPhone Railway는 환경당 깨운 직후 5회(회당 35분 대기)라 사람이 한 번에 몇 시간을 붙잡고 있어야 한다. 사용자(PO)는 한 번에 긴 시간을 낼 수 없다.
+- **Options**: ① 현행(환경 단위 연속 측정, 깨운 직후 iPhone 환경당 5회) ② 15분 이하 회차 단위, 여러 날, iPhone Railway 환경당 5회차(깨운 직후 5) ③ ②에서 iPhone Railway를 환경당 3회차로(깨운 직후 3·준비됨 5) ④ iPhone은 준비됨만, 깨운 직후는 데스크톱 자동 측정으로 대신
+- **Decision**: ③(사용자 결정 2026-12-18). (1) 사람이 하는 측정(iPhone 기기 경로·iPhone Railway)은 한 회차 최대 15분, 필요하면 며칠에 걸쳐 회차 단위로 한다. (2) 회차마다 터널을 새로 열고 닫는다(DEC-348 ③ 유지). 출처가 바뀌므로 `init`·`reopen`은 같은 회차 안에서 먼저 내려받은 뒤 잰다. 홈 화면 웹앱은 회차마다 다시 추가한다. (3) 15분 안에 못 끝낸 측정은 그 회차의 미완 몫을 `ok:false`로 남기고 다음 회차에 다시 한다. 끝난 측정값은 유지한다. (4) iPhone Railway는 환경당 3회차: 회차마다 깨운 직후 1회, 이어서 10분 안에 준비됨 1~2회(합계 깨운 직후 3·준비됨 5). 서버가 잠든 상태(마지막 Railway 요청 뒤 35분 이상)에서만 회차를 시작한다. (5) 데스크톱 Railway 측정은 이 결정으로 바꾸지 않는다(맥 환경 제외는 DEC-364, WSL2 Chrome은 유지).
+- **Reason**: 사람 시간 제약. 판정에 쓰는 기기/Railway 중앙값 비(≤ 1.25)는 준비됨 값만 쓰므로 준비됨 5회를 지키면 판정은 그대로다. 깨운 직후는 회당 한 번만 잴 수 있어 회차 수가 곧 표본 수다.
+- **Impact**: iPhone의 깨운 직후 표본은 3회로 PRD3 K5의 '경로별 최소 5회'보다 적다. 집계표에 '표본 부족'으로 남고 판정에 쓰지 않는다(조건 차이를 이 DEC로 기록, DEC-331의 깨운 직후 25회 전부 측정 중 iPhone 몫 10회를 6회로 줄임). Railway 호출은 iPhone 몫 업로드 16·변환 32·깨우기 6으로 DEC-331 상한 안. 측정이 여러 날에 걸쳐 회차마다 네트워크·배터리 조건이 달라질 수 있어 회차마다 `env` 기록을 남긴다. T38 지시서·MEASURE.md를 회차 단위 절차로 고쳐야 한다(Planner·Generator).
+- **Status**: 승인 (사용자, 2026-12-18)
+
+### DEC-363 · T38 iPhone에서 모델 없는 WASM 경로는 측정하지 않음
+- **Related Requirement**: R3-001, PRD3 K5·K6·K7·K10, DEC-266·271·349, T36 결과, T38 C3·C4·C5
+- **Issue**: 모델 없는 WASM 경로(`nomodel`)는 T36에서 11쪽 샘플 블록 1/76·그림 0/3(제목·그림 없음)으로 품질이 크게 미달했다. iPhone 두 환경에서 이 경로의 시간·지속 실행·전송량을 재면 손 측정 4회차(약 40분)가 든다.
+- **Options**: ① 계획대로 iPhone 두 환경에서 측정 ② iPhone에서 `nomodel` 측정 안 함 ③ 홈 화면 웹앱은 시간·재열기·WebGPU만 재고 지속 실행은 Safari로 대신
+- **Decision**: ②(사용자 결정 2026-12-18). iPhone Safari·홈 화면 웹앱의 `nomodel` 경로는 C3·C4·C5 모두 재지 않고 '미수행(품질 미달 경로, DEC-363)'으로 기록한다. 데스크톱의 `nomodel` 측정과 iPhone의 `int8-cpu`·`fp32-webgpu`는 그대로 잰다. ③은 채택하지 않았다(홈 화면 웹앱도 지속 실행을 잰다).
+- **Reason**: 품질이 지원 기준에 크게 못 미치는 경로는 iPhone에서 빨라도 지원 경로가 될 수 없어 측정의 판단 가치가 낮다. 사람 측정 시간을 줄인다.
+- **Impact**: PRD3 K10 비교표의 iPhone `nomodel` 칸은 '미수행(품질 미달)'로 남고 데스크톱 값만 있다. `nomodel`은 iPhone 지원 목록에서 빠진다(T39 G1 판정에 반영). `aggregate.py`가 이 조합을 '미수행'으로 표시해야 한다(DEC-349와 같은 방식). iPhone 손 측정은 기기 경로 12회차 + Railway 6회차 = 18회차.
+- **Status**: 승인 (사용자, 2026-12-18)
+
+### DEC-364 · T38 실측 환경에서 맥미니 Safari·Chrome을 뺌(맥은 iPhone 측정 도구로만 씀)
+- **Related Requirement**: R3-001, PRD3 K5·K6·K10, DEC-271·331·332·349·362·363, T38 C2·C4·C5·C6a·C7
+- **Issue**: DEC-271은 실측 환경에 맥미니 Safari·Chrome을 넣었다. 3차 목표는 통근 중 iPhone이고, 맥 측정은 데스크톱 지원 여부와 하드웨어 GPU FP32 데스크톱 값에만 쓰인다. 맥 Railway 측정은 깨운 직후 대기만 환경당 약 3시간이다.
+- **Options**: ① 계획대로 맥 두 환경 측정 ② 맥 Railway만 빼고 기기 경로는 측정 ③ 맥 환경 전체를 뺌
+- **Decision**: ③(사용자 결정 2026-12-18). `mac-safari`·`mac-chrome`은 기기 경로(`nomodel`·`int8-cpu`·`fp32-webgpu`)와 Railway 모두 C2·C4·C5를 재지 않고 '미수행(DEC-364)'으로 기록한다. 맥미니는 측정 대상이 아니라 도구로만 쓴다(iPhone Railway 측정의 Safari 원격 웹 속성 보기, 필요하면 벤치 서버·터널). 데스크톱 측정은 WSL2 Chrome(`nomodel`·`int8-cpu` 기기 경로, Railway 깨운 직후 5·준비됨 5)만 남는다.
+- **Reason**: iPhone 판정(T39 G1)에 맥 값이 필요 없다. iPhone FP32 WebGPU는 iPhone에서 직접 잰다. 측정 시간과 Railway 호출을 줄인다.
+- **Impact**: 맥 Safari·Chrome은 3차 지원 목록에서 빠진다(DEC-271 Reason: 미수행 환경은 지원을 선언하지 않음). 하드웨어 GPU 데스크톱 FP32 값은 T38에 없다(WSL2는 DEC-349로 미수행, T37 맥 품질 실행 값은 참고로만). Railway 계획(DEC-331)의 환경이 5개에서 WSL2 Chrome·iPhone Safari·홈 화면 웹앱 3개로 줄어, 측정 몫 예상 호출은 업로드 26·변환 52·깨우기 11(WSL2 10회차 + iPhone 16회차)로 DEC-331 상한 안이다. DEC-332의 '맥 필요 항목 대기' 중 맥 환경 측정은 없어지고, iPhone Railway 경로 계측에만 맥이 필요하다. `aggregate.py`가 맥 조합을 '미수행'으로 표시해야 한다. T38 지시서·MEASURE.md 수정 필요(Planner·Generator).
+- **Status**: 승인 (사용자, 2026-12-18)
+
+### DEC-365 · T38 실측 환경을 iPhone 두 환경으로 한정(WSL2 Chrome 제외, 데스크톱 전체 미수행)
+- **Related Requirement**: R3-001, PRD3 K5·K6·K10, DEC-271·274·331·332·349·364, T38 C2·C4·C5·C6a·C7
+- **Issue**: DEC-364 뒤 데스크톱 측정 환경은 WSL2 Chrome만 남았다. 3차는 클라우드 경로가 Railway, 기기 내 경로가 iPhone이며, 기기/Railway 중앙값 비(≤ 1.25)도 iPhone에서 잰 두 경로 값으로 판정한다. WSL2 측정은 iPhone 판정에 쓰이지 않는다.
+- **Options**: ① WSL2 Chrome 유지(기기 경로·Railway 깨운 직후 5·준비됨 5) ② WSL2 Chrome 제외, iPhone만 측정
+- **Decision**: ②(사용자 결정 2026-12-18). 실측 환경은 iPhone 18 Pro Max Safari·홈 화면 웹앱 두 개뿐이다. `wsl2-chrome`의 기기 경로와 Railway는 C2·C4·C5 모두 '미수행(DEC-365)'으로 기록한다. 이미 있는 WSL2 원자료(라운드 1~3 참고 값)는 참고로만 남고 판정에 쓰지 않는다. C6a(DEC-274 Railway 출력과 T36 기준선 해시 대조)는 측정 환경이 아니라 스크립트 검사이므로 유지한다(맥에서 실행 가능). 벤치 서버·터널을 띄울 기기는 별도 결정(DEC-332 또는 후속).
+- **Reason**: 3차 목표 환경(통근 중 iPhone) 판정에 필요한 측정만 남겨 사람 시간·Railway 호출을 줄인다.
+- **Impact**: 데스크톱(Chrome·Safari)은 3차 지원 목록에서 모두 빠진다(PRD3 K6의 데스크톱 비교는 미수행, DEC-271 Reason). K10 비교표의 데스크톱 칸은 미수행이며, 데스크톱 품질 값(T36·T37·T52)은 품질 근거로만 남는다. R3-011(데스크톱 드래그 앤 드롭, P2)을 나중에 착수하면 데스크톱 경로 지원을 따로 결정해야 한다. Railway 측정 몫 예상 호출은 iPhone 업로드 16·변환 32·깨우기 6으로 줄고, C6a 몫(업로드 1·변환 3)은 그대로다. `aggregate.py`가 WSL2 조합을 '미수행'으로 표시해야 한다. Windows PC 없이 맥과 iPhone만으로 측정할 수 있다(서빙 기기 결정에 따름).
+- **Status**: 승인 (사용자, 2026-12-18)
+
+### DEC-366 · T38 회차 단위 측정의 운영 규칙: 15분 미완 기록, 장부·원자료 정본 한 곳, 예상 초과 호출 대조(C7)
+- **Related Requirement**: PRD3 K5·§8.2, DEC-269·331·350·356·362·365, T38 C3·C7·C8
+- **Issue**: DEC-362·365로 측정이 iPhone 두 환경의 15분 회차(여러 날, 맥·서빙 기기 여러 대)로 바뀌었다. ① 15분에 멈춘 몫을 원자료에 어떻게 남길지, ② 장부(`ledger.json`)와 원자료(Git 제외)가 기기마다 따로 생길 수 있는 점, ③ C7을 승인 상한(변환 100·업로드 50·깨우기 25)과 대조할지 DEC-365의 예상 호출(업로드 16·변환 32·깨우기 6 + C6a)과 대조할지, 재측정 회차가 예상을 넘기는 경우가 정해져 있지 않다.
+- **Options**: (A) 예상 호출을 새 상한으로 보고 넘으면 멈춤·사용자 승인 (B) 승인 상한을 넘지 않으면 되고 예상 대비 초과분은 회차별 이유를 기록 (C) 예상 대조 없이 승인 상한만
+- **Decision**: (Planner 임시안) ① 15분이 되면 새 반복을 시작하지 않고, 끝나지 않은 몫은 `ok:false`, `error:"session_timeout"`으로 남기며 n에 세지 않는다. ② 장부와 원자료 정본 위치는 한 기기 한 곳이며, 다른 기기에서 만든 원자료·장부 줄은 정본 위치로 옮기고 파일 이름·줄 수·SHA-256을 `docs/evidence/T38/sessions.md`에 적는다. ③ (B): C7은 승인 상한 이하(DEC-331·350·356)를 통과 기준으로 하고, 예상 호출과의 대조표를 남기며, 예상을 넘은 호출은 하나하나 장부 note·회차 기록표에 재측정·실패 회차 이유가 있어야 한다. 이유 없는 초과는 C7 FAIL이다.
+- **Reason**: 사용자가 승인한 비용 상한(DEC-331·350)은 바뀌지 않았고, DEC-362 (3)이 미완 몫의 재측정을 허용하므로 예상을 새 상한으로 두면 재측정마다 멈춘다. 대신 초과분의 근거를 남겨 비용 사용을 추적한다. 정본 한 곳은 호출 수 이중 계산·누락을 막는다.
+- **Impact**: MEASURE.md에 회차 기록표 양식·정본 위치·옮기기 절차, `aggregate.py`에 `session_timeout` 제외, 필요하면 벤치 페이지 '회차 종료' 기록(T38 갱신 절 G4·G5). 예상보다 많이 써도 승인 상한 안이면 비용은 약 $0.5~1 범위를 넘지 않는다(DEC-331 추정). (A)를 원하면 사용자 결정으로 바꾼다. 주(2026-12-18): Issue의 예상 호출(업로드 16·변환 32·깨우기 6)은 DEC-367로 측정 몫 업로드 8·변환 16·깨우기 3(+C6a 몫 업로드 1·변환 최대 3)으로 바뀌었고, ③의 대조는 이 값으로 한다.
+- **Status**: 승인 (사용자, 2026-12-18)
+
+### DEC-367 · T38 iPhone 홈 화면 웹앱의 Railway 경로는 측정하지 않음(Railway는 Safari 3회차만)
+- **Related Requirement**: R3-001, PRD3 §4(서버 대비)·K5·K6, DEC-362·365·366, T38 C3·C7
+- **Issue**: DEC-362로 iPhone Railway는 환경당 3회차(깨운 직후 3·준비됨 5), 두 환경 6회차다. 홈 화면 웹앱은 Safari와 같은 WebKit·같은 Railway 서버를 쓰고, 맥 원격 웹 속성 보기에 나타나지 않으면 어차피 측정할 수 없다.
+- **Options**: ① 두 환경 모두 Railway 3회차(6회차) ② 홈 화면 웹앱의 Railway를 빼고 Safari만 3회차
+- **Decision**: ②(사용자 결정 2026-12-18). `iphone-webapp`의 Railway 경로는 C3의 시간·전송량 모두 재지 않고 '미수행(DEC-367)'으로 기록한다. 홈 화면 웹앱의 기기 경로(`int8-cpu`·`fp32-webgpu`, 회차 ①②③)는 그대로 잰다. 홈 화면 웹앱 기기 경로의 기기/Railway 중앙값 비(≤ 1.25)는 같은 iPhone·같은 네트워크·같은 입력의 Safari Railway 준비됨 중앙값과 대조하고, 표에 '비교 기준: iphone-safari Railway(DEC-367)'를 밝힌다.
+- **Reason**: Railway 시간은 서버 처리와 네트워크가 대부분이고 두 환경이 같은 브라우저 엔진이라 차이가 작을 것으로 추정한다(측정으로 확인하지 않음). 사람 측정 시간을 줄인다.
+- **Impact**: PRD3 §4의 "같은 기기와 입력에서 각 경로를 비교"를 홈 화면 웹앱에서는 실행 모드(standalone)까지 같은 조건으로 지키지 못한다. 홈 화면 웹앱에서 Railway가 Safari와 다르게 동작할 위험(예: 웹앱의 네트워크·메모리 처리 차이)은 확인되지 않은 채 남는다. iPhone 손 측정은 기기 경로 12회차 + Railway 3회차 = 15회차. Railway 측정 몫 예상 호출은 업로드 8·변환 16·깨우기 3으로 줄고(C6a 몫 업로드 1·변환 최대 3 별도), DEC-366의 C7 예상 대조표는 이 값을 쓴다. T38 지시서 갱신 절·MEASURE.md·`aggregate.py`(미수행 표시, 비교 기준 열) 반영 필요.
+- **Status**: 승인 (사용자, 2026-12-18)
+
+### DEC-368 · T38 iPhone Safari Railway 계측은 북마클릿으로(맥 원격 웹 속성 보기 대신)
+- **Related Requirement**: R3-001, PRD3 K5·§8.2, DEC-332·364·365·367, T38 C3, `bench/r3/MEASURE.md` §5.3
+- **Issue**: MEASURE.md §5.3은 운영 앱(제품 코드 변경 0)의 Railway 경로 시간을 맥 Safari 원격 웹 속성 보기 콘솔 스니펫으로 잰다. 그러려면 측정 때마다 맥이 있어야 하고, iPhone 설정(Safari 고급 → 웹 속성 보기)을 켜야 한다. DEC-364·365 뒤 맥은 이 용도로만 남았다.
+- **Options**: ① 맥 원격 웹 속성 보기 콘솔(현행) ② 같은 계측을 iPhone Safari 북마클릿(`javascript:` 북마크)으로 실행, 결과는 화면 표시·복사 ③ 북마클릿 + 벤치 서버로 자동 전송(교차 출처 허용 필요)
+- **Decision**: ②(사용자 결정 2026-12-18). 조건: (1) 계측 코드 전체를 북마크 안에 넣고 외부 스크립트를 불러오지 않는다. (2) 운영 앱 출처에서만 동작하고 다른 출처면 아무것도 하지 않고 끝낸다. (3) 시작·끝 사건과 수집 값은 §5.3 스니펫과 같다(`basis`는 같은 정의, 시간·구간·`cacheHit`·회차 전송량 합계만, 본문·파일명·비밀번호 없음). (4) 결과는 화면에 띄우고 복사해 허용 키 검사를 거치는 가져오기 경로로 넣는다(자동 전송 없음, 벤치 서버 교차 출처 허용 없음). (5) 측정이 끝나면 북마크를 지운다. iPhone 설정 변경은 하지 않는다. 맥은 T38 실측에 필요 없다.
+- **Reason**: 맥 없이 iPhone과 서빙 기기만으로 Railway 회차를 할 수 있고, iPhone 설정을 바꾸지 않는다. 같은 코드가 같은 페이지 권한으로 돌므로 콘솔 방식과 보안 수준이 같다.
+- **Impact**: Generator가 북마클릿 원본·설치 안내·복사 결과 가져오기 경로와 그 테스트를 만들어야 한다(T38 범위 추가, 제품 코드 변경 0 유지). iOS Safari에서 북마클릿이 실제로 도는지는 첫 Railway 회차 전 확인이 필요하다(제품은 CSP를 두지 않음, 코드 확인 2026-12-18). 실패하면 ①로 돌아가는 별도 결정이 필요하다. DEC-332의 '맥 필요 항목 대기'는 없어진다.
+- **Status**: 승인 (사용자, 2026-12-18)
+
+### DEC-369 · T38 북마클릿 결과 가져오기: 벤치 페이지 붙여넣기 양식 → 기존 `POST /api/results`, 두 번 누르기, `basis: bookmarklet`
+- **Related Requirement**: PRD3 K5·§8.2, DEC-332·348·366·368, T38 C3·C9·C12, `bench/r3/railway_measure.py` `records_from_snippet`·`import`
+- **Issue**: DEC-368은 북마클릿 결과를 복사해 허용 키 검사를 거치는 가져오기 경로로 넣으라고 했지만, iPhone에서 복사한 텍스트를 서빙 기기(WSL2)의 원자료로 옮기는 방법, 운영 주소를 북마클릿에 넣는 방법, 결과를 띄우는 방식, 원자료 `basis` 값이 정해져 있지 않다.
+- **Options**: 가져오기 (a) 벤치 페이지(터널, 같은 출처)의 붙여넣기 양식이 스니펫 JSON을 `records_from_snippet`과 같은 기록으로 바꿔 기존 `POST /api/results`로 보냄 (b) 같은 양식이 새 서버 엔드포인트로 원문을 보내 서버가 변환 (c) 텍스트를 파일로 WSL2에 옮겨 `railway_measure.py import`. 결과 표시 (가) 북마클릿을 다시 누르면 결과 창 (나) 측정 중 떠 있는 버튼. `basis` ① `inspector-console` 재사용 ② 새 값 `bookmarklet`
+- **Decision**: (Planner 임시안) 가져오기 (a), 예비 (c). (b)는 터널로 여는 쓰기 엔드포인트를 늘리므로 택하지 않는다. 양식 변환은 Python `records_from_snippet`과 같은 결과임을 공용 입력·기대 파일로 Node·pytest 양쪽에서 고정한다. 결과 표시 (가): 처음 누르면 계측만 걸고 측정 중 화면에 요소를 남기지 않으며, 두 번째 누르면 결과 JSON과 복사 버튼을 띄운다. 운영 주소는 벤치 페이지 'Railway 북마클릿' 화면의 입력 칸에 PO가 넣어 `javascript:` 문자열을 만들고, 저장소·커밋에는 넣지 않는다. 북마클릿은 `location.origin`이 그 주소와 정확히 같을 때만 동작한다. `basis`는 ② `bookmarklet`(시작·끝 정의는 `inspector-console`과 같아 비교 가능, 출처 구분용).
+- **Reason**: (a)는 DEC-348이 이미 연 수집 엔드포인트만 써서 터널 공개 범위가 늘지 않고, iPhone 안에서 복사·붙여넣기만으로 끝나 다른 기기·외부 서비스로 텍스트를 옮길 필요가 없다. (가)는 측정 중 운영 앱 DOM 변화를 최소로 한다. 운영 주소를 커밋하지 않으면 북마클릿 원본이 배포 주소에 묶이지 않는다.
+- **Impact**: generator-frontend가 북마클릿 원본·문자열 생성 화면·붙여넣기 양식·Node 테스트를, generator-backend가 공용 기대 파일·pytest·`basis` 허용 값·MEASURE §5.3 개정을 맡는다(T38 갱신 절 G2a·G5·C12). 붙여넣기 때 터널을 잠깐 열어야 한다(DEC-348, 측정 15분 밖). JS 변환과 Python 변환이 어긋나면 기대 파일 테스트가 잡는다. (b)나 다른 방법을 원하면 사용자 결정으로 바꾼다.
+- **Status**: 승인 (사용자, 2026-12-18)
+
+### DEC-370 · T38 북마클릿 가져오기 기록 계약과 Railway 회차 종료 기록
+- **Related Requirement**: DEC-366·369, T38 G2a·G4·C12
+- **Issue**: 붙여넣기 양식·`import`가 만드는 기록 모양과, Railway 반복이 15분에 끊겼을 때의 기록 방법이 정해져 있지 않았다.
+- **Options**: (a) 값이 없는 first·next를 `session_timeout` 기록으로 만드는 표시를 둠 (b) 끊긴 반복은 회차 기록표에만 적음
+- **Decision**: (generator-backend 구현 2 초안) (a). `railway_measure.records_from_import`(양식 키 envId·state·rep·runId·device·os·browserVersion·connection·brightness·battery·powerSaveOff·commit·parserVersion·at·basis·sessionTimeout)가 기록을 만든다. env 선택 값은 없으면 null로 항상 두고, browser Safari·servedFrom railway·tunnel false, engineVersion=parserVersion, seq 0부터. basis 기본값과 `import` 기본값은 `bookmarklet`. sessionTimeout이면 값이 없는 1–5·6–10을 `ok:false`, `error:"session_timeout"`으로 만들고 시작하지 않은 반복은 기록하지 않는다. 공용 기대 파일 `bench/r3/tests/fixtures/t38-bookmarklet-{ready,after-wake,timeout}.json`으로 Python·JS를 고정한다.
+- **Reason**: Python과 JS 변환을 기대 파일 하나로 맞추고 DEC-366 ①(미완 몫 기록)을 원자료에 남긴다.
+- **Impact**: 양식에 회차 종료 표시가 생기고 `import` 옵션이 늘었다(`--basis`·`--session-timeout`·`--commit`·배터리 등).
+- **Status**: 확인 대기
+
+### DEC-371 · T38 집계의 미수행·실패·비교 기준 규칙
+- **Related Requirement**: DEC-349·361·362·363·364·365·366·367, T38 C2·C6
+- **Issue**: 미수행 조합을 원자료 없이 표에 내는 방법, `session_timeout` 처리, 기기/Railway 비의 비교 기준 표시가 정해져 있지 않았다.
+- **Options**: 미수행을 목록에만 둠 / 각 표에도 행으로 둠
+- **Decision**: (generator-backend 구현 2 초안) 각 표에도 행으로 둔다. 미수행 이유에 결정 ID(WSL2 fp32는 "DEC-349 · DEC-365"). 원자료가 없으면 시간 표(Railway는 준비됨·깨운 직후 각 한 행)·지속 실행·전송량 표에 "원자료 없음" 미수행 행. 시간 표 n은 `ok`이고 `error`가 없는 기록만, 실패 열은 `ok:false` 또는 `error`. 지속 실행 요약의 `session_timeout`·`tunnel_lost`는 "실패 회차". 비교 기준 열은 "<환경> Railway(결정)", `iphone-webapp`은 iphone-safari Railway(DEC-367), 미수행 Railway 행은 기준으로 쓰지 않음. iPhone Railway 깨운 직후 "표본 부족" 행에만 비고 DEC-362. 지속 실행 표에 오류 열.
+- **Reason**: C2·C6 문구("원자료 유무와 관계없이", "n에서 뺌")와 COMPOUND C-20(ok·error 먼저 거르기)을 따른다.
+- **Impact**: 기존 판정 로직 테스트 5개는 미수행 표를 고정하는 fixture로 단언을 유지했고, 빈 원자료 단언 1개는 새 규칙(미수행 행만 있음)으로 바뀌었다.
+- **Status**: 확인 대기
+
+### DEC-372 · T38 회차 운영 세부값(MEASURE)
+- **Related Requirement**: DEC-362·366·368·369, T38 G2~G4·C11
+- **Issue**: 지시서에 없는 회차 운영 세부가 필요했다.
+- **Options**: 아래 값으로 정함 / Planner에 되물음
+- **Decision**: (generator-backend 구현 2 초안) 회차 시작은 첫 측정 조작 시각. 회차 ID `S-<환경>-<경로>-<n>`·`R-safari-<n>`. Railway 장부는 회차 전체 몫(업로드 1+n·변환 2(1+n)·깨우기 1)을 한 번에 예약하고 덜 해도 돌려놓지 않으며 기록표에 적는다. 서버가 잠든 상태는 직전 R 회차 끝·C6a 시각·장부 마지막 항목 중 가장 늦은 것에서 35분 이상과 PO 개인 사용 없음으로 확인. 결과는 iPhone 메모에 임시로 두고 가져온 뒤 지움, 북마크 이름 `t38`. ①과 ②는 같은 run 조작이라 ①에서 다섯 시점이 5회 채워지면 ②를 생략하고 기록표에 적는다. ③은 과부하 시점 예 10, 숨김 시험은 다른 앱으로 한 번 나갔다 오기. 다른 기기 장부 줄은 `--note moved-<회차 ID>`로 WSL2 장부에 더함. 지난 회차 홈 화면 아이콘은 쓰지 않음. WSL2 절전은 회차 동안만 끔. C6a는 세 구간 모두 요청(북마클릿 원자료에 블록 해시 없음). `sessions.md`에 옮긴 파일·확인 기록 절.
+- **Reason**: 15분 회차와 비용 추적을 사람이 그대로 따를 수 있게 한다.
+- **Impact**: PO 절차가 정해진다. ② 회차가 줄어 기기 경로 회차 수가 G3의 12보다 적어질 수 있다. 장부는 실제보다 많이 셀 수 있다(보수적).
+- **Status**: 확인 대기
+
+### DEC-373 · T38 북마클릿 생성·동작 세부값
+- **Related Requirement**: DEC-368·369, T38 G2a·C9·C12
+- **Issue**: 출처 입력 규칙, 주소 인코딩, 확인 표시·결과 창 모양이 정해져 있지 않았다.
+- **Options**: (a) 아래 값 (b) Planner에 되물음
+- **Decision**: (generator-frontend 구현 2 초안) (a). 출처 입력은 https만(루프백 http는 리허설), 출처만 쓰고 경로는 버림, 자격 증명이 든 주소는 거절. 코드는 `void (본체)("<출처>")`를 들여쓰기 제거 뒤 `javascript:` + encodeURIComponent(약 4.9 KB). 전역은 스니펫과 같은 `__t38`·`__t38bytes`. 확인 표시 "t38 계측 시작" 0.8초. 결과 창은 읽기 전용 입력 칸 + 복사(clipboard, 안 되면 execCommand) + 닫기. 다시 누를 때마다 bytes 항목 추가(변환은 마지막 값). 원본 fetch는 window를 this로 호출. 운영 주소는 입력 칸에서만 읽고 저장하지 않음.
+- **Reason**: DEC-368 (1)~(4)를 지키면서 iOS 책갈피 주소에서 깨지지 않고 §5.3 스니펫 정의와 같게 한다.
+- **Impact**: iOS의 책갈피 주소 길이 제한은 C12 사람 확인(PO)에서 본다.
+- **Status**: 확인 대기
+
+### DEC-374 · T38 Railway 결과 붙여넣기 양식 정책
+- **Related Requirement**: DEC-367·369, T38 G2a·C12
+- **Issue**: 양식 기본값, 입력 단위, 일부 전송 실패 처리가 정해져 있지 않았다.
+- **Options**: 실패하면 전부 다시 보냄 / 남은 것만 다시 보냄
+- **Decision**: (generator-frontend 구현 2 초안) 남은 것만 다시 보냄. 화면 `/railway.html`, 환경은 `iphone-safari`만(DEC-367). 배터리 %는 level = %/100(소수 셋째). 충전·절전 끔은 예/아니오/기록 안 함. parserVersion 기본 `docling-2.157.0`, `at`은 보낸 시각(초 단위 UTC), runId 기본 `rw-<16진 8자리>`, 기기·OS·Safari 버전은 UA로 채우고 PO가 고침. 보내기 전에 서버 허용 표로 전부 검사해 하나라도 걸리면 0건. 보내다 실패하면 남은 기록만 다시 보냄(메모리, 중복 0). 성공하면 결과 칸 비움·회차 종료 해제·rep+1. JS 변환은 Python `records_from_import`와 같다.
+- **Reason**: 중복 기록이 집계 n을 부풀리지 않게 하고 기대 파일과 같게 한다.
+- **Impact**: 페이지를 닫으면 남은 기록 목록이 사라진다(PO가 같은 결과를 다시 붙여넣을 수 있다).
+- **Status**: 확인 대기
+
+### DEC-375 · T38 측정 모드 회차 종료 기록 규칙
+- **Related Requirement**: DEC-361·362·366, T38 G4·G5
+- **Issue**: 기기 경로 회차를 15분에 멈췄을 때 끝나지 않은 몫을 기록할 방법이 없었다(측정 모드는 한 반복을 B 단계 끝에만 보내고, 취소는 아무것도 보내지 않음).
+- **Options**: (a) 측정 모드에 회차 종료 버튼 (b) 기록표에만 적음
+- **Decision**: (generator-frontend 구현 2 초안) (a). 버튼 + 이유(`session_timeout`|`tunnel_lost`) + 확인 창. 진행 중 반복의 끝난 시점(시간 값이나 실제 오류 코드가 있음, transfer는 A 단계 끝, webgpu는 결과 있음)은 그대로 보내고, 나머지 시점과 남은 계획 반복(rep = 계획 순번)은 `ms:null`·`ok:false`·`error=<이유>`. A 단계 도중이면 bytes는 지금까지의 SW 통계 차이. 보내기 시작한 반복은 끝까지 보내고 다시 보내지 않음. 지속 실행은 진행 중일 때만 그때까지 값으로 요약 1건. 종료 뒤 상태 done·`ended` 기록, 1.5초 뒤 새로고침, 새 측정은 새로고침 뒤에만.
+- **Reason**: G4 "끝난 측정값 유지, 미완 몫 session_timeout"을 원자료로 남긴다.
+- **Impact**: 터널이 끊긴 채면 못 보낸 결과는 같은 출처에서만 다시 보낼 수 있다. 집계는 이 기록을 실패로 세고 n에서 뺀다(DEC-371).
+- **Status**: 확인 대기
+
+### DEC-376 · 3차 범위 재조정: 기기 내 변환 보류, 서버 변환 대기 줄이기(round-03)를 3차에 채택
+- **Related Requirement**: R3-001·002·008, PRD3 §4·§5 G1·G2, DEC-263·266·272·273, [round-03](product/rounds/round-03-server-wait.md) wait-01~07
+- **Issue**: G1에서 기기 내 변환 경로가 품질 기준에 못 미쳤다(T52: 추가 시험 PDF 6개 중 통과 INT8 1·FP32 2, 영어 순서쌍 93~96% < 98%). 속도는 준비된 Railway와 비슷한 수준이고(WSL2 Chrome 일부 실측 INT8 첫 5쪽 약 4.0초, iPhone 값 없음), 추가 전송 약 66 MB와 CPU·배터리·발열 부담이 있다. 남은 iPhone 실측(T38)을 해도 품질 판정은 바뀌지 않는다.
+- **Options**: ① 기기 내 변환을 보류하고 서버 변환의 대기를 줄이는 방향(round-03: 미리 깨우기, 다음 구간 미리 준비)을 3차에 넣음 ② 새 엔진 버전으로 품질 재시험 ③ 계획대로 iPhone 실측 뒤 T39 판정
+- **Decision**: ① (사용자 결정 2026-12-23: 기기 부담이 가장 큰 걸림돌이며 이 방향을 고수하는 것은 무모하다는 판단, "1번과 2번으로 다시 초안을 정리하자", "3차로 넣자"). R3-002(기기 내 구간 변환)와 R3-008(기기 내 미리 읽기)은 보류한다. R3-001은 지금까지의 근거(T35~T37·T52, T38 도구)로 마감하고 지원 목록의 기기 내 변환 조합은 0이다(DEC-266·271). round-03 후보 wait-01~07을 채택해 3차 요구사항으로 옮긴다.
+- **Reason**: 서버가 같은 가중치로 품질 기준을 통과하고, 사용자가 실제로 오래 기다리는 구간은 잠든 서버의 첫 변환(27.89초, T28 K5)이다. 기기 부담 없이 줄일 수 있는 대기부터 줄인다.
+- **Impact**: PRD3 요구사항 표·SPEC §13·PLAN·지시서(T39~T51)는 아직 바꾸지 않았다. 3차의 나머지(R3-003·004·005·006·007) 유지 여부가 정해진 뒤 Orchestrator가 PRD3에 옮기고 Planner가 작업을 다시 정의한다. 그 전에는 T39 이후 작업에 착수하지 않는다. `bench/r3/`와 G1 결과는 보존한다. PRD3 §5의 G2 축소안 승인 여부는 이 DEC에 포함하지 않는다(별도 결정).
+- **Status**: 승인 (사용자, 2026-12-23)
+
+### DEC-377 · 다음 구간 미리 준비는 기본 켜짐, 자동 선처리 규칙을 '바로 다음 한 구간까지 허용'으로 변경
+- **Related Requirement**: FR-003, PRD §9.3(자동 선처리 제외), R2-008, PRD3 K35, round-03 wait-04·05, CLAUDE.md·HARNESS §10 변환 규칙
+- **Issue**: 1차 PRD §9.3과 R2-008은 자동 선처리를 하지 않고 사용자가 눌렀을 때만 다음 구간을 변환하게 했다. PRD3 K35는 미리 읽기를 기기 내에서만, 기본 꺼짐으로 허용했다. round-03 wait-04는 서버에서 다음 구간을 미리 준비한다.
+- **Options**: ① 기본 켜짐, 서버에서 바로 다음 한 구간만 ② 기본 꺼짐(사용자가 켬, K35 방식) ③ 미리 준비 없음(현행)
+- **Decision**: ① (사용자 결정 2026-12-23 "기본"). 현재 구간을 읽는 동안 바로 다음 구간 하나까지만 미리 준비할 수 있다. 문서 전체 선변환과 두 구간 이상 앞선 준비는 계속 금지한다. 사용자가 직접 요청한 구간이 우선이다.
+- **Reason**: 다음 구간 대기 3.0~3.6초를 되읽기 수준(약 0.4초)으로 줄이는 것이 목적이고, 꺼 둔 기본값으로는 대부분의 사용자가 효과를 얻지 못한다.
+- **Impact**: 1차 PRD 본문은 고치지 않고 이 DEC로 변경을 기록한다. CLAUDE.md·HARNESS §10의 변환 규칙 문장, SPEC, "누르기 전 변환 0회"를 단언하는 기존 검증(Q-FR003 계열)은 구현 작업과 같은 갱신에서 바꾼다. 그때까지 제품 동작과 규칙 문장은 현행대로다. 읽지 않을 구간의 변환으로 Railway 사용량이 늘 수 있다(round-03 wait-06으로 측정, DEC-269 한도 유지). R3-005(전송 동의)를 유지하면 미리 준비는 그 문서의 전송 동의 뒤에만 돈다.
+- **Status**: 승인 (사용자, 2026-12-23)
+
+### DEC-378 · round-03 세부값 임시안: 미리 깨우는 시점·미리 준비 시작 시점·성공 기준 수치·설정 항목
+- **Related Requirement**: round-03 §2·§6(열린 질문 3~5), DEC-377, PRD3 K35·K36, DEC-269, PRD §9.3(다섯 설정 외 개인 설정 없음)
+- **Issue**: 사용자는 방향(DEC-376)과 기본 켜짐(DEC-377)을 정했고, 세부값은 정하지 않았다.
+- **Options**: 미리 깨우는 시점 (a) 앱을 열 때 (b) 새 PDF를 고르거나 미준비 구간이 있는 문서를 열 때. 미리 준비 시작 (a) 현재 구간 70% 읽음(K35와 같음) (b) 구간 표시 직후. 켜고 끄는 설정 (a) 없음 (b) 둠
+- **Decision**: (Claude 제안값, 사용자 확정 2026-12-23 "제안대로 하자") 앱을 열 때(인증이 필요하면 인증 직후) 깨운다. 현재 구간을 70% 읽고 화면이 켜져 있을 때 미리 준비를 시작한다. 켜고 끄는 설정은 두지 않는다. 성공 기준 초안: 잠든 서버에서 앱을 열고 30초 뒤 파일을 골랐을 때 첫 문단 중앙값이 준비된 서버 중앙값의 1.25배 이하, 미리 준비된 구간의 표시 대기 중앙값 1초 이하, 읽기 60·120초 조건의 도달 전 준비율 80% 이상.
+- **Reason**: 가장 이른 시점에 깨워야 모델 로드 시간을 사용자의 파일 선택 시간과 겹칠 수 있다. 70%는 낭비를 줄이면서 한 구간 변환 시간(3~6초)을 충분히 앞선다. 설정 항목을 늘리지 않는다.
+- **Impact**: 수치는 측정 전에 정한 값이다. 실측 뒤 미달이어도 결과를 보고 낮추지 않는다(PRD3 §5). 저장 구간만 읽는 날에도 서버가 깨어나 사용량이 는다(측정 필요).
+- **Status**: 승인 (사용자, 2026-12-23)
+
+### DEC-379 · T38 iPhone 실측·Railway 실측 미수행 수용과 종결(기기 내 변환 보류에 따름)
+- **Related Requirement**: T38 C3·C4·C5·C6a·C7·C8·C12, Q-R3-G1-PERF-1, PRD3 K5~K8, DEC-266·271·274·362~369·376, HARNESS §2 미수행 수용
+- **Issue**: T38은 라운드 4 PARTIAL(FAIL 0, 누적 FAIL 2)에서 PO의 iPhone 회차 실측(기기 경로 최대 12회차, Safari Railway 3회차)과 그 원자료에 딸린 항목만 남았다. DEC-376으로 측정 대상인 기기 내 변환 경로를 제품에 넣지 않기로 했다.
+- **Options**: ① 남은 실측을 "미수행"으로 수용하고 T38 `done` ② 계획대로 실측 ③ `blocked`로 둠
+- **Decision**: ① (사용자 결정 2026-12-23 "미수행으로 클로즈"). 미수행 항목: C3(iPhone 실측·WebGPU), C4(지속 실행), C5(실기기 전송량), C12의 iOS 북마클릿 동작 확인, 그리고 실측 원자료가 있어야 판정되는 C6a(Railway 기준선 동일성)·C7(비용 준수, 실제 Railway 호출 0)·C8(실측 원자료 기록 항목). 평가 기록에는 PASS가 아니라 "미수행"으로 적는다. 자동으로 판정한 항목(C1·C2·C6·C9·C10·C11·G4·의사결정 기록, C12 자동 몫)은 라운드 4 PASS를 유지한다.
+- **Reason**: 측정해도 제품 범위가 바뀌지 않는다. 대체 근거: 기기 내 변환 보류의 근거는 T52 품질 결과와 PO의 기기 부담 판단이고(DEC-376), Railway 대기 시간은 T28 K5 실측(WSL2 Chrome)이 있다.
+- **Impact**: 남는 위험: iPhone에서 기기 경로의 속도·메모리·배터리·발열·WebGPU 실행 여부를 모른 채 남는다. iPhone Safari의 Railway 대기 시간, Railway 출력과 로컬 기준선의 동일성(DEC-274)도 확인되지 않았다. 기기 내 변환을 다시 검토하려면 T38 도구(`bench/r3/MEASURE.md`)로 실측부터 한다. 지원 목록의 기기 내 조합은 0이다(DEC-266·271). round-03 구현 때 Railway 대기 시간은 새로 잰다. DEC-333~375 중 확인 대기 항목은 도구 기록으로 남는다.
+- **Status**: 승인 (사용자, 2026-12-23)
+### DEC-380 · 3차 남은 범위: 서버 대기 줄이기(R3-012·013)와 저장 구간 오프라인 읽기(R3-003·004·007)만, 전송 동의(R3-005)·구간 전송(R3-006) 보류
+- **Related Requirement**: R3-003~008·012·013, PRD3 §5 G2·G3·§11, DEC-264·265·272·376·377, [round-03](product/rounds/round-03-server-wait.md) 열린 질문 2
+- **Issue**: 기기 내 변환을 보류하면(DEC-376) 3차의 나머지 요구사항 중 무엇을 남길지 정해야 한다. PRD3 §5는 기기 내 변환을 제공할 수 없을 때 "오프라인 저장 구간 읽기 + 동의 기반 Railway" 축소안을 PO에게 제시하게 했다. 전송 동의(R3-005)는 기기에서 변환하는 다른 길이 있을 때 의미가 큰 기능이고, 지금은 거부하면 새 구간을 읽을 방법이 없다. 구간 전송(R3-006)은 다음 구간 미리 준비(DEC-377)와 함께 다시 설계해야 한다.
+- **Options**: ① 서버 대기 줄이기 + 저장 구간 오프라인 읽기(R3-003·004·007), 전송 동의·구간 전송 보류 ② 서버 대기 줄이기만(오프라인 읽기는 4차) ③ 나머지 모두 유지(전송 동의·구간 전송 포함)
+- **Decision**: ① (사용자 결정 2026-12-23, 결정 카드에서 "속도 개선 + 오프라인 읽기" 선택). 3차의 남은 범위는 R3-012(서버·모델 미리 깨우기)·R3-013(다음 한 구간 서버 미리 준비), R3-003(서버 요청 없는 저장 구간 재사용), R3-004(저장 구간 오프라인 읽기, 새 변환 오프라인 K17 제외), R3-007(보관 안내·준비 범위 알림, 실제 처리 방식 기준)이다. R3-005·R3-006은 보류한다. R3-009~011(P2)은 기존대로 별도 착수 승인 전 보류다. PRD3 §11에 요구사항별 상태와 새 인수 기준 K42~K47을 적는다.
+- **Reason**: 통근 중 끊김 없이 읽는다는 목표는 저장 구간 오프라인 읽기로 채우고, 대기는 서버 쪽에서 줄인다. 동의 단계는 지금 구조에서 대기만 늘린다.
+- **Impact**: 새 PDF는 지금처럼 전체를 서버에 보내고 서버는 30분 보관한다(DEC-147·156, 자동 재업로드 포함 현행 유지). DEC-264·265(처음 상태 서버 안 씀, 동의 범위)는 R3-005 보류 동안 적용하지 않는다. 이 범위는 PRD3 §5의 축소안("동의 기반 Railway")보다 더 줄인 것이며 PO가 승인했다. T39~T51 지시서와 PLAN·SPEC §13·QUALITY §3b는 Planner·메인 세션이 이 범위로 다시 맞춘다. 보류 항목을 되살리려면 새 결정이 필요하다.
+- **Status**: 승인 (사용자, 2026-12-23)
+
+### DEC-381 · R3 작업 재정의(2026-12-23): T53·T54 신규, T39 축소, 보류 작업 표기, 순서와 선행 변경
+- **Related Requirement**: R3-001~013, PRD3 §11, DEC-272(기존 분할)·376·377·380, HARNESS §2(Planner 호출 조건: 사용자의 새 방향)
+- **Issue**: 범위 재조정(DEC-376·380)으로 DEC-272의 작업 분할 T39~T51이 PRD3 §11과 맞지 않는다. 새 요구사항 R3-012·013에는 작업이 없고, T41·T43·T46·T47은 대상 요구사항이 보류됐으며, T40·T42·T44의 선행(T39 판정, T41 동의, T43 기기 변환)이 사라졌다.
+- **Options**: ① 작업 ID를 재사용하지 않고 새 작업 T53(R3-012)·T54(R3-013)를 더하며, 유지·축소 작업은 기존 지시서 끝의 `## 갱신 (2026-12-23, Planner)` 절을 정본으로 삼고, 보류 작업은 지시서와 PLAN 항목에 "보류, 착수하지 않음"을 적는다 ② T39~T51을 새 번호로 모두 다시 만든다 ③ 보류 작업의 지시서·PLAN 항목을 지운다
+- **Decision**: (Planner 임시안) ①. 순서: T53 → T54 → T40 → T42 → T44 → T45 → T51. T39(G1 마감 기록)는 제품 작업과 독립이며 T45 전에 끝낸다(권장 시점은 T54 뒤). 선행: T53 없음, T54 ← T53, T40 ← T54, T42 ← T40·DR-07, T44 ← T42·DR-07, T45 ← T44·T39, T51 ← T45와 P2(T48~T50)의 `done` 또는 미착수 DEC. 보류: T41·T46(DEC-380), T43·T47(DEC-376). T51의 선행에서 보류 작업은 DEC-376·380으로 갈음하고 추가 DEC를 요구하지 않는다. 보류 작업의 PROGRESS 표기는 메인 세션이 정한다(제안: 상태 `todo` 유지, 비고에 "보류(DEC-nnn), 착수하지 않음").
+- **Reason**: 사용자가 가장 먼저 원하는 것은 대기 줄이기다. T54는 T53이 만든 준비 경로 위에서 측정해야 잠든 서버의 영향이 섞이지 않는다. T40은 T53·T54와 같은 열기·구간 요청 코드를 고치므로 뒤에 두어 충돌을 줄이고, T42는 "다시 열기에 서버 요청 0"(T40)이 있어야 오프라인 재실행이 성립한다. T44는 실제 동작이 정해진 뒤 안내를 맞춘다. 지시서를 지우지 않는 것은 T18·T38 선례와 기록 보존 때문이다.
+- **Impact**: PLAN "R3 작업 안내"·항목·§3 추적표와 지시서 T39~T47·T51·T53·T54가 바뀌었다. 오프라인 읽기는 대기 줄이기 두 작업 뒤로 간다. 메인 세션이 PROGRESS 표(T53·T54 행 추가, 보류 비고), QUALITY §3b, SPEC §13.3·§13.4·§13.7의 작업 번호, 작업 지도를 맞춰야 한다. DEC-272의 G2 축소안 분기 문장은 DEC-380으로 대체된 상태다.
+- **Status**: 확인 대기
+
+### DEC-382 · T39를 G1 마감 기록으로 축소(새 측정 0, K23 추정·기기 우선 운영비 추정 해당 없음)
+- **Related Requirement**: R3-001, PRD3 K10·K11·K23, §11.1 R3-001 행("K10·K11의 마감 형식은 작업 재정의에서 정한다"), DEC-266·272·376·379·380
+- **Issue**: T39는 G1 원자료로 비교표·실패 분석·서버 의존도 벤치 추정(K23 일부)·운영비 산식·지원 목록 초안을 만들고 PO가 G1을 판정하는 작업이었다. 판정은 DEC-376·379로 이미 났고(지원 조합 0), 실기기 실측은 미수행이며, R3-005 보류로 K20~K23이 적용되지 않는다.
+- **Options**: ① 마감 기록으로 축소: 있는 원자료로 비교표(측정하지 않은 칸은 "미수행")·관측 실패 분석 3건 이상·지원 조합 0과 사유·재현 자료 위치를 남기고, K23 벤치 추정과 기기 우선 방식 운영비 추정은 "해당 없음", PO 판정은 기존 DEC 인용 ② 원래 범위대로(K23 추정 포함) ③ T39를 하지 않고 DEC만으로 G1 종결
+- **Decision**: (Planner 임시안) ①. 새 측정·Railway 호출·설치는 0이다. 운영비는 이미 기록된 Railway 실측(T28)과 산식 틀만 출처와 함께 옮기고, 미리 깨우기·미리 준비의 비용 영향은 K47(T54)에서 잰다. 원자료가 기기마다 나뉘어 있어 원자료가 없는 표는 커밋된 `bench/r3/README.md` 수치를 출처로 쓰고 그 사실을 적는다.
+- **Reason**: K10·K11은 R3-001의 인수 기준이라 ③은 기준을 건너뛴다. K23은 기기 우선 방식과 서버 방식의 비교인데 기기 경로를 제공하지 않으므로 비교할 대상이 없다. 값을 지어내지 않는다.
+- **Impact**: T39 완료 조건이 C1~C7로 바뀌고 사람 확인 항목이 없어진다. Q-R3-G1-REPORT-1 문장이 바뀌고 Q-R3-DEPEND-1은 미적용이 된다(메인 세션). 범위를 줄이는 결정이므로 사용자 확인이 필요하다. iPhone 성능 값 없이 G1을 닫는 위험은 DEC-379 그대로다.
+- **Status**: 확인 대기
+
+### DEC-383 · 미리 깨우기 서버 계약: `/api/warmup`, 변환기 생성·초기화만, 서버 준비 기록, 운영 스위치
+- **Related Requirement**: R3-012, PRD3 K42~K44, round-03 wait-01·02, DEC-025·050(지연 로드, 기동 시 선처리 없음)·090(수동 워밍)·146·155(인증)·269·378
+- **Issue**: K42는 변환 요청 없이 변환기를 준비하고 `open`·`parse`와 다른 이벤트로 기록하며 미인증 요청으로는 시작하지 않게 한다. 엔드포인트 형태, "변환기 준비"의 범위, 문서가 없는 이벤트의 기록 위치가 정해져 있지 않다. DEC-050은 "기동 시 미리 데우는 선처리는 하지 않는다"고 했다.
+- **Options**: 엔드포인트 ① 보호 경로 `POST /api/warmup`(시작, 바로 응답)와 `GET /api/warmup`(상태·기록 조회) ② `/api/health`에 준비를 얹음(공개 경로라 K42 위반) ③ 서버 기동 때 자동 로드(Railway가 깨울 때마다 로드, e2e·health가 무거워짐). 준비 범위 (a) 변환기 생성 + PDF 파이프라인 초기화까지, 어떤 PDF도 변환하지 않음 (b) 내장 합성 쪽을 한 번 변환해 추론까지 데움. 기록 (가) 세션 폴더의 서버 준비 기록 파일 (나) 메모리 상태만
+- **Decision**: (Planner 임시안) 엔드포인트 ①, 준비 범위 (a), 기록 (가). 변환기는 구간 요청 경로와 같은 인스턴스·같은 락에서 한 번만 만든다. 준비 실패는 캐시하지 않는다. 서버 준비 기록은 `server.log.jsonl`에 `warm_start`·`warm_ready`·`warm_failed`(키 `ts`·`event`·`trigger`·`elapsedMs`·`code`)이고 문서 정보는 없다. 환경 변수 `FLOWREADER_WARMUP=0`이면 끈다(운영 스위치, 사용자 설정 아님). `/api/health`와 서버 기동은 그대로 가볍다. 검증된 Docling 옵션·버전·입력 방식은 바꾸지 않는다. 로컬 사전 확인(T53 C7)에서 (a)만으로 K44 배수를 못 맞추면 구현을 멈추고 (b)를 사용자 결정으로 올린다.
+- **Reason**: 준비 시작을 인증 뒤로 묶으려면 보호 경로여야 한다. (b)는 사용자 문서는 아니지만 "문서 변환 0건"의 가장 엄격한 해석에 어긋난다. 기록 파일이 있어야 변환 로그처럼 검증 근거가 된다. DEC-090의 "사람이 다른 샘플로 데움"을 서버가 문서 없이 스스로 하는 것으로 바꾼다.
+- **Impact**: DEC-050의 "기동 시 선처리 없음"은 유지하되 "클라이언트 요청으로 변환기만 미리 준비"가 더해진다. 앱을 열 때마다 서버가 깨어나 모델을 올리므로 Railway 사용량이 늘 수 있다(비용, 사용자 확인 필요). `docling_adapter.py`를 건드리므로 T53에서 `real` 테스트와 `init_check --parser`를 돌린다. ARCHITECTURE §4·§5·§7 갱신이 필요하다(메인 세션).
+- **Status**: 확인 대기
+
+### DEC-384 · 미리 깨우기 클라이언트 규칙: 호출 시점, 일시 오류 재시도, 오프라인, 화면 복귀
+- **Related Requirement**: R3-012, PRD3 K42·K43, round-03 wait-03, DEC-155(세션 확인 실패 폴백)·279·378
+- **Issue**: DEC-378 임시안은 "앱을 열 때(인증 직후)"만 정했다. 재시도 횟수·간격, 세션 확인 자체가 깨우는 중 502를 받는 경우, 오프라인, 앱을 닫지 않고 돌아온 경우(홈 화면 웹앱)가 정해져 있지 않다.
+- **Options**: 시점 ① 페이지 로드 뒤 세션 확인이 끝난 직후와 로그인 성공 직후에만 ② ①에 더해 화면이 다시 보일 때마다(마지막 호출 뒤 일정 시간 지났으면) ③ 파일을 고를 때. 재시도 (a) `network`·502·503·504를 1·2·4·8·16초 간격 최대 5번, 세션 확인과 준비 호출 모두 (b) 재시도 없음
+- **Decision**: (Planner 임시안) 시점 ①, 재시도 (a). 오프라인(`navigator.onLine === false`)이면 시도하지 않고 연결 회복 때도 호출하지 않는다. 재시도 중과 최종 실패 뒤에도 오류 문구·알림은 0이다. `warming`이면 2초 간격으로 최대 90초 상태를 조회한다. 401은 기존 비밀번호 화면 경로다. 파일 선택 흐름은 준비를 기다리지 않는다. 상태는 `data-warm-state` 속성으로만 내보낸다(표시는 T44).
+- **Reason**: ①은 DEC-378 문언 그대로다. ②는 사용자가 확정하지 않은 새 시점이고 서버가 깨는 횟수를 늘린다. 세션 확인이 502로 실패한 채 "제한 없음"으로 넘어가면 준비 호출이 401을 받아 깨우기가 늦어지므로 세션 확인도 다시 시도한다.
+- **Impact**: iOS 홈 화면 웹앱은 다시 불러오지 않고 되살아나는 경우가 많아, 그때는 미리 깨우기가 돌지 않고 잠든 서버의 첫 구간 대기가 지금과 같다. ②를 넣을지는 사용자 결정이 필요하다(비용과 체감의 교환). 세션 확인이 재시도하는 동안 비밀번호 화면이 최대 약 31초 늦게 뜰 수 있다.
+- **Status**: 확인 대기
+
+### DEC-385 · 미리 준비 서버 계약: 구간 API `purpose`, 로그 `source`, 서버 제한, 사용자 우선, 재업로드 없음, 보관 갱신
+- **Related Requirement**: R3-013, PRD3 K45~K47, round-03 wait-04~06·열린 질문 7, DEC-050(직렬화)·055·056·147·156·269·377
+- **Issue**: 미리 준비 요청의 API 형태, 변환 로그에서 사용자 요청과 구분하는 방법, "바로 다음 한 구간만·전체 선변환 0"을 서버에서 지키는 방법, 직렬화된 변환에서 사용자 요청을 먼저 처리하는 방법, 서버가 문서를 잊은 경우, 30분 보관과의 관계가 정해져 있지 않다. 진행 중인 Docling 변환을 끊을 수 있는지는 확인되지 않았다.
+- **Options**: API ① 기존 구간 API 본문에 `purpose:"prefetch"` ② 별도 엔드포인트. 우선순위 (a) 미리 준비는 변환 락을 기다리지 않고, 바쁘면 `skipped`로 바로 돌아옴. 진행 중 변환은 끊지 않음 (b) 우선순위 대기열 (c) 진행 중 변환 중단. 문서 만료 (가) 미리 준비는 재업로드하지 않음 (나) 자동 재업로드. 보관 (A) 미리 준비도 마지막 접근 갱신 (B) 갱신하지 않음
+- **Decision**: (Planner 임시안) ①·(a)·(가)·(A). 서버 제한: 정확한 5쪽 창이고 첫 창이 아니며, 바로 앞 창이 이 서버 세션에서 사용자 요청으로 `done` 응답된 적이 있을 때만 변환한다(미리 준비된 창을 디딤돌로 삼지 못함). 응답에는 본문 블록을 넣지 않는다. 로그: `segment_request`·`parse`·`cache_hit`·`parse_failed`에 `source`(`user`|`prefetch`)를 항상 쓰고 이벤트 `prefetch_skipped`를 더한다(이벤트 6종, 허용 키 14개). 환경 변수 `FLOWREADER_PREFETCH=0`이면 끈다(운영 스위치).
+- **Reason**: 같은 캐시·합치기 경로를 쓰면 "같은 구간은 한 번만 변환해 같은 결과"가 기존 구조로 성립한다. 락을 기다리지 않으면 미리 준비가 사용자 요청 앞에 줄 설 수 없다. 변환 중단은 검증된 파서 호출 방식을 건드리고 확인되지 않았다. 사용자가 누르지 않았는데 PDF 전체를 다시 올리는 것은 "바로 다음 한 구간까지"의 허용 범위를 넘는다. 미리 준비는 화면이 켜져 읽는 중에만 생기므로 "읽는 동안만 보관" 안내와 어긋나지 않는다.
+- **Impact**: 미리 준비가 변환 중일 때 다른 창을 요청한 사용자는 최대 한 구간 변환 시간만큼 더 기다린다(K46에 따라 측정해 기록). 다시 연 저장 문서는 서버가 문서를 잊었으면 미리 준비가 돌지 않는다. 읽지 않을 구간의 변환으로 Railway 사용량이 늘 수 있다(비용, 사용자 확인 필요). 로그 키 13개를 단언하던 기존 테스트와 ARCHITECTURE §2·§4·§5가 바뀐다.
+- **Status**: 확인 대기
+
+### DEC-386 · 미리 준비 클라이언트 규칙: 읽은 비율·화면 켜짐의 정의, 시도 상한, 결과를 미리 넣지 않음
+- **Related Requirement**: R3-013, PRD3 K45·K46, DEC-005(되읽기도 서버에 요청)·159(다음 구간 규칙)·377·378
+- **Issue**: K45의 "현재 구간을 70% 읽었고", "화면이 켜져 있으며", "바로 다음 구간"이 측정 가능한 정의가 아니다. 미리 준비 응답을 클라이언트가 어떻게 쓰는지, 실패·바쁨 때 다시 시도하는지도 없다.
+- **Options**: 읽은 비율 ① (뷰포트 하단 − 현재 창 첫 쪽 상단) ÷ 현재 창 높이 ② 뷰포트 상단 기준 ③ 읽은 시간 기준. 결과 사용 (a) 화면·세션·IndexedDB에 넣지 않고, 사용자가 누르면 기존 요청으로 서버 `cache_hit`을 받음 (b) 받은 블록을 메모리에 두었다가 누르면 요청 없이 표시 (c) 받자마자 화면에 이어 붙임
+- **Decision**: (Planner 임시안) ①·(a). 현재 창은 뷰포트 상단 블록이 속한 준비된 창, "바로 다음 구간"은 그 창 바로 뒤 창이다(DEC-159의 "뒤의 첫 미준비 창"이 아님). 화면 켜짐은 읽기 화면이고 `document.visibilityState === "visible"`. 오프라인·사용자 요청 진행 중·미리 준비 진행 중에는 보내지 않는다. 창마다 `done`·`failed`는 1회로 끝, `skipped(busy)`만 5초 뒤부터 최대 3회. `disabled`·401·`document_not_found`·`not_adjacent`면 그 문서에서 중단하고 비밀번호 화면으로 보내지 않는다. 숨김·문서 전환 때 진행 중 요청을 abort한다. 미리 준비는 사용자 요청의 진행 표시·버튼 상태를 바꾸지 않는다.
+- **Reason**: 하단 기준은 "화면에 드러난 분량"이라 읽기 진행과 가깝고 계산이 단순하다. (a)는 구간 패널의 "준비됨"이 실제로 연 구간만 가리키게 하고(K31), 사용자가 연 것이 로그의 `cache_hit(source=user)`로 남아 K47의 연 비율을 로그만으로 계산할 수 있으며, 화면 변경이 없다. 되읽기 대기는 약 0.4초(T28)로 K46의 1초 기준 안이다.
+- **Impact**: 화면보다 짧은 창은 표시 직후 비율을 넘겨 바로 미리 준비가 시작된다. 미리 준비된 구간은 사용자가 열기 전에는 브라우저에 저장되지 않아 오프라인에서 읽을 수 없다. (b)·(c)로 바꾸려면 디자인 라운드와 K31 판정 규칙이 함께 바뀐다.
+- **Status**: 확인 대기
+
+### DEC-387 · R3-012·013의 화면 표시는 T44(DR-07)에서, T53·T54는 화면 변경 0으로 진행, DR-07 요청 범위 갱신
+- **Related Requirement**: R3-007·012·013, PRD3 K32·K43("준비 상태는 색이 아닌 글자로 알린다"), §11.1 R3-007 행, round-03 §5(화면), DEC-276, HARNESS §9
+- **Issue**: DEC-276은 R3 화면 변경에 승인된 디자인 라운드를 요구한다. K43의 준비 상태 표시와 미리 준비 표시를 T53·T54에 넣으면 대기 줄이기 구현이 DR-07 승인을 기다려야 한다. DEC-276의 DR-07 요청 범위에는 보류된 동의·기기 변환 화면이 들어 있다.
+- **Options**: ① T53·T54는 보이는 변화 0(상태는 `data-*` 속성으로만)으로 라운드 없이 진행하고, 표시와 K43 마지막 문장의 판정은 T44에서 DR-07로 한다 ② T53·T54가 표시까지 맡고 DR-07 승인을 선행으로 둔다 ③ 기존 토큰으로 라운드 없이 표시(DEC-160 방식)
+- **Decision**: (Planner 임시안) ①. DR-07 요청 범위(갱신): 오프라인 상태, 오프라인 읽기 준비 상태(준비됨·준비 중·실패·업데이트 대기)와 취소·다시 준비 수단, 오프라인에서 새 PDF·미준비 구간을 변환할 수 없다는 안내, 저장소 보존 비보장 안내(T42) / 문서 열기 첫 화면 배치(360×640·390×844), 기기 저장·서버 보관 구분, 안내 문구, 불연속 준비 범위 표현, 서버 준비 상태 표시, 다음 구간 미리 준비 표시(두지 않는 것도 선택지), 북마크 문단을 찾지 못한 경우 안내, 저장 실패 안내(T44). 처리 방식·동의 시트·기기 변환 상태·선택 모델·구간 전송 안내·미리 읽기 설정은 요청하지 않는다.
+- **Reason**: PRD3 §11.1이 R3-007에 "R3-012·013의 준비 상태 표시를 포함한다"고 적었다. 미리 깨우기와 미리 준비는 뒤에서 도는 동작이라 표시 없이도 효과가 난다. T40이 화면 변경 0으로 라운드 없이 가는 DEC-276의 선례와 같다.
+- **Impact**: T44가 끝나기 전에는 서버 준비 상태가 화면에 보이지 않는다(K43 마지막 문장은 그때까지 판정 전). 메인 세션이 외부 디자이너에게 DR-07을 갱신된 범위로 요청해야 하며, T42·T44는 그 승인을 기다린다. T53·T54·T40은 기다리지 않는다.
+- **Status**: 확인 대기
+
+### DEC-388 · T40 범위 축소: 엔진별 저장 구조(IndexedDB v2) 이전을 하지 않고 현행 키 유지
+- **Related Requirement**: R3-003, PRD3 K12·K13, §11.1 R3-003 행("엔진은 서버 Docling 하나다"), DEC-158·267·277·376
+- **Issue**: T40은 기기 엔진 결과를 함께 담기 위해 IndexedDB를 v2로 옮기고 구간·그림·북마크에 엔진 묶음 키를 넣게 했다. 기기 내 변환이 보류되어 엔진은 서버 Docling 하나다. K12는 "문서 ID, 엔진·모델·설정·스키마 버전, 시작·끝 쪽을 구분"하라고 한다.
+- **Options**: ① v2 이전·엔진 키·북마크 엔진 키를 하지 않고 현행 키 `[documentId, parserVersion, startPage, endPage]`를 유지, 저장 값에 `schemaVersion`만 추가(IndexedDB 버전 불변) ② 원래대로 v2 이전(서버 엔진 하나만 담음) ③ 스키마 버전도 넣지 않음
+- **Decision**: (Planner 임시안) ①. 파서 버전 문자열이 엔진·모델·설정을 대표한다고 본다(검증된 설정은 DEC-001·014·019~021로 고정). 설정이나 모델을 바꾸는 날에는 파서 버전 문자열도 함께 바꿔야 한다. 기기 엔진을 되살릴 때 엔진별 구조를 다시 설계한다. DEC-277(엔진 혼합·북마크 엔진 간 대응)은 그때까지 적용할 대상이 없다.
+- **Reason**: 실제 사용자 기기의 저장 데이터를 옮기는 일은 PDF를 잃을 위험이 있는데, 엔진이 하나인 동안에는 얻는 것이 없다(불필요한 구조 금지). 현행 키가 이미 문서·버전·쪽 범위로 결과를 격리한다.
+- **Impact**: K12의 "모델·설정" 구분은 별도 필드가 아니라 파서 버전 문자열과 고정 설정으로 충족한다고 해석한 것이다. 범위를 줄이는 결정이므로 사용자 확인이 필요하다. T40 완료 조건 C1·C2·C3·C4·C12와 Q-R3-STORE-1 문장이 바뀐다.
+- **Status**: 확인 대기
+
+### DEC-389 · R3-005 보류에 따른 T42·T44·T45 전제 변경(오프라인에서 서버가 필요한 조작, 연결 회복, 상태 목록, K23 대체)
+- **Related Requirement**: R3-004·007, PRD3 K16·K19·K30, §1.1(연결 회복), §11.1·§11.3, DEC-279·380·384·385
+- **Issue**: T42·T44·T45 지시서는 "서버 선택·동의"(R3-005)와 기기 변환(R3-002)을 전제로 쓰였다. 동의가 없으면 오프라인에서 "서버 선택지 비활성", "연결 회복으로 자동 전송 0(사용자가 서버 선택·동의해야 함)", K30의 상태 목록(초기화·동의 포함), T45의 K23 실측이 그대로 성립하지 않는다.
+- **Options**: 오프라인 조작 ① 새 PDF·미준비 구간 요청을 서버에 보내지 않고 "오프라인에서는 변환할 수 없음"을 알림 ② 요청을 보내 기존 `network` 오류로 처리. 연결 회복 (a) 막혔거나 실패한 사용자 요청을 자동으로 다시 보내지 않음(대기열 없음), 미리 깨우기는 회복 때 호출하지 않음, 미리 준비는 조건이 다시 성립하면 평소대로 (b) 회복 때 자동 재시도. T45 (가) K23 실측을 빼고 K44·K46·K47 증거의 판정 커밋 유효성 확인으로 대체 (나) K23 유지
+- **Decision**: (Planner 임시안) ①·(a)·(가). K30 상태 목록은 서버 준비 중·준비됨·준비 실패, 오프라인 자산 내려받는 중, 변환 중, 오프라인, 실패, 다시 시도, 다음 구간 미리 준비 중·미리 준비됨이며 "초기화"·"동의"는 제외한다. 안내하는 처리 방식은 한 가지(PDF 전체 전송, 서버 30분 보관, 기기 저장)다. T42 선행은 T41에서 T40으로, T44 선행은 T43에서 T42로 바꾼다. 세션 확인이 재시도를 다 쓰고도 네트워크 오류이면 T42부터 "오프라인" 상태로 본다(DEC-279 ①).
+- **Reason**: PRD3 §11.1이 R3-004에 "오프라인에서 새 PDF와 미준비 구간은 변환할 수 없음을 알리고", R3-007에 "동의·기기 변환 상태 표시는 제외"라고 적었다. PRD3 §1.1의 "연결이 돌아왔다는 이유로 전송을 시작하지 않는다"는 사용자가 요청하지 않은 문서 전송을 막는 취지로, 대기열을 두지 않는 것으로 지킨다. 미리 준비는 DEC-377이 허용한 범위이고 PDF를 올리지 않는다.
+- **Impact**: T42 C5·C8·C9·C13과 새 C14, T44 C2·C5~C7과 새 C9·C10, T45 C1~C10이 바뀐다. Q-R3-OFFLINE-1·2, Q-R3-NOTICE-1, Q-R3-G2-1 문장을 고쳐야 한다(메인 세션). 서버 의존도·비용 비교(§4 "서버 의존도" 지표)는 3차에서 판정하지 않는다(PRD3 §11.3).
+- **Status**: 확인 대기
+
+### DEC-390 · 화면 복귀 때는 서버를 다시 깨우지 않음(DEC-384 해당 부분 확정), T53·T54 Railway 측정 상한 사전 승인
+- **Related Requirement**: R3-012·013, PRD3 K44·K46·K47, DEC-269·378·384, T53 C8, T54 C7
+- **Issue**: 착수 전에 사용자가 정할 것으로 올린 세 가지 가운데 DEC-378을 뺀 둘이다. ① iPhone 홈 화면 웹앱은 새로 불러오지 않고 되살아나는 일이 많은데, DEC-384 임시안은 페이지 로드·로그인 직후에만 깨우고 화면 복귀 때는 깨우지 않는다. ② T53 C8과 T54 C7은 Railway 실측이 필요하고 DEC-269는 호출 수와 예상 비용의 사전 승인을 요구한다.
+- **Options**: ① 초안대로(복귀 때 다시 깨우지 않음, 제안한 호출 상한) ② 화면 복귀 때도 깨움 ③ 측정 횟수 조정
+- **Decision**: ① (사용자 결정 2026-12-23 "제안대로 하자"). 화면 복귀 때는 다시 깨우지 않는다. 호출 상한: T53 C8은 깨우기 12·업로드 12·변환 12, T54 C7은 업로드 3·변환 30(미리 준비 포함)·깨우기 3. 사용량 알림 $5·하드 한도 $10은 그대로이며 닿으면 멈추고 보고한다.
+- **Reason**: 복귀 때마다 깨우면 서버가 깨는 횟수와 사용량이 늘고, 사용자가 확정한 시점(DEC-378 "앱을 열 때")을 넘는다. 호출 상한은 K44(조건별 5회 이상)·K43(앱 열기 10회)·K46·K47(실제 10분 읽기)에 필요한 최소에 여유를 둔 값이다.
+- **Impact**: 예상 비용(추정): 2026-12-14까지 누적 실측이 메모리 334.93 GB·분 = $0.0775, 합계 $0.0954였다. 깨울 때마다 10분쯤 켜져 있다고 보고 메모리 3 GB를 가정하면 깨우기 15회가 약 450 GB·분, 약 $0.10이고 CPU를 더해도 두 작업 합계 $1 미만으로 본다. 메모리 크기는 가정이므로 측정 전후 사용량을 기록해 대조한다(T53 C8·T54 C7). 홈 화면 웹앱이 되살아난 뒤 서버가 잠들어 있으면 첫 구간은 지금처럼 오래 걸릴 수 있다(T53 C8에서 관찰해 기록, 필요하면 새 결정). 실측에 쓸 배포 환경(PR 미리보기 우선)과 운영 배포는 이 승인에 포함하지 않는다. DEC-384의 나머지(재시도 간격 등)와 DEC-381~383·385~389는 확인 대기 그대로다.
+- **Status**: 승인 (사용자, 2026-12-23)
+
 ## 부록 A. T02(S1) 파서 검증 결과 (DEC-001·014·019·020·021 근거) — 2026-12-09
 
 환경: Docling 2.157.0, docling-core 2.110.0, torch 2.15.0, Windows 11. 입력은 `samples/sample-11p.pdf`에서 pypdfium2로 구간 쪽만 뽑은 임시 PDF. 정답표는 수정하지 않았다. 원본 출력은 `spike/out/`.
@@ -3674,10 +4273,78 @@
 | DEC-328 | PRD 작성자 확인 대상 아님(G1 벤치) | T52 C7 채점 불변 확인의 기준 파일: T37 라운드 3 재채점 사본 | 확인 대기 |
 | DEC-329 | PRD 작성자 확인 대상 아님(G1 벤치) | 회전 쪽 래스터 틀: 보이는 방향 유지(벤치 코드 변경 0), 품질 판단은 T39로 | 확인 대기 |
 | DEC-330 | PRD 작성자 확인 대상 아님(G1 벤치) | 서버 Docling 기준선 값 재해석: DEC-290 참고값(en-a 94.8%·en-c 96.0%)은 T36 WSL2 실행 값 | 확인 대기 |
+| DEC-331 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 측정 계획 승인: 최대 변환 100·업로드 50·깨우기 25회, 깨운 직후 25회 전부 측정 | 승인 (사용자, 2026-12-17) |
+| DEC-332 | PRD 작성자 확인 대상 아님(G1 측정) | T38 iPhone HTTPS: WSL2 프로젝트 폴더의 cloudflared quick tunnel, 맥 필요 항목은 대기 | 승인 (사용자, 2026-12-17) |
+| DEC-333 | PRD 작성자 확인 대상 아님(G1 측정) | T38 결과 수집 계약: serve.py `RESULT_SCHEMA`(t38-v1) 허용 목록·크기 상한 | 확인 대기 |
+| DEC-334 | PRD 작성자 확인 대상 아님(G1 측정) | T38 측정 시점·기준(basis) 정의 | 확인 대기 |
+| DEC-335 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 데스크톱 측정 방법: 화면 조작·회차별 사본·준비됨/깨운 직후 판정 | 확인 대기 |
+| DEC-336 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 호출 수 장부: 요청 전 예약, C6a도 같은 상한 안 | 확인 대기 |
+| DEC-337 | PRD 작성자 확인 대상 아님(G1 측정) | T38 C6a 비교 규칙: documentId 접두사 정규화, T36 manifest 기준 | 확인 대기 |
+| DEC-338 | PRD 작성자 확인 대상 아님(G1 측정) | T38 집계 규칙(`aggregate.py`): 판정 값·표본 부족·비 계산·상한 | 확인 대기 |
+| DEC-339 | PRD 작성자 확인 대상 아님(G1 측정) | T38 cloudflared 판·검증: 2026.12.1, 릴리스 본문·GitHub digest 이중 대조 | 확인 대기 |
+| DEC-340 | PRD 작성자 확인 대상 아님(G1 측정) | T38 iPhone·맥 Safari Railway 계측: 원격 웹 속성 보기 콘솔 스니펫 + import | 확인 대기 |
+| DEC-341 | PRD 작성자 확인 대상 아님(G1 측정) | T38 벤치 저장소: 벤치 전용 Service Worker + Cache Storage | 확인 대기 |
+| DEC-342 | PRD 작성자 확인 대상 아님(G1 측정) | T38 다섯 시점의 측정 범위와 순서 | 확인 대기 |
+| DEC-343 | PRD 작성자 확인 대상 아님(G1 측정) | T38 측정 입력: 시험 문서 목록 + 입력 저장소(파일 선택기 없음) | 확인 대기 |
+| DEC-344 | PRD 작성자 확인 대상 아님(G1 측정) | T38 구간 결과 캐시 기본 끔 | 확인 대기 |
+| DEC-345 | PRD 작성자 확인 대상 아님(G1 측정) | T38 지속 실행(K7) 설계값: 30회·5분, 전후 5회, 워치독 120초, 기록 상한 400·실패 30(종료 상한 없음) | 확인 대기 |
+| DEC-346 | PRD 작성자 확인 대상 아님(G1 측정) | T38 브라우저 값을 serve.py 스키마로 옮기는 규칙(envId 판별·기본값·commit 필수) | 확인 대기 |
+| DEC-347 | PRD 작성자 확인 대상 아님(G1 측정) | T38 벤치 전용 standalone 메타(`bench-manifest.json`) | 확인 대기 |
+| DEC-348 | PRD 작성자 확인 대상 아님(G1 측정) | T38 터널로 수집 엔드포인트(쓰기)와 `/models/`를 공개: DEC-332 범위 확장 여부 | 승인 (사용자, 2026-12-17) |
+| DEC-349 | PRD 작성자 확인 대상 아님(G1 측정) | T38 WSL2 Chrome의 fp32-webgpu 경로는 미수행(SwiftShader, 하드웨어 GPU 아님) | 승인 (사용자, 2026-12-17) |
+| DEC-350 | PRD 작성자 확인 대상 아님(G1 측정) | T38 C6a 호출을 측정 상한과 따로 별도 승인(업로드 1·변환 최대 3) | 승인 (사용자, 2026-12-17) |
+| DEC-351 | PRD 작성자 확인 대상 아님(G1 측정) | T38 벤치 저장 실패 코드(`cache_put_*`)와 저장소 사용량 측정 | 확인 대기 |
+| DEC-352 | PRD 작성자 확인 대상 아님(G1 측정) | T38 소프트웨어 WebGPU 어댑터에서 fp32-webgpu 측정 시작 거절(DEC-349 구현·일반화) | 확인 대기 |
+| DEC-353 | PRD 작성자 확인 대상 아님(G1 측정) | T38 증거 경로(evidencePath)는 수집 서버가 채운다 | 확인 대기 |
+| DEC-354 | PRD 작성자 확인 대상 아님(G1 측정) | T38 시간 기록과 전송량의 연결 규칙 | 확인 대기 |
+| DEC-355 | PRD 작성자 확인 대상 아님(G1 측정) | T38 집계 판정 보완: 지속 실행 5분, K8 모델 포함 상한, DEC-349 미수행 | 확인 대기 |
+| DEC-356 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 장부의 C6a 몫(DEC-350 구현) | 확인 대기 |
+| DEC-357 | PRD 작성자 확인 대상 아님(G1 측정) | T38 루프백 리허설에서 서버 상태 조건은 기록만 함 | 확인 대기 |
+| DEC-358 | PRD 작성자 확인 대상 아님(G1 측정) | T38 측정 저장소 조건: 디스크 영속 프로필, iPhone 누적 확인, 터널 닫힘 확인 | 확인 대기 |
+| DEC-359 | PRD 작성자 확인 대상 아님(개발 운영) | task-pipeline: Generator `dec_drafts`가 있으면 평가 전 STOPPED_DEC, 재개는 verify_only·매번 사용자 확인 | 승인 (사용자, 2026-12-17) |
+| DEC-360 | PRD 작성자 확인 대상 아님(G1 측정) | T38 지속 실행 기록의 전송량(PRD3 §8.2) 정의: 각 기록이 자기 bytes | 확인 대기 |
+| DEC-361 | PRD 작성자 확인 대상 아님(G1 측정) | T38 K8 전송량 집계에서 실패 회차를 '실패 회차'로 분리 | 확인 대기 |
+| DEC-362 | PRD 작성자 확인 대상 아님(G1 측정) | T38 손 측정 15분 회차 단위, iPhone Railway 환경당 3회차 | 승인 (사용자, 2026-12-18) |
+| DEC-363 | PRD 작성자 확인 대상 아님(G1 측정) | T38 iPhone 모델 없는 경로 미수행 | 승인 (사용자, 2026-12-18) |
+| DEC-364 | PRD 작성자 확인 대상 아님(G1 측정) | T38 실측 환경에서 맥 Safari·Chrome 제외 | 승인 (사용자, 2026-12-18) |
+| DEC-365 | PRD 작성자 확인 대상 아님(G1 측정) | T38 실측 환경을 iPhone 두 환경으로 한정(데스크톱 미수행) | 승인 (사용자, 2026-12-18) |
+| DEC-366 | PRD 작성자 확인 대상 아님(G1 측정) | T38 15분 미완 `session_timeout`, 장부·원자료 정본 한 곳, C7 승인 상한 + 예상 초과분 이유 기록 | 승인 (사용자, 2026-12-18) |
+| DEC-367 | PRD 작성자 확인 대상 아님(G1 측정) | T38 홈 화면 웹앱 Railway 미수행, 비교 기준은 Safari Railway | 승인 (사용자, 2026-12-18) |
+| DEC-368 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Safari Railway 계측 북마클릿(복사 방식, 외부 스크립트 없음) | 승인 (사용자, 2026-12-18) |
+| DEC-369 | PRD 작성자 확인 대상 아님(G1 측정) | T38 북마클릿 결과는 벤치 페이지 붙여넣기 → 기존 수집 엔드포인트(예비 `import`), 두 번 누르기, 운영 주소 입력 칸 | 승인 (사용자, 2026-12-18) |
+| DEC-370 | PRD 작성자 확인 대상 아님(G1 측정) | T38 북마클릿 가져오기 기록 계약과 Railway 회차 종료 기록 | 확인 대기 |
+| DEC-371 | PRD 작성자 확인 대상 아님(G1 측정) | T38 집계의 미수행·실패·비교 기준 규칙 | 확인 대기 |
+| DEC-372 | PRD 작성자 확인 대상 아님(G1 측정) | T38 회차 운영 세부값(MEASURE) | 확인 대기 |
+| DEC-373 | PRD 작성자 확인 대상 아님(G1 측정) | T38 북마클릿 생성·동작 세부값 | 확인 대기 |
+| DEC-374 | PRD 작성자 확인 대상 아님(G1 측정) | T38 Railway 결과 붙여넣기 양식 정책 | 확인 대기 |
+| DEC-375 | PRD 작성자 확인 대상 아님(G1 측정) | T38 측정 모드 회차 종료 기록 규칙 | 확인 대기 |
+| DEC-376 | PRD 작성자 확인 대상 아님(3차 범위) | 3차 범위 재조정: 기기 내 변환(R3-002·008) 보류, 서버 변환 대기 줄이기(round-03)를 3차에 채택 | 승인 (사용자, 2026-12-23) |
+| DEC-377 | PRD 작성자 확인 권장(PRD §9.3 자동 선처리 제외의 변경) | 다음 구간 미리 준비는 기본 켜짐, 자동 선처리 규칙을 '바로 다음 한 구간까지 허용'으로 변경 | 승인 (사용자, 2026-12-23) |
+| DEC-378 | PRD 작성자 확인 대상 아님(3차 범위) | round-03 세부값 임시안: 미리 깨우는 시점(앱을 열 때)·미리 준비 시작(70% 읽음)·성공 기준 수치·켜고 끄는 설정 없음 | 승인 (사용자, 2026-12-23) |
+| DEC-379 | PRD 작성자 확인 대상 아님(G1 측정) | T38 iPhone 실측·Railway 실측 미수행 수용과 종결(기기 내 변환 보류에 따름) | 승인 (사용자, 2026-12-23) |
+| DEC-380 | PRD 작성자 확인 대상 아님(3차 범위) | 3차 남은 범위: 서버 대기 줄이기(R3-012·013)와 저장 구간 오프라인 읽기(R3-003·004·007)만, 전송 동의(R3-005)·구간 전송(R3-006) 보류 | 승인 (사용자, 2026-12-23) |
+| DEC-381 | PRD 작성자 확인 대상 아님(3차 작업 계획) | R3 작업 재정의: T53·T54 신규, T39 축소, T41·T43·T46·T47 보류 표기, 순서 T53→T54→T40→T42→T44→T45→T51 | 확인 대기 |
+| DEC-382 | PRD 작성자 확인 대상 아님(G1 마감) | T39를 G1 마감 기록으로 축소: 새 측정 0, K23 벤치 추정·기기 우선 운영비 추정 해당 없음, PO 판정은 DEC-376·379·380 인용 | 확인 대기 |
+| DEC-383 | PRD 작성자 확인 대상 아님(3차 범위, 비용) | 미리 깨우기 서버 계약: 인증이 필요한 `/api/warmup`, 변환기 생성·초기화만(어떤 PDF도 변환 안 함), 서버 준비 기록, 운영 스위치 | 확인 대기 |
+| DEC-384 | PRD 작성자 확인 대상 아님(3차 범위) | 미리 깨우기 클라이언트 규칙: 페이지 로드·로그인 직후에만, 일시 오류 재시도, 오프라인 시도 0, 화면 복귀 때 다시 깨우지 않음 | 확인 대기 |
+| DEC-385 | PRD 작성자 확인 권장(FR-003 자동 선처리 변경의 세부, 비용) | 미리 준비 서버 계약: 구간 API `purpose`, 로그 `source` 키, 앞 창을 사용자가 연 경우에만 다음 한 창, 락을 기다리지 않음, 재업로드 없음, 보관 갱신 | 확인 대기 |
+| DEC-386 | PRD 작성자 확인 권장(FR-003 자동 선처리 변경의 세부) | 미리 준비 클라이언트 규칙: 읽은 비율은 뷰포트 하단 기준, 창마다 시도 상한, 결과를 화면·저장소에 미리 넣지 않고 누를 때 서버 캐시 적중으로 받음 | 확인 대기 |
+| DEC-387 | PRD 작성자 확인 대상 아님(디자인 운영) | 서버 준비·미리 준비 표시는 T44(DR-07)에서, T53·T54는 화면 변경 0으로 라운드 없이, DR-07 요청 범위 갱신 | 확인 대기 |
+| DEC-388 | PRD 작성자 확인 대상 아님(3차 범위) | T40 범위 축소: 엔진별 저장 구조(IndexedDB v2) 이전을 하지 않고 현행 키 유지, 값에 스키마 버전만 추가 | 확인 대기 |
+| DEC-389 | PRD 작성자 확인 대상 아님(3차 범위) | 전송 동의 보류에 따른 변경: 오프라인에서는 새 변환 불가 안내, 연결 회복 때 자동 재전송 없음, 상태 목록에서 초기화·동의 제외, K23 대신 K44·K46·K47 재확인 | 확인 대기 |
+| DEC-390 | PRD 작성자 확인 대상 아님(3차 범위) | 화면 복귀 때는 서버를 다시 깨우지 않음(DEC-384 해당 부분 확정), T53·T54 Railway 측정 상한 사전 승인 | 승인 (사용자, 2026-12-23) |
 | DEC-003/005/006/008/009/019 | 위 항목의 임시 결정이 맞는가? | 목록 참조 | |
 
 ## 변경 로그
 
+- 2026-12-18: DEC-370~375 추가(T38 구현 2 → STOPPED_DEC: generator-backend 초안 370~372, generator-frontend 초안 373~375, 확인 대기).
+- 2026-12-18: DEC-362~364 추가·승인(T38 사용자 결정, 맥미니: 손 측정 15분 회차 단위·iPhone Railway 환경당 3회차(깨운 직후 3·준비됨 5), iPhone `nomodel` 미수행, 맥 Safari·Chrome 환경 제외). DEC-365 추가·승인(WSL2 Chrome도 제외, 실측은 iPhone 두 환경만). DEC-366 추가(Planner T38 지시서 갱신: 회차 운영 규칙·C7 대조 기준, 확인 대기). DEC-367 추가·승인(홈 화면 웹앱 Railway 미수행, Railway는 Safari 3회차). DEC-368 추가·승인(Safari Railway 계측 북마클릿, 맥 불필요). DEC-366 승인(사용자, Planner 임시안: 승인 상한 안이면 통과·예상 초과 호출은 이유 기록). DEC-369 승인(사용자). DEC-369 추가(Planner: 북마클릿 결과 가져오기·표시·`basis` 값, 확인 대기).
+- 2026-12-17: DEC-360·361 추가(T38 라운드 2 FAIL 뒤 재작업 2 → STOPPED_DEC: generator-frontend 초안 360, generator-backend 초안 361, 확인 대기). DEC-354 Impact에 대체 자리, DEC-345 제목을 재작업 1 내용(기록 상한 400·실패 30, 종료 상한 없음)에 맞춤.
+- 2026-12-17: DEC-359 추가·승인(task-pipeline이 Generator DEC 초안을 평가 전에 받아 기록하게 함, C-06 반복 FAIL 대응, 재개는 매번 사용자 확인).
+- 2026-12-17: DEC-351~358 추가(T38 재작업 1: generator-frontend 초안 351·352, generator-backend 초안 353~358 — Generator 번호 충돌로 메인 세션이 재번호), DEC-345·333·338·336 본문 보충. 확인 대기.
+- 2026-12-17: T38 사용자 결정 — DEC-348 ③ 승인(측정 중에만 터널), DEC-349 추가(WSL2 fp32 미수행), DEC-350 추가(C6a 별도 승인), DEC-336·345 본문 보충.
+- 2026-12-17: DEC-333~348 추가(T38 구현 1·라운드 1: generator-backend 초안 333~340, generator-frontend 초안 341~347, 터널 공개 범위 348 임시안, 메인 세션 기록, 확인 대기).
+- 2026-12-17: DEC-331·332 추가(T38 착수 전 사용자 결정: Railway 측정 계획, iPhone HTTPS 방법, 승인).
 - 2026-12-16: DEC-324~330 추가(T52 라운드 1 C11 FAIL 대응: Generator 초안 324~329, 서버 기준선 재해석 330, 메인 세션 기록, 확인 대기).
 - 2026-12-16: DEC-320~323 추가(T52 지시서: 어댑터 캡션 수정·재채점·미달 진단, T38 선행 변경, Planner, 확인 대기).
 - 2026-12-16: DEC-317·318 추가(T37 승인 뒤 재개 2 프런트 초안, 확인 대기).
@@ -3773,3 +4440,7 @@
 - 2026-12-14: DEC-243 추가(T27 재작업 2 DEC 초안, 확인 대기).
 - 2026-12-14: DEC-159·237 승인(사용자, T27 PO 확인 때 "전부 괜찮고 DEC-159·237 승인"에 "그래").
 - 2026-12-14: DEC-244~246 추가(T28 구현 보고 DEC 초안, 확인 대기).
+- 2026-12-23: DEC-376·377·379 추가(사용자 결정: 기기 내 변환 보류와 round-03 3차 채택, 미리 준비 기본 켜짐, T38 미수행 수용), DEC-378 추가(round-03 세부값 임시안, 확인 대기).
+- 2026-12-23: DEC-380 추가(사용자 결정: 3차 남은 범위는 서버 대기 줄이기와 저장 구간 오프라인 읽기, 전송 동의·구간 전송 보류).
+- 2026-12-23: DEC-381~389 추가(Planner 임시안, 확인 대기: R3 작업 재정의와 순서, T39·T40 축소, 미리 깨우기·미리 준비의 서버 계약과 클라이언트 규칙, 화면 표시의 T44 이관과 DR-07 범위, 전송 동의 보류에 따른 전제 변경).
+- 2026-12-23: DEC-378 승인(사용자 "제안대로 하자"), DEC-390 추가(화면 복귀 때 다시 깨우지 않음, T53·T54 Railway 측정 상한 사전 승인).

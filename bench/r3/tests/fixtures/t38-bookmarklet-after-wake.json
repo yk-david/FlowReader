@@ -1,0 +1,144 @@
+{
+ "expected": [
+  {
+   "at": "2026-12-18T10:02:30.500Z",
+   "backend": "server",
+   "basis": "bookmarklet",
+   "build": {
+    "commit": "905bca5",
+    "engineVersion": "docling-2.157.0",
+    "parserVersion": "docling-2.157.0"
+   },
+   "bytes": {
+    "total": 902114
+   },
+   "cacheHit": false,
+   "doc": "sample-11p",
+   "end": 5,
+   "env": {
+    "battery": {
+     "charging": true,
+     "level": 0.5
+    },
+    "brightness": null,
+    "browser": "Safari",
+    "browserVersion": null,
+    "connection": "wifi",
+    "device": "iPhone 18 Pro Max",
+    "displayMode": "browser",
+    "envId": "iphone-safari",
+    "os": "iOS 26.2",
+    "powerSaveOff": null,
+    "servedFrom": "railway",
+    "tunnel": false
+   },
+   "metric": "first",
+   "ms": 41250.7,
+   "ok": true,
+   "path": "railway",
+   "rep": 1,
+   "runId": "rw-r-safari-1",
+   "schema": "t38-v1",
+   "seq": 0,
+   "serverState": "after-wake",
+   "start": 1
+  },
+  {
+   "at": "2026-12-18T10:02:30.500Z",
+   "backend": "server",
+   "basis": "bookmarklet",
+   "build": {
+    "commit": "905bca5",
+    "engineVersion": "docling-2.157.0",
+    "parserVersion": "docling-2.157.0"
+   },
+   "bytes": {
+    "total": 902114
+   },
+   "cacheHit": false,
+   "doc": "sample-11p",
+   "end": 10,
+   "env": {
+    "battery": {
+     "charging": true,
+     "level": 0.5
+    },
+    "brightness": null,
+    "browser": "Safari",
+    "browserVersion": null,
+    "connection": "wifi",
+    "device": "iPhone 18 Pro Max",
+    "displayMode": "browser",
+    "envId": "iphone-safari",
+    "os": "iOS 26.2",
+    "powerSaveOff": null,
+    "servedFrom": "railway",
+    "tunnel": false
+   },
+   "metric": "next",
+   "ms": 7020.2,
+   "ok": true,
+   "path": "railway",
+   "rep": 1,
+   "runId": "rw-r-safari-1",
+   "schema": "t38-v1",
+   "seq": 1,
+   "serverState": "after-wake",
+   "start": 6
+  }
+ ],
+ "input": {
+  "form": {
+   "at": "2026-12-18T10:02:30.500Z",
+   "basis": "bookmarklet",
+   "battery": {
+    "charging": true,
+    "level": 0.5
+   },
+   "brightness": null,
+   "browserVersion": null,
+   "commit": "905bca5",
+   "connection": "wifi",
+   "device": "iPhone 18 Pro Max",
+   "envId": "iphone-safari",
+   "os": "iOS 26.2",
+   "parserVersion": "docling-2.157.0",
+   "powerSaveOff": null,
+   "rep": 1,
+   "runId": "rw-r-safari-1",
+   "sessionTimeout": false,
+   "state": "after-wake"
+  },
+  "snippet": [
+   {
+    "cacheHit": false,
+    "end": 5,
+    "kind": "seg",
+    "start": 1
+   },
+   {
+    "end": 5,
+    "metric": "first",
+    "ms": 41250.7,
+    "start": 1
+   },
+   {
+    "cacheHit": false,
+    "end": 10,
+    "kind": "seg",
+    "start": 6
+   },
+   {
+    "end": 10,
+    "metric": "next",
+    "ms": 7020.2,
+    "start": 6
+   },
+   {
+    "kind": "bytes",
+    "total": 902114
+   }
+  ]
+ },
+ "note": "T38 공용 입력·기대 파일(DEC-369, generator-backend 작성). input.snippet = 북마클릿 결과 JSON(MEASURE §5.3 항목: {metric,start,end,ms} · {kind:'seg',start,end,cacheHit} · {kind:'bytes',total}), input.form = 'Railway 결과 붙여넣기' 양식 회차 값. expected = railway_measure.records_from_import(snippet, form) 결과(POST /api/results로 보낼 기록, seq 순서). evidencePath는 수집 서버가 채우므로 없다. 고치려면 Python·Node 테스트를 함께 바꾼다."
+}

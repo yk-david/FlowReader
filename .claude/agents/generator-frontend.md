@@ -49,6 +49,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 - 진행에 필요하면 합리적 가정으로 임시 구현하고 초안에 적는다. **핵심 기능·보안·비용에 중대한 영향이 있으면 확정·구현을 멈추고 `needs_approval`로 보고한다.**
 - 기존 항목의 `Decision`과 다르게 구현해야 하면 임의로 바꾸지 말고 멈추고 보고한다.
 - 응답에 이번에 제안한 DEC 초안을 한 줄씩 적는다. 없으면 "새 의사결정 없음".
+- 같은 초안을 응답 끝 JSON의 `dec_drafts`에 `{"title": ..., "decision": ...}`로 하나씩 넣는다(없으면 `[]`, 필드 생략 금지). 코드·문서에 넣은 결정은 작아도 빠짐없이 넣는다. 하나라도 있으면 workflow가 평가 전에 멈추고(`STOPPED_DEC`, DEC-359) 메인 세션이 DECISION.md에 기록한 뒤 평가가 돈다. 핵심 기능·보안·비용 결정은 지금처럼 `needs_approval`로 보낸다.
 
 ## 재작업 (Evaluator가 FAIL을 반환한 경우)
 - 전달받은 FAIL 항목과 수정 요구사항만 고친다. 이미 PASS인 부분과 범위를 건드리지 않는다.
@@ -82,12 +83,13 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 응답의 **마지막**에 아래 형식의 ```json 코드 블록 하나를 둔다. 그 뒤에는 아무것도 쓰지 않는다. 블록이 없거나 형식이 틀리거나 `task_id`가 다르면 workflow는 이 응답을 판정 근거로 쓰지 않는다.
 
 ```json
-{"task_id": "<호출 때 받은 작업 ID>", "role": "<이 파일 frontmatter의 name>", "items": [{"id": "<완료 조건 번호 또는 검증 ID>", "verdict": "PASS", "rm": "M", "evidence": "<명령·결과·파일>"}], "held": [], "needs_approval": [], "needs_planner": null, "compound_line": "COMPOUND 확인함: <항목 ID 또는 해당 없음>", "changed_files": ["<경로>"]}
+{"task_id": "<호출 때 받은 작업 ID>", "role": "<이 파일 frontmatter의 name>", "items": [{"id": "<완료 조건 번호 또는 검증 ID>", "verdict": "PASS", "rm": "M", "evidence": "<명령·결과·파일>"}], "held": [], "needs_approval": [], "needs_planner": null, "dec_drafts": [], "compound_line": "COMPOUND 확인함: <항목 ID 또는 해당 없음>", "changed_files": ["<경로>"]}
 ```
 - `items`: 완료 조건 자기 점검. 충족 `PASS`, 미충족 `FAIL`, 확인 못 함 `NOT TESTED`. 자기 점검일 뿐 합격 판정이 아니며 workflow는 판정에 쓰지 않는다. `rm`은 실제 샘플·파서·브라우저면 `R`, 아니면 `M`.
 - `held`: 하지 못한 일 `[{"id": ..., "reason": ...}]`.
 - `needs_approval`: 설치·네트워크·핵심 결정처럼 사용자 승인이 필요해 멈춘 항목(문자열 목록). 하나라도 있으면 workflow가 멈춘다.
 - `needs_planner`: "Planner 필요"이면 사유 문자열, 아니면 `null`.
+- `dec_drafts`: 이번 호출에서 정한 새 결정 초안 `[{"title": ..., "decision": ...}]`. 없으면 `[]`. 빠지면 응답 무효로 보고 평가 전에 멈춘다(DEC-359).
 - `compound_line`: 본문에 쓴 "COMPOUND 확인함" 줄 그대로.
 - `changed_files`: 이번 호출에서 바꾼 파일 경로. 재검증 프롬프트에 그대로 전달된다.
 <!-- /shared:generator -->

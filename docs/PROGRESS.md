@@ -4,16 +4,16 @@
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
 작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-14 (T18 라운드 1 PARTIAL, FAIL 0, WSL2 실측 남음)
+최종 갱신: 2026-12-23 (3차 범위 재조정 DEC-376~389, T38 미수행 수용 `done`, T53·T54 신규, 다음 착수 후보 T53)
 
 ## 현재 작업 (WIP)
 
-- 작업: 없음 (T52 `done` 2026-12-16 맥미니)
-- 마지막 평가: T52 라운드 2 · 전체 PASS (누적 FAIL 1)
-- 누적 전체 FAIL: T52 1
-- 남은 항목·확인 주체: 없음. 확인 대기 DEC-320~330
-- 증거: `docs/evidence/T52/` (맥미니, Git 제외)
-- 다음 단계: `r3-model-captions` PR 사용자 병합 → T38 착수(실기기·Railway 실측, DEC-269 비용 사전 보고)
+- 작업: 없음 (T38 `done` 2026-12-23, 미수행 수용 DEC-379)
+- 마지막 평가: T38 라운드 4 PARTIAL(FAIL 0) 뒤 사용자 결정으로 미수행 수용 종결 (누적 FAIL 2)
+- 누적 전체 FAIL: T38 2
+- 남은 항목·확인 주체: 없음. 사용자 결정 대기: Planner 임시안 DEC-381~389(DEC-378은 승인, 화면 복귀·측정 상한은 DEC-390 승인. 남은 것은 비용에 닿는 DEC-383·385, 범위를 줄이는 DEC-382·388, 화면 복귀 때 다시 깨울지 DEC-384). 확인 대기 DEC-333~347·351~358·360·361·370~375
+- 증거: `docs/evidence/T38/` (라운드 1~3은 WSL2, 라운드 4는 맥미니, Git 제외). iPhone 실측 원자료 없음(미수행)
+- 다음 단계: T53(미리 깨우기) 착수(착수 조건 충족: DEC-378 승인, 측정 상한 DEC-390 승인. task-pipeline 실행 동의와 측정용 배포 환경 승인은 착수 세션에서) → T54 → T40 → T42 → T44 → T45 → T51. T39(G1 마감 기록)는 T45 전 아무 때나. DR-07 디자인 라운드 요청(DEC-387). 구현은 Claude Code task-pipeline으로(사용자 2026-12-23)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -63,20 +63,22 @@ T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12
 | T36 | G1-A 벤치 하네스와 모델 없는 WASM 경로 품질 대조 | done | R3-001 (PRD3 K1~K4, K8·K9, DEC-274) + 신규 초안 Q-R3-G1-QUALITY-1 | `docs/tasks/T36.md`. 선행: T35. R3(DEC-263·272), Planner 2026-12-16. 라운드 1 FAIL(C9·C11) → 라운드 2 PASS(누적 FAIL 1). WASM 모델 없는 경로 11쪽 1/76·그림 0/3 |
 | T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | done | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
 | T52 | G1-B2 기기 경로 어댑터 캡션 누락 수정·재채점·남은 미달 진단 | done | R3-001 (PRD3 K1·K2·K4, K9, DEC-320~323) + Q-R3-G1-QUALITY-1 | `docs/tasks/T52.md`. 선행: T37. R3, Planner 2026-12-16(사용자 새 방향). T38 선행을 T52로 변경(DEC-320) |
-| T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | todo | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T52 (DEC-320). R3(DEC-263·272), Planner 2026-12-16 |
-| T39 | G1-D 비교표·재현 자료·G1 판정 | todo | R3-001 (PRD3 K10·K11, K23 일부, DEC-266·272) + 신규 초안 Q-R3-G1-REPORT-1, Q-R3-DEPEND-1(추정) | `docs/tasks/T39.md`. 선행: T38. R3(DEC-263·272), Planner 2026-12-16 |
-| T40 | R3-003 엔진별 저장 구간과 재사용 | todo | R3-003 (PRD3 K12~K15, DEC-267·277) + 신규 초안 Q-R3-STORE-1, Q-R3-REUSE-1, 회귀 Q-R2-LIB-1~3, Q-FR003-3, Q-FR004-1~3, Q-NF-DATA-1, Q-R2-SEARCH-1·2, Q-R2-SEG-1 | `docs/tasks/T40.md`. 선행: T39. R3(DEC-263·272), Planner 2026-12-16 |
-| T41 | R3-005 처리 방식 선택·전송 동의·자동 업로드 제거 | todo | R3-005 (PRD3 K15 동의 적용, K19 일부, K20~K22, K32, DEC-264·265·278) + 신규 초안 Q-R3-CONSENT-1, Q-R3-NOSEND-1, 회귀 Q-R2-AUTH-1, Q-R2-RETENTION-1, Q-NF-SEC-1, Q-FR001-1~3, Q-NF-A11Y-1 | `docs/tasks/T41.md`. 선행: T40, 디자인 라운드 DR-07 승인 (DEC-276). R3(DEC-263·272), Planner 2026-12-16 |
-| T42 | R3-004 저장 구간 오프라인 읽기 (서비스 워커·자산 준비) | todo | R3-004 (PRD3 K16·K18·K19, K32, DEC-279) + 신규 초안 Q-R3-OFFLINE-1·2, 회귀 Q-R2-PWA-1~4, Q-R2-AUTH-1, Q-UI-CACHE-1 | `docs/tasks/T42.md`. 선행: T41, DR-07 승인. R3(DEC-263·272), Planner 2026-12-16 |
-| T43 | R3-002 기기 내 구간 변환 (G1 통과 범위) | todo | R3-002 (PRD3 K1~K9, K12~K14, K17·K18, K20~K22, K32) + 신규 초안 Q-R3-LOCAL-1·2, Q-R3-NOSEND-1, 회귀 Q-FR003-1~4 | `docs/tasks/T43.md`. 선행: T42, T39 G1 판정의 기기 지원 조합 1개 이상, DR-07 승인 (0이면 PRD3 §5 축소안을 PO가 승인한 뒤 보류, DEC-272). R3(DEC-263·272), Planner 2026-12-16 |
-| T44 | R3-007 전송·보관 안내와 준비 범위 알림 | todo | R3-007 (PRD3 K29~K32, K13·K14 안내 문구) + 신규 초안 Q-R3-NOTICE-1, Q-R3-RANGE-1, 회귀 Q-UI-NOTICE-1, Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-UI005-2, Q-NF-A11Y-1, Q-FR003-1~4(표시) | `docs/tasks/T44.md`. 선행: T43 (축소안 승인 DEC가 있으면 T43 보류로 대신), DR-07 승인. R3(DEC-263·272), Planner 2026-12-16 |
-| T45 | G2 핵심 기능 통합 판정 | todo | R3-002~005·007 (PRD3 K12~K23, K29~K34) + 신규 초안 Q-R3-G2-1, Q-R3-DEPEND-1(실측), Must 9개·R2 회귀 | `docs/tasks/T45.md`. 선행: T44. R3(DEC-263·272), Planner 2026-12-16 |
-| T46 | R3-006 요청 구간만 전송·서버 무보관 (G3) | todo | R3-006 (PRD3 K24~K28, K32, DEC-280) + 신규 초안 Q-R3-SLICE-1, Q-R3-NORETAIN-1, Q-R3-SLICE-PERF-1, 회귀 Q-NF-SEC-1, Q-NF-UPLOAD-1, Q-R2-AUTH-1 | `docs/tasks/T46.md`. 선행: T45. R3(DEC-263·272), Planner 2026-12-16 |
-| T47 | R3-008 다음 구간 미리 읽기 (G4) | todo | R3-008 (PRD3 K35·K36, K32) + 신규 초안 Q-R3-PREFETCH-1 | `docs/tasks/T47.md`. 선행: T45, T43 `done` (아니면 미채택 DEC), 미리 읽기 디자인 라운드 승인. R3(DEC-263·272), Planner 2026-12-16 |
+| T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | done | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T52 (DEC-320). R3(DEC-263·272), Planner 2026-12-16. 라운드 4 PARTIAL(FAIL 0, 누적 FAIL 2) → iPhone·Railway 실측 미수행 수용(DEC-379, 기기 내 변환 보류 DEC-376) → `done` |
+| T39 | G1-D G1 마감 기록 (비교표·실패 분석·재현 자료) | todo | R3-001 (PRD3 K10·K11, DEC-266·376·379·382) + Q-R3-G1-REPORT-1(문장 갱신). Q-R3-DEPEND-1은 미적용(DEC-380·382) | `docs/tasks/T39.md`. 선행: T38. R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(G1 마감 기록으로 축소, DEC-382 확인 대기). 새 측정·Railway 호출 0 |
+| T53 | R3-012 앱을 열 때 서버·변환기 미리 준비 (미리 깨우기) | todo | R3-012 (PRD3 K42~K44, K43 표시 문장은 T44, DEC-269·376·378·383·384) + 신규 초안 Q-R3-WARM-1·2, 회귀 Q-FR001-1·3, Q-FR003-2, Q-R2-AUTH-1, Q-NF-SEC-1 | `docs/tasks/T53.md`. 선행: 없음 (DEC-378 확정이 착수 조건, DEC-381). R3 재조정(DEC-376·380·381). 신규(Planner 2026-12-23, DEC-381·383·384 확인 대기). 착수 조건: DEC-378 확정, Railway 측정 비용 승인(DEC-269) |
+| T54 | R3-013 다음 한 구간 서버 미리 준비 | todo | R3-013, FR-003·R2-008 변경 (PRD3 K45~K47, DEC-269·377·378·385·386) + Q-R3-PREFETCH-1(재정의)·신규 초안 Q-R3-PREFETCH-2, Q-FR003-1 문장 변경, 회귀 Q-FR003-1~4, Q-R2-SEG-1, Q-R2-RETENTION-1, Q-NF-SEC-1 | `docs/tasks/T54.md`. 선행: T53 (DEC-378 확정이 착수 조건). R3 재조정(DEC-376·380·381). 신규(Planner 2026-12-23, DEC-385·386 확인 대기). 착수 조건: DEC-378 확정. 규칙 문장 변경은 병합과 같은 갱신(DEC-377) |
+| T40 | R3-003 저장 구간 재사용 (서버 요청 없는 다시 열기) | todo | R3-003 (PRD3 K12~K15, DEC-267·388) + 신규 초안 Q-R3-STORE-1, Q-R3-REUSE-1, 회귀 Q-R2-LIB-1~3, Q-FR003-3, Q-FR004-1~3, Q-NF-DATA-1, Q-R2-SEARCH-1·2, Q-R2-SEG-1 | `docs/tasks/T40.md`. 선행: T54. R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(엔진별 저장 구조 이전 제외, DEC-388 확인 대기) |
+| T41 | R3-005 처리 방식 선택·전송 동의·자동 업로드 제거 (보류 DEC-380) | todo | R3-005 보류 (PRD3 K20~K23 미적용). 초안 Q-R3-CONSENT-1, Q-R3-NOSEND-1은 보류 | `docs/tasks/T41.md`. 선행: 없음 (보류 DEC-380, 착수하지 않음). R3 재조정(DEC-376·380·381). **보류(DEC-380), 착수하지 않음** |
+| T42 | R3-004 저장 구간 오프라인 읽기 (서비스 워커·자산 준비) | todo | R3-004 (PRD3 K16·K18·K19, K32, DEC-279·389) + 신규 초안 Q-R3-OFFLINE-1·2, 회귀 Q-R2-PWA-1~4, Q-R2-AUTH-1, Q-UI-CACHE-1, Q-R3-WARM-1, Q-R3-PREFETCH-1 | `docs/tasks/T42.md`. 선행: T40, DR-07 승인 (DEC-276·387). R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(DEC-389) |
+| T43 | R3-002 기기 내 구간 변환 (보류 DEC-376) | todo | R3-002 보류 (PRD3 K1~K9·K17 미적용). 초안 Q-R3-LOCAL-1·2는 보류 | `docs/tasks/T43.md`. 선행: 없음 (보류 DEC-376, 착수하지 않음). R3 재조정(DEC-376·380·381). **보류(DEC-376), 착수하지 않음** |
+| T44 | R3-007 전송·보관 안내와 준비 범위·준비 상태 알림 | todo | R3-007 (PRD3 K29~K32, K13·K14 안내 문구, K43 표시 문장, DEC-387·389) + 신규 초안 Q-R3-NOTICE-1, Q-R3-RANGE-1, 회귀 Q-UI-NOTICE-1, Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-UI005-2, Q-NF-A11Y-1, Q-FR003-1~4(표시) | `docs/tasks/T44.md`. 선행: T42, DR-07 승인 (DEC-276·387). R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(서버 준비·미리 준비 표시 포함, DEC-387·389) |
+| T45 | G2 핵심 기능 통합 판정 | todo | R3-003·004·007·012·013 (PRD3 K12~K16·K18·K19, K29~K34, K42~K47) + 신규 초안 Q-R3-G2-1, Must 9개·R2 회귀. Q-R3-DEPEND-1은 미적용 | `docs/tasks/T45.md`. 선행: T44, T39. R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(범위 K12~K16·K18·K19·K29~K34·K42~K47) |
+| T46 | R3-006 요청 구간만 전송·서버 무보관 (G3, 보류 DEC-380) | todo | R3-006 보류 (PRD3 K24~K28 미적용). 초안 Q-R3-SLICE-1, Q-R3-NORETAIN-1, Q-R3-SLICE-PERF-1은 보류 | `docs/tasks/T46.md`. 선행: 없음 (보류 DEC-380, 착수하지 않음). R3 재조정(DEC-376·380·381). **보류(DEC-380), 착수하지 않음** |
+| T47 | R3-008 기기 내 다음 구간 미리 읽기 (G4, 보류 DEC-376) | todo | R3-008 보류 (PRD3 K35·K36 미적용). Q-R3-PREFETCH-1은 T54가 재정의해 이어 씀 | `docs/tasks/T47.md`. 선행: 없음 (보류 DEC-376, 착수하지 않음). R3 재조정(DEC-376·380·381). **보류(DEC-376), 착수하지 않음. T54로 대체** |
 | T48 | R3-009 기기 내 음성 읽기 (P2, 별도 승인 후 — 보류) | todo | R3-009 (PRD3 K37·K38, K32) + 착수 시 초안 Q-R3-TTS-1 | `docs/tasks/T48.md`. 선행: T45, 사용자 착수 승인(P2). R3(DEC-263·272), Planner 2026-12-16 |
 | T49 | R3-010 TXT·기본 Markdown 기기 내 읽기 (P2, 별도 승인 후 — 보류) | todo | R3-010 (PRD3 K39·K40, K32) + 착수 시 초안 Q-R3-TEXT-1 | `docs/tasks/T49.md`. 선행: T45, 사용자 착수 승인(P2). R3(DEC-263·272), Planner 2026-12-16 |
 | T50 | R3-011 데스크톱 PDF 드래그 앤 드롭 (P2, 별도 승인 후 — 보류) | todo | R3-011 (PRD3 K41, K32) + 착수 시 초안 Q-R3-DND-1 | `docs/tasks/T50.md`. 선행: T45, 사용자 착수 승인(P2). R3(DEC-263·272), Planner 2026-12-16 |
-| T51 | R3 최종 인수 (G5) | todo | R3-001~011 확정 범위 (PRD3 K33·K34 + 확정 범위의 K 전체) + 신규 초안 Q-R3-ACCEPT-1, Must 9개·R2 전 항목 회귀 | `docs/tasks/T51.md`. 선행: T45, T46, T47, T48, T49, T50 (각각 `done` 또는 미채택·미착수 DEC). R3(DEC-263·272), Planner 2026-12-16 |
+| T51 | R3 최종 인수 (G5) | todo | R3 확정 범위 R3-003·004·007·012·013과 채택된 P2 (PRD3 K33·K34 + 확정 범위의 K 전체) + 신규 초안 Q-R3-ACCEPT-1, Must 9개·R2 전 항목 회귀 | `docs/tasks/T51.md`. 선행: T45, T48, T49, T50 (P2는 각각 `done` 또는 미착수 DEC. 보류 작업은 DEC-376·380으로 갈음, DEC-381). R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(DEC-381) |
 
 ## Must 요구사항 상태
 
@@ -1967,6 +1969,144 @@ task-pipeline wf_13562ed6-b21(사용자 지시). 공용 기록 해시는 workflo
 
 - 최종(2026-12-16): 메인 세션이 rounds 원문을 대조했다. 최초 평가는 작업 ID만 받은 평가(라운드 1 initial). 모든 완료 조건 PASS(C1은 M이 지시서 R/M 기준), R 증거(맥미니 하드웨어 WebGPU 세 경로) 있음, 의사결정 기록 점검 통과 → **전체 PASS → `done`**. static 지적에 따라 COMPOUND C-20 규칙에 문서 요약 수치 대조를 보충. 새 확인 대기: DEC-320~330.
 
+### T38 · 구현 1 → 라운드 1 (initial) · 전체: FAIL (누적 FAIL 1, 2026-12-17 WSL2) → STOPPED_ROUTING
+
+task-pipeline wf_69ca342e-3de(사용자 지시). 공용 기록 해시는 workflow 전후 변경 0. 반환 상태 STOPPED_ROUTING: '의사결정 기록' FAIL 3건(세 Evaluator)은 담당 Generator가 없는 메인 세션 기록 몫이라 자동 라우팅 불가.
+- 구현 1(generator-frontend, `bench/r3/web/**`): `measure.html`·`measure-page.js`·`measure.js`(측정 모드, 다섯 시점, 지속 실행 K7, 전송량 K8, WebGPU K6, serve.py 스키마 사본 `RESULT_SPEC`), `sw.js`(벤치 전용 SW 저장소·네트워크 바이트 계수), `bench-manifest.json`, `bench.js`(+27/−6 noCache·resetEngine·measureHooks), `tests/measure.test.mjs`(17). node 53 passed. COMPOUND 확인함: C-06·C-08·C-13·C-20. DEC 초안 A~G → DEC-341~347.
+- 구현 1(generator-backend): `serve.py`(`RESULT_SCHEMA` t38-v1, `POST /api/results`·`GET /api/results/schema`, `--models`·`--results-dir`·`--no-results`), `aggregate.py`, `railway_measure.py`(run·c6a·ledger·usage·copies·import, 비밀번호 `~/.flowreader_pw`만), `MEASURE.md`, `tests/test_t38_results.py`(41), `.gitignore`에 `bench/r3/tools/`. cloudflared-linux-amd64 2026.12.1을 `bench/r3/tools/`에 받음(SHA256 0b11d07d…7657, 릴리스·digest 일치, DEC-332). pytest not real 121, real 1. COMPOUND 확인함: C-06·C-08·C-09·C-13·C-18·C-20. DEC 초안 → DEC-333~340.
+- 통합 확인(generator-backend, WSL2 Chrome 159 headless): nomodel 5회·int8-cpu 5회 각 30줄 ok, 허용 밖 값 0, 금지 POST 400/413 저장 0. 리허설(로컬 제품 서버) C6a same=True, 실제 Railway 호출 0. 발견: ① 지속 실행 400회 상한이 5분보다 먼저 끝나 '충족' 판정 ② K8 대조에 모델 바이트 제외 ③ 루프백 리허설이 깨움·준비됨 조건으로 절차대로 안 돎(장부 인위 조작으로만 진행) ④ 시크릿 컨텍스트·tmpfs 프로필에서 SW `cache.put` 실패(디스크 영속 프로필만 성공), fp32는 headless SwiftShader(구간 약 300초).
+- 메인 세션 기록(반환 뒤): DEC-333~348(348은 터널 공개 범위 임시안, 사용자 확인 필요).
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C1 측정 도구 | PASS(원자료 595건 재검사 거절 0, 금지 값 12종 중 11종 거절·runId 64자 토큰만 통과) | – | PASS(serve 8020 + 시스템 Chrome nomodel 5회 30줄, 재검사 불일치 0, 금지 본문 400·17KB 413 저장 0) | PASS |
+| C2 데스크톱 실측 | – | – | NOT TESTED(단독: WSL2 Chrome 기기 경로만 int8 first 중앙값 3961.8 ms·next 2880.9 ms·reopen 24.5 ms, fp32 first 293609 ms; Railway·맥 미측정) | NOT TESTED |
+| C3 iPhone 실측 | – | – | NOT TESTED(사람 확인 PO, iPhone Railway는 맥 필요) | NOT TESTED |
+| C4 지속 실행 | – | – | **FAIL**(nomodel이 MAX_SUSTAINED 400회에 걸려 13.4초에 끝났는데 aggregate가 '충족'. int8 300.5초·102회·증가율 −8.2%·과부하 중단·복구 예) | FAIL |
+| C5 전송량 | – | – | **FAIL**(K8 상한을 bytes.extra만과 대조, 모델 제외. int8 9.8+55.8 MB, fp32 12.8+159.0 MB) | FAIL |
+| C6 집계표 | – | PASS(M, 41 passed, 2회 바이트 동일) | PASS(E 부분, 2회 동일) | PASS |
+| C6a 기준선 동일성 | – | – | NOT TESTED(보류: Railway 원자료 필요) | NOT TESTED |
+| C7 비용 준수 | NOT TESTED(Railway 실측 전) | – | NOT TESTED(보류: 측정 전후 사용량 필요) | NOT TESTED |
+| C8 기록 항목 | **FAIL**(원자료 587/587건 evidencePath 없음, 기기 시간 기록 529건 bytes 없음) | – | – | FAIL |
+| C9 범위·보호 | PASS(제품 변경 0, baseline 16/16, 비밀번호 grep 0) | – | – | PASS |
+| C10 회귀·기록 | PASS(init_check FAIL 0) | PASS(backend 89, bench 121, vitest 299, node 44) | – | PASS |
+| 의사결정 기록 | **FAIL** | **FAIL** | **FAIL** | FAIL → 메인 세션이 DEC-333~348 기록 |
+| Q-R3-G1-PERF-1 | – | – | NOT TESTED | NOT TESTED |
+
+- 증거: `docs/evidence/T38/{static,unit,e2e,integration,rehearsal}/`(WSL2, Git 제외).
+- FAIL 담당: C8 → generator-backend, C4 → generator-frontend(5분 조건)·generator-backend(집계 판정), C5 → generator-backend, 의사결정 기록 → 메인 세션(기록 완료, 재검증 대상).
+- 사용자 확인 필요: DEC-336 C6a 호출 몫((a) 계획 안 / (b) 별도 소량 승인), DEC-345 WSL2 fp32 SwiftShader와 워치독 120초, DEC-348 터널로 쓰기 엔드포인트·`/models/` 공개.
+- 사용자 결정(2026-12-17): C6a는 별도 승인(DEC-350, 변환 103·업로드 51 총 상한), WSL2 fp32-webgpu는 미수행(DEC-349), 터널은 측정 중에만(DEC-348 ③ 승인).
+
+### T38 · 재작업 1 → STOPPED_APPROVAL (평가 전, 누적 FAIL 1, 2026-12-17 WSL2)
+
+task-pipeline wf_fa82dd2d-d2f(사용자 지시, rework: 평가 FAIL C4·C5·C8 + 사용자 결정 DEC-348~350 + 통합 지적 INT-rehearsal·INT-sw-cache 포함). 공용 기록 해시는 workflow 전후 변경 0. Generator 두 역할이 DEC 초안 기록을 needs_approval로 올려(C-06) 평가 전에 멈춤.
+- 재작업 1(generator-frontend): `measure.js`·`measure-page.js` 지속 실행 400회 종료 상한 삭제(30회·5분 둘 다), 변환별 기록 상한 400·실패 30회 중단·덮어쓰는 저장 키. `sw.js` cache.put 실패 → 507·`cache_put_quota_exceeded`/`cache_put_failed`, 회차 전후 storage.estimate(스키마 칸 없어 기록 안 됨). DEC-349 시작 거절(`fp32_webgpu_not_measured_wsl2`, 소프트웨어 어댑터 `webgpu_software_adapter`). node 57 passed. R: nomodel 지속 실행 300 s·8975회·증가율 −2.8%·오류 0, 시크릿 int8 5회차 `cache_put_quota_exceeded`(회차마다 약 105 MB 누적), DEC-349 거절 확인. COMPOUND 확인함: C-06·C-08·C-13·C-20.
+- 재작업 1(generator-backend): `serve.py` evidencePath 서버 채움·`--evidence-prefix`, `aggregate.py` 5분 조건·K8 모델 포함·DEC-349 미수행·전송량 연결, `railway_measure.py` C6a 몫 장부·루프백 리허설 조건 기록만·wake/실패 bytes·스니펫 bytes, MEASURE §0·§2·§4·§5.1~5.3·§6~§8, 테스트 41 → 50(bench 131 passed). R: 실제 POST evidencePath 덮어쓰기, 루프백 리허설(로컬 제품 서버) ready·after-wake·c6a 모두 exit 0·same=True, 장부 측정 몫 변환 4·업로드 2, C6a 몫 변환 3·업로드 1. Railway 호출 0. 브라우저 C1 재수집은 프런트 동시 수정으로 미실행. COMPOUND 확인함: C-01·C-02·C-05·C-06·C-08·C-13·C-20.
+- 메인 세션 기록: DEC-351~358(Generator 번호 충돌로 재번호: 프런트 351·352, 백엔드 353~358), DEC-333·336·338·345 본문 보충.
+- 남은 관찰: `storage` 스키마 칸 미합의(값은 로그에만), 통합 원자료의 int8 transfer 중 `model: 0` 행이 '충족'으로 집계됨(Evaluator 확인 필요), 화면 숨김 복구는 PO 실기기.
+
+### T38 · 라운드 2 (재검증, verify_only) · 전체: FAIL (누적 FAIL 2, 2026-12-17 WSL2) → 재작업 2 → STOPPED_DEC
+
+task-pipeline wf_e2c15eea-144(사용자 지시: 평가만 하는 방식으로 재개). DEC-359 반영 뒤 첫 실행. 평가부터 시작해 recheck(C4·C5·C8·의사결정 기록·USER-DEC-348~350 + 회귀 C1·C6·C9·C10·INT 2건, 변경 파일은 재작업 1의 9개). 라운드 2가 FAIL이라 같은 실행 안에서 재작업 2가 돌았고(HARNESS §6 같은 동의 범위), Generator 두 역할이 `dec_drafts`를 내 평가 전에 `STOPPED_DEC`로 멈췄다. integration_owner를 넘기지 않아 통합 확인은 없었다. 공용 기록 해시는 workflow 전후 변경 0.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C8 기록 항목 | FAIL | – | FAIL | **FAIL** — evidencePath는 해결(새 원자료 전부 채워짐, 위조 값 덮어씀, T38 밖 폴더면 serve.py exit 2). 그러나 지속 실행 기록에 §8.2 전송량이 없음: static 502건 중 412건, e2e 1023건 중 933건 누락. `runSustained`가 bytes도, 같은 runId의 transfer 기록도 보내지 않아 DEC-354 실행 연결 0 |
+| C5 전송량 | FAIL | FAIL | FAIL | **FAIL** — 모델 포함 대조(extra+model)는 해결, 정상 회차 int8 65,633,590 B·nomodel 5,498,329 B·자동 모델 0. 그러나 `aggregate.transfer_rows`가 실패 회차(ok:false)도 판정: int8 asset_fetch_failed(모델 0·18 B) '충족', cache_put_quota_exceeded(모델 2배 111,606,514 B) '미달'. 실패 회차 반례 테스트 없음 |
+| C4 지속 실행 | – | – | NOT TESTED | NOT TESTED — WSL2 부분은 고쳐짐: nomodel 8991회·300 s·−1.8%·과부하 중단·복구, int8 100회·302.7 s·+6.5%, 집계 '충족', 5분 미만은 '조건 미충족'. 실제 화면 숨김은 headless·WSLg에서 만들 수 없어 visibilitychange 흉내(M)로만 확인. iPhone(PO)·맥 미측정 |
+| 의사결정 기록 | PASS | PASS | PASS | PASS — 재작업 1 결정이 DEC-345·351~358에 모두 있음, init_check DECISION OK |
+| USER-DEC-348-349 | PASS | – | – | PASS — MEASURE 터널 측정 중에만·pgrep 확인, `webgpuPlanBlock` wsl2 fp32·소프트웨어 어댑터 거절, 집계 '미수행' |
+| USER-DEC-350 | PASS (M) | PASS (M) | – | PASS (M) — 측정 몫 100/50/25·C6a 몫 3/1/0 따로, 총 103/51/25, 초과 차단. 실제 Railway 호출 0 |
+| C1 측정 도구 (회귀) | PASS | – | PASS | PASS — e2e nomodel 5회 30줄 불일치 0·금지 값 0·금지 본문 400/413 저장 0, static JSONL 14개 2128건 재검사 거절 0 |
+| C6 집계 (회귀) | – | PASS | PASS | PASS — 같은 원자료 2회 집계 바이트 동일 |
+| C9 범위·보호 (회귀) | PASS | – | – | PASS — 제품·배포 변경 0, baseline 16/16, 비밀번호 0, 외부 LLM 0, 새 의존성 0 |
+| C10 회귀·기록 (회귀) | PASS | PASS | – | PASS — init_check OK 76·WARN 1·FAIL 0, backend not real 89, bench 130, vitest 299, node 57 |
+| INT-rehearsal | – | – | PASS | PASS — 로컬 제품 서버로 ready·after-wake·c6a·ledger exit 0, 장부 조작 없음, C6a same=True |
+| INT-sw-cache | – | – | PASS | PASS — 시크릿 int8 5회차 `cache_put_quota_exceeded`, 디스크 프로필 5회 실패 0 |
+
+- 지적(FAIL 아님): MEASURE.md 76행 시크릿 누적 '약 68.7 MB/회'가 실측·DEC-351의 약 105 MB/회와 다름(static, C-20). DEC-345 제목 '상한 400회'가 낡음(e2e) → 메인 세션이 제목 수정. 실패 회차 모델 바이트 이중 계수는 프런트 측정 쪽 원인 추정(unit·e2e 참고).
+- 재작업 2(generator-frontend, C8): `measure.js` `bytesFromDelta`·`sustainedRecord`/`sustainedSummaryRecord`에 bytes, `measure-page.js` `runSustained` 변환별 앞뒤 swStats 차이·실행 시작부터 요약까지·`unexpected_reload` 요약은 `state.sustainedStats0`부터. Node 테스트 2개 추가(59 pass), bytes를 뺀 변이로 실패 확인. R: WSL2 Chrome 디스크 프로필 nomodel 지속 실행 305.7 s·8939회, int8-cpu 342.1 s·97회(요약 total 65,637,281 B), 강제 새로고침 요약 5,543,980 B → 원자료 926건 §8.2 전송량 누락 0(own 926), 증거 경로 누락 0. tmpfs 프로필 1회 `cache_put_failed`(DEC-358 조건). 남은 관찰: 실패 요약 2건의 '시간' 누락(ms null). COMPOUND 확인함: C-06·C-08·C-13·C-20.
+- 재작업 2(generator-backend, C5): `aggregate.py` 실패 회차(`ok:false` 또는 `error`) → 판정 값 '실패 회차'(충족·미달 제외), 행 `ok`·`error`, 표 `성공`·`오류` 열. MEASURE.md 판정 값 목록. 반례 테스트 1개(bench not real 131 passed). R: 원자료 세 묶음 재집계에서 실패 회차를 충족·미달로 센 수 0, 두 번 집계 바이트 동일. 보류: C1·C2·C4 장시간 측정·통합 C1 재수집(범위 밖). 미확정: `transfer_index` 연결이 실패 기록 bytes도 씀. COMPOUND 확인함: C-01·C-02·C-06·C-20.
+- 메인 세션 기록(반환 뒤): DEC-360(프런트 초안)·DEC-361(백엔드 초안) 확인 대기, DEC-354 Impact 대체 자리, DEC-345 제목 수정.
+
+### T38 · 라운드 3 (재검증, verify_only) · workflow CONFLICT → 판정 PARTIAL (FAIL 0, 누적 FAIL 2, 2026-12-17 WSL2)
+
+task-pipeline wf_f9cad250-6c4(사용자 지시: 재작업 2를 평가만 하는 방식으로 재개). recheck C5·C8 + 회귀, 변경 파일은 재작업 2의 6개. Generator 호출 0. 공용 기록 해시는 workflow 전후 변경 0.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C8 기록 항목 | PASS | – | PASS | PASS — 재작업 2 원자료 926건(static)·e2e 새 원자료 1018건(0470de2) §8.2 전송량 누락 0(라운드 2 누락 933), evidencePath 누락 0, 지속 실행 nomodel 815·int8 110건 자기 bytes null 0, 금지 값 0 |
+| C5 전송량 | NOT TESTED | PASS | NOT TESTED | **NOT TESTED** — FAIL 원인(실패 회차 판정)은 세 역할 모두 해결 확인: 실패 회차를 충족·미달로 센 수 0, 성공 int8 65,633,590 B ≤ 100 MB·nomodel 5,498,329 B ≤ 15 MB·자동 모델 0, 경계 입력도 '실패 회차'. unit은 자기 몫(집계)만 PASS, static·e2e는 iPhone(PO)·맥 전송량이 없어 항목 전체 NOT TESTED. 판정 차이는 범위 차이라 재확인 없이 NOT TESTED로 확정 |
+| 의사결정 기록 | PASS | PASS | PASS | PASS — DEC-360·361 7필드·확인 대기·목록·부록 B |
+| USER-DEC-348-349 | PASS | – | – | PASS |
+| USER-DEC-350 | PASS (M, 이전 증거 유지) | PASS (M) | – | PASS (M) — railway_measure.py·serve.py 변경 0, Railway 호출 0 |
+| C1 (회귀) | PASS | – | PASS | PASS — e2e 390×844 nomodel 5회 전송 실패 0, 1018줄 재검사 불일치 0, 금지 값 400·17 KB 413, 위조 evidencePath 덮어씀 |
+| C6 (회귀) | – | PASS | PASS | PASS — 같은 원자료 2회 집계 동일 |
+| C9 (회귀) | PASS | – | – | PASS |
+| C10 (회귀) | PASS | PASS | – | PASS — init_check FAIL 0, backend 89, bench 131, vitest 299, node 59 |
+| INT-rehearsal | – | – | PASS | PASS (관련 코드 변경 0, 이전 증거 유지, 새 집계로 리허설 원자료 누락 0) |
+| INT-sw-cache | – | – | PASS | PASS — 시크릿 int8 5회차 507·실패 회차로 기록, 디스크 프로필 실패 0 |
+
+- 지적(FAIL 아님, static): 예전 코드로 만든 개발 원자료(integration/raw, e2e/hold/raw)는 최종 측정 원자료로 쓰지 않는다. MEASURE.md 76행 '약 68.7 MB/회'가 DEC-351의 약 105 MB/회와 여전히 다름. DEC-361 Impact의 미해결 두 가지(`transfer_index`가 실패 기록 bytes도 연결, 실패 회차 모델 이중 계수)가 남음.
+- 이번 라운드로 WSL2에서 자동으로 판정할 수 있는 항목은 모두 PASS. 남은 NOT TESTED는 실측(Railway·iPhone·맥) 몫.
+
+### T38 · 구현 2 (갱신 절 G5·G6) → STOPPED_DEC (평가 전, 누적 FAIL 2, 2026-12-18 맥미니)
+
+task-pipeline wf_8746bf91-208(사용자 실행 동의 2026-12-18 "진행하자"). Planner 갱신 절(2026-12-18, DEC-362~369) 뒤 Generator 몫 구현. 순차(generator-backend → generator-frontend, 공용 기대 파일 때문), 통합 확인 generator-frontend. Generator 두 역할이 `dec_drafts`를 내 평가 전에 `STOPPED_DEC`(DEC-359). 평가 0회라 FAIL 수 변화 없음. 실행 전후 공용 기록 해시 동일.
+
+- generator-backend (COMPOUND 확인함): `bench/r3/MEASURE.md` §0~§6 회차 단위 재작성(G1 환경, 회차마다 터널, 15분 규칙 §2.2, 회차 체크리스트 ①②③R §2.3, `sessions.md` 양식, 정본 위치, §5.3 북마클릿, §5.4 C6a WSL2, §5.2·원격 웹 속성 보기는 참고·이력), `aggregate.py`(DEC-363·364·365·367 미수행 행 원자료 없이도, n은 ok·error 없음만, 비교 기준 열, DEC-362 비고), `railway_measure.py`(`records_from_import`, `import` 옵션), `serve.py`(basis `bookmarklet`), `tests/fixtures/t38-bookmarklet-{ready,after-wake,timeout}.json`, `test_t38_results.py`(새 11개, 기존 단언 유지용 fixture, 빈 원자료 단언 1개 새 규칙으로 변경). pytest bench/r3 not real 142 passed, backend not real 89 passed, init_check FAIL 0. 판단: 기존 측정 모드로는 회차 종료 기록을 보낼 수 없음 → frontend 몫.
+- generator-frontend (COMPOUND 확인함): `bench/r3/web/bookmarklet.js`·`railway.html`·`railway-page.js`·`railway-import.js`(북마클릿 생성·설치·붙여넣기 → 같은 출처 `/api/results`), `measure-page.js`·`measure.html`(회차 종료 버튼), `measure.js`(클라이언트 스키마 basis), Node 테스트 `railway.test.mjs`·`session-end.test.mjs`(①~⑤, 변이 시험 포함). Node 76/76.
+- 통합 확인(generator-frontend): 22/22 통과. 시스템 Chrome 390x844, 로컬 제품 앱(실제 Docling)에서 북마클릿 계측(first 9087.5 ms·next 365 ms, 결과 229자, 본문·파일명 0, 5173 밖 요청 0), 다른 출처 무동작, 붙여넣기 저장 기록 = `records_from_import`, 회차 종료 120건(ok 6·session_timeout 114, 중복 0). 첫 시도 시나리오 오류 2건(계획 3회가 너무 빨리 끝남, 상태 문구 단언 범위)은 시나리오를 고쳐 재실행. 스크립트는 scratchpad(영구 아님).
+- 결정 초안 → DEC-370~375(확인 대기). DEC-372에 "①에서 다섯 시점이 5회 채워지면 ② 생략" → 기기 경로 회차가 12보다 줄 수 있음.
+- 교훈 초안 2건(COMPOUND 후보): 판정 표 변경 전 기존 테스트 기본 환경 확인 / 순차 인계 때 담당 영역 기준선 테스트 먼저.
+- 다음: 사용자 확인 뒤 `verify_only`(recheck 없음 = 작업 ID만 받는 최초 평가, DEC 기록 뒤 평가).
+
+### T38 · 라운드 4 (DEC 기록 뒤 평가, verify_only, 작업 ID만) · workflow CONFLICT → 판정 PARTIAL (FAIL 0, 누적 FAIL 2, 2026-12-18 맥미니)
+
+task-pipeline wf_297186cb-19e(사용자 지시 "돌리자"). 구현 2(갱신 절) 뒤 최초 평가, recheck 없음. 실행 전후 공용 기록 해시 동일. Railway 호출 0.
+
+| 항목 | static | unit | e2e | 판정 |
+|---|---|---|---|---|
+| C1 측정 도구 | PASS | – | PASS | PASS — 허용 키 변경은 basis `bookmarklet`뿐, 측정 모드 nomodel 5회 30줄 전송 실패 0·거절 0, 회차 종료 기록 정상 |
+| C2 미수행 표시(집계 몫) | PASS | – | PASS | PASS — 빈 원자료에서 미수행 15조합이 결정 ID와 함께 표시, 가짜 WSL2 원자료는 값 참고·판정 미수행 |
+| C3·C4·C5 iPhone 실측 | – | – | NOT TESTED | NOT TESTED — PO 회차 실측 몫 |
+| C6 집계 | – | PASS | PASS | PASS — 미수행·표본 부족(DEC-362)·`session_timeout` n 제외·비교 기준 열(DEC-367)·결정성. 웹앱 비교 기준 열은 M만 |
+| C6a 기준선 동일성 | – | – | NOT TESTED | NOT TESTED — WSL2에서 Railway 실측 뒤 |
+| C7 비용 준수 | NOT TESTED | – | NOT TESTED | NOT TESTED — 실측 전(장부 없음) |
+| C8 기록 항목 | NOT TESTED | – | – | NOT TESTED — iPhone 원자료·sessions.md 없음, 도구 몫은 확인 |
+| C9 범위·보호 | PASS | – | – | PASS — 제품 변경 0, baseline 16/16, 새 설치·엔드포인트·CORS 0, 운영 주소·비밀번호 0 |
+| C10 회귀 | PASS | PASS | – | PASS — backend 89, vitest 299, bench pytest 142, Node 76, scripts 79, init_check FAIL 0 |
+| C11 절차서 | PASS | – | – | PASS |
+| C12 북마클릿 | NOT TESTED | PASS(자동 몫) | NOT TESTED | NOT TESTED — 자동 몫 ①~⑤는 세 역할 모두 근거 일치(외부 자원 0, 다른 출처 무동작, 스니펫과 같은 항목, 허용 키 밖 0, JS=Python=기대 파일). 남은 것은 iOS 동작 확인(PO) |
+| G4 회차 종료 | – | PASS | (C1에 포함) | PASS |
+| 의사결정 기록 | PASS | – | PASS | PASS — DEC-370~375 형식·목록·부록 B 일치 |
+
+- CONFLICT 처리: C12에서 unit은 자동 몫만 판정(PASS)하고 iOS 확인을 별도 항목(NOT TESTED)으로 나눴고, static·e2e는 한 항목으로 NOT TESTED. 판정 범위 차이이고 근거는 서로 맞아 메인 세션이 C12 = NOT TESTED(자동 몫 PASS)로 확정. FAIL 0 → PARTIAL. 누적 FAIL 2 그대로.
+- 지적(FAIL 아님): ① 붙여넣기 양식 rep 범위 1~1000 미기록(DEC-374 보완 권장) ② MEASURE §4 "약 68.7 MB/회"와 DEC-351 "약 105 MB/회" 불일치(라운드 3부터) ③ 북마클릿 주소 4,897자 → iOS 길이 제한은 C12에서 확인 ④ 집계 §8.2 "시간 누락" 칸이 원래 시간 없는 `transfer`·`session_timeout` 기록을 누락으로 셈(실측 뒤 C8 판정 때 주의) ⑤ 북마클릿은 본문 안 `next-segment` 버튼만 잡음(독 시트 `sheet-next-segment`로 열면 `next` 미기록) → MEASURE §2.3 R 순서에 "본문 안 다음 구간 버튼" 명시 권장 ⑥ 측정 모드 환경 ID 수동 선택은 UA와 안 맞아도 받음(기존 동작, 기록표 대조로 막음).
+- 증거: `docs/evidence/T38/{static,unit,e2e}/` r4-*(맥미니, Git 제외).
+
+### T38 · 미수행 수용 종결 · 전체: 자동 검증 PASS + 실측 미수행 (누적 FAIL 2, 2026-12-23) → `done`
+
+새 평가 실행 없음(코드·도구 변경 0, 라운드 4 판정 유지). 사용자 결정(2026-12-23): 기기 내 변환을 보류하고(DEC-376) T38의 남은 실측을 "미수행"으로 받아들여 닫는다(DEC-379, HARNESS §2 미수행 수용).
+
+| 항목 | 판정 | 근거 |
+|---|---|---|
+| C1·C2·C6·C9·C10·C11·G4·의사결정 기록 | PASS | 라운드 4 (2026-12-18 맥미니), 이후 변경 0 |
+| C12 북마클릿 | 자동 몫 PASS · iOS 동작 확인 **미수행** | DEC-379 |
+| C3 iPhone 실측·WebGPU | **미수행** | DEC-379 (PO 회차 실측 0회) |
+| C4 지속 실행 | **미수행** | DEC-379 (WSL2 부분 값은 라운드 2·3 기록, DEC-365로 판정 제외) |
+| C5 전송량 | 집계 몫 PASS · 실기기 전송량 **미수행** | 라운드 3, DEC-379 |
+| C6a 기준선 동일성 | **미수행** | DEC-379 (Railway 실측 0) |
+| C7 비용 준수 | **미수행** | 실제 Railway 호출 0, 장부 없음 |
+| C8 기록 항목 | 도구 몫 PASS(라운드 3) · 실측 원자료 **미수행** | DEC-379 |
+| Q-R3-G1-PERF-1 | **미수행** | DEC-379 |
+
+- `done` 확인: ① 미해결 FAIL 0, 자동 판정 항목 PASS, 남은 항목은 모두 사용자가 명시 수용한 미수행(PASS 아님) ② 의사결정 기록: DEC-376~379 기록(목록·부록 B), 이번 작업의 확인 대기 DEC-333~347·351~358·360·361·370~375 유지 ③ 최초 평가(라운드 1)는 작업 ID만 받은 평가였음(wf_69ca342e-3de initial).
+- 남는 위험(DEC-379 Impact): iPhone 기기 경로의 속도·메모리·배터리·발열·WebGPU 실행 여부, iPhone Safari Railway 대기 시간, Railway 출력과 로컬 기준선 동일성 미확인.
+- 새 `확인 대기`: DEC-378(round-03 세부값 임시안).
+- 후속: T39 이후 작업은 3차 나머지 범위 결정과 Planner 재정의 전에는 착수하지 않는다(DEC-376).
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -2077,6 +2217,9 @@ task-pipeline wf_13562ed6-b21(사용자 지시). 공용 기록 해시는 workflo
 - 2026-12-14: Planner가 T18 지시서 갱신(G1~G12, DEC-258~261). 사용자 DEC-260 승인. 현재 작업 절을 DEC-261 형식으로 바꾸고 지난 문단을 이력 절로 이동. HARNESS §2(미수행 수용·기본 대기)·§7(현재 인계 형식)·§8, CLAUDE.md 문서 지도.
 - 2026-12-14: T18 generator-backend 구현 중 사용자 세션 종료 → Generator 중지, 부분 작업은 로컬 브랜치 `wip/t18-init-sh`(검토·평가 전). HANDOFF 갱신.
 - 2026-12-14: 맥미니에서 T18 처음부터 구현(843c78c, DEC-262) → 라운드 1 PARTIAL(FAIL 0, K12 macOS PASS, K11 WSL2 NOT TESTED).
+- 2026-12-23: 사용자 결정으로 기기 내 변환 보류·서버 변환 대기 줄이기(round-03) 3차 채택(DEC-376), 미리 준비 기본 켜짐(DEC-377), T38 미수행 수용 `done`(DEC-379). DEC-378 확인 대기. PRD3·SPEC·PLAN 반영과 T39 이후 재정의는 3차 나머지 범위 결정 뒤.
+- 2026-12-23: 사용자 결정 DEC-380(3차 남은 범위: R3-012·013·003·004·007, 전송 동의·구간 전송 보류). PRD3 §11(K42~K47)·SPEC §13.7 추가. Planner가 T39~T47·T51 재정의, T53·T54 신규, DEC-381~389(확인 대기). PROGRESS 행·QUALITY §3b·작업 지도 갱신. 구현은 Claude Code task-pipeline으로 진행 예정(사용자).
+- 2026-12-23: 사용자 "제안대로 하자" → DEC-378 승인, DEC-390(화면 복귀 때 다시 깨우지 않음, T53·T54 Railway 측정 상한 승인).
 
 ## 지난 현재 작업 문단 (이력, T18에서 이동)
 
@@ -2103,3 +2246,12 @@ DEC-116에 따라 사용자가 T20 우선 착수를 명시 승인했다. T17은 
 - **사용자 확인 대기**: DEC-069(`pdfjs-dist`와 함께 설치된 `@napi-rs/canvas` 선택 의존성·네이티브 바이너리 37MB 허용 여부), Evaluator의 "경미 지적"도 `COMPOUND.md`에 한 줄 남길지(미답변), 360px·실기기 검증 범위(DEC-038).
 - **PRD 작성자에게 전달할 질문**: `DECISION.md` 부록 B(DEC-001~069 중 확인 대기 약 55건). 우선순위는 `DECISION.md` 1절 목록 아래 문단 참고(DEC-028·004·029·011·027 등). 연락이 될 때 부록 B를 그대로 건넨다.
 - **알아둘 점**: 아직 NOT TESTED로 남은 것 — 구간 재사용·북마크(T09·T10), 읽기 설정 조합 잘림과 읽던 블록 앵커(T11), 360px·실기기·핀치(T12). 설정 버튼이 머리글에만 있어 스크롤된 상태의 앵커 유지는 T11에서 판정한다. 전체 통합과 최종 종료 판단은 T12·T13.
+
+### 옮긴 `## 현재 작업 (WIP)` 6줄 (2026-12-23 시점, T38 종결 전)
+
+- 작업: T38 `in_progress` (2026-12-17 WSL2 착수, 브랜치 `t38-measure`)
+- 마지막 평가: T38 라운드 4 (2026-12-18 맥미니, DEC 기록 뒤 평가) · workflow CONFLICT → 판정 PARTIAL (FAIL 0, C1·C2·C6·C9·C10·C11 PASS, C12 자동 몫 PASS·iOS 확인 NOT TESTED)
+- 누적 전체 FAIL: T38 2 (라운드 3은 FAIL 아님. 한 번 더 FAIL이면 3회 상한)
+- 남은 항목·확인 주체: NOT TESTED C12 iOS 북마클릿 동작(PO, 첫 Railway 회차 전), C3·C4·C5 iPhone 회차 실측(PO), C6a·C7(WSL2 Railway 실측 뒤), C8(원자료·sessions.md). 범위는 갱신 절(DEC-362~369): iPhone Safari·홈 화면 웹앱 int8·fp32, Safari Railway 3회차. 사용자 확인: DEC-370~375, DEC-352 일반화, DEC-360·361
+- 증거: `docs/evidence/T38/` (라운드 1~3과 실측 정본은 WSL2, 라운드 4는 맥미니, Git 제외)
+- 다음 단계: PO 실측 단계 — WSL2에서 벤치 서버·터널(회차 동안만) → iPhone에서 북마클릿 iOS 동작 확인(C12) → 기기 경로 회차(①③, ①에서 5회 채우면 ② 생략, DEC-372)·Safari Railway 3회차(서버 잠든 상태에서 시작) → C6a(WSL2) → 원자료로 평가만 재개

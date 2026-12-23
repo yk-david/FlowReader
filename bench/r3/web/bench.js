@@ -244,7 +244,8 @@ async function init() {
  * `rawSink`(선택, T52 C2): 엔진이 실제로 돌았을 때 엔진 원본 DoclingDocument JSON 문자열(어댑터·쪽 번호 환산 전,
  * JSON.parse에 넘긴 그대로)을 `rawSink.json`에 담는다. 결과 객체·캐시에는 넣지 않는다.
  */
-async function convertBytes(bytes, start, end, timings, rawSink = null) {
+async function convertBytes(bytes, start, end, timings, rawSink = null, opts = {}) {
+  const noCache = opts.noCache === true; // T38 측정 모드: 구간 결과 캐시를 보지도 채우지도 않는다(기본 끔은 measure-page.js)
   const t0 = performance.now();
   start = Number(start);
   end = Number(end);
@@ -259,7 +260,7 @@ async function convertBytes(bytes, start, end, timings, rawSink = null) {
   }
   const total = knownTotal.get(documentId);
   const effEnd = total ? Math.min(end, total) : end;
-  if (engineInfo) {
+  if (engineInfo && !noCache) {
     const hit = cache.get(cacheKey(documentId, start, effEnd)) || cache.get(cacheKey(documentId, start, end));
     if (hit) {
       counters.cacheHits += 1;
@@ -275,7 +276,7 @@ async function convertBytes(bytes, start, end, timings, rawSink = null) {
     }
   }
 
-  if (currentPath !== "nomodel") return convertModel(bytes, documentId, start, end, timings, rawSink);
+  if (currentPath !== "nomodel") return convertModel(bytes, documentId, start, end, timings, rawSink, noCache);
 
   setStatus(`변환 중 ${start}–${end}쪽`);
   counters.convertCalls += 1;
@@ -332,7 +333,7 @@ async function convertBytes(bytes, start, end, timings, rawSink = null) {
   const t1 = performance.now();
   await showFirstParagraph(result);
   timings.firstParagraphMs = performance.now() - t1;
-  if (!result.error) {
+  if (!result.error && !noCache) {
     cache.set(cacheKey(documentId, start, realEnd), structuredClone({ ...result, timings: {} }));
     if (realEnd !== end) cache.set(cacheKey(documentId, start, end), structuredClone({ ...result, timings: {} }));
   }
@@ -354,7 +355,7 @@ function modelFail(documentId, start, end, code, extra, timings, stages) {
  * 모델 경로 변환(DEC-302): 엔진 생성자가 텍스트층을 읽고(규칙), 요청 구간 쪽만 pdf.js로 그려(규칙)
  * add_page에 넣으면 엔진이 레이아웃 세션을 부르고(모델) 쪽을 조립한다(규칙). 출력 쪽 번호는 원본 쪽으로 바꾼다.
  */
-async function convertModel(bytes, documentId, start, end, timings, rawSink = null) {
+async function convertModel(bytes, documentId, start, end, timings, rawSink = null, noCache = false) {
   const stages = [];
   if (!model || !model.ok || model.path !== currentPath || !modelWorker) {
     return errorResult(documentId, start, end, "model_not_loaded", { path: currentPath }, timings);
@@ -466,7 +467,7 @@ async function convertModel(bytes, documentId, start, end, timings, rawSink = nu
   const t1 = performance.now();
   await showFirstParagraph(result);
   timings.firstParagraphMs = performance.now() - t1;
-  if (!result.error) {
+  if (!result.error && !noCache) {
     cache.set(cacheKey(documentId, start, realEnd), structuredClone({ ...result, timings: {} }));
     if (realEnd !== end) cache.set(cacheKey(documentId, start, end), structuredClone({ ...result, timings: {} }));
   }
@@ -703,6 +704,26 @@ async function downloadModel({ path } = {}) {
 }
 
 window.flowBench = Object.freeze({ convert, init, checkFile, stats, downloadInfo, envInfo, selectPath, downloadModel });
+
+/**
+ * T38 과부하 복구: 진행 중인 워커를 끊는다(대기 중 호출은 worker_terminated로 끝남). 모델 경로는 받은 모델·세션도
+ * 버리므로 다음 변환 전에 downloadModel()(벤치 저장소에서 다시 읽음)을 불러야 한다. 엔진 초기화 횟수는 다음 호출에서 센다.
+ */
+function resetEngine() {
+  nomodelWorker.stop();
+  if (modelWorker) modelWorker.stop();
+  modelWorker = null;
+  model = null;
+  showPathInfo();
+}
+
+function currentModel() {
+  return model ? { ...model } : null;
+}
+
+// T38 측정 모드(measure-page.js)용. window.flowBench 계약(DEC-292·303)은 그대로 둔다.
+export const measureHooks = Object.freeze({ convertBytes, init, downloadModel, selectPath, envInfo, downloadInfo,
+  stats, showFirstParagraph, resetEngine, currentModel, setStatus });
 
 // ---------------------------------------------------------------- 손으로 쓰는 화면
 function setModelStatus(text) {
