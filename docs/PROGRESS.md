@@ -4,16 +4,16 @@
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
 작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-23 (T38 미수행 수용 `done`, 3차 범위 재조정 DEC-376~379)
+최종 갱신: 2026-12-23 (3차 범위 재조정 DEC-376~389, T38 미수행 수용 `done`, T53·T54 신규, 다음 착수 후보 T53)
 
 ## 현재 작업 (WIP)
 
 - 작업: 없음 (T38 `done` 2026-12-23, 미수행 수용 DEC-379)
 - 마지막 평가: T38 라운드 4 PARTIAL(FAIL 0) 뒤 사용자 결정으로 미수행 수용 종결 (누적 FAIL 2)
 - 누적 전체 FAIL: T38 2
-- 남은 항목·확인 주체: 없음. 사용자 결정 대기: 3차 나머지 범위(R3-003·004·005·006·007 유지 여부), DEC-378(round-03 세부값). 확인 대기 DEC-333~347·351~358·360·361·370~375
+- 남은 항목·확인 주체: 없음. 사용자 결정 대기: DEC-378(round-03 세부값), Planner 임시안 DEC-381~389(특히 비용에 닿는 DEC-383·385, 범위를 줄이는 DEC-382·388, 화면 복귀 때 다시 깨울지 DEC-384). 확인 대기 DEC-333~347·351~358·360·361·370~375
 - 증거: `docs/evidence/T38/` (라운드 1~3은 WSL2, 라운드 4는 맥미니, Git 제외). iPhone 실측 원자료 없음(미수행)
-- 다음 단계: 3차 나머지 범위 결정 → round-03 채택 항목을 PRD3 요구사항으로 옮김 → Planner가 T39 이후 작업 재정의(DEC-376). 그 전에는 새 작업에 착수하지 않는다
+- 다음 단계: 사용자가 DEC-378(세부값) 확정·T53 Railway 측정 비용 승인(DEC-269) → T53(미리 깨우기) 착수 → T54 → T40 → T42 → T44 → T45 → T51. T39(G1 마감 기록)는 T45 전 아무 때나. DR-07 디자인 라운드 요청(DEC-387). 구현은 Claude Code task-pipeline으로(사용자 2026-12-23)
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -64,19 +64,21 @@ T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12
 | T37 | G1-B 선택 모델 경로(Heron INT8 CPU·FP32 WebGPU) 품질과 실행 확인 | done | R3-001 (PRD3 K1~K4, K6 WebGPU, K8·K9, K10 준비, DEC-273) + Q-R3-G1-QUALITY-1 | `docs/tasks/T37.md`. 선행: T36. R3(DEC-263·272), Planner 2026-12-16 |
 | T52 | G1-B2 기기 경로 어댑터 캡션 누락 수정·재채점·남은 미달 진단 | done | R3-001 (PRD3 K1·K2·K4, K9, DEC-320~323) + Q-R3-G1-QUALITY-1 | `docs/tasks/T52.md`. 선행: T37. R3, Planner 2026-12-16(사용자 새 방향). T38 선행을 T52로 변경(DEC-320) |
 | T38 | G1-C 실기기 성능·안정성 실측 (기기 경로·Railway) | done | R3-001 (PRD3 K5~K8, DEC-266·269·271·274) + 신규 초안 Q-R3-G1-PERF-1 | `docs/tasks/T38.md`. 선행: T52 (DEC-320). R3(DEC-263·272), Planner 2026-12-16. 라운드 4 PARTIAL(FAIL 0, 누적 FAIL 2) → iPhone·Railway 실측 미수행 수용(DEC-379, 기기 내 변환 보류 DEC-376) → `done` |
-| T39 | G1-D 비교표·재현 자료·G1 판정 | todo | R3-001 (PRD3 K10·K11, K23 일부, DEC-266·272) + 신규 초안 Q-R3-G1-REPORT-1, Q-R3-DEPEND-1(추정) | `docs/tasks/T39.md`. 선행: T38. R3(DEC-263·272), Planner 2026-12-16 |
-| T40 | R3-003 엔진별 저장 구간과 재사용 | todo | R3-003 (PRD3 K12~K15, DEC-267·277) + 신규 초안 Q-R3-STORE-1, Q-R3-REUSE-1, 회귀 Q-R2-LIB-1~3, Q-FR003-3, Q-FR004-1~3, Q-NF-DATA-1, Q-R2-SEARCH-1·2, Q-R2-SEG-1 | `docs/tasks/T40.md`. 선행: T39. R3(DEC-263·272), Planner 2026-12-16 |
-| T41 | R3-005 처리 방식 선택·전송 동의·자동 업로드 제거 | todo | R3-005 (PRD3 K15 동의 적용, K19 일부, K20~K22, K32, DEC-264·265·278) + 신규 초안 Q-R3-CONSENT-1, Q-R3-NOSEND-1, 회귀 Q-R2-AUTH-1, Q-R2-RETENTION-1, Q-NF-SEC-1, Q-FR001-1~3, Q-NF-A11Y-1 | `docs/tasks/T41.md`. 선행: T40, 디자인 라운드 DR-07 승인 (DEC-276). R3(DEC-263·272), Planner 2026-12-16 |
-| T42 | R3-004 저장 구간 오프라인 읽기 (서비스 워커·자산 준비) | todo | R3-004 (PRD3 K16·K18·K19, K32, DEC-279) + 신규 초안 Q-R3-OFFLINE-1·2, 회귀 Q-R2-PWA-1~4, Q-R2-AUTH-1, Q-UI-CACHE-1 | `docs/tasks/T42.md`. 선행: T41, DR-07 승인. R3(DEC-263·272), Planner 2026-12-16 |
-| T43 | R3-002 기기 내 구간 변환 (G1 통과 범위) | todo | R3-002 (PRD3 K1~K9, K12~K14, K17·K18, K20~K22, K32) + 신규 초안 Q-R3-LOCAL-1·2, Q-R3-NOSEND-1, 회귀 Q-FR003-1~4 | `docs/tasks/T43.md`. 선행: T42, T39 G1 판정의 기기 지원 조합 1개 이상, DR-07 승인 (0이면 PRD3 §5 축소안을 PO가 승인한 뒤 보류, DEC-272). R3(DEC-263·272), Planner 2026-12-16 |
-| T44 | R3-007 전송·보관 안내와 준비 범위 알림 | todo | R3-007 (PRD3 K29~K32, K13·K14 안내 문구) + 신규 초안 Q-R3-NOTICE-1, Q-R3-RANGE-1, 회귀 Q-UI-NOTICE-1, Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-UI005-2, Q-NF-A11Y-1, Q-FR003-1~4(표시) | `docs/tasks/T44.md`. 선행: T43 (축소안 승인 DEC가 있으면 T43 보류로 대신), DR-07 승인. R3(DEC-263·272), Planner 2026-12-16 |
-| T45 | G2 핵심 기능 통합 판정 | todo | R3-002~005·007 (PRD3 K12~K23, K29~K34) + 신규 초안 Q-R3-G2-1, Q-R3-DEPEND-1(실측), Must 9개·R2 회귀 | `docs/tasks/T45.md`. 선행: T44. R3(DEC-263·272), Planner 2026-12-16 |
-| T46 | R3-006 요청 구간만 전송·서버 무보관 (G3) | todo | R3-006 (PRD3 K24~K28, K32, DEC-280) + 신규 초안 Q-R3-SLICE-1, Q-R3-NORETAIN-1, Q-R3-SLICE-PERF-1, 회귀 Q-NF-SEC-1, Q-NF-UPLOAD-1, Q-R2-AUTH-1 | `docs/tasks/T46.md`. 선행: T45. R3(DEC-263·272), Planner 2026-12-16 |
-| T47 | R3-008 다음 구간 미리 읽기 (G4) | todo | R3-008 (PRD3 K35·K36, K32) + 신규 초안 Q-R3-PREFETCH-1 | `docs/tasks/T47.md`. 선행: T45, T43 `done` (아니면 미채택 DEC), 미리 읽기 디자인 라운드 승인. R3(DEC-263·272), Planner 2026-12-16 |
+| T39 | G1-D G1 마감 기록 (비교표·실패 분석·재현 자료) | todo | R3-001 (PRD3 K10·K11, DEC-266·376·379·382) + Q-R3-G1-REPORT-1(문장 갱신). Q-R3-DEPEND-1은 미적용(DEC-380·382) | `docs/tasks/T39.md`. 선행: T38. R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(G1 마감 기록으로 축소, DEC-382 확인 대기). 새 측정·Railway 호출 0 |
+| T53 | R3-012 앱을 열 때 서버·변환기 미리 준비 (미리 깨우기) | todo | R3-012 (PRD3 K42~K44, K43 표시 문장은 T44, DEC-269·376·378·383·384) + 신규 초안 Q-R3-WARM-1·2, 회귀 Q-FR001-1·3, Q-FR003-2, Q-R2-AUTH-1, Q-NF-SEC-1 | `docs/tasks/T53.md`. 선행: 없음 (DEC-378 확정이 착수 조건, DEC-381). R3 재조정(DEC-376·380·381). 신규(Planner 2026-12-23, DEC-381·383·384 확인 대기). 착수 조건: DEC-378 확정, Railway 측정 비용 승인(DEC-269) |
+| T54 | R3-013 다음 한 구간 서버 미리 준비 | todo | R3-013, FR-003·R2-008 변경 (PRD3 K45~K47, DEC-269·377·378·385·386) + Q-R3-PREFETCH-1(재정의)·신규 초안 Q-R3-PREFETCH-2, Q-FR003-1 문장 변경, 회귀 Q-FR003-1~4, Q-R2-SEG-1, Q-R2-RETENTION-1, Q-NF-SEC-1 | `docs/tasks/T54.md`. 선행: T53 (DEC-378 확정이 착수 조건). R3 재조정(DEC-376·380·381). 신규(Planner 2026-12-23, DEC-385·386 확인 대기). 착수 조건: DEC-378 확정. 규칙 문장 변경은 병합과 같은 갱신(DEC-377) |
+| T40 | R3-003 저장 구간 재사용 (서버 요청 없는 다시 열기) | todo | R3-003 (PRD3 K12~K15, DEC-267·388) + 신규 초안 Q-R3-STORE-1, Q-R3-REUSE-1, 회귀 Q-R2-LIB-1~3, Q-FR003-3, Q-FR004-1~3, Q-NF-DATA-1, Q-R2-SEARCH-1·2, Q-R2-SEG-1 | `docs/tasks/T40.md`. 선행: T54. R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(엔진별 저장 구조 이전 제외, DEC-388 확인 대기) |
+| T41 | R3-005 처리 방식 선택·전송 동의·자동 업로드 제거 (보류 DEC-380) | todo | R3-005 보류 (PRD3 K20~K23 미적용). 초안 Q-R3-CONSENT-1, Q-R3-NOSEND-1은 보류 | `docs/tasks/T41.md`. 선행: 없음 (보류 DEC-380, 착수하지 않음). R3 재조정(DEC-376·380·381). **보류(DEC-380), 착수하지 않음** |
+| T42 | R3-004 저장 구간 오프라인 읽기 (서비스 워커·자산 준비) | todo | R3-004 (PRD3 K16·K18·K19, K32, DEC-279·389) + 신규 초안 Q-R3-OFFLINE-1·2, 회귀 Q-R2-PWA-1~4, Q-R2-AUTH-1, Q-UI-CACHE-1, Q-R3-WARM-1, Q-R3-PREFETCH-1 | `docs/tasks/T42.md`. 선행: T40, DR-07 승인 (DEC-276·387). R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(DEC-389) |
+| T43 | R3-002 기기 내 구간 변환 (보류 DEC-376) | todo | R3-002 보류 (PRD3 K1~K9·K17 미적용). 초안 Q-R3-LOCAL-1·2는 보류 | `docs/tasks/T43.md`. 선행: 없음 (보류 DEC-376, 착수하지 않음). R3 재조정(DEC-376·380·381). **보류(DEC-376), 착수하지 않음** |
+| T44 | R3-007 전송·보관 안내와 준비 범위·준비 상태 알림 | todo | R3-007 (PRD3 K29~K32, K13·K14 안내 문구, K43 표시 문장, DEC-387·389) + 신규 초안 Q-R3-NOTICE-1, Q-R3-RANGE-1, 회귀 Q-UI-NOTICE-1, Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-UI005-2, Q-NF-A11Y-1, Q-FR003-1~4(표시) | `docs/tasks/T44.md`. 선행: T42, DR-07 승인 (DEC-276·387). R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(서버 준비·미리 준비 표시 포함, DEC-387·389) |
+| T45 | G2 핵심 기능 통합 판정 | todo | R3-003·004·007·012·013 (PRD3 K12~K16·K18·K19, K29~K34, K42~K47) + 신규 초안 Q-R3-G2-1, Must 9개·R2 회귀. Q-R3-DEPEND-1은 미적용 | `docs/tasks/T45.md`. 선행: T44, T39. R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(범위 K12~K16·K18·K19·K29~K34·K42~K47) |
+| T46 | R3-006 요청 구간만 전송·서버 무보관 (G3, 보류 DEC-380) | todo | R3-006 보류 (PRD3 K24~K28 미적용). 초안 Q-R3-SLICE-1, Q-R3-NORETAIN-1, Q-R3-SLICE-PERF-1은 보류 | `docs/tasks/T46.md`. 선행: 없음 (보류 DEC-380, 착수하지 않음). R3 재조정(DEC-376·380·381). **보류(DEC-380), 착수하지 않음** |
+| T47 | R3-008 기기 내 다음 구간 미리 읽기 (G4, 보류 DEC-376) | todo | R3-008 보류 (PRD3 K35·K36 미적용). Q-R3-PREFETCH-1은 T54가 재정의해 이어 씀 | `docs/tasks/T47.md`. 선행: 없음 (보류 DEC-376, 착수하지 않음). R3 재조정(DEC-376·380·381). **보류(DEC-376), 착수하지 않음. T54로 대체** |
 | T48 | R3-009 기기 내 음성 읽기 (P2, 별도 승인 후 — 보류) | todo | R3-009 (PRD3 K37·K38, K32) + 착수 시 초안 Q-R3-TTS-1 | `docs/tasks/T48.md`. 선행: T45, 사용자 착수 승인(P2). R3(DEC-263·272), Planner 2026-12-16 |
 | T49 | R3-010 TXT·기본 Markdown 기기 내 읽기 (P2, 별도 승인 후 — 보류) | todo | R3-010 (PRD3 K39·K40, K32) + 착수 시 초안 Q-R3-TEXT-1 | `docs/tasks/T49.md`. 선행: T45, 사용자 착수 승인(P2). R3(DEC-263·272), Planner 2026-12-16 |
 | T50 | R3-011 데스크톱 PDF 드래그 앤 드롭 (P2, 별도 승인 후 — 보류) | todo | R3-011 (PRD3 K41, K32) + 착수 시 초안 Q-R3-DND-1 | `docs/tasks/T50.md`. 선행: T45, 사용자 착수 승인(P2). R3(DEC-263·272), Planner 2026-12-16 |
-| T51 | R3 최종 인수 (G5) | todo | R3-001~011 확정 범위 (PRD3 K33·K34 + 확정 범위의 K 전체) + 신규 초안 Q-R3-ACCEPT-1, Must 9개·R2 전 항목 회귀 | `docs/tasks/T51.md`. 선행: T45, T46, T47, T48, T49, T50 (각각 `done` 또는 미채택·미착수 DEC). R3(DEC-263·272), Planner 2026-12-16 |
+| T51 | R3 최종 인수 (G5) | todo | R3 확정 범위 R3-003·004·007·012·013과 채택된 P2 (PRD3 K33·K34 + 확정 범위의 K 전체) + 신규 초안 Q-R3-ACCEPT-1, Must 9개·R2 전 항목 회귀 | `docs/tasks/T51.md`. 선행: T45, T48, T49, T50 (P2는 각각 `done` 또는 미착수 DEC. 보류 작업은 DEC-376·380으로 갈음, DEC-381). R3 재조정(DEC-376·380·381). Planner 2026-12-23 갱신 절이 정본(DEC-381) |
 
 ## Must 요구사항 상태
 
@@ -2216,6 +2218,7 @@ task-pipeline wf_297186cb-19e(사용자 지시 "돌리자"). 구현 2(갱신 절
 - 2026-12-14: T18 generator-backend 구현 중 사용자 세션 종료 → Generator 중지, 부분 작업은 로컬 브랜치 `wip/t18-init-sh`(검토·평가 전). HANDOFF 갱신.
 - 2026-12-14: 맥미니에서 T18 처음부터 구현(843c78c, DEC-262) → 라운드 1 PARTIAL(FAIL 0, K12 macOS PASS, K11 WSL2 NOT TESTED).
 - 2026-12-23: 사용자 결정으로 기기 내 변환 보류·서버 변환 대기 줄이기(round-03) 3차 채택(DEC-376), 미리 준비 기본 켜짐(DEC-377), T38 미수행 수용 `done`(DEC-379). DEC-378 확인 대기. PRD3·SPEC·PLAN 반영과 T39 이후 재정의는 3차 나머지 범위 결정 뒤.
+- 2026-12-23: 사용자 결정 DEC-380(3차 남은 범위: R3-012·013·003·004·007, 전송 동의·구간 전송 보류). PRD3 §11(K42~K47)·SPEC §13.7 추가. Planner가 T39~T47·T51 재정의, T53·T54 신규, DEC-381~389(확인 대기). PROGRESS 행·QUALITY §3b·작업 지도 갱신. 구현은 Claude Code task-pipeline으로 진행 예정(사용자).
 
 ## 지난 현재 작업 문단 (이력, T18에서 이동)
 
