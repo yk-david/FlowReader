@@ -9,11 +9,11 @@
 ## 현재 작업 (WIP)
 
 - 작업: T53 `in_progress` (2026-12-23 맥미니 착수, 브랜치 `feat/t53-warmup`, 기준 main 6bfc5ac)
-- 마지막 평가: 없음 (T53 구현 1 → STOPPED_PLANNER, 평가 전. C7 로컬 배율 MPS 1.90·CPU 1.16, 상한 1.25)
+- 마지막 평가: 없음 (T53 구현·통합 확인 완료 → STOPPED_DEC, DEC-405~408 기록, 최초 평가 전)
 - 누적 전체 FAIL: T53 0
-- 남은 항목·확인 주체: 남은 backend 테스트·C8 스크립트 → 통합 e2e → 평가(C1~C7·C9~C11, C7은 CPU·스레드 4로 e2e 단독, DEC-404), C8 Railway 실측(DEC-390·391). 확인 대기 DEC-333~347·351~358·360·361·370~375·381·382·385~389·392~403
+- 남은 항목·확인 주체: 최초 평가(C1~C7·C9~C11, C7은 CPU·스레드 4로 e2e 단독, DEC-404), C8 Railway 실측(DEC-390·391). 확인 대기 DEC-333~347·351~358·360·361·370~375·381·382·385~389·392~403·405~408
 - 증거: `docs/evidence/T53/` (맥미니, Git 제외)
-- 다음 단계: task-pipeline 재개(사용자 동의 2026-12-23) → 평가 → PR → C8 실측 → `done` → T54. DR-07 디자인 라운드 요청(DEC-387)은 T42·T44 전에
+- 다음 단계: 사용자 확인 뒤 평가만 실행(`verify_only`, 작업 ID만) → PR → C8 실측 → `done` → T54. DR-07 디자인 라운드 요청(DEC-387)은 T42·T44 전에
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -2124,6 +2124,18 @@ task-pipeline wf_a0bee917-ad0(사용자 실행 동의 2026-12-23). generator-bac
 - DEC 초안 12건 → DEC-392~403(확인 대기). 증거 `docs/evidence/T53/generator-backend/`(Git 제외).
 - 수치는 Generator 측정값이다. 메인 세션은 원자료 JSON과 보고가 같은지만 대조했고, 독립 평가는 아직 없다.
 
+### T53 · Planner 갱신 뒤 재개 → STOPPED_DEC (평가 전, 누적 FAIL 0, 2026-12-23 맥미니)
+
+task-pipeline wf_9e237b5a-55a(사용자 재개 동의 2026-12-23, DEC-404). generator-backend·generator-frontend → 통합 확인 generator-frontend. backend가 `dec_drafts` 4건을 내 평가 전에 `STOPPED_DEC`(DEC-359). 평가 0회라 FAIL 수 변화 없음. 실행 전후 공용 기록 해시 동일. Railway 호출 0, 새 패키지 0. 아래는 모두 Generator 자기 확인이다.
+
+- **backend**: `test_warmup.py` 21개(M 20·real 1), `test_documents.py` 경로 두 줄, `e2e_deployed/t53_wake_measure.py`·`test_deployed_warmup.py`. 제품 코드(`backend/app`)는 구현 1 그대로. pytest `not real` 109 통과, `real` 11 통과, 수집 99 → 120(사라진 테스트 0), `init_check --parser` FAIL 0. 일부러 깨 본 9가지 가운데 처음 놓친 2가지는 테스트를 강화해 모두 잡힘.
+- **통합(frontend)**: 코드 변경 0. Vitest 322 통과, build 성공, `test_t53_warmup` 10 통과(R 3·M 7), C9 회귀 e2e 다섯 파일 80 통과, 전체 e2e(저장소 복제본) 326 통과. 재시도 간격 1.0·2.0·4.0·8.0·16.0초, 화면 복귀·연결 회복·문서 열기의 추가 준비 호출 0. 화면 숨김은 이벤트로 재현했고 실기기 복귀는 미수행.
+- **C8 도구 로컬 시험**: 비율 1.156(2회 중앙값, CPU·스레드 4). C8 증거가 아니다.
+- **C8 위험**: 서버가 깨는 중 앱 주소 자체가 502를 주면 앱이 뜨기 전이라 가릴 수 없다. 도구는 이를 보인 오류로 세므로(DEC-407) K43이 미충족이 될 수 있다.
+- 남은 것: C7(evaluator-e2e 단독), 최초 평가, C8 Railway 실측.
+- 회귀 e2e를 원본 저장소에서 돌려 맥미니의 `docs/evidence/T17`(1개)·`T25`(1개)·`T26`(2개와 `shots` 17개)이 새 실행 결과로 덮였다(Git 제외, 이전 내용 복구 불가). 각 작업의 판정 기록은 이 문서에 그대로 있다.
+- DEC 초안 4건 → DEC-405~408(확인 대기). 증거 `docs/evidence/T53/`(Git 제외).
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -2240,6 +2252,7 @@ task-pipeline wf_a0bee917-ad0(사용자 실행 동의 2026-12-23). generator-bac
 - 2026-12-23: PR #46(T38 도구·기록, 3차 범위 재조정) `main` 병합(6bfc5ac, 사용자 승인). T53 착수(task-pipeline 실행 동의, DEC-383·384·391 승인).
 - 2026-12-23: T53 구현 1 → STOPPED_PLANNER(C7 로컬 배율 1.90 > 1.25, 평가 전). DEC-392~403 기록.
 - 2026-12-23: DEC-404(C7은 CPU·스레드 4로 판정, 사용자 승인). Planner가 T53 지시서 갱신(C7 측정 방법·담당 e2e 단독, 기존 테스트 담당 표, 재개 때 남은 일). 사용자 동의로 task-pipeline 재개.
+- 2026-12-23: T53 재개 → 구현·통합 확인 완료, STOPPED_DEC(평가 전). DEC-405~408, HARNESS §8 T53 명령, DEPLOY.md `FLOWREADER_WARMUP`, COMPOUND C-08 보충.
 
 ## 지난 현재 작업 문단 (이력, T18에서 이동)
 
