@@ -4,16 +4,16 @@
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
 작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-23 (T53 착수, PR #46 병합, DEC-383·384·391 승인)
+최종 갱신: 2026-12-23 (T53 라운드 1 PARTIAL, C8만 남음)
 
 ## 현재 작업 (WIP)
 
 - 작업: T53 `in_progress` (2026-12-23 맥미니 착수, 브랜치 `feat/t53-warmup`, 기준 main 6bfc5ac)
-- 마지막 평가: 없음 (T53 구현·통합 확인 완료 → STOPPED_DEC, DEC-405~408 기록, 최초 평가 전)
+- 마지막 평가: T53 라운드 1 PARTIAL (2026-12-23, C1~C7·C9~C11 PASS, C8 NOT TESTED, FAIL 0)
 - 누적 전체 FAIL: T53 0
-- 남은 항목·확인 주체: 최초 평가(C1~C7·C9~C11, C7은 CPU·스레드 4로 e2e 단독, DEC-404), C8 Railway 실측(DEC-390·391). 확인 대기 DEC-333~347·351~358·360·361·370~375·381·382·385~389·392~403·405~408
+- 남은 항목·확인 주체: C8 Railway 실측(메인 세션이 도구 실행, 전후 사용량은 사용자가 화면에서 확인, DEC-390·391·405~407). 확인 대기 DEC-333~347·351~358·360·361·370~375·381·382·385~389·392~403·405~408
 - 증거: `docs/evidence/T53/` (맥미니, Git 제외)
-- 다음 단계: 사용자 확인 뒤 평가만 실행(`verify_only`, 작업 ID만) → PR → C8 실측 → `done` → T54. DR-07 디자인 라운드 요청(DEC-387)은 T42·T44 전에
+- 다음 단계: PR → 미리보기에서 C8 실측(측정 중 이 브랜치에 푸시하지 않음: 다시 배포됨) → 결과 기록·판정 → `done` → T54. DR-07 디자인 라운드 요청(DEC-387)은 T42·T44 전에
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -2136,6 +2136,31 @@ task-pipeline wf_9e237b5a-55a(사용자 재개 동의 2026-12-23, DEC-404). gene
 - 회귀 e2e를 원본 저장소에서 돌려 맥미니의 `docs/evidence/T17`(1개)·`T25`(1개)·`T26`(2개와 `shots` 17개)이 새 실행 결과로 덮였다(Git 제외, 이전 내용 복구 불가). 각 작업의 판정 기록은 이 문서에 그대로 있다.
 - DEC 초안 4건 → DEC-405~408(확인 대기). 증거 `docs/evidence/T53/`(Git 제외).
 
+### T53 · 라운드 1 (DEC 기록 뒤 평가, verify_only, 작업 ID만) · 전체: PARTIAL (FAIL 0, 누적 FAIL 0, 2026-12-23 맥미니)
+
+task-pipeline wf_d2607b5f-511, 대상 HEAD 37ff9a6. static·unit·e2e 병렬 뒤 C7만 e2e 단독 재호출. 공용 기록 69개 해시 전후 동일, 작업 트리 변경 0. Railway 호출 0. 증거: `docs/evidence/T53/<static|unit|e2e>/`(맥미니, Git 제외).
+
+| 조건 | 종류 | 판정 | R/M | 근거 |
+|---|---|---|---|---|
+| C1 | Unit | PASS | R | 새 프로세스 + 실제 Docling: POST 1.9ms에 `warming` → `ready` 3,337ms, builds 1, `warm_start`·`warm_ready` 각 1, 문서 폴더·`open`·`parse` 0 |
+| C2 | Unit·E2E | PASS | R | 쿠키 없음·가짜 쿠키 401, 그때 준비 0·기록 파일 없음. 비밀번호 서버에서 로그인 전 호출 0, 로그인 직후 1 |
+| C3 | Unit | PASS | R·M | 준비 직후 사본 3개 구간 요청과 POST 5개 동시: 모두 200, 정답표 39/39, 생성 1, 문서별 `parse` 1 |
+| C4 | Unit·E2E | PASS | M(주입) | 첫 초기화에만 예외 주입: `failed`, 화면 오류 0, 이어서 고른 파일은 실제 Docling으로 완료 |
+| C5 | E2E | PASS | R | 앱 열기 POST 1, 문서 요청 0. 복귀·연결 회복·목록 재열기의 추가 POST 0, 오프라인 0. 화면 복귀는 이벤트로 재현(실기기 미수행) |
+| C6 | Unit·E2E | PASS | M(주입) | 502·503·504·연결 거부에서 1·2·4·8·16초 재시도, 오류 표시 0 |
+| C7 | E2E 단독 | PASS | R | CPU·스레드 4, 각 3회 중앙값 (a) 3.875 · (b) 0.789 · (c) 0.680초, b/c 1.1616 ≤ 1.25. 참고 MPS 1.861(판정에 안 씀, DEC-404) |
+| C8 | E2E | NOT TESTED | R | PR 미리보기 생성 전. `Q-R3-WARM-2`도 같음 |
+| C9 | S·U·E | PASS | R | pytest `not real` 109·`real` 11, Vitest 322, build 0, `init_check --parser` FAIL 0(37/37·3/3), t53 e2e 10, 회귀 e2e 80. 단언 약화·skip 0 |
+| C10 | Static | PASS | R | 변경 파일이 담당 표 안, 보호 해시 16개 불변, 새 패키지·외부 LLM 0, 서버 기록 허용 밖 키 0 |
+| C11 | Static | PASS | R | DEC-383~408 형식·Status·목록·부록 B 일치, 미기록 결정 찾지 못함 |
+
+- 연결 ID: Q-R3-WARM-1 PASS(R, 실패·일시 오류 부분은 M만), 회귀 Q-FR001-1·3, Q-FR003-2, Q-R2-AUTH-1, Q-NF-SEC-1 PASS. Q-R3-WARM-2 NOT TESTED.
+- 메인 세션 확인: C7 원자료 JSON의 중앙값·비율, pytest·e2e·Vitest·init_check 출력 끝줄이 보고와 일치. 첫 평가는 작업 ID만 받았다(`rounds` kind `verify_only`, recheck 없음).
+- 평가자 지적: 구현 기록에 "COMPOUND 확인함"이 없다 → Generator 응답 원문 5건(구현 1의 2건, 재개의 3건)에는 모두 있었고 메인 세션이 옮겨 적지 않은 것이다.
+- 부작용: 회귀 e2e가 Git 제외 증거 `docs/evidence/T17`·`T25`·`T26`을 다시 썼다(테스트가 정한 위치). 재개 때 이미 새로 써진 파일이라 추가로 잃은 원본은 없다.
+- 의사결정 기록 점검: PASS. 새 DEC 없음. 확인 대기 DEC-392~403·405~408.
+- 다음: 사용자 지시(2026-12-23 "평가 끝나면 PR 열고 C8 실측 진행하자")로 PR을 열고 미리보기에서 C8을 잰다(DEC-390·391).
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -2253,6 +2278,7 @@ task-pipeline wf_9e237b5a-55a(사용자 재개 동의 2026-12-23, DEC-404). gene
 - 2026-12-23: T53 구현 1 → STOPPED_PLANNER(C7 로컬 배율 1.90 > 1.25, 평가 전). DEC-392~403 기록.
 - 2026-12-23: DEC-404(C7은 CPU·스레드 4로 판정, 사용자 승인). Planner가 T53 지시서 갱신(C7 측정 방법·담당 e2e 단독, 기존 테스트 담당 표, 재개 때 남은 일). 사용자 동의로 task-pipeline 재개.
 - 2026-12-23: T53 재개 → 구현·통합 확인 완료, STOPPED_DEC(평가 전). DEC-405~408, HARNESS §8 T53 명령, DEPLOY.md `FLOWREADER_WARMUP`, COMPOUND C-08 보충.
+- 2026-12-23: T53 라운드 1(wf_d2607b5f-511) PARTIAL, FAIL 0, C8만 NOT TESTED. 사용자 지시로 PR 생성·C8 실측으로 진행.
 
 ## 지난 현재 작업 문단 (이력, T18에서 이동)
 
