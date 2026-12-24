@@ -12,8 +12,8 @@
 | 마지막 갱신 | 2026-12-13 · DR-06 적용(T31, DEC-212~217) |
 | 디자인 시스템 | 포커스 잉크(DEC-110): 흰 바탕·흑연색 글자·파란 강조 하나, IBM Plex Sans KR |
 | 적용된 라운드 | [DR-01](rounds/DR-01-focus-ink-tokens.md) 색 토큰·글꼴·버튼 · [DR-03](rounds/DR-03-immersive-reader-shell.md) 1단계(52px 머리글·팝오버 메뉴·세그먼트·문서 열기 카드, T22) · 2단계(안 C 몰입형 읽기·하단 독·바텀시트·토스트, T23) · 3단계(원본 보기 상단 1줄·플로팅 필·캔버스 탭 토글, T24) · [DR-04](rounds/DR-04-original-and-polish.md) 원본 세로 가운데·문서 없는 원본·상태 문구 시각 숨김·미니 배지 경량 칩(T29) · [DR-05](rounds/DR-05-open-polish-figure-lightbox.md) 문서 열기 다듬기·본문 그림 라이트박스(T30) · [DR-06](rounds/DR-06-segment-panel-summary.md) 구간 패널 한 줄 요약(T31) |
-| 진행 중 라운드 | 없음. [DR-02](rounds/DR-02-bottom-toolbar-autohide.md)는 DR-03으로 대체(DEC-138, PR #5 닫음) |
-| 다음 라운드 번호 | DR-07 (요청서: [DR-07-request.md](DR-07-request.md)) |
+| 진행 중 라운드 | [DR-07](rounds/DR-07-offline-notices-status.md) 승인(DEC-409, T42·T44에서 구현 예정) · [DR-08](rounds/DR-08-reader-page-divider.md) 승인(DEC-410, T44 뒤 별도 작업). [DR-02](rounds/DR-02-bottom-toolbar-autohide.md)는 DR-03으로 대체(DEC-138, PR #5 닫음) |
+| 다음 라운드 번호 | DR-09 |
 
 **열린 디자인 질문**
 

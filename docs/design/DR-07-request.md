@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | **요청 확정** (PO 확인 2026-12-24, 디자이너 전달 전) |
+| 상태 | **답변 받음**: [DR-07](rounds/DR-07-offline-notices-status.md) (PR #48, 승인 DEC-409) |
 | 작성 | 2026-12-24, Orchestrator(Claude Code) |
 | 기준 커밋 | `main` 6bfc5ac |
 | 요구사항 | [PRD3](../product/PRD3.md) R3-004·007·012·013, K13·K14·K16·K18·K19·K29~K32·K43·K45 |
