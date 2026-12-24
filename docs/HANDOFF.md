@@ -1,13 +1,13 @@
 # 인수인계 (세션 이어 하기)
 
-마지막 갱신: 2026-12-24(맥미니), T53 C8 보류(0회 측정)·DR-07 요청서 초안. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
+마지막 갱신: 2026-12-24(맥미니), T53 C8 보류(0회 측정)·DR-07 요청서 확정. 정본은 `docs/PROGRESS.md`(현재 작업 절·평가 기록). 이 파일은 요약이며 세션을 마칠 때와 작업 상태가 바뀔 때 고친다(HARNESS §7).
 
 - 현재 작업: T53 `in_progress` (브랜치 `feat/t53-warmup`, 라운드 1 PARTIAL: C8 Railway 실측만 NOT TESTED, 누적 FAIL 0)
 - 대기: 없음 (T17 `done` 2026-12-14, DEC-257)
 - 목표: 3차 재조정 범위([PRD3 §11](product/PRD3.md#rescope)) 구현 — R3-012 미리 깨우기(T53) → R3-013 다음 구간 서버 미리 준비(T54) → R3-003(T40) → R3-004(T42) → R3-007(T44) → G2(T45) → G5(T51), T39는 G1 마감 기록. 기기 내 변환·전송 동의·구간 전송은 보류(T41·T43·T46·T47)
 
 ## 마지막으로 한 일
-- 2026-12-23(맥미니): PR #46 병합, T53 착수(DEC-383·384·391 승인) → 구현 1 STOPPED_PLANNER(C7 배율 MPS 1.90) → DEC-404(C7은 CPU·스레드 4로 판정, 승인) → 재개(wf_9e237b5a-55a) 구현·통합 확인 완료(전체 e2e 326 통과, Generator 확인) → STOPPED_DEC → 라운드 1(wf_d2607b5f-511) PARTIAL, C8만 남음(C7 1.162배 PASS) → PR #47. DEC-392~403·405~408 확인 대기. 2026-12-24: DEC-385·386·387 승인, DR-07 요청서 초안.
+- 2026-12-23(맥미니): PR #46 병합, T53 착수(DEC-383·384·391 승인) → 구현 1 STOPPED_PLANNER(C7 배율 MPS 1.90) → DEC-404(C7은 CPU·스레드 4로 판정, 승인) → 재개(wf_9e237b5a-55a) 구현·통합 확인 완료(전체 e2e 326 통과, Generator 확인) → STOPPED_DEC → 라운드 1(wf_d2607b5f-511) PARTIAL, C8만 남음(C7 1.162배 PASS) → PR #47. DEC-392~403·405~408 확인 대기. 2026-12-24: DEC-385·386·387·389 승인, DR-07 요청서 확정.
 - 2026-12-23(클라우드 세션): 사용자 결정 — 기기 내 변환 보류·round-03 3차 채택(DEC-376), 미리 준비 기본 켜짐(DEC-377), T38 미수행 수용 `done`(DEC-379), 남은 범위 R3-012·013·003·004·007(DEC-380). PRD3 §11(K42~K47)·SPEC §13.7 추가, Planner가 T39~T51 재정의·T53·T54 신규·DEC-381~389(확인 대기). 코드 변경 0. 구현은 Claude Code task-pipeline으로(사용자).
 - 2026-12-18(맥미니): T38 구현 2(wf_8746bf91-208, 북마클릿·회차 절차·집계) → STOPPED_DEC → DEC-370~375 → 라운드 4(wf_297186cb-19e) PARTIAL, FAIL 0.
 - 2026-12-18(맥미니): 사용자 결정으로 T38 실측을 iPhone Safari·홈 화면 웹앱(int8·fp32)만으로 줄임 — 15분 회차·여러 날(DEC-362, Railway 깨운 직후 3·준비됨 5), iPhone nomodel·맥·WSL2·웹앱 Railway 미수행(DEC-363·364·365·367), Safari Railway 계측은 북마클릿(DEC-368, 맥 불필요), C7 운영 규칙 DEC-366 승인, 가져오기 DEC-369 승인. Planner가 T38 지시서 갱신 절(G1~G9, C2~C12, 15회차)·PLAN 연결 갱신.
@@ -23,7 +23,7 @@
 
 ## 바로 다음 할 일
 1. T53 C8 실측(사용자가 측정 전 Railway 사용량을 알려 주면 시작, 지금까지 0회): PR #47 미리보기에서 `e2e_deployed/t53_wake_measure.py`(깨우기·업로드·변환 각 12 상한, DEC-390·391·405~407, 회마다 35분 쉼, 전후 Railway 사용량 기록). 장부 `docs/evidence/T53/deployed/c8-ledger.jsonl`은 맥미니에만 있다. 측정 중에는 브랜치에 푸시하거나 미리보기 주소를 열지 않는다.
-2. T53 `done` 뒤 T54(task-pipeline, 사용자 실행 동의 필요. DEC-385·386 승인됨, 병합과 같은 갱신에서 CLAUDE.md·HARNESS §10·SPEC 변환 규칙 문장 변경, DEC-377). DR-07 요청서 초안 `docs/design/DR-07-request.md`: 사용자 확인 뒤 디자이너에게 전달(T42·T44 선행). 각 작업 착수 때 QUALITY 문장·ARCHITECTURE 절 갱신은 지시서 "착수 조건" 참고.
+2. T53 `done` 뒤 T54(task-pipeline, 사용자 실행 동의 필요. DEC-385·386 승인됨, 병합과 같은 갱신에서 CLAUDE.md·HARNESS §10·SPEC 변환 규칙 문장 변경, DEC-377). DR-07 요청서 `docs/design/DR-07-request.md`(확정): 사용자가 디자이너에게 전달(T42·T44 선행). 각 작업 착수 때 QUALITY 문장·ARCHITECTURE 절 갱신은 지시서 "착수 조건" 참고.
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 
 ## 열린 PR·브랜치
