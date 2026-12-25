@@ -5,6 +5,7 @@
 - 상태는 누가 변환기를 만들든(미리 준비·첫 구간 요청) 어댑터 알림으로 바뀐다.
 - 서버 준비 기록 `<세션 폴더>/server.log.jsonl`에는 `ts`·`event`·`trigger`·`elapsedMs`·`code`만 남긴다.
   문서 ID·파일 이름·경로·예외 문자열은 넣지 않는다.
+- `GET /api/warmup?timings=1`이면 단계별 시간을 응답에만 더한다(측정용, DEC-419). 기본 응답과 기록은 그대로다.
 """
 
 import json
@@ -114,5 +115,8 @@ async def post_warmup() -> dict:  # 스레드풀을 거치지 않아 구간 변�
 
 
 @router.get("/api/warmup")
-def get_warmup() -> dict:
-    return status()
+def get_warmup(timings: str | None = None) -> dict:
+    body = status()
+    if timings == "1":
+        body["timings"] = docling_adapter.timings()
+    return body
