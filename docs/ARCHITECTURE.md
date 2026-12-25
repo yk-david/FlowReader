@@ -120,7 +120,7 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | `GET /api/documents/{id}/log` | – | `{events: [...]}` | 검증 하네스용. 문서별 ConvertLog |
 | `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인. 인증 없이 공개 |
 | `POST /api/warmup` | – | `200 {state: "warming"\|"ready"\|"failed"\|"disabled", elapsedMs}` | 보호 경로(T53, DEC-383). 변환기 생성·초기화를 뒤에서 시작하고 바로 응답. 멱등. PDF 변환 0. `FLOWREADER_WARMUP=0`이면 `disabled` |
-| `GET /api/warmup` | – | `200 {state, elapsedMs, converterBuilds, events}` | 보호 경로. 상태 조회만(준비를 시작하지 않음). 준비 전이면 `idle` |
+| `GET /api/warmup` | – | `200 {state, elapsedMs, converterBuilds, events}` | 보호 경로. 상태 조회만(준비를 시작하지 않음). 준비 전이면 `idle`. `?timings=1`이면 단계별 시간 `timings: {cpuCount, prepare, converts}`를 더한다(측정용, 숫자와 정해진 단계 이름만, 메모리에만 둠, DEC-419) |
 | `GET /api/session` | – | `200 {authRequired, authenticated}` | 공개(T25, DEC-146·155) |
 | `POST /api/session` | `{password}` | `204` + `flowreader_session` 쿠키(HttpOnly·SameSite=Lax·7일, https면 Secure) | 불일치 1초 뒤 `401 auth_failed`. 비밀번호 미설정이면 `204`·쿠키 없음 |
 
