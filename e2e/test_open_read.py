@@ -70,7 +70,9 @@ def test_q_fr001_1_q_fr002_2_3_real_open_sample_reads_first_segment_in_one_colum
     assert page.get_by_test_id("total-pages").inner_text() == "총 11쪽"
     assert live(page) == "1–5쪽 준비 완료"
     posts = [u.split("/api")[1] for m, u in reqs if m == "POST"]
-    assert posts == ["/documents", f"/documents/{doc_id}/segments"]  # 구간은 [1–5] 한 번뿐
+    # T53(DEC-383·384): 앱을 열면 서버 준비 POST가 정확히 1번 더 나간다. 그것을 뺀 나머지는 기존 단언과 같다(문서 요청은 업로드와 [1–5] 한 번뿐)
+    assert posts.count("/warmup") == 1, posts
+    assert [p for p in posts if p != "/warmup"] == ["/documents", f"/documents/{doc_id}/segments"]
 
     # 정답표 1–5쪽 블록이 같은 순서·같은 쪽·같은 텍스트로 DOM에 있다(Q-FR001-1, 공백 정규화)
     exp = [b for b in KEY["blocks"] if b["page"] <= 5]

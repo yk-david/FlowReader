@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | 초안 |
+| 상태 | 승인 (DEC-409) |
 | 작성자 | Antigravity (AI 디자이너, PO 방향 확정 반영) |
 | 작성일 | 2026-12-24 |
 | 기준 커밋 | `6bfc5ac` (`main`) · 요청서 `DR-07-request.md` (브랜치 `feat/t53-warmup` `eb9e60e`) |
@@ -264,7 +264,10 @@ T42와 T44가 별도 작업으로 구현되므로 체크리스트를 분리한�
 
 ## 13. 결정 기록
 
-*(PO 승인 및 DEC 번호 부여 시 Orchestrator가 기록)*
+- 2026-12-24 · PO 채택(안 A), DEC-409. **아래 보완이 본문보다 우선한다.**
+  - `open.notice.retention`: ko `PDF 전체가 서버로 전송되어 변환되며, 30분 동안 쓰지 않거나 서버가 쉬면 삭제됩니다.` / en `Your full PDF is sent to the server to convert, then deleted after 30 min unused or when the server sleeps.` ("절전"이 폰의 절전 모드로 읽힐 수 있음)
+  - 그림과 표가 다르면 표를 따른다. 저장 목록의 내용·삭제 버튼과 기존 아이콘은 그대로 둔다.
+  - 한 가지로 정해지지 않은 곳(준비 취소 뒤 표시, 북마크 문단 미발견 안내의 위치, 영어 쪽 범위 표기, 오프라인 때 파일 선택 버튼의 상태)은 T42·T44 지시서에서 정한다.
 
 ---
 

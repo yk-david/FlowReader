@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from starlette.responses import FileResponse
 
-from . import auth, retention, segments
+from . import auth, retention, segments, warmup
 from .documents import register_error_handlers, router as documents_router, session_lifespan
 from .parser_version import parser_version
 from .upload_limit import UploadSizeLimitMiddleware
@@ -28,10 +28,12 @@ async def lifespan(app: FastAPI):
     auth.require_password_on_railway()  # T25: Railway에서 비밀번호 없이 공개 기동하지 않는다
     async with session_lifespan(app):
         segments.reset()  # 세션 캐시는 서버 프로세스(세션)와 함께 시작·종료한다
+        warmup.open_session()  # T53: 상태 초기화만 한다. 준비는 인증된 요청이 올 때 시작한다
         try:
             async with retention.retention_lifespan():  # T25: 마지막 접근 후 보관 시간 청소
                 yield
         finally:
+            warmup.close_session()  # 세션 폴더를 지우기 전에 기록을 닫는다
             segments.reset()
 
 
@@ -80,6 +82,7 @@ app.add_middleware(SpaStaticMiddleware)  # T25: 정적 화면은 인증 없이 �
 app.include_router(auth.router)
 app.include_router(documents_router)
 app.include_router(segments.router)
+app.include_router(warmup.router)
 
 
 @app.get("/api/health")

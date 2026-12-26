@@ -132,6 +132,7 @@ def test_q_nf_upload_1_real_limit_plus_1_rejected_in_browser_without_request(bro
     pg.on("request", lambda r: "/api/" in r.url and api_requests.append((r.method, r.url)))
     pg.goto(FRONT + "/")
     pg.get_by_test_id("file-input").wait_for(state="attached")
+    pg.wait_for_function("document.querySelector('[data-testid=app-root]').dataset.warmState !== 'idle'")  # T53: 앱 시작 때 1번 나가는 서버 준비 POST가 끝난 뒤부터 센다(아래 단언은 그대로)
     api_requests.clear()
     pg.set_input_files('[data-testid="file-input"]', str(big_pdfs["plus"]))  # 경로로 전달(버퍼 아님)
     pg.get_by_test_id("open-error").wait_for(timeout=60_000)

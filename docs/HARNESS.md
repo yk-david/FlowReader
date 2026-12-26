@@ -144,6 +144,7 @@ T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드
 - T28 배포본 인수: `backend/.venv/bin/python -m pytest e2e_deployed -rA`(약 2분, 깨어 있을 때, `FLOWREADER_BASE_URL`·`FLOWREADER_PASSWORD` 필요). K6 30분 삭제 관찰 `backend/.venv/bin/python e2e_deployed/t28_retention_watch.py start` → `... check --wait [--keepalive]`(약 33분). `test_deployed_webapp.py`는 `docs/evidence/T32/deployed/cdp-deployed.json`에 고정으로 쓰므로 먼저 백업
 - T52(맥미니 벤치, bench/r3): Node 테스트 `node --test bench/r3/web/tests/*.test.mjs`(약 8초. `npm --prefix bench/r3 test`는 Node 26에서 폴더 인자 오류), pytest `backend/.venv/bin/python -m pytest bench/r3/tests -m "not real" -q`, 세 경로 재실행·채점·진단은 `bench/r3/README.md` T52 절 1)~5)(포트 8020, 경로당 1~2분)
 - T32: 아이콘 생성 `backend/.venv/bin/python scripts/build_app_icons.py`, e2e만 `backend/.venv/bin/python -m pytest e2e/test_t32_webapp.py -q`(약 25초, 포트 8014), 백엔드 `backend/.venv/bin/python -m pytest backend/tests/test_static_webapp.py -q`, 배포본 웹앱 확인 `backend/.venv/bin/python -m pytest e2e_deployed/test_deployed_webapp.py -rA`
+- T53: e2e만 `backend/.venv/bin/python -m pytest e2e/test_t53_warmup.py -q`(약 2분 30초, 시작 때 프런트 빌드 1회, 포트 8016·8017. 전체 e2e 전에도 두 포트를 비운다), 백엔드 `backend/.venv/bin/python -m pytest backend/tests/test_warmup.py -q`(약 16초, real 2건 포함), 배포 실측 `backend/.venv/bin/python e2e_deployed/t53_wake_measure.py init --set <묶음>` → `run --set <묶음> --wait --network <이름>`(한 회씩, 원인 측정 `diag-a` 3회·C8 재측정 `c8-2` 10회) → `report --set <묶음>` → `close --set <묶음>`(DEC-405~407·424·427. 측정 기간에는 `e2e_deployed` 전체를 돌리지 않는다)
 
 ## 9. 디자인 라운드와 디자인 검토
 

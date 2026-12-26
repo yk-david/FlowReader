@@ -96,6 +96,8 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 ```
 `open`(열기·쪽수 조회)과 `parse`(실제 변환)는 별도 이벤트다 (PRD 5.2). 이벤트는 `open`·`segment_request`·`parse`·`cache_hit`·`parse_failed` 5종이고 허용 키는 `ts`·`event`·`documentId`·`totalPages`·`start`·`end`·`inputPages`·`processedPages`·`parserVersion`·`elapsedMs`·`blockCount`·`skippedItems`·`code` 13개뿐이다(블록 텍스트·PDF 원문 없음, DEC-055). `elapsedMs`에는 직렬화 락 대기 시간이 포함된다.
 
+**서버 준비 기록(T53, DEC-383)**: `<세션 폴더>/server.log.jsonl`(문서 폴더 밖, append 전용). 이벤트 `warm_start`·`warm_ready`·`warm_failed`, 허용 키 `ts`·`event`·`trigger`(`"warmup"`|`"segment"`)·`elapsedMs`·`code`. 문서 ID·파일 이름·경로·예외 문자열은 남기지 않는다. 문서별 ConvertLog와 별개다.
+
 ### 4.1 브라우저 저장 구조 (T26, DEC-158)
 
 | 저장소 | 키 | 값 |
@@ -117,6 +119,8 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | `GET /api/documents/{id}/assets/{assetId}` | – | 이미지 바이너리 | 그림 자산 |
 | `GET /api/documents/{id}/log` | – | `{events: [...]}` | 검증 하네스용. 문서별 ConvertLog |
 | `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인. 인증 없이 공개 |
+| `POST /api/warmup` | – | `200 {state: "warming"\|"ready"\|"failed"\|"disabled", elapsedMs}` | 보호 경로(T53, DEC-383). 변환기 생성·초기화를 뒤에서 시작하고 바로 응답. 멱등. PDF 변환 0. `FLOWREADER_WARMUP=0`이면 `disabled` |
+| `GET /api/warmup` | – | `200 {state, elapsedMs, converterBuilds, events}` | 보호 경로. 상태 조회만(준비를 시작하지 않음). 준비 전이면 `idle`. `?timings=1`이면 단계별 시간 `timings: {cpuCount, prepare, converts}`를 더한다(측정용, 숫자와 정해진 단계 이름만, 메모리에만 둠, DEC-419) |
 | `GET /api/session` | – | `200 {authRequired, authenticated}` | 공개(T25, DEC-146·155) |
 | `POST /api/session` | `{password}` | `204` + `flowreader_session` 쿠키(HttpOnly·SameSite=Lax·7일, https면 Secure) | 불일치 1초 뒤 `401 auth_failed`. 비밀번호 미설정이면 `204`·쿠키 없음 |
 
@@ -153,7 +157,8 @@ frontend/src/
 
 ```
 backend/
-  app/main.py        # FastAPI 앱, 라우트 5개
+  app/main.py        # FastAPI 앱, 라우트 등록(§5 표)
+  app/warmup.py      # 변환기 미리 준비, 상태, 서버 준비 기록 (T53)
   app/documents.py   # 저장, 쪽수, 식별자
   app/segments.py    # 구간 규칙, 캐시, 동시 요청 합치기
   app/parser/base.py # ParserAdapter 인터페이스
@@ -162,6 +167,7 @@ backend/
   app/convert_log.py # JSONL 기록
   tests/
 ```
+- **변환기 준비(T53, DEC-050·383)**: 서버 기동 때 미리 데우지 않는다. 인증된 클라이언트의 `POST /api/warmup`이나 첫 구간 요청이 변환기를 만들며, 두 경로는 같은 인스턴스와 락을 쓴다.
 - 저장 위치: OS 임시 폴더 아래 세션 폴더. **R2(T25, DEC-147·156)**: 문서별 마지막 접근 후 `FLOWREADER_RETENTION_SECONDS`(기본 1800초=30분) 동안 쓰지 않으면 원본·그림·로그·캐시를 지운다(`FLOWREADER_SWEEP_SECONDS` 간격 청소, 변환 중인 문서는 지우지 않음). 서버가 잠들거나 종료될 때도 지운다. 지운 문서 ID의 API는 `404 document_not_found`. 업로드 상한은 30 MiB(DEC-104) 그대로. 기기 사본 7일은 R2-002(브라우저 저장, T26)에서 다룬다.
 
 ## 8. 개발·실행 환경 (확인된 값)

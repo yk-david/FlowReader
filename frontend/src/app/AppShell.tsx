@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Api } from "../api/client";
-import { ApiError, defaultApi, errorKey } from "../api/client";
+import { ApiError, defaultApi, errorKey, isOffline, retryTransient } from "../api/client";
 import type { Block } from "../api/types";
 import { BookmarkList } from "../bookmarks/BookmarkList";
 import { SelectionBar } from "../bookmarks/SelectionBar";
@@ -30,6 +30,7 @@ import { BackIcon, BookIcon, SearchIcon } from "../ui/icons";
 import { useImmersiveChrome } from "../ui/useImmersiveChrome";
 import { AuthScreen } from "./AuthScreen";
 import { OpenScreen } from "./OpenScreen";
+import { useWarmup } from "./useWarmup";
 
 export type Screen = "open" | "reader" | "original";
 const SCREENS: Screen[] = ["open", "reader", "original"];
@@ -59,6 +60,12 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   // T25(DEC-155): 비밀번호 화면. 확인 전("unknown")과 인증 불필요("ok")는 지금 화면 그대로 보인다(비밀번호 미설정 = 1차와 같음).
   const [auth, setAuth] = useState<"unknown" | "required" | "ok">(client.getSession ? "unknown" : "ok");
   const [authError, setAuthError] = useState<string | null>(null); // 비밀번호 화면의 글자 안내(auth_failed·auth_required·network 등)
+  const sessionCheck = useRef(0); // 진행 중인 세션 확인의 번호. 로그인에 성공하면 올려서 남은 확인·재시도를 버린다(T53)
+  // T53(DEC-384): 서버 준비. 401이면 비밀번호 화면으로(오류 문구 없이 auth.required 안내만)
+  const { state: warmState, start: startWarmup } = useWarmup(client, () => {
+    setAuth("required");
+    setSource("auth");
+  });
   const [readPage, setReadPage] = useState(1); // 읽은 위치: 뷰포트 상단 블록의 쪽
   const [scrollTo, setScrollTo] = useState<number | null>(null); // 구간 이동 뒤 스크롤할 쪽
   const documentId = session.document?.documentId ?? null;
@@ -116,24 +123,33 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
     if (screen !== "reader") setSheet(null);
   }, [screen]);
 
-  // 시작 때 한 번 `GET /api/session`. 실패(네트워크·구버전 서버)는 제한 없음으로 보고, 이후 401이 오면 그때 비밀번호 화면으로 간다.
+  // 시작 때 한 번 `GET /api/session`(일시 오류는 조용히 다시 시도, T53 DEC-384). 끝내 실패(네트워크·구버전 서버)하면 제한 없음으로 보고, 이후 401이 오면 그때 비밀번호 화면으로 간다.
+  // 인증됨·인증 불필요가 확인된 직후에만 서버 준비를 한 번 시작한다. 세션 확인이 실패하면 시작하지 않는다.
   useEffect(() => {
     if (!client.getSession) return;
-    let alive = true;
-    client.getSession().then(
+    const id = ++sessionCheck.current;
+    const stale = () => id !== sessionCheck.current;
+    retryTransient(() => client.getSession!(), stale).then(
       (s) => {
-        if (!alive) return;
+        if (stale()) return;
         if (s.authRequired && !s.authenticated) {
           setAuth("required");
           setSource("auth");
-        } else setAuth("ok");
+        } else {
+          setAuth("ok");
+          startWarmup();
+        }
       },
-      () => alive && setAuth("ok"),
+      () => {
+        if (stale()) return;
+        setAuth((cur) => (cur === "required" ? cur : "ok")); // 재시도하는 동안 다른 요청의 401로 뜬 비밀번호 화면은 닫지 않는다
+        if (isOffline()) startWarmup(); // 요청 없이 상태만 offline으로 둔다
+      },
     );
     return () => {
-      alive = false;
+      sessionCheck.current++;
     };
-  }, [client]);
+  }, [client, startWarmup]);
 
   // T26(DEC-158 (5)): 시작 때 한 번 서버 parserVersion과 다른 저장 구간·그림을 지운다(PDF·북마크는 남김). 실패해도 목록은 보인다.
   useEffect(() => {
@@ -204,6 +220,8 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
     if (!client.login) return;
     try {
       await client.login(password);
+      sessionCheck.current++;
+      startWarmup();
       setAuth("ok");
       setAuthError(null);
       setSource("screen"); // 돌아간 화면 이름을 알린다
@@ -486,7 +504,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   const origBar = screen === "original" && !locked && !!origFile;
 
   return (
-    <div className="app" data-testid="app-root" data-view={screen} data-chrome={ready ? (chrome.hidden ? "hidden" : "shown") : undefined} data-original-bar={origBar ? "" : undefined}>
+    <div className="app" data-testid="app-root" data-view={screen} data-chrome={ready ? (chrome.hidden ? "hidden" : "shown") : undefined} data-original-bar={origBar ? "" : undefined} data-warm-state={warmState}>
       <header className="app-header">
         {origBar ? (
           <h1 className="sr-only">{t("app.name")}</h1>

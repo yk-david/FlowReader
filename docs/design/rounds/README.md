@@ -39,5 +39,5 @@
 | [DR-04](DR-04-original-and-polish.md) | 원본 보기 세로 정렬·빈 상태 정리·상태 알림 시각 숨김·미니 배지 경량화 (DR-03 후속 마감) | 적용됨 (T29) | DEC-197~203 |
 | [DR-05](DR-05-open-polish-figure-lightbox.md) | 문서 열기 화면 다듬기 · 본문 그림 인라인 라이트박스(앨범 뷰) | 적용됨 (T30) | DEC-204~211 |
 | [DR-06](DR-06-segment-panel-summary.md) | 한 열 읽기 구간 패널 글자 줄이기(요청 대기 목록 → 한 줄 요약) | 적용됨 (T31) | DEC-212~217 |
-| [DR-07](DR-07-offline-notices-status.md) | 오프라인 상태, 문서 열기 전송·보관 안내, 준비 상태와 범위 (T42·T44) | 초안 | 확인 대기 |
-| [DR-08](DR-08-reader-page-divider.md) | 한 열 읽기 쪽 구분선 정리(순수 리더 구분선 · 원본 진입 하단 독 일원화) | 초안 | 확인 대기 |
+| [DR-07](DR-07-offline-notices-status.md) | 오프라인 상태, 문서 열기 전송·보관 안내, 준비 상태와 범위 (T42·T44) | 승인 | DEC-409 |
+| [DR-08](DR-08-reader-page-divider.md) | 한 열 읽기 쪽 구분선 정리(순수 리더 구분선 · 원본 진입 하단 독 일원화) | 승인 | DEC-410 |

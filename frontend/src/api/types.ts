@@ -36,3 +36,10 @@ export interface SessionInfo {
   authRequired: boolean;
   authenticated: boolean;
 }
+
+// T53(DEC-383): /api/warmup. POST는 idle을 돌려주지 않는다. converterBuilds·events는 GET에만 있다(검증·측정용, 화면은 쓰지 않는다)
+export type ServerWarmState = "idle" | "warming" | "ready" | "failed" | "disabled";
+export interface WarmupInfo {
+  state: ServerWarmState;
+  elapsedMs: number | null;
+}

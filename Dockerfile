@@ -34,7 +34,8 @@ RUN npm --prefix frontend run build
 # Docling 공식 Dockerfile과 같은 기반 이미지(python:3.11-slim-bookworm).
 FROM python:3.11-slim-bookworm AS runtime
 
-# 파이썬 기본 동작: .pyc를 만들지 않고, 로그를 바로 내보내고, pip 내려받기 캐시를 이미지에 남기지 않는다.
+# 파이썬 기본 동작: 실행 중에는 .pyc를 만들지 않고(아래에서 미리 만들어 둔다), 로그를 바로 내보내고,
+# pip 내려받기 캐시를 이미지에 남기지 않는다.
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -71,6 +72,14 @@ WORKDIR /app
 COPY backend/app /app/backend/app
 COPY --from=frontend /src/frontend/dist /app/static
 
+# 표준 라이브러리와 앱 코드의 .pyc(컴파일된 파이썬 파일)를 미리 만든다(T53, DEC-420). 기반 이미지는 표준 라이브러리의
+# .pyc를 지우고 내보내므로, 없으면 서버가 깰 때마다 다시 컴파일한다. unchecked-hash는 파일 시각을 보지 않는 방식이라
+# 이미지 안의 .py를 직접 고쳐도 반영되지 않는다(고치려면 이미지를 다시 만든다).
+# 두 번째 명령은 site-packages에서 .pyc가 없는 파일만 채운다(기반 이미지에 들어 있던 setuptools 등. pip가 만든 .pyc는 그대로 쓴다).
+# 여기에는 일부러 문법이 틀린 시험 파일도 있어 실패를 넘기고, 빠진 것이 있는지는 아래 모델 단계에서 확인한다.
+RUN python -m compileall -q --invalidation-mode unchecked-hash -x '/(site-packages|tests?)/' /usr/local/lib/python3.11 /app/backend/app \
+    && { python -m compileall -qq --invalidation-mode unchecked-hash /usr/local/lib/python3.11/site-packages || true; }
+
 # 여기부터는 실행 전용 사용자로 진행한다. 모델 캐시도 이 사용자의 홈 폴더에 생긴다.
 USER flowreader
 ENV HF_HOME=/home/flowreader/.cache/huggingface \
@@ -79,10 +88,15 @@ ENV HF_HOME=/home/flowreader/.cache/huggingface \
 # Docling 모델을 빌드 때 내려받아 이미지에 넣는다(실행 중 다운로드 0).
 # 앱과 똑같은 변환기 설정(_get_converter: do_ocr=False, generate_picture_images=True)으로 PDF 파이프라인을
 # 미리 초기화하면, Docling이 "첫 사용 때" 받는 모델(레이아웃·표 구조)이 Hugging Face 캐시에 저장된다.
-# 이어서 네트워크 금지(HF_HUB_OFFLINE=1)로 한 번 더 초기화해 캐시만으로 충분한지 확인한다.
+# 이어서 네트워크 금지(HF_HUB_OFFLINE=1)로 앱 import와 준비 전체를 한 번 더 돌려 두 가지를 확인하고, 아니면 빌드를 실패시킨다.
+#  - 캐시만으로 모델이 올라간다.
+#  - 소스에서 새로 컴파일한 모듈이 0개다(T53, DEC-420). python -v는 소스를 컴파일하면 "code object from /경로.py",
+#    .pyc를 읽으면 "code object from '/경로.pyc'"를 남긴다. .pyc 쪽도 세어 기록이 비어서 통과하는 일을 막는다.
 RUN cd /app/backend \
     && python -c "from docling.datamodel.base_models import InputFormat; from app.parser.docling_adapter import _get_converter; _get_converter().initialize_pipeline(InputFormat.PDF); print('docling models cached')" \
-    && HF_HUB_OFFLINE=1 python -c "from docling.datamodel.base_models import InputFormat; from app.parser.docling_adapter import _get_converter; _get_converter().initialize_pipeline(InputFormat.PDF); print('docling models load offline')"
+    && { HF_HUB_OFFLINE=1 python -v -c "import app.main; from app.parser.docling_adapter import prepare_converter; prepare_converter(); print('docling models load offline')" 2> /tmp/imports.log || { tail -n 60 /tmp/imports.log; exit 1; }; } \
+    && python -c "import re; t = open('/tmp/imports.log', errors='replace').read(); src = re.findall(r'code object from (/.*[.]py)$', t, re.M); pyc = re.findall(r'code object from \'(/.*[.]pyc)\'$', t, re.M); print('modules from .pyc', len(pyc), 'compiled from source', len(src), *src[:40]); assert len(pyc) > 1000 and not src" \
+    && rm /tmp/imports.log
 
 # 실행 설정:
 #  - HF_HUB_OFFLINE=1: 실행 중에는 모델을 내려받지 않는다(캐시가 없으면 받지 않고 실패한다).
