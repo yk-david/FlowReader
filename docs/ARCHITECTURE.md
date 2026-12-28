@@ -30,7 +30,9 @@
 
 - 크기 5쪽 고정 창 `[5k+1, min(5k+5, 총 쪽수)]`, 양 끝 포함, 1-기반: `[1–5]`, `[6–10]`, `[11–11]`. 마지막 창은 총 쪽수에서 자른다.
 - 열기: 파일 업로드·총 쪽수 조회만 한다 (**파서 변환 0쪽**) → 곧바로 `[1–5]` 요청.
-- **(T27, DEC-150·159)** 어느 창이든 사용자 조작(다음 구간·구간 칩·빈칸 버튼·검색 결과·북마크)으로만 요청한다. 스크롤·화면 진입만으로는 요청하지 않는다(자동 선처리 없음).
+- **(T27, DEC-150·159)** 화면에 보일 창은 사용자 조작(다음 구간·구간 칩·빈칸 버튼·검색 결과·북마크)으로만 요청한다. 스크롤·화면 진입만으로는 화면에 구간을 더하지 않는다.
+- **(T54, DEC-377·378·385·386)** 예외는 미리 준비 하나다. 현재 창을 70% 읽었고 화면이 켜져 있으면 바로 다음 한 창만 `purpose:"prefetch"`로 서버에 변환해 둔다. 동시에 하나, 사용자 요청이 먼저이며 결과는 화면·브라우저 저장소에 넣지 않는다. 두 창 이상 앞선 준비와 문서 전체 선변환은 없다.
+- **(T54, DEC-431)** 읽는 동안 서버 깨워 두기: 읽기 화면이 보이고 아직 열지 않은 창이 있으며 최근 10분 안에 조작이 있으면, 마지막 서버 응답 4분 뒤 `GET /api/warmup`을 한 번 보낸다(5분이 넘었으면 보내지 않음). 문서의 마지막 접근은 갱신하지 않는다.
 - "다음 구간 읽기": 읽던 블록이 속한 창 뒤의 첫 미준비 창(DEC-159, DEC-030 ① 대체). 뒤에 미준비 창이 없으면 버튼 대신 "뒤쪽 구간 모두 준비됨". 순서대로만 누르면 이전 규칙(준비된 마지막 쪽 + 1부터 5쪽)과 결과가 같다.
 - 화면은 준비된 창을 쪽 순서로 놓고, 사이의 미준비 창은 빈칸(요청 대기, "N–M쪽 준비 안 됨" + "이 구간 변환")으로 표시한다.
 - 북마크 이동: 문단이 속한 창이 캐시에 없을 때만 그 창 하나를 요청.
@@ -89,12 +91,13 @@ Settings   { theme: "system"|"light"|"dark", lang: "ko"|"en",
 ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 ```json
 {"ts":"...","event":"open","documentId":"...","totalPages":11}
-{"ts":"...","event":"segment_request","documentId":"...","start":1,"end":5}
-{"ts":"...","event":"parse","documentId":"...","start":1,"end":5,"inputPages":5,"processedPages":[1,2,3,4,5],"parserVersion":"...","elapsedMs":9700,"blockCount":39,"skippedItems":0}
-{"ts":"...","event":"cache_hit","documentId":"...","start":1,"end":5}
-{"ts":"...","event":"parse_failed","documentId":"...","start":6,"end":10,"code":"..."}
+{"ts":"...","event":"segment_request","documentId":"...","start":1,"end":5,"source":"user"}
+{"ts":"...","event":"parse","documentId":"...","start":1,"end":5,"inputPages":5,"processedPages":[1,2,3,4,5],"parserVersion":"...","elapsedMs":9700,"blockCount":39,"skippedItems":0,"source":"user"}
+{"ts":"...","event":"cache_hit","documentId":"...","start":1,"end":5,"source":"user"}
+{"ts":"...","event":"parse_failed","documentId":"...","start":6,"end":10,"code":"...","source":"prefetch"}
+{"ts":"...","event":"prefetch_skipped","documentId":"...","start":6,"end":10,"code":"busy","source":"prefetch"}
 ```
-`open`(열기·쪽수 조회)과 `parse`(실제 변환)는 별도 이벤트다 (PRD 5.2). 이벤트는 `open`·`segment_request`·`parse`·`cache_hit`·`parse_failed` 5종이고 허용 키는 `ts`·`event`·`documentId`·`totalPages`·`start`·`end`·`inputPages`·`processedPages`·`parserVersion`·`elapsedMs`·`blockCount`·`skippedItems`·`code` 13개뿐이다(블록 텍스트·PDF 원문 없음, DEC-055). `elapsedMs`에는 직렬화 락 대기 시간이 포함된다.
+`open`(열기·쪽수 조회)과 `parse`(실제 변환)는 별도 이벤트다 (PRD 5.2). 이벤트는 `open`·`segment_request`·`parse`·`cache_hit`·`parse_failed`·`prefetch_skipped`(T54) 6종이고 허용 키는 `ts`·`event`·`documentId`·`totalPages`·`start`·`end`·`inputPages`·`processedPages`·`parserVersion`·`elapsedMs`·`blockCount`·`skippedItems`·`code`·`source` 14개뿐이다(블록 텍스트·PDF 원문 없음, DEC-055·385). `source`(`"user"`|`"prefetch"`)는 `open`을 뺀 이벤트에 항상 쓰고, 없는 옛 줄은 `user`로 읽는다. 합쳐진 요청은 변환을 맡은 쪽의 `source`로 `parse`를, 기다린 쪽의 `source`로 `cache_hit`를 남긴다. `prefetch_skipped`의 `code`는 건너뛴 이유다. `elapsedMs`에는 직렬화 락 대기 시간이 포함된다.
 
 **서버 준비 기록(T53, DEC-383)**: `<세션 폴더>/server.log.jsonl`(문서 폴더 밖, append 전용). 이벤트 `warm_start`·`warm_ready`·`warm_failed`, 허용 키 `ts`·`event`·`trigger`(`"warmup"`|`"segment"`)·`elapsedMs`·`code`. 문서 ID·파일 이름·경로·예외 문자열은 남기지 않는다. 문서별 ConvertLog와 별개다.
 
@@ -115,7 +118,8 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | 메서드·경로 | 요청 | 성공 응답 | 비고 |
 |---|---|---|---|
 | `POST /api/documents` | multipart `file` | `201 Document` | 저장·쪽수·식별자만. **파서 호출 금지.** 같은 바이트면 같은 `documentId`(재업로드 허용) |
-| `POST /api/documents/{id}/segments` | `{startPage, endPage}` | `200 Segment` | 멱등. 캐시 적중 시 `cacheHit:true`, 파서 미호출. 범위가 총 쪽수를 넘으면 잘라서 처리, 시작이 총 쪽수를 넘으면 `400` |
+| `POST /api/documents/{id}/segments` | `{startPage, endPage, purpose?}` | `200 Segment` | 멱등. 캐시 적중 시 `cacheHit:true`, 파서 미호출. 범위가 총 쪽수를 넘으면 잘라서 처리, 시작이 총 쪽수를 넘으면 `400`. `purpose`는 `"user"`(기본)·`"prefetch"`, 다른 값은 `400 range_invalid` |
+| 〃 `purpose:"prefetch"` (T54, DEC-385) | `{startPage, endPage, purpose}` | `200 {documentId, startPage, endPage, status: "done", cacheHit}` 또는 `200 {…, status: "skipped", reason}` | 블록을 돌려주지 않는다. 첫 창이 아닌 정확한 5쪽 창만(`400`). `reason`: `disabled`(`FLOWREADER_PREFETCH=0`)·`not_adjacent`(앞 창이 이 서버 세션에서 사용자 요청으로 `done`된 적 없음)·`busy`(변환 중, 락을 기다리지 않음). 실패는 사용자 경로와 같은 상태·`error`, 캐시하지 않음. 마지막 접근 갱신 |
 | `GET /api/documents/{id}/assets/{assetId}` | – | 이미지 바이너리 | 그림 자산 |
 | `GET /api/documents/{id}/log` | – | `{events: [...]}` | 검증 하네스용. 문서별 ConvertLog |
 | `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인. 인증 없이 공개 |
