@@ -119,7 +119,7 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 |---|---|---|---|
 | `POST /api/documents` | multipart `file` | `201 Document` | 저장·쪽수·식별자만. **파서 호출 금지.** 같은 바이트면 같은 `documentId`(재업로드 허용) |
 | `POST /api/documents/{id}/segments` | `{startPage, endPage, purpose?}` | `200 Segment` | 멱등. 캐시 적중 시 `cacheHit:true`, 파서 미호출. 범위가 총 쪽수를 넘으면 잘라서 처리, 시작이 총 쪽수를 넘으면 `400`. `purpose`는 `"user"`(기본)·`"prefetch"`, 다른 값은 `400 range_invalid` |
-| 〃 `purpose:"prefetch"` (T54, DEC-385) | `{startPage, endPage, purpose}` | `200 {documentId, startPage, endPage, status: "done", cacheHit}` 또는 `200 {…, status: "skipped", reason}` | 블록을 돌려주지 않는다. 첫 창이 아닌 정확한 5쪽 창만(`400`). `reason`: `disabled`(`FLOWREADER_PREFETCH=0`)·`not_adjacent`(앞 창이 이 서버 세션에서 사용자 요청으로 `done`된 적 없음)·`busy`(변환 중, 락을 기다리지 않음). 실패는 사용자 경로와 같은 상태·`error`, 캐시하지 않음. 마지막 접근 갱신 |
+| 〃 `purpose:"prefetch"` (T54, DEC-385) | `{startPage, endPage, purpose}` | `200 {documentId, startPage, endPage, status: "done", cacheHit}` 또는 `200 {…, status: "skipped", reason}` | 블록을 돌려주지 않는다. 첫 창이 아닌 정확한 5쪽 창만(`400`, 마지막 창은 끝 쪽이 총 쪽수와 같아야 함, DEC-433). `reason`: `disabled`(`FLOWREADER_PREFETCH=0`)·`not_adjacent`(앞 창이 이 서버 세션에서 사용자 요청으로 `done`된 적 없음)·`busy`(서버 어느 문서든 변환 중, 락을 기다리지 않음). 실패는 사용자 경로와 같은 상태·`error`, 캐시하지 않음. 마지막 접근 갱신 |
 | `GET /api/documents/{id}/assets/{assetId}` | – | 이미지 바이너리 | 그림 자산 |
 | `GET /api/documents/{id}/log` | – | `{events: [...]}` | 검증 하네스용. 문서별 ConvertLog |
 | `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인. 인증 없이 공개 |

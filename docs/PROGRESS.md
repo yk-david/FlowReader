@@ -4,16 +4,16 @@
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
 작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-28 (WSL2, T54 착수)
+최종 갱신: 2026-12-28 (WSL2, T54 라운드 1 FAIL·중단, 세션 종료)
 
 ## 현재 작업 (WIP)
 
 - 작업: T54 `in_progress` (2026-12-28 WSL2 착수, 브랜치 `feat/t54-prefetch`)
-- 마지막 평가: 없음 (T54 최초 구현 전. 직전 작업 T53은 라운드 5·마감 판정으로 `done`, K44 미달 사용자 수용 DEC-430)
-- 누적 전체 FAIL: T54 0
-- 남은 항목·확인 주체: C1~C14 전부. C7(배포 환경 10분 읽기)은 PO와 Railway 호출·배포 승인 필요. 사용자에게 받을 것: T53 측정 후 Railway 사용량(측정 전 $0.16). 확인 대기 DEC-333~347·351~358·360·361·370~375·381·382·388·392~403·405~408
+- 마지막 평가: T54 라운드 1 FAIL (2026-12-28, wf_ba22c5eb-b09, 세션 종료로 e2e 평가 보고 전에 중단). FAIL은 C14(코드)·C12(문서, 메인 세션이 수정함, 재검증 전)
+- 누적 전체 FAIL: T54 1 (3이면 멈춤)
+- 남은 항목·확인 주체: C14 재작업(frontend), C12 재검증(static), C11 `init_check --parser`(static), C5·C8·C11 `real`(unit), C1~C4·C6·C8·C9·C11 e2e 평가(e2e, C6은 단독 35분 이상). C7(배포 환경 10분 읽기)은 PO와 Railway 호출·배포 승인 필요. 사용자에게 받을 것: 재작업 실행 동의, T53 측정 후 Railway 사용량(측정 전 $0.16). 확인 대기 DEC-333~347·351~358·360·361·370~375·381·382·388·392~403·405~408·433~442
 - 증거: `docs/evidence/T54/` (WSL2, Git 제외). T53 증거는 맥미니
-- 다음 단계: task-pipeline T54 실행(사용자 동의 2026-12-28) → 반환 상태별 처리
+- 다음 단계: 사용자 동의 뒤 task-pipeline 재작업 1(`prior_fail_rounds:1`, `rework` frontend C14, 역할별 `recheck`. 인자 초안 `docs/evidence/T54/resume-args.json`) → 반환 상태별 처리
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -2297,6 +2297,41 @@ workflow 반환은 `PASS`지만 재평가 범위의 판정이다. 작업 전체�
 - 의사결정 기록 점검: DEC-383·384·390·391·404·418~430 승인, DEC-392~403·405~408 확인 대기. 첫 평가(라운드 1)는 작업 ID만 받았다.
 - 테스트를 다시 돌리지 않았다(HARNESS §2). 측정 후 Railway 사용량은 받지 못했다.
 
+### T54 · 구현 1 → STOPPED_DEC (평가 전, 누적 FAIL 0, 2026-12-28 WSL2)
+
+task-pipeline wf_54866621-695(사용자 실행 동의 2026-12-28). generator-backend·generator-frontend 병렬 → 통합 확인 generator-frontend. 두 역할이 `dec_drafts` 10건을 내 평가 전에 멈췄다(DEC-359). 평가 0회라 FAIL 수 변화 없음. 실행 전후 공용 기록 15개 해시 동일. Railway 호출 0, 새 패키지 0. 아래는 모두 Generator 자기 확인이다(메인 세션은 전체 e2e 출력의 결과 줄만 대조).
+
+- **backend**: `segments.py`(`purpose`, 서버 제한, 락을 기다리지 않는 미리 준비), `convert_log.py`(`source`, `prefetch_skipped`), `test_prefetch.py`(mock 40·real 1), `test_segments.py`, `scripts/prefetch_stats.py`(+테스트 9), `e2e_deployed/t54_collect_log.py`. pytest `not real` 192 통과, `real` 13 통과, `init_check`(파서 재현 없이) FAIL 0. 일부러 깨 본 6가지 가운데 처음 놓친 1가지는 테스트를 더해 모두 잡힘.
+- **frontend**: `client.ts`·`types.ts`, `progress.ts`·`usePrefetch.ts`·`useKeepAwake.ts`, `AppShell.tsx`, `e2e/test_t54_prefetch.py`(25개), `prefetch_rules.py`, C6 도구 `t54_wait_sim.py`, 기존 e2e 19개·`e2e_deployed` 4개 파일의 단언. Vitest 358 통과(기준선 322), build 성공.
+- **통합 확인**: 제품 코드 변경 0. 새 e2e는 세 번째 실행에서 25 통과(앞 두 번의 실패는 테스트 쪽 오류). 전체 e2e **349 통과·2 실패·error 1**(1,699초, CUDA).
+  - `test_t16_selection_bookmark` 1건: 요청 수집기가 미리 준비 요청을 빼지 않은 테스트 누락. 고친 뒤 T16·T54 파일 45 통과. **고친 뒤 전체 e2e는 다시 돌리지 않았다.**
+  - `test_t25_auth_retention` retention_1 1건(+teardown error): 기준선과 같은 테스트·같은 증상(8012 서버 첫 변환이 240초 안에 안 끝남). 전체 실행 2번 모두 실패, 파일 단독 실행 2번 모두 28 통과. 그 시간에 메모리 7,745MB 중 7,461MB와 스왑 2,048MB를 다 썼다. 메모리 부족이 유력하나 미확정.
+- **C4 (c) 추가 대기**(미리 준비 중 다른 창 요청, 3회): CUDA 178·185·176ms, CPU·스레드 4 2,803·3,153·3,069ms. 배포본은 더 길 수 있다.
+- **C6 도구 시험**(CPU·스레드 4, 1회씩, 판정 `INCOMPLETE`, 인수 증거 아님): 60초 읽기는 준비됨·표시 대기 12.3ms, 5초 읽기는 준비 안 됨·1,360ms.
+- 실행 안 함: C6 본 측정, C7, `init_check --parser`, 배포본 테스트.
+- 세 Generator 응답 모두 "COMPOUND 확인함" 줄 있음.
+- DEC 초안 10건 → DEC-433~442(확인 대기). 증거 `docs/evidence/T54/`(`e2e/integration-*.txt`, `assertion-map.md`, WSL2, Git 제외).
+
+### T54 · 라운드 1 (DEC 기록 뒤 평가, verify_only, 작업 ID만, wf_ba22c5eb-b09) · 전체: FAIL (누적 FAIL 1, 2026-12-28 WSL2, 세션 종료로 중단)
+
+사용자가 세션을 끝내기로 해 메인 세션이 workflow를 멈췄다. evaluator-static·unit은 보고를 마쳤고 evaluator-e2e는 전체 e2e 실행까지만 하고 보고 전에 멈췄다(단독 단계 미실행). workflow 판정은 없고, 두 역할이 FAIL을 냈으므로 메인 세션이 엄격하게 FAIL 라운드로 센다. 실행 전후 공용 기록·코드 해시 동일, 남은 서버 0, Railway 호출 0. 원문 `docs/evidence/T54/round1-reports.md`(WSL2, Git 제외).
+
+| 조건 | 판정 | 근거 |
+|---|---|---|
+| C12 | **FAIL** (static) | `QUALITY.md` Q-R2-SEG-1 "스크롤로 요청 0", `SPEC.md` "자동 선처리 시점은 미정"이 구현과 어긋남. 지시서 갱신 목록에 없던 문장. 메인 세션 몫 |
+| C14 | **FAIL** (unit, M) | 깨워 두기 조회가 응답 전일 때 원본 보기를 왕복하면 조회가 왕복마다 1회씩 더 나감(4회 왕복에 5회, 기대 1회). `useKeepAwake.ts`의 `sending`이 effect 지역 변수. 변환·업로드는 늘지 않음. 나머지 C14 조건 통과 |
+| C13, 의사결정 기록 | PASS (static, R) | 보호 해시 16/16, CSS·i18n·파서·패키지 변경 0, DEC-433~442 필드 완비 |
+| C10 | PASS (unit, M) | 가짜 시계, 1,801초 뒤 삭제 |
+| C2·C3·C4·C5·C9 | 일부 PASS | static·unit 몫만(C2~C4 M, C5 M, C9 static·unit). e2e 몫과 C5 실제 파서 로그는 NOT TESTED |
+| C1·C6·C8·C11 | NOT TESTED | e2e 보고 없음, `real`·`--parser` 보류. 빠른 회귀는 pytest 192·Vitest 358 통과, build 성공, `init_check` FAIL 0 |
+| C7 | NOT TESTED | PO 확인·배포 승인 필요 |
+
+- 전체 e2e 원자료(evaluator-e2e 실행, 역할 판정 없음): **350 통과·1 실패·error 1**(1,722초). 실패는 T25 retention_1 하나로 기준선과 같은 테스트·증상이다(전체 실행 3번 모두 실패, 단독 2번 통과). T16과 T54 새 테스트는 통과. `docs/evidence/T54/e2e/round1/full-e2e.txt`
+- 구현을 일부러 바꾼 24가지 가운데 23가지를 기존 테스트가 잡음(unit). 놓친 1가지("이 페이지에서 요청이 성공한 문서만")의 테스트 추가는 C14 재작업에 포함.
+- C12 처리: 메인 세션이 Q-R2-SEG-1, SPEC의 세 문장(134·145·261행), DEC-441(`types.ts`)을 고침. **재검증 전이라 FAIL 유지.**
+- 지적(판정 제외): `ReaderView.tsx` 22행 주석이 화면 표시 요청에만 맞는 말이 됨.
+- COMPOUND: C-20 보충(C12). C14 교훈(요청 상태의 수명을 화면 표시 조건에 묶음)은 재작업의 해결·규칙과 함께 기록한다.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -2422,6 +2457,8 @@ workflow 반환은 `PASS`지만 재평가 범위의 판정이다. 작업 전체�
 - 2026-12-27: 사용자가 T54를 클라우드 세션에서 돌리기로 함("클라우드로 해"). 지시서에 "실행 환경: 클라우드 VM" 절 추가(범위·완료 조건·기준값 변경 0, 준비 절차는 클라우드에서 미검증). `feat/t54-prefetch` 푸시.
 - 2026-12-28: WSL2에서 원격과 맞춘 뒤(`main`보다 33커밋 뒤였음) T54 착수. 사용자가 실행 장소를 클라우드에서 이 PC로 바꾸고 task-pipeline 실행에 동의함("응, 이 PC에서 T54 진행하자"). 지시서 "실행 환경" 절 갱신. DEC-377 규칙 문장(CLAUDE.md·HARNESS §10·ARCHITECTURE §2·§4·§5·SPEC §3.2·§13.7·QUALITY Q-FR003-1·NOTE·Q-R3-PREFETCH-2)을 이 브랜치에서 고침(구현과 함께 병합).
 - 2026-12-28: DEC-432 승인(사용자, "DEC-432 승인할게"). T54 task-pipeline 실행 지시("기준선 끝나면 T54 task-pipeline 실행해"). 구현 전 기준선: pytest 142·Vitest 322 통과, e2e 325 통과·1 실패(T25 보관 만료 테스트의 첫 변환 멈춤, 단독 재실행 28 통과, 원인 미확인).
+- 2026-12-28: T54 구현 1(wf_54866621-695) → STOPPED_DEC(평가 전). DEC-433~442, HARNESS §8 T54 명령, COMPOUND C-02·C-11 보충. 전체 e2e 349 통과·2 실패(T16 테스트 누락은 수정, T25 보관 만료는 기준선과 같은 실패).
+- 2026-12-28: T54 평가 실행("지금 파이프라인을 진행하자") → 사용자가 세션을 끝내 중단. 라운드 1 FAIL(C12·C14, 누적 1). C12 문장(QUALITY Q-R2-SEG-1, SPEC 3곳)을 메인 세션이 고침, 재검증 전.
 
 ## 지난 현재 작업 문단 (이력, T18에서 이동)
 
