@@ -196,7 +196,8 @@ def test_deployed_first_segment_matches_answer_key_and_log(api):
     parses_1_5 = [e for e in of(after, "parse") if (e["start"], e["end"]) == (1, 5)]
     assert len(parses_1_5) == 1 and parses_1_5[0]["processedPages"] == [1, 2, 3, 4, 5]
     for e in of(after, "parse"):  # 전체 PDF 선변환 없음: 11쪽은 변환되지 않았다
-        assert 11 not in e["processedPages"]
+        # T54: 30분 안의 앞선 실행이 6–10쪽을 열어 11쪽을 미리 준비했을 수 있다. 그 밖의 11쪽 변환은 0
+        assert 11 not in e["processedPages"] or (e.get("source") == "prefetch" and any(x.get("source", "user") == "user" and x.get("start") == 6 for x in after))
         assert all(e["start"] <= p <= e["end"] for p in e["processedPages"])
     STATE["first"] = body
 

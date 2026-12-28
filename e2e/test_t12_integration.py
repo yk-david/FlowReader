@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import sync_playwright
 from conftest import MENU_TRIGGER, bar_toggle, close_sheet, move_segment, open_sheet, pick_menu, show_chrome
+from prefetch_rules import assert_user_unchanged, log_counts
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,7 +25,6 @@ EVID = ROOT / "docs" / "evidence" / "T12"
 TARGET_TEXT = re.sub(r"\s+", "", KEY["designated"]["bookmarkBlock"]["text"])
 SANS = "IBM Plex Sans KR, system-ui, Malgun Gothic, Noto Sans KR, sans-serif"
 SERIF = "Batang, Noto Serif KR, Times New Roman, serif"
-COUNTED = ("parse", "cache_hit", "segment_request", "open")
 BODY_P = '[data-testid="reader-body"] p[data-kind="paragraph"]'
 CAPTION = '[data-testid="reader-body"] figcaption'
 
@@ -66,7 +66,7 @@ def log_events(page, doc_id):
 
 def counts(page, doc_id):
     ev = log_events(page, doc_id)
-    return {k: sum(1 for e in ev if e["event"] == k) for k in COUNTED}
+    return log_counts(ev)  # T54: 사용자 요청 수 + 미리 준비로 변환한 창
 
 
 def fresh(page):
@@ -308,7 +308,7 @@ def test_q_ui001_2_q_ui002_2_q_fr001_2_real_acceptance_steps_2_to_5_theme_lang_r
     assert abs(top_of(pg, bid) - top0) <= 2
     assert "1–10" in pg.get_by_test_id("segment-status").inner_text()  # 준비 구간 유지
     assert body_texts(pg) == texts0  # PDF 본문은 원래 언어
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     # 새로고침 복원
     assert stored(pg)["theme"] == "dark" and stored(pg)["lang"] == "en"
 
@@ -339,7 +339,7 @@ def test_q_ui001_2_q_ui002_2_q_fr001_2_real_acceptance_steps_2_to_5_theme_lang_r
     assert 0 <= top_of(pg, bid) < 844
     assert "1–10" in pg.get_by_test_id("segment-status").inner_text()
     assert body_texts(pg) == texts0
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     assert applied(pg)["theme"] == "light" and applied(pg)["lang"] == "ko"
 
     # 4단계: 읽기 설정 3종 변경 + 원본 왕복. 앵커 유지, parse 0 (왕복에서 생긴 위치 오차는 위에서 기록했고, 여기서는 복귀 위치가 기준)
@@ -362,7 +362,7 @@ def test_q_ui001_2_q_ui002_2_q_fr001_2_real_acceptance_steps_2_to_5_theme_lang_r
     pg.wait_for_timeout(300)
     err_roundtrip = abs(top_of(pg, bid) - top1)
     assert 0 <= top_of(pg, bid) < 844
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     assert body_texts(pg) == texts0
 
     # 5단계: 다섯 설정 모두 기본값이 아닌 값으로 두고 새로고침 → 개별 복원
@@ -436,13 +436,13 @@ def test_q_ui_cache_1_real_each_of_five_settings_keeps_same_block_and_zero_parse
         act()
         err = abs(top_of(pg, bid) - top0)
         assert err <= 2, (name, err)
-        assert counts(pg, doc) == base, name
+        assert_user_unchanged(base, counts(pg, doc), name)
         per[name] = round(err, 2)
     close_sheet(pg)  # 패널 닫기(T23: 시트 닫기)
     to_original_and_back(pg, bid)
     back(pg)
     assert 0 <= top_of(pg, bid) < 844
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     per["after_original_roundtrip_error_px"] = round(abs(top_of(pg, bid) - top0), 2)
     assert pg.page_errors == []
     rec("ui_cache_1", per_setting_anchor_error_px=per)
@@ -543,7 +543,7 @@ def test_q_nf_compat_1_q_fr002_2_q_ui005_2_real_360px_all_40_combos_next_to_10_p
     assert overflow(pg)["doc"] <= 360
     assert pg.evaluate("document.querySelector('[data-testid=original-canvas]').getBoundingClientRect().right") <= 360.5
     back(pg)
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     assert pg.page_errors == []
     rec("compat_360", viewport="360x800", lang=lang, theme=theme, combos=n, overflow_px=0, real_device="미수행")
 
@@ -623,7 +623,7 @@ def test_q_fr004_real_bookmark_survives_setting_changes_and_reload_same_paragrap
     pg.get_by_test_id("bookmark-go").click()
     pg.wait_for_function("(id) => { const e=[...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].find(x=>x.dataset.blockId===id); const r=e.getBoundingClientRect(); return r.top>=0 && r.top<innerHeight; }", arg=bid)
     assert ns(pg.evaluate("(id) => [...document.querySelectorAll('[data-block-id]')].find(x=>x.dataset.blockId===id).textContent", bid)) == TARGET_TEXT
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     # 새로고침 → 같은 파일 재선택 → 선택 (설정은 저장값으로 복원)
     pg.reload()
     pg.get_by_test_id("app-root").wait_for()

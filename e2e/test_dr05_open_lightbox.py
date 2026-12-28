@@ -34,6 +34,7 @@ from test_dr03_immersive import (
     wheel,
 )
 from test_t14_design import CONTRAST_JS, next_segment_to_10
+from prefetch_rules import assert_user_unchanged, is_prefetch_request
 
 ROOT = Path(__file__).resolve().parent.parent
 EVID = ROOT / "docs" / "evidence" / "T30"
@@ -441,7 +442,7 @@ def test_t30_k4_k5_k6_k7_k8_k10_k12_k13_k14_k17_real_figure_lightbox(browser, pd
     # K12: 여기부터 /api/ 요청 0, 로그 증가 0
     base_counts, _ = counts23(pg, doc)
     api = []
-    pg.on("request", lambda r: api.append(r.url) if "/api/" in r.url else None)
+    pg.on("request", lambda r: api.append(r.url) if "/api/" in r.url and not is_prefetch_request(r) else None)
 
     # K5·K10 ④: 트리거 클릭 → 열림(바 토글 없음)
     ch0 = chrome(pg)
@@ -612,7 +613,7 @@ def test_t30_k4_k5_k6_k7_k8_k10_k12_k13_k14_k17_real_figure_lightbox(browser, pd
     # K12: 조작 전체 동안 /api/ 요청 0, 로그 증가 0
     after_counts, _ = counts23(pg, doc)
     assert api == [], (ctx, api)
-    assert after_counts == base_counts, (ctx, base_counts, after_counts)
+    assert_user_unchanged(base_counts, after_counts, ctx)
     meas["w100"] = w100
     MEASURE[f"lightbox/{theme}/{lang}/{width}"] = meas
     assert pg.page_errors == []
@@ -635,7 +636,7 @@ def test_t30_k7_k9_k10_k12_real_album_three_figures_end_of_document_and_original
     assert [f["page"] for f in figs] == ["2", "4", "8"], figs
     base_counts, _ = counts23(pg, doc)
     api = []
-    pg.on("request", lambda r: api.append(r.url) if "/api/" in r.url else None)
+    pg.on("request", lambda r: api.append(r.url) if "/api/" in r.url and not is_prefetch_request(r) else None)
 
     # 4쪽 그림에서 열어 → 8쪽으로
     scroll_fig(pg, 1)
@@ -693,7 +694,7 @@ def test_t30_k7_k9_k10_k12_real_album_three_figures_end_of_document_and_original
 
     after_counts, _ = counts23(pg, doc)
     assert [u for u in api] == [], api  # 원본 왕복은 로컬 PDF(PDF.js), 서버 요청 0
-    assert after_counts == base_counts, (base_counts, after_counts)
+    assert_user_unchanged(base_counts, after_counts)
     assert pg.page_errors == []
     pg.context.close()
 

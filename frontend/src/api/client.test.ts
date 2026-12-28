@@ -50,6 +50,19 @@ describe("api", () => {
     expect(seen!.url).toBe("/api/documents/abc/segments");
     expect(JSON.parse(seen!.init!.body as string)).toEqual({ startPage: 1, endPage: 5 });
   });
+  test("q_r3_prefetch_1 mock: prefetch uses the same endpoint with purpose and an abort signal; skipped is a normal answer", async () => {
+    let seen: { url: string; init?: RequestInit } | null = null;
+    const skipped = { documentId: "abc", startPage: 6, endPage: 10, status: "skipped", reason: "busy" };
+    const api = createApi((async (url: string, init?: RequestInit) => {
+      seen = { url, init };
+      return json(200, skipped);
+    }) as unknown as typeof fetch);
+    const ctl = new AbortController();
+    expect(await api.prefetchSegment!("abc", 6, 10, ctl.signal)).toEqual(skipped);
+    expect(seen!.url).toBe("/api/documents/abc/segments");
+    expect(JSON.parse(seen!.init!.body as string)).toEqual({ startPage: 6, endPage: 10, purpose: "prefetch" });
+    expect(seen!.init!.signal).toBe(ctl.signal);
+  });
   const failWith = async (res: Response | Error) => {
     const api = createApi((async () => {
       if (res instanceof Error) throw res;

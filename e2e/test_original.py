@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 from conftest import open_menu
+from prefetch_rules import assert_prefetch_at_most_next, is_prefetch_request, log_counts, user_events
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +37,7 @@ def log_events(page, doc_id):
 
 
 def count(events, name):
-    return sum(1 for e in events if e["event"] == name)
+    return sum(1 for e in user_events(events) if e["event"] == name)  # T54: 사용자 요청만
 
 
 def in_viewport(page, loc):
@@ -69,7 +70,7 @@ def page_entry(page, n):
 
 def watch(page):
     reqs = []
-    page.on("request", lambda r: reqs.append((r.method, r.url)))
+    page.on("request", lambda r: reqs.append((r.method, r.url)) if not is_prefetch_request(r) else None)  # T54: 미리 준비는 로그로 따로 판정한다
     return reqs
 
 
@@ -137,6 +138,7 @@ def test_q_fr001_2_q_fr002_4_q_ui_cache_1_real_figure_source_opens_answer_page_a
     after = log_events(page, doc_id)
     for name in ("parse", "segment_request", "open", "cache_hit"):
         assert count(after, name) == count(before, name), name
+    assert_prefetch_at_most_next(log_counts(before), log_counts(after))
     assert all(u.startswith(("http://127.0.0.1", "data:", "blob:")) for _, u in reqs), [u for _, u in reqs if not u.startswith("http://127.0.0.1")]
 
     # Q-FR002-4: 다른 쪽(2쪽)의 문단 블록에서도 진입점이 있고 원본 쪽 번호가 맞다
@@ -186,6 +188,7 @@ def test_q_fr001_2_q_fr002_4_q_ui_cache_1_real_figure_source_opens_answer_page_a
     final = log_events(page, doc_id)
     for name in ("parse", "segment_request", "open", "cache_hit"):
         assert count(final, name) == count(before, name), name
+    assert_prefetch_at_most_next(log_counts(before), log_counts(final))
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
 
 
@@ -253,6 +256,7 @@ def test_q_fr001_2_real_no_text_page_notice_has_original_entry_and_returns_to_th
     after = log_events(page, doc_id)
     for name in ("parse", "segment_request", "open"):
         assert count(after, name) == count(before, name), name
+    assert_prefetch_at_most_next(log_counts(before), log_counts(after))
 
 
 # ---------- M: 요청 가로채기 ----------

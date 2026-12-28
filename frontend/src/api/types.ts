@@ -43,3 +43,13 @@ export interface WarmupInfo {
   state: ServerWarmState;
   elapsedMs: number | null;
 }
+
+// T54(DEC-385): 구간 API `purpose:"prefetch"` 응답. 본문 블록은 없다. 변환 실패는 사용자 요청과 같은 오류(HTTP 상태 + status:"failed")로 온다
+export interface PrefetchResult {
+  documentId: string;
+  startPage: number;
+  endPage: number;
+  status: "done" | "skipped";
+  cacheHit?: boolean;
+  reason?: "disabled" | "not_adjacent" | "busy";
+}

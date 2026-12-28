@@ -1,5 +1,5 @@
 import type { DictKey } from "../i18n";
-import type { DocumentInfo, Segment, SessionInfo, WarmupInfo } from "./types";
+import type { DocumentInfo, PrefetchResult, Segment, SessionInfo, WarmupInfo } from "./types";
 
 /** 서버 오류 코드(ARCHITECTURE §5) + 클라이언트가 만든 `network`. 화면에는 코드로 사전을 찾아 쓴다(서버 message는 쓰지 않는다). */
 export class ApiError extends Error {
@@ -75,6 +75,8 @@ export async function retryTransient<T>(attempt: () => Promise<T>, stopped: () =
 export interface Api {
   uploadDocument(file: File): Promise<DocumentInfo>;
   requestSegment(documentId: string, startPage: number, endPage: number): Promise<Segment>;
+  /** T54(DEC-385): 같은 구간 API에 `purpose:"prefetch"`. 서버 캐시만 채우고 본문 블록은 돌려주지 않는다. 없으면(테스트용 가짜 api) 미리 준비를 하지 않는다. */
+  prefetchSegment?(documentId: string, startPage: number, endPage: number, signal?: AbortSignal): Promise<PrefetchResult>;
   /** T25(DEC-155): 공개 `GET /api/session`. 없으면(테스트용 가짜 api) 접근 제한이 없는 것으로 본다. */
   getSession?(): Promise<SessionInfo>;
   /** T25(DEC-155): `POST /api/session` → 204. 불일치는 ApiError("auth_failed"). */
@@ -98,6 +100,14 @@ export function createApi(fetchFn: FetchFn = (...a) => fetch(...a)): Api {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ startPage, endPage }),
       })) as Segment;
+    },
+    async prefetchSegment(documentId, startPage, endPage, signal) {
+      return (await call(fetchFn, `/api/documents/${encodeURIComponent(documentId)}/segments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ startPage, endPage, purpose: "prefetch" }),
+        signal,
+      })) as PrefetchResult;
     },
     async getSession() {
       return (await call(fetchFn, "/api/session")) as SessionInfo;

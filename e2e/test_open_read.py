@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 from conftest import open_menu
+from prefetch_rules import assert_prefetch_at_most_next, is_prefetch_request, log_counts, prefetched, user_events
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "samples"
@@ -49,13 +50,13 @@ def log_events(page, doc_id):
 
 
 def count(events, name):
-    return sum(1 for e in events if e["event"] == name)
+    return sum(1 for e in user_events(events) if e["event"] == name)  # T54: 사용자 요청만
 
 
 def test_q_fr001_1_q_fr002_2_3_real_open_sample_reads_first_segment_in_one_column(page):
     # 느린 이유: 실제 Docling 변환(1–5쪽)이 한 번 일어난다. 모든 단언이 이 한 번의 결과를 공유한다.
     reqs = []
-    page.on("request", lambda r: reqs.append((r.method, r.url)) if "/api/" in r.url else None)
+    page.on("request", lambda r: reqs.append((r.method, r.url)) if "/api/" in r.url and not is_prefetch_request(r) else None)
     open_app(page)
     with page.expect_response(lambda r: r.url.endswith("/api/documents") and r.request.method == "POST") as upload:
         pick(page, SAMPLES / "sample-11p.pdf")
@@ -156,6 +157,7 @@ def test_q_fr001_1_q_fr002_2_3_real_open_sample_reads_first_segment_in_one_colum
     after_events = log_events(page, doc_id)
     for name in ("parse", "segment_request", "open", "cache_hit"):
         assert count(after_events, name) == count(before_events, name), name
+    assert_prefetch_at_most_next(log_counts(before_events), log_counts(after_events))
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
 
 
@@ -220,7 +222,7 @@ def test_q_fr001_3_real_no_text_layer_fails_without_parser_and_not_ready(page):
     assert_error_screen(page, "텍스트층이 없는 PDF")
     assert page.get_by_test_id("total-pages").inner_text() == "총 1쪽"
     ev = log_events(page, doc_id)
-    assert count(ev, "parse") == 0  # Docling 호출 0
+    assert count(ev, "parse") == 0 and prefetched(ev) == []  # Docling 호출 0
     assert count(ev, "open") >= 1
 
 

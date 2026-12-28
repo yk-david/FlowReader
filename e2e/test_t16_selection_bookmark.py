@@ -16,6 +16,7 @@ from conftest import bar_toggle, clear_selection, close_sheet, dock_bookmark_cou
 from test_t14_design import (  # 헬퍼만 가져온다(테스트 함수는 가져오지 않는다)
     BODY_MIN, CONTRAST_JS, KEY, LAYOUT_JS, ROOT, SAMPLES, SIZES, SLOW_MS, URL, counts, find_target, header_bottom, new_page, open_sample, pick, scroll_block_to, settle, tid,
 )
+from prefetch_rules import assert_prefetch_at_most_next, assert_user_unchanged, is_prefetch_request, watch_prefetch
 
 EVID = ROOT / "docs" / "evidence" / "T16"
 BODY_P = '[data-testid="reader-body"] p[data-kind="paragraph"]'
@@ -65,8 +66,9 @@ def start(browser, width=390, lang="ko", theme="light"):
     pick(pg, "lang-group", lang)
     settle(pg, 300)
     posts = []
-    pg.on("request", lambda r: posts.append(r.url) if r.method == "POST" else None)
+    pg.on("request", lambda r: posts.append(r.url) if r.method == "POST" and not is_prefetch_request(r) else None)
     pg.posts = posts
+    pg.prefetches = watch_prefetch(pg)  # T54: 미리 준비 요청은 따로 모은다
     return pg, doc
 
 
@@ -156,8 +158,9 @@ def test_q_ui_selbm_1_real_select_add_remove_multi_heading_caption_collapse_and_
     pg.wait_for_timeout(400)
     assert pg.locator('[data-testid="bookmark-selection-bar"]').count() == 0
     # 변환·로그·네트워크: 추가·해제·선택 동안 증가 0, 새 POST 0
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     assert pg.posts == [], pg.posts
+    assert pg.prefetches in ([], [(6, 10)]), pg.prefetches  # T54: 4쪽 문단을 화면 가운데로 옮기면 1–5쪽의 70%를 넘을 수 있다
     pg.context.close()
 
 
@@ -206,7 +209,9 @@ def test_q_ui_selbm_1_real_mark_remove_keyboard_roundtrip_reload_and_other_pdf(b
     pg.get_by_role("button", name="문서 열기").click()
     other = open_sample_other(pg)
     assert other != doc and marks(pg).count() == 0 and dock_bookmark_count(pg) == "북마크 0"
-    assert counts(pg, doc)["parse"] == base["parse"]
+    now = counts(pg, doc)
+    assert now["parse"] == base["parse"]  # 사용자 요청 변환 증가 0
+    assert_prefetch_at_most_next(base, now)  # T54: 미리 준비는 바로 다음 창 1건 이하
     # 정리
     show_chrome(pg)
     pg.get_by_role("button", name="문서 열기").click()
@@ -376,7 +381,7 @@ def test_q_ui_selbm_1_real_40_combos_with_bookmarked_paragraph_and_bar_open(brow
                     assert not rect_hits(first, bb), (first, bb)
                     clear_selection(pg)
     assert n == 40
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     assert pg.page_errors == []
     # 정리
     close_sheet(pg)

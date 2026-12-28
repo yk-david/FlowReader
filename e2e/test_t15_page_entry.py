@@ -13,6 +13,7 @@ from conftest import bar_toggle, close_sheet, open_sheet, select_paragraph
 from test_t14_design import (  # 헬퍼만 가져온다(테스트 함수는 가져오지 않는다)
     BODY_MIN, KEY, ROOT, URL, counts, find_target, header_bottom, new_page, open_sample, pick, scroll_block_to, settle, tid, top_of,
 )
+from prefetch_rules import assert_user_unchanged
 
 EVID = ROOT / "docs" / "evidence" / "T15"
 BODY_P = '[data-testid="reader-body"] p[data-kind="paragraph"]'
@@ -77,7 +78,7 @@ def test_q_ui_pageentry_1_real_entry_structure_pages_match_answer_and_no_paragra
         tid(pg, "back-to-reader").click()
         tid(pg, "reader-body").wait_for()
         settle(pg, 250)
-    assert counts(pg, doc) == base  # 왕복 동안 open·parse·segment_request·cache_hit 증가 0
+    assert_user_unchanged(base, counts(pg, doc))  # 왕복 동안 open·parse·segment_request·cache_hit 증가 0
     assert pg.page_errors == []
     pg.context.close()
 
@@ -134,7 +135,7 @@ def test_q_ui_pageentry_1_real_return_to_reading_block_after_paging_and_top_of_d
     tid(pg, "reader-body").wait_for()
     settle(pg, 400)
     assert visible_below_header(pg, r)
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     assert pg.page_errors == []
     pg.context.close()
 
@@ -193,7 +194,7 @@ def test_q_ui_bmcompact_1_real_toggle_geometry_state_text_and_roundtrip_logs(bro
         b = page_btn(pg, n).bounding_box()
         assert (a["x"] + a["width"] <= b["x"] + 0.5) or (a["y"] + a["height"] <= b["y"] + 0.5), (n, a, b)
         assert b["height"] >= 44
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     pg.context.close()
 
 
@@ -252,6 +253,6 @@ def test_q_ui_design_1_real_t15_screenshots(browser, theme, lang, width):
         a = pg.locator(f'section.page[data-page="{n}"] [data-testid="page-mark"]').bounding_box()
         b = page_btn(pg, n).bounding_box()
         assert (a["x"] + a["width"] <= b["x"] + 0.5) or (a["y"] + a["height"] <= b["y"] + 0.5)
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     assert pg.page_errors == []
     pg.context.close()

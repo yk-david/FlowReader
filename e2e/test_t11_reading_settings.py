@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from conftest import MENU_TRIGGER, close_sheet, open_sheet, pick_menu, show_chrome
+from prefetch_rules import assert_user_unchanged, log_counts
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,7 +22,6 @@ SANS = 'IBM Plex Sans KR, system-ui, Malgun Gothic, Noto Sans KR, sans-serif'
 SERIF = 'Batang, Noto Serif KR, Times New Roman, serif'
 SIZES = [16, 18, 20, 22, 24]
 LHS = ["1.4", "1.6", "1.8", "2"]  # 버튼 data-value (String(숫자))
-COUNTED = ("parse", "cache_hit", "segment_request", "open")
 
 
 def log_events(page, doc_id):
@@ -32,7 +32,7 @@ def log_events(page, doc_id):
 
 def counts(page, doc_id):
     ev = log_events(page, doc_id)
-    return {k: sum(1 for e in ev if e["event"] == k) for k in COUNTED}
+    return log_counts(ev)  # T54: 사용자 요청 수 + 미리 준비로 변환한 창
 
 
 def open_sample(page):
@@ -151,7 +151,7 @@ def test_q_ui003_1_q_ui004_1_q_ui005_1_real_defaults_and_values_apply_with_zero_
     assert page.get_by_test_id("lh-group").locator('[data-value="1.6"]').get_attribute("aria-pressed") == "true"
 
     # 설정 변경·복원 동안 변환 로그 증가 0
-    assert counts(page, doc) == base
+    assert_user_unchanged(base, counts(page, doc))
 
 
 @pytest.mark.parametrize("lang,theme", [("ko", "light"), ("ko", "dark"), ("en", "light"), ("en", "dark")])
@@ -212,7 +212,7 @@ def test_q_ui005_2_real_all_40_combos_no_overflow_clip_or_overlap(page, lang, th
             const r = bs[bs.length - 1].getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }"""
     )
     assert last["y"] + last["h"] <= tg["y"] + 1 or last["x"] + last["w"] <= tg["x"] or tg["x"] + tg["w"] <= last["x"]
-    assert counts(page, doc) == base
+    assert_user_unchanged(base, counts(page, doc))
 
 
 def test_q_ui004_2_real_anchor_kept_while_changing_settings_and_panel_reachable_when_scrolled(page):
@@ -243,7 +243,7 @@ def test_q_ui004_2_real_anchor_kept_while_changing_settings_and_panel_reachable_
     assert abs(anchor_top(page) - top0) <= 2
     # 앵커 블록은 뷰포트 안(패널이 열려 있어도 DOM 위치 기준)
     assert 0 <= anchor_top(page) < 844
-    assert counts(page, doc) == base
+    assert_user_unchanged(base, counts(page, doc))
 
 
 def test_q_ui003_2_q_ui004_2_q_ui005_2_real_reload_restores_and_original_roundtrip_same_block_parse_zero(page):
@@ -270,7 +270,7 @@ def test_q_ui003_2_q_ui004_2_q_ui005_2_real_reload_restores_and_original_roundtr
     t1 = anchor_top(page)
     assert 0 <= t1 < 844, "복귀 후 같은 블록이 화면 안에 있어야 한다"
     assert style(page, BODY_P)["size"] == 24 and style(page, BODY_P)["font"] == SERIF
-    assert counts(page, doc) == before  # 왕복 동안 변환 0회(parse·cache_hit·segment_request·open 증가 0)
+    assert_user_unchanged(before, counts(page, doc))  # 왕복 동안 변환 0회(parse·cache_hit·segment_request·open 증가 0)
 
     # 새로고침 복원: 저장값이 남아 있고 파일을 다시 열면 같은 설정으로 그려진다
     page.reload()

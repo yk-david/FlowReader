@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 from conftest import move_segment, open_menu
+from prefetch_rules import assert_user_log_unchanged, converted, is_prefetch_request, user_events
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,6 +75,9 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
     injected = []
 
     def handler(route):
+        if is_prefetch_request(route.request):  # T54: 미리 준비 요청은 붙잡거나 바꾸지 않고 서버로 보낸다
+            route.continue_()
+            return
         body = json.loads(route.request.post_data or "{}")
         if body.get("startPage") == 6 and not injected:
             injected.append(body)
@@ -89,7 +93,7 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
     assert "6–10쪽 준비 실패" in live(page)
     assert page.get_by_test_id("segment-status").inner_text() == "1–5쪽 준비 완료"  # 앞 구간 읽기 유지
     assert_matches_key(page, 5)
-    assert len(log_events(page, doc_id)) == len(base)  # 서버에는 닿지 않았다
+    assert_user_log_unchanged(base, log_events(page, doc_id))  # 사용자 요청은 서버에 닿지 않았다(T54: 버튼까지 스크롤하면 미리 준비 1건은 갈 수 있다)
 
     # 재시도(실제 서버): 6–10쪽만 변환된다
     page.get_by_test_id("segment-retry").click()
@@ -98,9 +102,14 @@ def test_q_fr003_1_2_3_4_real_next_segment_stops_at_10_reread_cache_hit_then_exp
     assert live(page) == "6–10쪽 준비 완료"
     assert page.get_by_test_id("segment-pending").inner_text() == "남은 1쪽은 필요할 때 준비"
     assert page.get_by_test_id("next-segment").inner_text() == "다음 구간 읽기 · 11쪽"
-    ev1 = log_events(page, doc_id)[len(base):]
-    parses = [e for e in ev1 if e["event"] == "parse"]
-    assert [(e["start"], e["end"], e["processedPages"]) for e in parses] == [(6, 10, [6, 7, 8, 9, 10])]
+    ev_all = log_events(page, doc_id)
+    ev1 = ev_all[len(base):]
+    # T54: 6–10쪽은 누가 요청했든 이 서버에서 정확히 한 번, 그 쪽만 변환됐다. 사용자 재시도는 요청 1 + 결과(변환 또는 캐시) 1
+    assert [e["processedPages"] for e in converted(ev_all, 6, 10)] == [[6, 7, 8, 9, 10]]
+    assert all((e["start"], e["end"]) == (6, 10) for e in ev1 if e["event"] == "parse")
+    mine = user_events(ev1)
+    assert [(e["event"], e["start"], e["end"]) for e in mine if e["event"] == "segment_request"] == [("segment_request", 6, 10)]
+    assert [(e["start"], e["end"]) for e in mine if e["event"] in ("parse", "cache_hit")] == [(6, 10)]
     assert all(11 not in e["processedPages"] for e in log_events(page, doc_id) if e["event"] == "parse")  # 11쪽 parse 0
     assert not [e for e in ev1 if e["event"] == "open"]
     assert_matches_key(page, 10)  # 블록 중복 0, 정답표 1–10쪽과 일치

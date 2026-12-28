@@ -21,8 +21,12 @@ from playwright.sync_api import sync_playwright
 
 from conftest import RESULTS
 from t28_lib import (EVID, KEY, NOTICE, SAMPLE, SIZES, api_paths, assert_dom_matches_key, assert_no_overflow, close_sheet, counts,
-                     enter_original_page, events, goto, live, login_context, merge_evidence, new_page, ns, open_pdf, open_sheet, parses,
+                     enter_original_page, events, goto, live, login_context, merge_evidence, new_page, ns, open_pdf, open_sheet, parses, prefetch_rules,
                      pick_menu, record_requests, settle_frames, show_chrome, unique_copy, wait_status)
+
+assert_user_unchanged = prefetch_rules.assert_user_unchanged
+converted = prefetch_rules.converted
+user_events = prefetch_rules.user_events
 
 REC: dict = {}
 SHOTS = EVID / "shots"
@@ -175,7 +179,7 @@ def test_t28_k4_t23_t24_real_immersive_hide_dock_three_sheets_and_original_top_l
     pg.wait_for_function("document.querySelector('[data-testid=original-view]').dataset.chrome === 'shown'")
     pg.get_by_test_id("back-to-reader").click()
     pg.get_by_test_id("screen-reader").wait_for()
-    assert counts(events(pg, base_url, doc)) == base  # 숨김·시트·원본 왕복 동안 변환·요청 로그 증가 0
+    assert_user_unchanged(base, counts(events(pg, base_url, doc)))  # 숨김·시트·원본 왕복 동안 변환·요청 로그 증가 0
     assert_no_overflow(pg, 390)
     assert pg.page_errors == []
     REC["t23_t24"] = {"dockButtons": 4, "hiddenThenMini": True, "sheets": ["segments", "bookmarks", "settings"], "origTop": top, "pill": pill}
@@ -238,7 +242,7 @@ def test_t28_k4_t27_q_r2_seg_1_q_r2_search_1_2_real_any_order_gap_exact_preview_
     chip.click()
     wait_status(pg, "1–5쪽 준비 완료, 11쪽 준비 완료")
     ev1 = events(pg, base_url, doc)
-    assert parses(ev1[len(ev0):]) == [(11, 11, [11])], ev1[len(ev0):]
+    assert parses(user_events(ev1)[len(user_events(ev0)):]) == [(11, 11, [11])], ev1[len(ev0):]
     order = pg.evaluate("""() => [...document.querySelectorAll('[data-testid="reader-body"] section.page, [data-testid="segment-gap"]')]
         .map(e => e.dataset.testid === 'segment-gap' ? `gap${e.dataset.start}-${e.dataset.end}` : Number(e.dataset.page))""")
     assert order == [1, 2, 3, 4, 5, "gap6-10", 11], order
@@ -269,20 +273,24 @@ def test_t28_k4_t27_q_r2_seg_1_q_r2_search_1_2_real_any_order_gap_exact_preview_
     pg.wait_for_function("document.querySelector('[data-testid=live-region]')?.textContent === '4쪽 검색 결과로 이동했습니다.'")
     settle_frames(pg, 4)
     assert pg.evaluate("(t) => { const n = s => s.replace(/\\s+/g, ''); const e = [...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].find(x => n(x.textContent) === n(t)); const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }", b4["text"])
-    assert api_paths(reqs, n0) == [] and counts(events(pg, base_url, doc)) == base
+    assert api_paths(reqs, n0) == []
+    assert_user_unchanged(base, counts(events(pg, base_url, doc)))
     # 미리보기: 8쪽(미준비 창) → 근사치 결과, /api 0, parse 0 → 누르면 6–10만 parse → 그 블록
     n1 = len(reqs)
     r8 = search(Q8)
     assert [(r["kind"], r["page"]) for r in r8] == [("preview", 8)], r8
     assert r8[0]["text"].startswith("미리보기(근사치) · 8쪽 · ")
-    assert api_paths(reqs, n1) == [] and counts(events(pg, base_url, doc)) == base
+    assert api_paths(reqs, n1) == []
+    assert_user_unchanged(base, counts(events(pg, base_url, doc)))
     pg.screenshot(path=str(SHOTS / "t27-preview-390.png"))
-    snap = len(events(pg, base_url, doc))
+    snap = len(user_events(events(pg, base_url, doc)))
     pg.locator('[data-testid=search-result][data-kind=preview] [data-testid=search-go]').first.click()
     pg.wait_for_function("document.querySelector('[data-testid=live-region]')?.textContent === '8쪽 검색 결과로 이동했습니다.'", timeout=330_000)
     settle_frames(pg, 4)
-    new = events(pg, base_url, doc)[snap:]
-    assert parses(new) == [(6, 10, [6, 7, 8, 9, 10])], new
+    ev_all = events(pg, base_url, doc)
+    new = user_events(ev_all)[snap:]
+    assert [e["processedPages"] for e in converted(ev_all, 6, 10)] == [[6, 7, 8, 9, 10]], ev_all  # T54: 누가 요청했든 정확히 한 번
+    assert [(e["start"], e["end"]) for e in new if e["event"] in ("parse", "cache_hit")] == [(6, 10)], new
     assert [(e["start"], e["end"]) for e in new if e["event"] == "segment_request"] == [(6, 10)]
     assert pg.evaluate("(t) => { const n = s => s.replace(/\\s+/g, ''); const e = [...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].find(x => n(x.textContent) === n(t)); const r = e.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }", b8["text"])
     assert pg.get_by_test_id("segment-status").inner_text() == "1–11쪽 준비 완료"

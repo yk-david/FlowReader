@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from conftest import bar_toggle, close_sheet, dock_bookmark_count, open_menu, open_sheet, select_paragraph, show_chrome
+from prefetch_rules import assert_prefetch_at_most_next, assert_user_log_unchanged, is_prefetch_request, log_counts, user_events
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -147,13 +148,13 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     assert dock_bookmark_count(page) == "북마크 1"
 
     # Q-FR004-3: 저장·해제·목록·선택(준비된 구간) 동안 서버 로그가 하나도 늘지 않았다(parse 0 포함)
-    assert log_events(page, doc_id) == base
+    assert_user_log_unchanged(base, log_events(page, doc_id))  # T54: 사용자 요청 줄은 그대로, 미리 준비는 바로 다음 창 1건 이하
 
     # 새로고침 → 같은 파일 재선택(+설정 키를 바꿔 둠: 적용 UI는 T11) → 목록 복원 → 선택 → 같은 문단
     page.evaluate("localStorage.setItem('flowreader.fontSizePx','24'); localStorage.setItem('flowreader.lineHeight','2'); localStorage.setItem('flowreader.font','serif')")
-    snap = len(log_events(page, doc_id))
+    snap = log_events(page, doc_id)
     posts = []
-    page.on("request", lambda r: posts.append(json.loads(r.post_data or "{}")) if r.method == "POST" and r.url.endswith("/segments") else None)
+    page.on("request", lambda r: posts.append(json.loads(r.post_data or "{}")) if r.method == "POST" and r.url.endswith("/segments") and not is_prefetch_request(r) else None)
     page.reload()
     page.get_by_test_id("app-root").wait_for()
     assert open_sample(page) == doc_id  # 같은 PDF는 같은 documentId
@@ -163,7 +164,9 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     page.get_by_test_id("bookmark-go").click()
     page.wait_for_function("(id) => { const e=[...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].find(x=>x.dataset.blockId===id); const r=e.getBoundingClientRect(); return r.top>=0 && r.top<innerHeight; }", arg=bid)
     assert ns(block_text(page, bid)) == ns(TARGET["text"])  # 재열기 후 같은 문단 == 정답표
-    ev = log_events(page, doc_id)[snap:]
+    now = log_events(page, doc_id)
+    assert_prefetch_at_most_next(log_counts(snap), log_counts(now))
+    ev = user_events(now)[len(user_events(snap)):]
     parses = [e for e in ev if e["event"] == "parse"]
     assert all((e["start"], e["end"]) == (1, 5) for e in parses) and len(parses) <= 1  # [1–5]만(서버 캐시 적중이면 0)
     assert all(e.get("end", 0) <= 5 for e in ev)  # 6–10·11쪽 요청·변환 없음
@@ -186,7 +189,7 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     assert dock_bookmark_count(page) == "북마크 1"
 
     # 언어 전환: 문구·알림이 영어로, 본문은 원문 그대로, 추가 서버 로그 0
-    snap = len(log_events(page, doc_id))
+    snap = log_events(page, doc_id)
     open_menu(page, "lang-group")  # T22: 테마·언어 버튼은 머리글 팝오버 안
     page.get_by_role("button", name="English").dispatch_event("click")
     assert dock_bookmark_count(page) == "Bookmarks 1"
@@ -195,7 +198,7 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     assert "Bookmarked" in mark_for(page, bid).get_attribute("aria-label")
     page.evaluate("getSelection().removeAllRanges()")
     assert ns(block_text(page, bid)) == ns(TARGET["text"])
-    assert len(log_events(page, doc_id)) == snap
+    assert_user_log_unchanged(snap, log_events(page, doc_id))
     assert_no_overflow(page)
 
 
@@ -212,9 +215,9 @@ def test_q_fr004_3_real_unprepared_segment_bookmark_requests_only_that_segment(p
     assert dock_bookmark_count(page) == "북마크 1"
 
     # 새 세션: 1–5쪽만 준비된 상태에서 8쪽 북마크 선택 → [6–10]만 요청, 11쪽·1–5 재요청 없음
-    snap = len(log_events(page, doc_id))
+    snap = log_events(page, doc_id)
     posts = []
-    page.on("request", lambda r: posts.append(json.loads(r.post_data or "{}")) if r.method == "POST" and r.url.endswith("/segments") else None)
+    page.on("request", lambda r: posts.append(json.loads(r.post_data or "{}")) if r.method == "POST" and r.url.endswith("/segments") and not is_prefetch_request(r) else None)
     page.reload()
     page.get_by_test_id("app-root").wait_for()
     open_sample(page)
@@ -226,7 +229,9 @@ def test_q_fr004_3_real_unprepared_segment_bookmark_requests_only_that_segment(p
     page.wait_for_function("(id) => { const e=[...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].find(x=>x.dataset.blockId===id); if(!e) return false; const r=e.getBoundingClientRect(); return r.top>=0 && r.top<innerHeight; }", arg=bid)
     assert ns(block_text(page, bid)) == ns(p8["text"])
     assert [(p["startPage"], p["endPage"]) for p in posts] == [(1, 5), (6, 10)]
-    ev = log_events(page, doc_id)[snap:]
+    now = log_events(page, doc_id)
+    assert_prefetch_at_most_next(log_counts(snap), log_counts(now))
+    ev = user_events(now)[len(user_events(snap)):]
     assert all(e.get("end", 0) <= 10 for e in ev) and not any(e["event"] == "parse" and e["end"] >= 11 for e in ev)
     assert page.get_by_test_id("segment-pending").inner_text() == "남은 1쪽은 필요할 때 준비"
     assert live(page) == "8쪽 북마크로 이동했습니다."

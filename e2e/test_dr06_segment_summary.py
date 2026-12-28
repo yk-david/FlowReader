@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright
 from conftest import open_sheet, set_lang, settle_frames
 from test_dr03_immersive import ENVS, counts23, hex_to_rgb, new_page, wheel
 from test_t14_design import CONTRAST_JS
+from prefetch_rules import assert_user_unchanged, is_prefetch_request, user_delta
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE = ROOT / "samples" / "sample-11p.pdf"
@@ -246,7 +247,7 @@ def test_t31_k3_k8_real_reading_position_scroll_and_language_toggle_no_requests(
     pg.get_by_test_id("toast").wait_for(state="detached", timeout=10_000)
     base, _ = counts23(pg, doc)
     api = []
-    pg.on("request", lambda r: api.append(r.url) if "/api/" in r.url else None)
+    pg.on("request", lambda r: api.append(r.url) if "/api/" in r.url and not is_prefetch_request(r) else None)
 
     seen = []
     pg.evaluate("window.scrollTo(0, 0)")
@@ -271,7 +272,7 @@ def test_t31_k3_k8_real_reading_position_scroll_and_language_toggle_no_requests(
 
     after, _ = counts23(pg, doc)
     assert api == [], api
-    assert {k: after[k] - base[k] for k in after} == {"parse": 0, "cache_hit": 0, "segment_request": 0, "open": 0}
-    MEASURE["k8|light|ko|390"] = {"readingPages": pages, "apiRequests": len(api), "logDelta": {k: after[k] - base[k] for k in after}}
+    assert_user_unchanged(base, after)
+    MEASURE["k8|light|ko|390"] = {"readingPages": pages, "apiRequests": len(api), "logDelta": user_delta(base, after), "prefetched": after["prefetched"]}
     assert pg.page_errors == []
     pg.context.close()

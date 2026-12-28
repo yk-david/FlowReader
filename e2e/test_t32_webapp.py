@@ -29,6 +29,7 @@ from playwright.sync_api import sync_playwright
 from conftest import _stop_backend, _wait, open_sheet, close_sheet, set_theme, settle_frames
 from test_dr03_immersive import enter_original_page
 from test_t14_design import CONTRAST_JS
+from prefetch_rules import assert_prefetch_at_most_next, log_counts, user_events
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE = ROOT / "samples" / "sample-11p.pdf"
@@ -380,7 +381,8 @@ def test_t32_k9_k5_real_password_open_read_original_library_and_theme_switch_no_
     pg.wait_for_function("document.querySelectorAll('[data-testid=library-item]').length === 1")
     assert pg.locator('[data-testid=library-item]').first.get_attribute("data-document-id") == doc_id
     ev1 = events(pg, doc_id)
-    assert [(e["event"], e.get("start"), e.get("end")) for e in ev1] == [("open", None, None), ("segment_request", 1, 5), ("parse", 1, 5)], ev1
+    assert [(e["event"], e.get("start"), e.get("end")) for e in user_events(ev1)] == [("open", None, None), ("segment_request", 1, 5), ("parse", 1, 5)], ev1
+    assert_prefetch_at_most_next(log_counts(ev0), log_counts(ev1))  # T54: 4쪽까지 읽으면 6–10쪽 미리 준비 1건은 있을 수 있다
     assert pg.page_errors == []
     pg.context.close()
 
