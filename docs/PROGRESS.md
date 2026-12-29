@@ -4,16 +4,16 @@
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
 작업 시작·종료마다 Orchestrator가 작업 상태 표와 현재 작업 칸을 갱신한다. 착수할 때 `in_progress`로 표시하고, 평가 전체 PASS 이후에만 `done`으로 바꾼다. 병렬 평가 결과는 Orchestrator가 아래 평가 기록에 라운드별로 취합한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-28 (WSL2, T54 라운드 1 FAIL·중단, 세션 종료)
+최종 갱신: 2026-12-29 (WSL2, T54 재작업 1 → 라운드 2 FAIL)
 
 ## 현재 작업 (WIP)
 
 - 작업: T54 `in_progress` (2026-12-28 WSL2 착수, 브랜치 `feat/t54-prefetch`)
-- 마지막 평가: T54 라운드 1 FAIL (2026-12-28, wf_ba22c5eb-b09, 세션 종료로 e2e 평가 보고 전에 중단). FAIL은 C14(코드)·C12(문서, 메인 세션이 수정함, 재검증 전)
-- 누적 전체 FAIL: T54 1 (3이면 멈춤)
-- 남은 항목·확인 주체: C14 재작업(frontend), C12 재검증(static), C11 `init_check --parser`(static), C5·C8·C11 `real`(unit), C1~C4·C6·C8·C9·C11 e2e 평가(e2e, C6은 단독 35분 이상). C7(배포 환경 10분 읽기)은 PO와 Railway 호출·배포 승인 필요. 사용자에게 받을 것: 재작업 실행 동의, T53 측정 후 Railway 사용량(측정 전 $0.16). 확인 대기 DEC-333~347·351~358·360·361·370~375·381·382·388·392~403·405~408·433~442
+- 마지막 평가: T54 라운드 2 FAIL (2026-12-29, wf_18037321-78f). FAIL은 C12(문서 문장) 하나이고 메인 세션이 고침, 재검증 전. C14 PASS, 전체 e2e 351 통과
+- 누적 전체 FAIL: T54 2 (한 번 더 FAIL이면 중단)
+- 남은 항목·확인 주체: C12 재검증·C11 `init_check --parser`(static), C8·C11 `real`(unit), C6 본 측정(e2e 단독, 35분 이상). C7(배포 환경 10분 읽기)은 PO와 Railway 호출·배포 승인 필요. 사용자에게 받을 것: 재평가 실행 동의, T53 측정 후 Railway 사용량(측정 전 $0.16). 확인 대기 DEC-333~347·351~358·360·361·370~375·381·382·388·392~403·405~408·433~442
 - 증거: `docs/evidence/T54/` (WSL2, Git 제외). T53 증거는 맥미니
-- 다음 단계: 사용자 동의 뒤 task-pipeline 재작업 1(`prior_fail_rounds:1`, `rework` frontend C14, 역할별 `recheck`. 인자 초안 `docs/evidence/T54/resume-args.json`) → 반환 상태별 처리
+- 다음 단계: 사용자 동의 뒤 task-pipeline `verify_only`(`prior_fail_rounds:2`, 역할별 `recheck`: static C12·C11, unit C8·C11, e2e C6. 인자 초안 `docs/evidence/T54/resume-args.json`) → 반환 상태별 처리
 
 T18 지시서는 12/10 작성본에 `## 갱신 (2026-12-14, Planner)` 절(G1~G12)이 붙어 있고 그 절이 정본이다. DEC-258~261(DEC-260 승인). Q-NF-HANDOFF-1의 T17 대조 포함(DEC-257·258).
 
@@ -2332,6 +2332,30 @@ task-pipeline wf_54866621-695(사용자 실행 동의 2026-12-28). generator-bac
 - 지적(판정 제외): `ReaderView.tsx` 22행 주석이 화면 표시 요청에만 맞는 말이 됨.
 - COMPOUND: C-20 보충(C12). C14 교훈(요청 상태의 수명을 화면 표시 조건에 묶음)은 재작업의 해결·규칙과 함께 기록한다.
 
+### T54 · 재작업 1 → 라운드 2 (재검증, wf_18037321-78f) · 전체: FAIL (누적 FAIL 2, 2026-12-29 WSL2) → STOPPED_APPROVAL
+
+사용자 동의 "응, T54 재작업 1 지금 실행하자"(2026-12-29). 실행 전후 공용 기록 15개 해시 동일, 남은 서버 0, Railway 호출 0. 원문 `docs/evidence/T54/round2-reports.md`(WSL2, Git 제외).
+
+- **재작업 1(generator-frontend, C14)**: 진행 중 표시를 페이지 수명의 `ServerContact.pinging`으로 옮김(`useKeepAwake.ts`), 테스트 3건 추가. Vitest 361 통과, build 성공. 통합 확인에서 관련 e2e 97 통과. 새 결정 없음. "COMPOUND 확인함" 있음.
+
+| 조건 | 판정 | 근거 |
+|---|---|---|
+| C12 | **FAIL** (static) | 라운드 1 지적분은 고쳐짐. `SPEC.md` 33행 "10쪽에서 멈추면 11쪽 변환 0회", `README.md` 90행 "11쪽은 직접 요청할 때만", `DEMO.md` 28·32행 로그 수가 구현과 어긋남. 라운드 1 평가도 놓친 문장 |
+| C14 | PASS (unit·e2e, M) | 응답 전 원본 보기 왕복 4회에 조회 1회(수정 전 5회). 독립 테스트 14/14, 브라우저 22/22, 구현 변형 11/11 검출 |
+| C1·C2·C3·C4·C5·C9 | PASS | e2e 독립 스크립트 52/52(R), C2 숨김·C3·C4 일부는 M. static·unit 몫은 라운드 1 PASS 유지(그 뒤 변경은 `useKeepAwake`뿐, C2 unit은 재실행) |
+| C10 | PASS (라운드 1 유지, M) | 백엔드 변경 0, pytest `not real` 192 통과 |
+| C13, 의사결정 기록 | PASS (static, R) | 재실행. 보호 해시 16/16, `init_check` FAIL 0 |
+| C8 | e2e 몫 PASS(R) | 76블록·그림–캡션 3쌍 일치. unit `real` 몫은 NOT TESTED |
+| C11 | e2e 몫 PASS(R) | **전체 e2e 351 통과·실패 0**(1,574.80초), Vitest 361, build. pytest `real`·`init_check --parser`는 NOT TESTED |
+| C6·C7 | NOT TESTED | C6 본 측정 미실행, C7은 PO·배포 승인 필요 |
+
+- C4 (c) 추가 대기(CPU·스레드 4, 3회): 3,892·3,098·2,837ms.
+- T25 보관 만료 테스트는 이전 전체 실행 3번에서 모두 실패했으나 이번에는 통과했다. WSL을 새로 시작해 스왑이 빈 상태였다. 메모리 부족 추정과 맞지만 확정은 아니다.
+- **재작업 2 → STOPPED_APPROVAL**: workflow가 C12를 generator-frontend에 넘겼고, Generator는 메인 세션 담당 문서라 고치지 않고 멈췄다(변경 0). 승인할 비용·설치는 없다.
+- C12 처리: 메인 세션이 추적 중인 `.md`를 두 가지 검색식으로 대조해 `SPEC.md` 5곳(33행 2곳·120·152·210행), `QUALITY.md` 2곳(11·36행), `README.md` 5곳(그중 1곳은 "3차는 구현 전"), `DEMO.md` 안내 1곳을 고쳤다. **재검증 전이라 FAIL 유지.** 고치지 않은 것: PRD·PRD-R2·PRD3 재조정 전 문장(요구사항 정본, PRD3 §11.3이 변경을 명시), PLAN 350·351행(352행에 예외), 과거 측정·라운드 기록.
+- 이번에 C6·`real`·`--parser`가 빠진 이유: 메인 세션이 재개 인자의 `fail_items`에 C12·C14만 넣었고, 자식에게는 `fail_items`가 재검증 범위로 보인다. 다음 인자에는 남은 항목을 `fail_items`에도 넣는다(C-15).
+- 지적(판정 제외): 깨워 두기 조회에 시간 제한이 없어 응답이 끝내 오지 않으면 그 페이지에서는 멈춘다. `ReaderView.tsx` 22행 주석은 화면 표시 요청에만 맞는 말이다.
+
 ## 블로커·열린 항목
 
 - T17 완료 대기: 휴대폰 외부 터널 접속(이 Mac에서 주소 발급 429), DEC-105 영어 안내의 PRD 작성자 검토.
@@ -2459,6 +2483,7 @@ task-pipeline wf_54866621-695(사용자 실행 동의 2026-12-28). generator-bac
 - 2026-12-28: DEC-432 승인(사용자, "DEC-432 승인할게"). T54 task-pipeline 실행 지시("기준선 끝나면 T54 task-pipeline 실행해"). 구현 전 기준선: pytest 142·Vitest 322 통과, e2e 325 통과·1 실패(T25 보관 만료 테스트의 첫 변환 멈춤, 단독 재실행 28 통과, 원인 미확인).
 - 2026-12-28: T54 구현 1(wf_54866621-695) → STOPPED_DEC(평가 전). DEC-433~442, HARNESS §8 T54 명령, COMPOUND C-02·C-11 보충. 전체 e2e 349 통과·2 실패(T16 테스트 누락은 수정, T25 보관 만료는 기준선과 같은 실패).
 - 2026-12-28: T54 평가 실행("지금 파이프라인을 진행하자") → 사용자가 세션을 끝내 중단. 라운드 1 FAIL(C12·C14, 누적 1). C12 문장(QUALITY Q-R2-SEG-1, SPEC 3곳)을 메인 세션이 고침, 재검증 전.
+- 2026-12-29: T54 재작업 1 → 라운드 2 FAIL(C12 문서 문장, 누적 2) → STOPPED_APPROVAL. C14 PASS, 전체 e2e 351 통과. SPEC·QUALITY·README·DEMO의 옛 미리 준비 문장을 메인 세션이 고침, 재검증 전. 사용자 "끝나면 결과 커밋하고 푸시해줘".
 
 ## 지난 현재 작업 문단 (이력, T18에서 이동)
 
