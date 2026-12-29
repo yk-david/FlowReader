@@ -11,11 +11,13 @@ export interface ServerContact {
   lastAt: number | null;
   /** 깨워 두기 조회가 실패함: 다음 사용자 요청이 성공할 때까지 멈춘다 */
   paused: boolean;
+  /** 깨워 두기 조회의 응답을 기다리는 중. 화면을 오가도 이어지도록 effect가 아니라 여기에 둔다 */
+  pinging: boolean;
   /** 이 페이지에서 업로드·구간 요청이 성공해 서버에 있는 것으로 아는 문서 */
   docs: Set<string>;
   listener: (() => void) | null;
 }
-const newContact = (): ServerContact => ({ lastAt: null, paused: false, docs: new Set(), listener: null });
+const newContact = (): ServerContact => ({ lastAt: null, paused: false, pinging: false, docs: new Set(), listener: null });
 
 /** 모든 api 호출의 성공 응답 시각을 남긴다. 요청·응답·오류는 그대로 지나간다. 없는 함수는 없는 채로 둔다. */
 export function trackApi(api: Api, c: ServerContact): Api {
@@ -80,12 +82,11 @@ export function useKeepAwake({ client, contact, documentId, active }: { client: 
   useEffect(() => {
     if (!active || !documentId || !client.getWarmup) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let sending = false;
     let ended = false;
     let touchedAt = Date.now(); // 읽기 화면을 연 것도 사용자의 조작이다
     const plan = () => {
       clearTimeout(timer);
-      if (ended || sending || contact.paused || contact.lastAt === null || !contact.docs.has(documentId)) return;
+      if (ended || contact.pinging || contact.paused || contact.lastAt === null || !contact.docs.has(documentId)) return;
       if (document.visibilityState !== "visible" || isOffline()) return;
       const now = Date.now();
       const age = now - contact.lastAt;
@@ -95,14 +96,14 @@ export function useKeepAwake({ client, contact, documentId, active }: { client: 
         return;
       }
       if (now - touchedAt > READ_IDLE_MS) return;
-      sending = true;
+      contact.pinging = true;
       client.getWarmup!().then(
         () => {
-          sending = false;
-          plan();
+          contact.pinging = false;
+          contact.listener?.(); // 기다리는 동안 화면이 바뀌었으면 지금 화면의 plan이 이어받는다
         },
         () => {
-          sending = false;
+          contact.pinging = false;
           contact.paused = true;
         },
       );

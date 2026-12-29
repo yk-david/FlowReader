@@ -2,6 +2,7 @@
 import { act, cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ApiError } from "../api/client";
+import { createMemoryStore, type Library } from "../library/store";
 import { click, DOC_X, env, fakeApi, installEnv, pick, renderApp, restoreEnv, scrollTo, show, tick } from "./prefetchTestUtils";
 import { trackApi, type ServerContact } from "./useKeepAwake";
 
@@ -131,9 +132,65 @@ test.each(["!network", "!auth_required", "!http_502"] as const)("q_r3_prefetch_1
   expect(f.pings()).toBe(2);
 });
 
+test.each(["ok", "fail"] as const)("q_r3_prefetch_1 mock c14: while a GET is unanswered, leaving and re-entering the reader sends no second GET (%s)", async (end) => {
+  const f = fakeApi();
+  const answer: ((ok: boolean) => void)[] = [];
+  let sent = 0;
+  f.api.getWarmup = () => {
+    sent++;
+    return new Promise((res, rej) => answer.push((ok) => (ok ? res({ state: "ready", elapsedMs: null }) : rej(new ApiError("network")))));
+  };
+  await renderApp(f.api);
+  await pick();
+  await tick(4 * MIN);
+  expect(sent).toBe(1);
+  for (let i = 0; i < 4; i++) {
+    await click("dock-original");
+    await tick(2000);
+    await click("back-to-reader");
+    await tick(2000);
+    await show("hidden");
+    await show("visible");
+    expect(sent).toBe(1);
+  }
+  await act(async () => answer[0](end === "ok"));
+  await tick(4 * MIN - 1000);
+  expect(sent).toBe(1);
+  await tick(1000);
+  expect(sent).toBe(end === "ok" ? 2 : 1); // 성공이면 그 응답 뒤 4분에 이어지고, 실패면 멈춘다
+  if (end === "ok") return;
+  await click("next-segment");
+  await tick(4 * MIN);
+  expect(sent).toBe(2);
+});
+
+test("q_r3_prefetch_1 mock c14: saved document with no successful upload or segment request on this page -> none until one succeeds", async () => {
+  const library: Library = { enabled: true, store: createMemoryStore().store, parserVersion: async () => "v1", fetchBlob: async () => new Blob(["x"]), persist: async () => "unsupported", now: () => new Date().toISOString() };
+  await renderApp(fakeApi().api, library);
+  await pick();
+  await tick(1000);
+  cleanup();
+  const f = fakeApi({ session: async () => ({ authRequired: false, authenticated: true }) }); // 세션 응답은 성공하지만 문서가 서버에 있다는 근거는 아니다
+  await renderApp(f.api, library);
+  await tick(100);
+  await click("library-open");
+  await tick(100);
+  expect(screen.getByTestId("screen-reader")).toBeTruthy();
+  const before = f.pings();
+  for (let i = 0; i < 5; i++) {
+    await tick(4 * MIN);
+    await touch();
+  }
+  expect(f.calls.filter((c) => c === "upload" || c.startsWith("user"))).toEqual([]);
+  expect(f.pings() - before).toBe(0);
+  await click("next-segment");
+  await tick(4 * MIN);
+  expect(f.pings() - before).toBe(1);
+});
+
 test("q_r3_prefetch_1 mock c14: tracked api keeps values, errors and missing functions, and only counts successes", async () => {
   const f = fakeApi();
-  const c: ServerContact = { lastAt: null, paused: true, docs: new Set(), listener: null };
+  const c: ServerContact = { lastAt: null, paused: true, pinging: false, docs: new Set(), listener: null };
   const bare = trackApi({ uploadDocument: f.api.uploadDocument, requestSegment: f.api.requestSegment }, c);
   expect([bare.prefetchSegment, bare.getSession, bare.login, bare.startWarmup, bare.getWarmup]).toEqual([undefined, undefined, undefined, undefined, undefined]);
   f.ctl.failUser = "parse_failed";
