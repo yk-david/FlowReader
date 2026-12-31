@@ -34,9 +34,9 @@ const mk = (d: DocumentInfo, s: number, e: number): Segment => {
   return { documentId: d.documentId, startPage: s, endPage: e, status: "done", cacheHit: false, noTextPages: [], blocks };
 };
 
-/** 가짜 서버. `hold`를 켜면 구간 응답을 붙잡아 두고 `release`로 보낸다. `fail`이면 구간 요청이 실패한다. */
+/** 가짜 서버. `hold`를 켜면 구간 응답을 붙잡아 두고 `held`로 보낸다. `fail`이면 구간 요청이 실패한다. `noResult`면 결과만 확인하는 되읽기에 `not_cached`로 답한다. */
 function fakeServer(known: string[] = []) {
-  const st = { known: new Set(known), calls: [] as string[], hold: false, fail: null as string | null, held: [] as (() => void)[] };
+  const st = { known: new Set(known), calls: [] as string[], cachedOnly: [] as (true | undefined)[], noResult: false, hold: false, fail: null as string | null, held: [] as (() => void)[] };
   const api: Api = {
     uploadDocument: async (f) => {
       st.calls.push(`upload ${f.name}`);
@@ -44,11 +44,13 @@ function fakeServer(known: string[] = []) {
       st.known.add(d.documentId);
       return d;
     },
-    requestSegment: async (id, s, e) => {
+    requestSegment: async (id, s, e, cachedOnly) => {
       st.calls.push(`${s}-${e}`);
+      st.cachedOnly.push(cachedOnly);
       if (st.fail) throw new ApiError(st.fail);
       if (!st.known.has(id)) throw new ApiError("document_not_found");
       if (st.hold) await new Promise<void>((r) => st.held.push(r));
+      if (cachedOnly && st.noResult) return { documentId: id, startPage: s, endPage: e, status: "skipped", reason: "not_cached" };
       return mk(id === B.documentId ? B : A, s, e);
     },
   };
@@ -206,6 +208,70 @@ test("q_r3_store_1 mock: t40_c7 two taps send one request, and a late response a
     ]);
     await click(screen.getByTestId("reader-back"));
   }
+});
+
+test("q_fr003_3 mock: t40_c17 a segment fetched after reopening asks for the saved result only and keeps the screen when the server has none", async () => {
+  const { library } = await device([[A, [1]]]);
+  const { api, st } = fakeServer([A.documentId]);
+  await mount(api, library);
+  await openItem(A);
+  await click(screen.getByTestId("next-segment"));
+  const before = ids();
+  st.noResult = true; // 서버가 문서를 잊은 뒤 다른 기기가 같은 파일을 올림
+  scrolled = [];
+  await chip(6);
+  expect(st.calls).toEqual(["6-10", "6-10"]);
+  expect(st.cachedOnly).toEqual([undefined, true]);
+  expect(scrolled.map((e) => (e as HTMLElement).dataset.page)).toEqual(["6"]);
+  expect(ids()).toEqual(before);
+  expect(status()).toBe("1–10쪽 준비 완료");
+  expect(screen.queryByTestId("segment-more-error")).toBeNull();
+  await chip(1); // 저장소가 불러온 구간은 묻지 않는다(DEC-445)
+  expect(st.calls.length).toBe(2);
+});
+
+test("q_r3_store_1 mock: t40_c19 a late response of the previous document is dropped while the new document is itself waiting for the same range", async () => {
+  const { library, mem } = await device([
+    [A, [1]],
+    [B, [1]],
+  ]);
+  const { api, st } = fakeServer([A.documentId, B.documentId]);
+  await mount(api, library);
+  st.hold = true;
+  await openItem(A);
+  await click(screen.getByTestId("next-segment"));
+  await click(screen.getByTestId("reader-back"));
+  await openItem(B);
+  await click(screen.getByTestId("next-segment"));
+  expect(st.calls).toEqual(["6-10", "6-10"]);
+  const sixes = () => [...mem.segs.values()].filter((g) => g.startPage === 6).map((g) => [g.documentId, g.blocks[0].blockId]);
+  await act(async () => st.held.shift()!()); // A의 응답
+  await settle();
+  expect(ids()).toEqual([1, 2, 3, 4, 5].map((p) => `${B.documentId}:p${p}:b0`));
+  expect(screen.getByTestId("segment-more-status")).toBeTruthy(); // B는 아직 기다리는 중
+  expect(sixes()).toEqual([]);
+  await act(async () => st.held.shift()!());
+  await settle();
+  expect(ids()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((p) => `${B.documentId}:p${p}:b0`));
+  expect(sixes()).toEqual([[B.documentId, `${B.documentId}:p6:b0`]]);
+});
+
+test("q_r3_store_1 mock: t40_c19 only figures of the loaded segments become Blob URLs when an unused segment's figures are still stored", async () => {
+  const { library, mem } = await device([[A, []]]);
+  const blobs = new Map<number, Blob>();
+  for (const s of [1, 6]) {
+    const g = mk(A, s, s + 4);
+    g.blocks.push({ blockId: `${A.documentId}:p${s}:b1`, kind: "figure", readingOrder: 99, page: s, bbox: [0, 0, 1, 1], assetId: `p${s}f0` });
+    blobs.set(s, new Blob([`figure ${s}`], { type: "image/png" }));
+    await mem.store.putSegment({ documentId: A.documentId, parserVersion: "v1", startPage: s, endPage: s + 4, blocks: g.blocks, noTextPages: [], savedAt: "2026-12-31T00:00:00.000Z" }, [{ assetId: `p${s}f0`, blob: blobs.get(s)! }]);
+  }
+  for (const [k, g] of mem.segs) if (g.startPage === 1) mem.segs.set(k, { ...g, schemaVersion: SEGMENT_SCHEMA_VERSION + 1 });
+  await mount(fakeServer().api, library);
+  await openItem(A);
+  expect(status()).toBe("6–10쪽 준비 완료");
+  const made = vi.mocked(URL.createObjectURL).mock.calls.map((c) => c[0]);
+  expect(made.length).toBe(1);
+  expect(made[0]).toBe(blobs.get(6));
 });
 
 test("q_fr004_2 mock: t40_c4 bookmarks of a reopened document without its first segment go to the paragraph, or to the page when the block is gone", async () => {

@@ -67,6 +67,17 @@ def test_q_r3_prefetch_2_mock_skips_failures_jumps_and_old_lines():
     assert empty["openedRatio"] is None and empty["preparedRatio"] is None and empty["nextWindows"] == []
 
 
+def test_q_r3_prefetch_2_mock_not_cached_reread_is_not_a_next_window_request():
+    """이미 화면에 있는 구간의 되읽기(T40, DEC-452)는 준비율 분모에도 첫 요청 시각에도 들지 않는다."""
+    reread = ("segment_request", 6, "user", 20, "not_cached")
+    s = ps.stats(log(*FIRST, reread))
+    assert s["nextWindows"] == [] and s["preparedRatio"] is None and s["converts"] == {"user": 1, "prefetch": 0}
+    s = ps.stats(log(*FIRST, reread, ("segment_request", 6, "user", 60), ("parse", 6, "user", 64)))
+    assert [(r["start"], r["prepared"], r["serverMs"]) for r in s["nextWindows"]] == [(6, False, 4000)]
+    s = ps.stats(log(*FIRST, reread, *READY_6, ("segment_request", 6, "user", 60), ("cache_hit", 6, "user", 60)))
+    assert s["preparedRatio"] == 1.0 and s["openedRatio"] == 1.0
+
+
 def test_q_r3_prefetch_2_mock_documents_are_counted_apart():
     a = log(*FIRST, *READY_6)
     b = log(*FIRST, ("segment_request", 6, "user", 30), ("parse", 6, "user", 33), doc="b" * 16)

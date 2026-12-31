@@ -202,3 +202,30 @@ test("q_r3_prefetch_1 mock c14: tracked api keeps values, errors and missing fun
   await expect(bare.requestSegment("docX", 1, 5)).rejects.toBeInstanceOf(ApiError);
   expect(c.docs.size).toBe(0);
 });
+
+test("q_fr003_3 mock: t40_c17 tracked api passes cachedOnly through and counts a not_cached answer as a user success for that document", async () => {
+  const args: unknown[][] = [];
+  const miss = { documentId: "docX", startPage: 6, endPage: 10, status: "skipped" as const, reason: "not_cached" as const };
+  const c: ServerContact = { lastAt: null, paused: true, pinging: false, docs: new Set(), listener: null };
+  const tracked = trackApi({ uploadDocument: async () => DOC_X, requestSegment: async (...a) => (args.push(a), miss) }, c);
+  expect(await tracked.requestSegment("docX", 6, 10, true)).toBe(miss);
+  expect([c.lastAt, c.paused, [...c.docs]]).toEqual([Date.now(), false, ["docX"]]);
+  await tracked.requestSegment("docX", 6, 10);
+  expect(args.map((a) => a[3])).toEqual([true, undefined]);
+});
+
+test("q_r3_prefetch_1 mock: t40_c17 a not_cached answer restarts the 4 minutes and ends a pause like any re-read", async () => {
+  const f = await opened({ ping: ["!network", "ok"] });
+  const convert = f.api.requestSegment;
+  f.api.requestSegment = async (id, s, e, cachedOnly) => (cachedOnly ? (f.calls.push(`reread ${s}-${e}`), { documentId: id, startPage: s, endPage: e, status: "skipped", reason: "not_cached" }) : convert(id, s, e));
+  await tick(4 * MIN);
+  expect(f.pings()).toBe(1); // 실패해 멈춤
+  await click("dock-segments");
+  await act(async () => document.querySelector<HTMLElement>('[data-testid="segment-chip"][data-start="1"]')!.click());
+  await tick();
+  expect(f.calls.filter((x) => x.startsWith("reread"))).toEqual(["reread 1-5"]);
+  await tick(4 * MIN - 1000);
+  expect(f.pings()).toBe(1);
+  await tick(1000);
+  expect(f.pings()).toBe(2);
+});

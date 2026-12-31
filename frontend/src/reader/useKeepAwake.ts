@@ -42,8 +42,8 @@ export function trackApi(api: Api, c: ServerContact): Api {
         ok(true, d.documentId);
         return d;
       }),
-    requestSegment: (id, start, end) =>
-      api.requestSegment(id, start, end).then(
+    requestSegment: (id, start, end, cachedOnly) =>
+      api.requestSegment(id, start, end, cachedOnly).then(
         (s) => {
           ok(true, id);
           return s;

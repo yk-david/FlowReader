@@ -162,6 +162,9 @@ test.each<Fail>(["throw", "async"])("q_r3_store_1 mock: t40_c6 a figure write th
   idb.state.failAssetPut = how;
   expect(await put(store, "a", 6)).toEqual({ ok: false, error: "QuotaExceededError" });
   expect([idb.raw("segments"), idb.raw("assets")]).toEqual(before);
+  // 되돌리지 않은 트랜잭션은 실패를 돌려준 뒤에 늦게 커밋된다. 가짜는 요청과 커밋에 타이머를 하나씩 쓰므로 그보다 넉넉히 기다렸다가 다시 본다(C19)
+  for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
+  expect([idb.raw("segments"), idb.raw("assets")]).toEqual(before);
   const list = await store.list();
   expect(list.ok && list.value[0].ready).toEqual([{ start: 1, end: 5 }]);
   idb.state.failAssetPut = null;

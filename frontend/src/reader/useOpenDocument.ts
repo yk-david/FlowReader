@@ -7,6 +7,9 @@ import { FIRST_END, FIRST_START, INITIAL, reduce } from "./session";
 /** 업로드 상한 30 MiB(서버 `MAX_UPLOAD_BYTES`와 같은 값, DEC-104·109). 이하 허용, +1바이트부터 거절. */
 export const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
 
+/** 화면에 없는 구간의 일반 요청. `cachedOnly`를 넘기지 않으면 서버는 `skipped`를 주지 않는다(DEC-451). */
+const convertSegment = (api: Api, documentId: string, start: number, end: number) => api.requestSegment(documentId, start, end) as Promise<Segment>;
+
 /**
  * T25(DEC-156 (3)): 구간 요청이 `document_not_found`(서버 보관 만료)면 들고 있는 File을 한 번 다시 올리고
  * (같은 바이트 → 같은 documentId인지 확인) 같은 구간을 한 번 재시도한다. 재시도 실패나 다른 documentId는 그대로 오류.
@@ -20,7 +23,7 @@ export async function requestSegmentWithReupload(
   onForgotten?: () => void,
 ): Promise<Segment> {
   try {
-    return await api.requestSegment(documentId, start, end);
+    return await convertSegment(api, documentId, start, end);
   } catch (e) {
     if (!(e instanceof ApiError) || e.code !== "document_not_found") throw e;
     onForgotten?.();
@@ -28,7 +31,7 @@ export async function requestSegmentWithReupload(
   }
   const again = await api.uploadDocument(file);
   if (again.documentId !== documentId) throw new ApiError("document_not_found");
-  return api.requestSegment(documentId, start, end);
+  return convertSegment(api, documentId, start, end);
 }
 
 const NO_SRCS: ReadonlyMap<string, string> = new Map();
@@ -157,7 +160,7 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
       busy.current = true;
       const id = run.current;
       const { file, segments, document: doc } = latest.current;
-      // 되읽기(이미 준비된 구간): 서버가 문서를 잊었으면 재업로드·재변환 없이 메모리 블록을 그대로 쓴다(DEC-156 (3))
+      // 되읽기(이미 준비된 구간): 서버에 저장된 결과만 확인하고, 결과가 없거나(DEC-450) 서버가 문서를 잊었으면(DEC-156 (3)) 재업로드·재변환 없이 메모리 블록을 그대로 쓴다
       const held = segments.find((g) => g.startPage === start);
       dispatch({ type: "more-start", start, end });
       try {
@@ -165,7 +168,8 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
         if (held && memoryOnly.current.has(start)) segment = held;
         else if (held) {
           try {
-            segment = await api.requestSegment(documentId, start, end);
+            const found = await api.requestSegment(documentId, start, end, true);
+            segment = found.status === "skipped" ? held : found;
           } catch (e) {
             if (!(e instanceof ApiError) || e.code !== "document_not_found") throw e;
             forget();

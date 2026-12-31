@@ -1,4 +1,4 @@
-"""T40 e2e (R: 실제 uvicorn + 실제 Docling + 시스템 Chrome + 실제 IndexedDB). Q-R3-STORE-1·Q-R3-REUSE-1, docs/tasks/T40.md G4 C1~C9·C13.
+"""T40 e2e (R: 실제 uvicorn + 실제 Docling + 시스템 Chrome + 실제 IndexedDB). Q-R3-STORE-1·Q-R3-REUSE-1, docs/tasks/T40.md G4 C1~C9·C13, H6 C15.
 
 - T26과 같은 전용 백엔드(8013, 빌드한 프런트를 직접 서빙)와 헬퍼를 쓴다. `server.restart()` = 서버가 문서를 잊은 상태.
 - 화면이 보낸 요청은 `Traffic`이 모두 모은다(`/api/documents*`: 업로드·구간·그림·미리 준비). 로그 조회는 `pg.request`라 여기에 섞이지 않는다.
@@ -59,7 +59,7 @@ class Traffic:
     """이 화면이 보낸 문서 API 요청."""
 
     def __init__(self, pg):
-        self.sent = []
+        self.sent, self.bodies = [], []  # bodies: 사용자 구간 요청의 본문 그대로(C15)
         pg.on("request", self._on)
 
     def _on(self, r):
@@ -68,6 +68,8 @@ class Traffic:
         body = r.post_data_json if r.url.endswith("/segments") else None
         kind = "prefetch" if is_prefetch_request(r) else "segment" if body else "asset" if "/assets/" in r.url else "upload" if r.method == "POST" else r.method
         self.sent.append([kind, body["startPage"], body["endPage"]] if body else [kind])
+        if kind == "segment":
+            self.bodies.append(body)
 
     def take(self):
         out, self.sent[:] = list(self.sent), []
@@ -215,6 +217,89 @@ def test_t40_c13b_real_ready_chip_after_picking_the_file_again_and_reopen_sends_
         assert_matches_key(pg, 10)
         assert pg.get_by_test_id("segment-status").inner_text() == "1–10쪽 준비 완료"
         to_open(pg)
+    assert pg.page_errors == []
+    pg.context.close()
+
+
+# ------------------------------------------------------------------------------------------------ C15 (P5)
+def other_device_opens(browser, doc_id):
+    """다른 기기(새 컨텍스트 = 빈 저장소)가 같은 파일을 파일 선택으로 연다. 스크롤하지 않아 서버에는 1–5쪽 결과만 생긴다."""
+    pg = new_page(browser)
+    goto(pg)
+    assert pick_file(pg, SAMPLE)["documentId"] == doc_id
+    wait_status(pg, "1–5쪽 준비 완료")
+    wait_saved(pg, doc_id, [(1, 5)])
+    assert pg.page_errors == []
+    pg.context.close()
+
+
+def tap_kept_chip(pg, doc_id, start, end, last, net, label, hit):
+    """띄워 둔 화면의 준비 완료 칩을 누른다. 서버에 결과가 있으면(hit) `cache_hit` +1, 없으면 `not_cached` 한 줄뿐이고 어느 쪽이든 변환·업로드·그림 요청 0.
+    수정 전 코드에서는 첫 단언(parse 증가)에서 실패해야 하므로 요청 모양보다 먼저 본다."""
+    before = log_counts(pg, doc_id)
+    assert net.take() == [], (label, "before the chip")
+    net.bodies.clear()
+    shown = pg.evaluate(DOM_BLOCKS)
+    move_segment(pg, start)
+    pg.wait_for_function("document.querySelector('[data-testid=segment-more-status]') === null && !document.querySelector('[data-testid=dock-segments]').disabled", timeout=SLOW_MS)
+    settle_frames(pg, 5)
+    pg.wait_for_timeout(500)  # 늦게 나가는 요청이 없는지 본다
+    after, sent = log_counts(pg, doc_id), net.take()
+    new = after[len(before):]
+    lines = [[e["event"], e.get("start"), e.get("end"), e.get("source", "user"), e.get("code")] for e in new]
+    NETWORK[label] = {"chip": [start, end], "requests": sent, "bodies": list(net.bodies), "newLog": lines}
+    assert parses(new) == [], (label, "the ready chip converted again", parses(new))
+    assert [e for e in new if e["event"] in ("parse_failed", "open")] == [], (label, lines)
+    assert sent == [["segment", start, end]], (label, sent)
+    assert net.bodies == [{"startPage": start, "endPage": end, "cachedOnly": True}], (label, net.bodies)
+    ask = ["segment_request", start, end, "user"]
+    assert lines == ([[*ask, None], ["cache_hit", start, end, "user", None]] if hit else [[*ask, "not_cached"]]), (label, lines)
+    assert -1 <= page_top(pg, start) < 844, (label, page_top(pg, start))
+    assert pg.evaluate(DOM_BLOCKS) == shown
+    assert_matches_key(pg, last)
+    assert pg.get_by_test_id("segment-status").inner_text() == f"1–{last}쪽 준비 완료"
+    assert pg.locator("[data-testid=segment-more-error]").count() == 0
+
+
+def test_t40_c15a_real_kept_screen_ready_chips_after_another_device_uploads_convert_nothing(browser, server):
+    """C15 (a): 파일로 열어 1–5·6–10쪽을 준비한 화면을 그대로 둠 → 서버가 문서를 잊음 → 다른 기기가 같은 파일을 엶 → 6–10쪽 칩 두 번(서버에 결과 없음) → 1–5쪽 칩(결과 있음).
+    느린 이유: 실제 변환 3회와 백엔드 재기동."""
+    server.restart()
+    pg = new_page(browser)
+    goto(pg)
+    doc_id = open_and_save(pg, [6])
+    server.restart()  # 문서를 잊음
+    net = Traffic(pg)
+    other_device_opens(browser, doc_id)
+    for i in (1, 2):
+        assert_no_result_on_server(log_counts(pg, doc_id), 6, 10)
+        tap_kept_chip(pg, doc_id, 6, 10, 10, net, f"c15a/6-10 #{i}", hit=False)
+    assert parses(log_counts(pg, doc_id)) == [(1, 5, "user")]  # 다른 기기가 연 1–5쪽뿐
+    tap_kept_chip(pg, doc_id, 1, 5, 10, net, "c15a/1-5", hit=True)
+    assert pg.page_errors == []
+    pg.context.close()
+
+
+def test_t40_c15b_real_segment_fetched_after_reopening_converts_nothing_after_another_device_uploads(browser, server):
+    """C15 (b): 저장 목록에서 다시 연 뒤 6–10쪽을 새로 받은 화면을 그대로 둠 → 서버가 문서를 잊음 → 다른 기기가 같은 파일을 엶 → 6–10쪽 칩.
+    느린 이유: 실제 변환 3회와 백엔드 재기동."""
+    server.restart()
+    pg = new_page(browser)
+    goto(pg)
+    doc_id = open_and_save(pg, [])
+    to_open(pg)
+    wait_library(pg, 1)
+    net = Traffic(pg)
+    open_from_list(pg, doc_id)
+    move_segment(pg, 6)
+    wait_status(pg, "1–10쪽 준비 완료")
+    wait_saved(pg, doc_id, [(1, 5), (6, 10)])
+    assert [r for r in net.take() if r[0] != "asset"] == [["segment", 6, 10]]
+    assert net.bodies == [{"startPage": 6, "endPage": 10}]  # 화면에 없는 구간의 본문은 그대로
+    server.restart()  # 문서를 잊음
+    other_device_opens(browser, doc_id)
+    assert_no_result_on_server(log_counts(pg, doc_id), 6, 10)
+    tap_kept_chip(pg, doc_id, 6, 10, 10, net, "c15b/6-10", hit=False)
     assert pg.page_errors == []
     pg.context.close()
 

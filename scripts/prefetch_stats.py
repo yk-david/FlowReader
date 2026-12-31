@@ -9,6 +9,7 @@
 - nextWindows: 사용자가 앞 창을 받은 뒤 바로 다음 창을 처음 요청한 기록. prepared는 그 요청 전에 미리 준비가 끝났는지,
   serverMs는 그 요청부터 결과 기록까지의 서버 시간이다(화면 표시 시간이 아님, 실패하면 null).
   preparedRatio = 준비돼 있던 수 / nextWindows 수. 없으면 null.
+  `code`가 not_cached인 요청은 이미 화면에 있는 구간의 되읽기라 세지 않는다(T40, DEC-452).
 - `source`가 없는 옛 줄은 user로 읽는다.
 """
 
@@ -63,6 +64,8 @@ def stats(events: list[dict]) -> dict:
             if e["event"] == "parse":
                 prefetched.add(window)
         elif e["event"] == "segment_request":
+            if e.get("code") == "not_cached":
+                continue
             if (doc, start - WINDOW_PAGES) in user_done and window not in user_done and window not in asked:
                 asked[window] = e
                 next_windows[window] = {"documentId": doc, "start": start, "prepared": window in prefetched, "serverMs": None}
