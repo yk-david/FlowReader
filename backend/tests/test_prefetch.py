@@ -19,7 +19,7 @@ from app.main import app
 from app.parser.base import NoTextLayer, ParsedSegment, ParseFailed
 
 from test_segments import (
-    ALLOWED_EVENTS, ALLOWED_LOG_KEYS, KEY, TOP_KEYS, assert_error, assert_matches_answer_key, events, of, seg,
+    ALLOWED_EVENTS, ALLOWED_LOG_KEYS, KEY, TOP_KEYS, assert_error, assert_matches_answer_key, events, not_cached, of, reread, seg,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -369,6 +369,65 @@ def test_q_r3_prefetch_1_mock_joined_user_gets_the_same_failure_then_retry_conve
     assert seg(client, d, 6, 10).json()["cacheHit"] is False
 
 
+# ---------- 결과만 확인하는 되읽기 (T40 C16, DEC-451·452) ----------
+
+@pytest.mark.parametrize("source", ["user", "prefetch"])
+def test_q_fr003_3_mock_cached_only_never_waits_for_a_running_conversion(client, parser, source):
+    """6–10쪽 변환을 붙잡아 둔 채 같은 구간·다른 구간·다른 문서를 확인한다."""
+    a, b = upload(client), upload(client, "b")
+    seg(client, a, 1, 5), seg(client, b, 1, 5)
+    entered, release = parser.hold(6)
+    owner = Call(lambda: (seg if source == "user" else pre)(client, a, 6, 10))
+    assert entered.wait(WAIT_S)
+    waiter = Call(lambda: seg(client, a, 6, 10))  # 같은 변환을 기다리는 사용자 요청
+    waiter.join(0.3)
+    inflight = dict(segments._inflight)
+
+    def ask(doc, start, end):
+        return Call(lambda: reread(client, doc, start, end)).result()
+
+    for doc, start, end in ((a, 6, 10), (a, 11, 11), (b, 6, 10)):
+        assert_body(ask(doc, start, end), not_cached(doc, start, end))
+    for doc in (a, b):
+        r = ask(doc, 1, 5)
+        assert r.status_code == 200 and r.json()["cacheHit"] is True and len(r.json()["blocks"]) == 5
+    assert owner.is_alive() and waiter.is_alive() and not release.is_set()
+    assert segments._inflight == inflight and len(inflight) == 1
+    release.set()
+    done_body, joined = owner.result(), waiter.result()
+    assert done_body.status_code == joined.status_code == 200
+    assert done_body.json()["status"] == "done" and done_body.json()["cacheHit"] is False
+    assert joined.json()["cacheHit"] is True and len(joined.json()["blocks"]) == 5
+    assert parser.calls == [(1, 5), (1, 5), (6, 10)] and parser.max_active == 1
+    evs = events(client, a)
+    assert rows(evs, "parse") == [("parse", "user", 1, 5), ("parse", source, 6, 10)]
+    assert [(e["start"], e["source"]) for e in of(evs, "segment_request") if e.get("code") == "not_cached"] == [(6, "user"), (11, "user")]
+    assert ask(a, 6, 10).json()["blocks"] == joined.json()["blocks"]
+
+
+def test_q_r3_prefetch_1_mock_only_a_served_reread_opens_the_next_window(client, parser):
+    d = upload(client)
+    assert_body(reread(client, d, 1, 5), not_cached(d, 1, 5))
+    assert_body(pre(client, d, 6, 10), skipped(d, 6, 10, "not_adjacent"))
+    assert seg(client, d, 1, 5).status_code == 200
+    assert_body(pre(client, d, 6, 10), done(d, 6, 10, False))
+    assert_body(pre(client, d, 11, 11), skipped(d, 11, 11, "not_adjacent"))
+    assert reread(client, d, 6, 10).json()["cacheHit"] is True  # 결과를 내줬으므로 사용자가 연 창이다
+    assert_body(pre(client, d, 11, 11), done(d, 11, 11, False))
+    assert parser.calls == [(1, 5), (6, 10), (11, 11)]
+
+
+def test_q_r3_prefetch_2_mock_stats_ignore_not_cached_in_a_real_log(client, parser):
+    d = upload(client)
+    seg(client, d, 1, 5), reread(client, d, 6, 10)
+    stats = load(ROOT / "scripts" / "prefetch_stats.py").stats
+    s = stats(assert_log_contract(client, d, ["본문"]))
+    assert s["nextWindows"] == [] and s["preparedRatio"] is None and s["converts"] == {"user": 1, "prefetch": 0}
+    pre(client, d, 6, 10), seg(client, d, 6, 10)
+    s = stats(assert_log_contract(client, d, ["본문"]))
+    assert [(r["start"], r["prepared"]) for r in s["nextWindows"]] == [(6, True)] and s["preparedRatio"] == 1.0
+
+
 # ---------- 로그 (C5) ----------
 
 def load(path):
@@ -470,6 +529,23 @@ def test_q_r2_retention_1_mock_prefetch_refreshes_last_use_then_hidden_document_
     assert_error(pre(client, d, 6, 10), 404, "document_not_found")
     assert upload(client) == d  # 다시 올리면 새 세션이다: 앞 창을 다시 열기 전에는 미리 준비하지 않는다
     assert_body(pre(client, d, 6, 10), skipped(d, 6, 10, "not_adjacent"))
+
+
+def test_q_r2_retention_1_mock_reread_refreshes_last_use_unless_the_document_is_gone(client, parser, clock):
+    d = upload(client)
+    seg(client, d, 1, 5)
+    for window, status in (((1, 5), "done"), ((6, 10), "skipped")):
+        clock.t += LIMIT - 10
+        assert retention.sweep() == []
+        assert reread(client, d, *window).json()["status"] == status
+        assert retention.tracked() == {d: clock.t}
+    clock.t += LIMIT + 1
+    assert retention.sweep() == [d]
+    assert_error(reread(client, d, 1, 5), 404, "document_not_found")
+    assert retention.tracked() == {} and not (client.session_dir / d).exists()
+    assert upload(client) == d  # 다른 기기가 같은 파일을 올린 뒤(P5): 문서는 있고 결과는 없다
+    assert_body(reread(client, d, 1, 5), not_cached(d, 1, 5))
+    assert parser.calls == [(1, 5)]
 
 
 def test_q_r2_retention_1_mock_document_is_kept_while_prefetching(client, parser, clock):

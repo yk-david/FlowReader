@@ -31,6 +31,15 @@ export interface Segment {
   error?: { code: string; message: string };
 }
 
+// T40(DEC-451): 구간 API `cachedOnly:true`에 결과가 없을 때의 응답. 변환하지 않았고 본문 블록이 없다
+export interface SegmentNotCached {
+  documentId: string;
+  startPage: number;
+  endPage: number;
+  status: "skipped";
+  reason: "not_cached";
+}
+
 // T25(DEC-155): GET /api/session
 export interface SessionInfo {
   authRequired: boolean;

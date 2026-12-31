@@ -678,6 +678,134 @@ def test_q_r3_prefetch_1_mock_unknown_purpose_is_range_invalid(client, fake, pur
     assert fake.calls == [] and [e["event"] for e in events(client, d)] == ["open"]
 
 
+# ---------- T40 결과만 확인하는 되읽기 (`cachedOnly`, DEC-450~452) ----------
+
+def reread(client, doc_id, start, end, **extra):
+    return client.post(f"/api/documents/{doc_id}/segments",
+                       json={"startPage": start, "endPage": end, "cachedOnly": True, **extra})
+
+
+def not_cached(doc_id, start, end):
+    return {"documentId": doc_id, "startPage": start, "endPage": end, "status": "skipped", "reason": "not_cached"}
+
+
+def segment_log(client, doc_id):
+    """`open`을 뺀 로그 줄. 실행마다 다른 ts·elapsedMs는 뺀다."""
+    return [{k: v for k, v in e.items() if k not in ("ts", "elapsedMs")}
+            for e in events(client, doc_id) if e["event"] != "open"]
+
+
+def line(event, doc_id, start, end, **extra):
+    return {"event": event, "documentId": doc_id, "start": start, "end": end, **extra, "source": "user"}
+
+
+@pytest.mark.parametrize("extra", [{}, {"purpose": "user"}])
+def test_q_fr003_3_mock_cached_only_returns_the_same_body_as_a_cache_hit(client, fake, extra):
+    d = upload(client, SAMPLES / "sample-11p.pdf")["documentId"]
+    assert seg(client, d, 11, 11).status_code == 200
+    normal = seg(client, d, 11, 11)
+    n = len(segment_log(client, d))
+    for end in (11, 15):  # 끝 쪽을 총 쪽수로 자르는 규칙과 캐시 키도 일반 요청과 같다
+        r = reread(client, d, 11, end, **extra)
+        assert (r.status_code, r.content) == (200, normal.content) and r.json()["cacheHit"] is True
+    assert segment_log(client, d)[n:] == [
+        line("segment_request", d, 11, 11), line("cache_hit", d, 11, 11),
+        line("segment_request", d, 11, 15), line("cache_hit", d, 11, 11),
+    ]
+    assert fake.calls == [(11, 11)]
+
+
+def test_q_fr003_3_mock_cached_only_without_a_result_converts_nothing(client, fake):
+    d = upload(client, SAMPLES / "sample-11p.pdf")["documentId"]
+    assert seg(client, d, 1, 5).status_code == 200
+    n, cache, served = len(segment_log(client, d)), dict(segments._cache), set(segments._user_done)
+    r = reread(client, d, 6, 10)
+    assert (r.status_code, r.json()) == (200, not_cached(d, 6, 10))
+    assert reread(client, d, 11, 15).json() == not_cached(d, 11, 11)  # 응답은 자른 쪽, 로그는 요청한 쪽(일반 요청과 같음)
+    assert reread(client, d, 1, 4).json() == not_cached(d, 1, 4)  # 캐시 키와 정확히 같은 범위만 결과로 본다
+    assert segment_log(client, d)[n:] == [
+        line("segment_request", d, 6, 10, code="not_cached"), line("segment_request", d, 11, 15, code="not_cached"),
+        line("segment_request", d, 1, 4, code="not_cached"),
+    ]
+    assert fake.calls == [(1, 5)]
+    assert segments._cache == cache and segments._user_done == served and segments._inflight == {}
+    for e in events(client, d):
+        assert e["event"] in ALLOWED_EVENTS and set(e) <= ALLOWED_LOG_KEYS
+    assert seg(client, d, 6, 10).json()["cacheHit"] is False  # 이어진 일반 요청은 정상 변환이다
+    assert reread(client, d, 6, 10).json()["cacheHit"] is True
+
+
+def test_q_fr003_3_mock_cached_only_unknown_document_and_bad_range(client, fake):
+    for doc in ("0123456789abcdef", "ZZZ"):
+        assert_error(reread(client, doc, 1, 5), 404, "document_not_found")
+    assert list(client.session_dir.iterdir()) == []  # 로그도 생기지 않는다
+    d = upload(client, SAMPLES / "sample-11p.pdf")["documentId"]
+    windows = [(12, 16), (0, 5), (5, 1)]
+    for start, end in windows:
+        normal, r = seg(client, d, start, end), reread(client, d, start, end)
+        assert_error(r, 400, "range_invalid")
+        assert r.content == normal.content
+    assert segment_log(client, d) == [line("segment_request", d, *w) for w in windows for _ in range(2)]
+    assert fake.calls == []
+
+
+@pytest.mark.parametrize("extra", [
+    *({"cachedOnly": v} for v in (None, 0, 1, "", "true", [], [True], {})),
+    *({"cachedOnly": v, "purpose": "prefetch"} for v in (True, "true", None)),
+    {"cachedOnly": True, "purpose": "other"},
+])
+def test_q_fr003_3_mock_invalid_cached_only_is_rejected_before_logging(client, fake, extra):
+    d = upload(client, SAMPLES / "sample-11p.pdf")["documentId"]
+    assert seg(client, d, 1, 5).status_code == 200
+    before = events(client, d)
+    for start, end in ((1, 5), (6, 10)):
+        r = client.post(f"/api/documents/{d}/segments", json={"startPage": start, "endPage": end, **extra})
+        assert_error(r, 400, "range_invalid")
+    assert events(client, d) == before and fake.calls == [(1, 5)]
+
+
+def test_q_fr003_3_mock_cached_only_false_is_the_same_as_absent(client, monkeypatch):
+    """새 변환·적중·실패·범위 오류를 두 문서에 똑같이 보내 응답 바이트와 로그를 비교한다."""
+    parser = OneBlock()
+    monkeypatch.setattr(segments, "get_adapter", lambda: parser)
+
+    def run(tag, extra):
+        path = SAMPLES / "sample-11p.pdf"
+        r = client.post("/api/documents", files={"file": (path.name, path.read_bytes() + tag, "application/pdf")})
+        d, out = r.json()["documentId"], []
+        for start, end, fail in ((11, 15, False), (11, 11, False), (1, 5, True), (12, 16, False)):
+            parser.fail = fail
+            r = client.post(f"/api/documents/{d}/segments", json={"startPage": start, "endPage": end, **extra})
+            out.append((r.status_code, r.text.replace(d, "ID")))
+        lines = (client.session_dir / d / "convert.log.jsonl").read_text(encoding="utf-8")
+        return out, re.sub(r'"ts":"[^"]+"|"elapsedMs":\d+', "-", lines.replace(d, "ID"))
+
+    absent, false = run(b"\n% a\n", {}), run(b"\n% b\n", {"cachedOnly": False})
+    assert absent == false
+    assert [status for status, _ in absent[0]] == [200, 200, 500, 400]
+
+
+@pytest.mark.real
+def test_q_fr003_3_real_cached_only_reuses_results_and_never_converts(rc):
+    d = upload(rc, SAMPLES / "sample-11p.pdf")["documentId"]
+    first = seg(rc, d, 1, 5).json()
+    r = reread(rc, d, 1, 5).json()
+    assert r["cacheHit"] is True and r["blocks"] == first["blocks"]
+    assert_matches_answer_key(r, 1, 5)
+    before = events(rc, d)
+    assert reread(rc, d, 6, 10).json() == not_cached(d, 6, 10)
+    evs = events(rc, d)
+    assert [(e["event"], e.get("code")) for e in evs[len(before):]] == [("segment_request", "not_cached")]
+    assert [e["processedPages"] for e in of(evs, "parse")] == [[1, 2, 3, 4, 5]]
+    later = seg(rc, d, 6, 10).json()
+    assert later["cacheHit"] is False
+    assert_matches_answer_key(later, 6, 10)
+    assert_matches_answer_key(reread(rc, d, 6, 10).json(), 6, 10)
+    evs = events(rc, d)
+    assert [e["processedPages"] for e in of(evs, "parse")] == [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]]
+    assert len(of(evs, "cache_hit")) == 2 and of(evs, "parse_failed") == []
+
+
 def test_q_fr003_2_static_no_full_pdf_to_parser_and_no_lazy_violations():
     app_dir = ROOT / "backend" / "app"
     assert not (app_dir / "parser" / "pymupdf_adapter.py").exists()

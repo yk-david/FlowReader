@@ -57,11 +57,12 @@ def log_open(document_id: str, total_pages: int) -> None:
 
 # 구간 이벤트. `open`까지 이벤트 6종, 허용 키는 14개로 고정이며 본문·파일 이름·경로·예외 문자열은 넣지 않는다(DEC-055·385, Q-NF-SEC-1).
 # `source`는 요청을 만든 쪽이다: "user" 또는 미리 준비 "prefetch"(T54). 이 키가 없는 옛 줄은 user로 읽는다.
-def log_segment_request(document_id: str, start: int, end: int, source: str) -> None:
-    append(
-        document_id,
-        {"ts": now_ts(), "event": "segment_request", "documentId": document_id, "start": start, "end": end, "source": source},
-    )
+# `segment_request`의 `code`는 결과만 확인하는 되읽기에서 결과가 없을 때("not_cached")만 쓴다(T40, DEC-452).
+def log_segment_request(document_id: str, start: int, end: int, source: str, code: str | None = None) -> None:
+    event = {"ts": now_ts(), "event": "segment_request", "documentId": document_id, "start": start, "end": end}
+    if code is not None:
+        event["code"] = code
+    append(document_id, {**event, "source": source})
 
 
 def log_parse(

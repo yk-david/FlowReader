@@ -1,5 +1,5 @@
 import type { DictKey } from "../i18n";
-import type { DocumentInfo, PrefetchResult, Segment, SessionInfo, WarmupInfo } from "./types";
+import type { DocumentInfo, PrefetchResult, Segment, SegmentNotCached, SessionInfo, WarmupInfo } from "./types";
 
 /** 서버 오류 코드(ARCHITECTURE §5) + 클라이언트가 만든 `network`. 화면에는 코드로 사전을 찾아 쓴다(서버 message는 쓰지 않는다). */
 export class ApiError extends Error {
@@ -74,7 +74,8 @@ export async function retryTransient<T>(attempt: () => Promise<T>, stopped: () =
 
 export interface Api {
   uploadDocument(file: File): Promise<DocumentInfo>;
-  requestSegment(documentId: string, startPage: number, endPage: number): Promise<Segment>;
+  /** `cachedOnly`(T40, DEC-451)는 화면에 이미 있는 구간의 되읽기용: 서버에 저장된 결과만 확인하고, 없으면 변환 없이 `skipped`가 온다. 넘기지 않으면 본문에 넣지 않고 `skipped`도 오지 않는다. */
+  requestSegment(documentId: string, startPage: number, endPage: number, cachedOnly?: true): Promise<Segment | SegmentNotCached>;
   /** T54(DEC-385): 같은 구간 API에 `purpose:"prefetch"`. 서버 캐시만 채우고 본문 블록은 돌려주지 않는다. 없으면(테스트용 가짜 api) 미리 준비를 하지 않는다. */
   prefetchSegment?(documentId: string, startPage: number, endPage: number, signal?: AbortSignal): Promise<PrefetchResult>;
   /** T25(DEC-155): 공개 `GET /api/session`. 없으면(테스트용 가짜 api) 접근 제한이 없는 것으로 본다. */
@@ -94,12 +95,12 @@ export function createApi(fetchFn: FetchFn = (...a) => fetch(...a)): Api {
       form.append("file", file);
       return (await call(fetchFn, "/api/documents", { method: "POST", body: form })) as DocumentInfo;
     },
-    async requestSegment(documentId, startPage, endPage) {
+    async requestSegment(documentId, startPage, endPage, cachedOnly) {
       return (await call(fetchFn, `/api/documents/${encodeURIComponent(documentId)}/segments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ startPage, endPage }),
-      })) as Segment;
+        body: JSON.stringify({ startPage, endPage, cachedOnly }), // undefined면 JSON에 들어가지 않는다
+      })) as Segment | SegmentNotCached;
     },
     async prefetchSegment(documentId, startPage, endPage, signal) {
       return (await call(fetchFn, `/api/documents/${encodeURIComponent(documentId)}/segments`, {

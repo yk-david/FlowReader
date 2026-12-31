@@ -15,7 +15,7 @@ export interface Session {
   phase: Phase;
   file: File | null;
   document: DocumentInfo | null;
-  segment: Segment | null; // 첫 구간[1–5]
+  segment: Segment | null; // 처음 연 구간: 파일로 열면 [1–5], 저장 목록에서 열면 저장된 구간 중 가장 앞(T40)
   segments: Segment[]; // 준비된 모든 구간(첫 구간 포함), 시작 쪽 오름차순, 시작 쪽당 하나
   more: More | null;
   errorCode: string | null;

@@ -7,6 +7,9 @@ import { FIRST_END, FIRST_START, INITIAL, reduce } from "./session";
 /** 업로드 상한 30 MiB(서버 `MAX_UPLOAD_BYTES`와 같은 값, DEC-104·109). 이하 허용, +1바이트부터 거절. */
 export const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
 
+/** 화면에 없는 구간의 일반 요청. `cachedOnly`를 넘기지 않으면 서버는 `skipped`를 주지 않는다(DEC-451). */
+const convertSegment = (api: Api, documentId: string, start: number, end: number) => api.requestSegment(documentId, start, end) as Promise<Segment>;
+
 /**
  * T25(DEC-156 (3)): 구간 요청이 `document_not_found`(서버 보관 만료)면 들고 있는 File을 한 번 다시 올리고
  * (같은 바이트 → 같은 documentId인지 확인) 같은 구간을 한 번 재시도한다. 재시도 실패나 다른 documentId는 그대로 오류.
@@ -20,7 +23,7 @@ export async function requestSegmentWithReupload(
   onForgotten?: () => void,
 ): Promise<Segment> {
   try {
-    return await api.requestSegment(documentId, start, end);
+    return await convertSegment(api, documentId, start, end);
   } catch (e) {
     if (!(e instanceof ApiError) || e.code !== "document_not_found") throw e;
     onForgotten?.();
@@ -28,7 +31,7 @@ export async function requestSegmentWithReupload(
   }
   const again = await api.uploadDocument(file);
   if (again.documentId !== documentId) throw new ApiError("document_not_found");
-  return api.requestSegment(documentId, start, end);
+  return convertSegment(api, documentId, start, end);
 }
 
 const NO_SRCS: ReadonlyMap<string, string> = new Map();
@@ -113,6 +116,7 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
   latest.current = session;
   // 서버가 이 문서를 잊은 것(document_not_found)을 안 시점에 이미 화면에 있던 구간의 시작 쪽.
   // 이 구간들의 되읽기는 서버에 묻지 않고 메모리 블록을 쓴다: 재업로드 뒤 서버 캐시가 비어 있어 물으면 재변환되기 때문(DEC-156 (3) 재변환 0).
+  // 저장 목록에서 다시 열 때 저장소가 불러온 구간도 처음부터 여기에 든다(T40, DEC-445): 서버에 문서만 있고 결과가 없으면 물을 때 재변환된다.
   const memoryOnly = useRef(new Set<number>());
   const forget = () => {
     for (const g of latest.current.segments) memoryOnly.current.add(g.startPage);
@@ -156,7 +160,7 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
       busy.current = true;
       const id = run.current;
       const { file, segments, document: doc } = latest.current;
-      // 되읽기(이미 준비된 구간): 서버가 문서를 잊었으면 재업로드·재변환 없이 메모리 블록을 그대로 쓴다(DEC-156 (3))
+      // 되읽기(이미 준비된 구간): 서버에 저장된 결과만 확인하고, 결과가 없거나(DEC-450) 서버가 문서를 잊었으면(DEC-156 (3)) 재업로드·재변환 없이 메모리 블록을 그대로 쓴다
       const held = segments.find((g) => g.startPage === start);
       dispatch({ type: "more-start", start, end });
       try {
@@ -164,7 +168,8 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
         if (held && memoryOnly.current.has(start)) segment = held;
         else if (held) {
           try {
-            segment = await api.requestSegment(documentId, start, end);
+            const found = await api.requestSegment(documentId, start, end, true);
+            segment = found.status === "skipped" ? held : found;
           } catch (e) {
             if (!(e instanceof ApiError) || e.code !== "document_not_found") throw e;
             forget();
@@ -187,8 +192,8 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
   );
 
   /**
-   * T26: 목록에서 저장 문서를 연다. 저장된 1–5쪽 구간이 있으면 서버 요청 없이 저장 구간·그림(Blob URL)으로 바로 읽기 상태가 되고,
-   * 없으면(무효화·저장 실패) 저장 PDF로 일반 열기(업로드 → 1–5쪽)를 한다. `parserVersion`은 시작 때 받은 서버 값(없으면 저장 값).
+   * T26·T40: 목록에서 저장 문서를 연다. 저장된 구간이 하나라도 있으면(1–5쪽이 아니어도) 서버 요청 없이 저장 구간·그림(Blob URL)으로 바로 읽기 상태가 되고,
+   * 하나도 없으면(무효화·저장 실패) 저장 PDF로 일반 열기(업로드 → 1–5쪽)를 한다. `parserVersion`은 시작 때 받은 서버 값(없으면 저장 값).
    */
   const openSaved = useCallback(
     async (documentId: string, parserVersion: string | null): Promise<OpenSavedResult> => {
@@ -203,7 +208,7 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
       const file = new File([d.pdf], d.fileName, { type: "application/pdf" });
       const segs = await library.store.getSegments(documentId, version);
       const stored = segs.ok ? segs.value : [];
-      if (!stored.some((g) => g.startPage === FIRST_START)) {
+      if (stored.length === 0) {
         if (id !== run.current) return "stale";
         void open(file); // 저장 구간 없음: 1–5쪽만 새로 변환(같은 바이트 → 같은 documentId·북마크)
         return "uploaded";
@@ -212,10 +217,12 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
       if (id !== run.current) return "stale";
       resetSaving();
       const srcs = new Map<string, string>();
-      if (assets.ok) for (const [assetId, blob] of assets.value) srcs.set(assetId, URL.createObjectURL(blob));
+      const used = new Set(stored.flatMap((g) => g.blocks.map((b) => b.assetId))); // 불러온 구간의 그림만(쓰지 않는 구간의 그림은 섞지 않는다)
+      if (assets.ok) for (const [assetId, blob] of assets.value) if (used.has(assetId)) srcs.set(assetId, URL.createObjectURL(blob));
       blobUrls.current = [...srcs.values()];
       setAssetSrcs(srcs);
       savedStarts.current = new Set(stored.map((g) => g.startPage));
+      memoryOnly.current = new Set(savedStarts.current);
       pdfSaved.current = Promise.resolve(true);
       dispatch({ type: "restore", file, document: docInfo(d, version), segments: stored.map(fromStored) });
       void library.store.touchDocument(documentId, library.now()).then((r) => {

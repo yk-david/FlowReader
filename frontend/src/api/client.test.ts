@@ -50,6 +50,17 @@ describe("api", () => {
     expect(seen!.url).toBe("/api/documents/abc/segments");
     expect(JSON.parse(seen!.init!.body as string)).toEqual({ startPage: 1, endPage: 5 });
   });
+  test("q_fr003_3 mock: t40_c17 re-reading sends cachedOnly:true and a not_cached answer is a value; an ordinary body has no cachedOnly key", async () => {
+    const bodies: string[] = [];
+    const miss = { documentId: "abc", startPage: 6, endPage: 10, status: "skipped", reason: "not_cached" };
+    const api = createApi((async (_url: string, init?: RequestInit) => {
+      bodies.push(init!.body as string);
+      return json(200, miss);
+    }) as unknown as typeof fetch);
+    expect(await api.requestSegment("abc", 6, 10, true)).toEqual(miss);
+    await api.requestSegment("abc", 6, 10);
+    expect(bodies).toEqual(['{"startPage":6,"endPage":10,"cachedOnly":true}', '{"startPage":6,"endPage":10}']);
+  });
   test("q_r3_prefetch_1 mock: prefetch uses the same endpoint with purpose and an abort signal; skipped is a normal answer", async () => {
     let seen: { url: string; init?: RequestInit } | null = null;
     const skipped = { documentId: "abc", startPage: 6, endPage: 10, status: "skipped", reason: "busy" };

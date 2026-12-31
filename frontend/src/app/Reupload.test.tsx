@@ -1,7 +1,7 @@
 // M: 가짜 api로 T25 만료 뒤 재업로드 1회·같은 구간 재시도 1회·되읽기 메모리 표시(DEC-156 (3))를 확인한다(인수 증거 아님, 인수는 e2e R).
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { ApiError, type Api } from "../api/client";
+import { ApiError, createApi, type Api } from "../api/client";
 import type { Block, DocumentInfo, Segment } from "../api/types";
 import { DOC } from "../fixtures";
 import { requestSegmentWithReupload } from "../reader/useOpenDocument";
@@ -156,4 +156,102 @@ test("q_r2_retention_1 mock: helper without a held file rethrows document_not_fo
   };
   await expect(requestSegmentWithReupload(api, null, DOC.documentId, 6, 10)).rejects.toMatchObject({ code: "document_not_found" });
   expect(calls).toEqual(["seg"]);
+});
+
+// ---- T40 C17(DEC-450·451·453): 화면에 있는 구간의 되읽기는 저장된 결과만 확인한다. 앱이 쓰는 그대로 createApi → trackApi를 거쳐 나간 요청 본문을 본다.
+/** 가짜 fetch 서버. `results`가 서버에 있는 구간 결과이고, 일반 요청만 변환한다(`parses`). 응답마다 본문 글자에 서버 판(`rev`)을 붙여 어느 결과가 보이는지 구분한다. */
+function fetchServer() {
+  const st = { known: true, rev: 1, offline: false, results: new Map<number, Segment>(), parses: [] as number[], sent: [] as unknown[] };
+  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
+  const convert = (s: number, e: number) => {
+    const g = mk(s, e);
+    g.blocks[0].text = `본문 ${s}쪽 r${st.rev}`;
+    st.results.set(s, g);
+    return g;
+  };
+  const api = createApi((async (url: string, init?: RequestInit) => {
+    if (url === "/api/documents") {
+      st.sent.push("upload");
+      st.known = true;
+      return json(201, DOC);
+    }
+    const b = JSON.parse(init!.body as string) as { startPage: number; endPage: number; cachedOnly?: boolean };
+    st.sent.push(b);
+    if (st.offline) throw new TypeError("Failed to fetch");
+    if (!st.known) return json(404, { error: { code: "document_not_found", message: "x" } });
+    const hit = st.results.get(b.startPage);
+    if (hit) return json(200, { ...hit, cacheHit: true });
+    if (b.cachedOnly) return json(200, { documentId: DOC.documentId, startPage: b.startPage, endPage: b.endPage, status: "skipped", reason: "not_cached" });
+    st.parses.push(b.startPage);
+    return json(200, convert(b.startPage, b.endPage));
+  }) as unknown as typeof fetch);
+  /** 서버가 문서를 잊은 뒤 다른 기기가 같은 파일을 열었다: 문서와 1–5쪽 결과만 있다. */
+  const otherDevice = () => {
+    st.rev++;
+    st.results.clear();
+    convert(1, 5);
+  };
+  return { api: { uploadDocument: api.uploadDocument, requestSegment: api.requestSegment } as Api, st, otherDevice, convert };
+}
+const shown = () => [...document.querySelectorAll('[data-testid="reader-body"] [data-block-id]')].map((e) => e.textContent);
+const reread = (s: number, e: number) => ({ startPage: s, endPage: e, cachedOnly: true });
+
+test("q_fr003_3 mock: t40_c17 a ready chip whose result the server no longer has keeps the screen, converts nothing, and asks again next time", async () => {
+  const { api, st, otherDevice, convert } = fetchServer();
+  await openDoc(api);
+  await click("next-segment");
+  expect(st.sent).toEqual(["upload", { startPage: 1, endPage: 5 }, { startPage: 6, endPage: 10 }]); // 화면에 없는 구간의 본문은 그대로
+  otherDevice();
+  st.sent.length = st.parses.length = 0;
+  for (let i = 1; i <= 2; i++) {
+    await moveTo(6);
+    expect(st.sent).toEqual(Array(i).fill(reread(6, 10)));
+    expect(st.parses).toEqual([]);
+    expect(shown()).toEqual(["본문 1쪽 r1", "본문 6쪽 r1"]);
+    expect(text("segment-status")).toBe("1–10쪽 준비 완료");
+    expect(screen.getByTestId("live-region").textContent).toBe("6–10쪽 준비 완료");
+    expect(screen.queryByTestId("segment-more-error")).toBeNull();
+  }
+  await moveTo(1); // 서버에 결과가 있으면 받은 결과를 쓴다
+  expect(shown()).toEqual(["본문 1쪽 r2", "본문 6쪽 r1"]);
+  convert(6, 10); // 그 사이 서버에 결과가 생김
+  await moveTo(6);
+  expect(shown()).toEqual(["본문 1쪽 r2", "본문 6쪽 r2"]);
+  expect(st.sent.slice(2)).toEqual([reread(1, 5), reread(6, 10)]);
+  await click("next-segment");
+  expect(st.sent.slice(-1)).toEqual([{ startPage: 11, endPage: 11 }]);
+  expect(st.parses).toEqual([11]);
+});
+
+test("q_fr003_3 mock: t40_c17 a re-read that fails on the network is retried as cachedOnly too, with no upload and no conversion", async () => {
+  const { api, st, otherDevice } = fetchServer();
+  await openDoc(api);
+  await click("next-segment");
+  otherDevice();
+  st.sent.length = st.parses.length = 0;
+  st.offline = true;
+  await moveTo(6);
+  expect(screen.getByTestId("segment-more-error").dataset.code).toBe("network");
+  st.offline = false;
+  await click("segment-retry");
+  expect(st.sent).toEqual([reread(6, 10), reread(6, 10)]);
+  expect(st.parses).toEqual([]);
+  expect(screen.queryByTestId("segment-more-error")).toBeNull();
+  expect(shown()).toEqual(["본문 1쪽 r1", "본문 6쪽 r1"]);
+});
+
+test("q_r2_retention_1 mock: t40_c17 a re-read answered 404 is remembered and not asked again; a missing window still re-uploads with plain bodies", async () => {
+  const { api, st } = fetchServer();
+  await openDoc(api);
+  st.sent.length = 0;
+  st.known = false;
+  st.results.clear();
+  await moveTo(1);
+  await moveTo(1);
+  expect(st.sent).toEqual([reread(1, 5)]);
+  await click("next-segment");
+  expect(st.sent.slice(1)).toEqual([{ startPage: 6, endPage: 10 }, "upload", { startPage: 6, endPage: 10 }]);
+  await moveTo(1);
+  expect(st.sent.length).toBe(4);
+  expect(shown()).toEqual(["본문 1쪽 r1", "본문 6쪽 r1"]);
 });

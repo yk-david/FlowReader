@@ -4,6 +4,8 @@
 - 이 모듈은 docling·torch를 import하지 않는다(DEC-050). 어댑터가 `parse` 안에서 지연 import한다.
 - `purpose:"prefetch"`는 바로 다음 한 창만 미리 변환해 같은 캐시에 둔다(T54, DEC-385). 변환 락을 기다리지 않아
   사용자 요청 앞에 줄 서지 않고, 사용자가 연 창의 바로 뒤가 아니면 변환하지 않는다.
+- `cachedOnly:true`는 화면에 이미 있는 구간의 되읽기다(T40, DEC-450~452). 캐시에 결과가 있으면 돌려주고, 없으면
+  변환하지도 진행 중인 변환을 기다리지도 않고 `not_cached`로 답한다.
 """
 
 import copy
@@ -28,6 +30,7 @@ ASSETS_DIR = "assets"
 ASSET_CACHE_CONTROL = "private, max-age=86400"  # DEC-154 (6): 만료 뒤에도 이미 본 그림이 깨지지 않게
 
 USER, PREFETCH = "user", "prefetch"  # 요청 `purpose`이자 변환 로그 `source`
+NOT_CACHED = "not_cached"  # `cachedOnly` 응답의 `reason`이자 로그 `code`
 PREFETCH_ENV = "FLOWREADER_PREFETCH"  # "0"이면 끈다(운영 스위치)
 WINDOW_PAGES = 5  # 미리 준비가 받는 창 크기
 
@@ -206,6 +209,16 @@ def _user_segment(key: tuple, doc_dir) -> tuple[dict, bool]:
     return _run_flight(key, flight, doc_dir, USER), False
 
 
+def cached_segment(document_id: str, start: int, end: int) -> dict | None:
+    """`cachedOnly` 요청. 캐시 값 사본, 없으면 None. 결과를 내줄 때만 사용자에게 내준 창으로 기록한다."""
+    key = (document_id, parser_version(), start, end)
+    with _state_lock:
+        cached = _cache.get(key)
+        if cached is not None:
+            _user_done.add(key)
+    return copy.deepcopy(cached)
+
+
 def prefetch_enabled() -> bool:
     return os.environ.get(PREFETCH_ENV, "").strip() != "0"
 
@@ -276,16 +289,26 @@ async def post_segment(documentId: str, request: Request):  # noqa: N803
         purpose = payload.get("purpose", USER)
         if purpose not in (USER, PREFETCH):
             raise _range_invalid("purpose must be \"user\" or \"prefetch\".")
-        handler = _handle if purpose == USER else _handle_prefetch
+        cached_only = payload.get("cachedOnly", False)
+        if not isinstance(cached_only, bool) or (cached_only and purpose == PREFETCH):
+            raise _range_invalid("cachedOnly must be a boolean and cannot be true with purpose \"prefetch\".")
+        if cached_only:
+            handler = _handle_cached_only
+        else:
+            handler = _handle if purpose == USER else _handle_prefetch
         return await run_in_threadpool(handler, documentId, doc_dir, req_start, req_end)
+
+
+def _user_window(doc_dir, req_start: int, req_end: int) -> tuple[int, int]:
+    total = documents.total_pages_of(doc_dir)
+    if req_start < 1 or req_start > req_end or req_start > total:
+        raise _range_invalid()
+    return req_start, min(req_end, total)
 
 
 def _handle(document_id: str, doc_dir, req_start: int, req_end: int):
     convert_log.log_segment_request(document_id, req_start, req_end, USER)
-    total = documents.total_pages_of(doc_dir)
-    if req_start < 1 or req_start > req_end or req_start > total:
-        raise _range_invalid()
-    start, end = req_start, min(req_end, total)
+    start, end = _user_window(doc_dir, req_start, req_end)
     try:
         value, hit = get_segment(document_id, doc_dir, start, end)
     except SegmentFailure as e:
@@ -296,7 +319,22 @@ def _handle(document_id: str, doc_dir, req_start: int, req_end: int):
     return _segment_body(document_id, start, end, value, hit)
 
 
-def _prefetch_body(document_id: str, start: int, end: int, status: str, **extra) -> dict:
+def _handle_cached_only(document_id: str, doc_dir, req_start: int, req_end: int):
+    try:
+        start, end = _user_window(doc_dir, req_start, req_end)
+    except ApiError:
+        convert_log.log_segment_request(document_id, req_start, req_end, USER)
+        raise
+    value = cached_segment(document_id, start, end)
+    # 요청 한 줄에 결과 유무를 함께 쓰므로 캐시를 본 뒤에 남긴다. 쪽 번호는 일반 요청처럼 받은 값 그대로다
+    convert_log.log_segment_request(document_id, req_start, req_end, USER, NOT_CACHED if value is None else None)
+    if value is None:
+        return _status_body(document_id, start, end, "skipped", reason=NOT_CACHED)
+    convert_log.log_cache_hit(document_id, start, end, USER)
+    return _segment_body(document_id, start, end, value, True)
+
+
+def _status_body(document_id: str, start: int, end: int, status: str, **extra) -> dict:
     """본문 블록 없이 상태만 돌려준다(DEC-385)."""
     return {"documentId": document_id, "startPage": start, "endPage": end, "status": status, **extra}
 
@@ -305,7 +343,7 @@ def _handle_prefetch(document_id: str, doc_dir, start: int, end: int):
     convert_log.log_segment_request(document_id, start, end, PREFETCH)
     if not prefetch_enabled():
         convert_log.log_prefetch_skipped(document_id, start, end, "disabled")
-        return _prefetch_body(document_id, start, end, "skipped", reason="disabled")
+        return _status_body(document_id, start, end, "skipped", reason="disabled")
     total = documents.total_pages_of(doc_dir)
     first_page_of_window = start > WINDOW_PAGES and start % WINDOW_PAGES == 1
     if not first_page_of_window or start > total or end != min(start + WINDOW_PAGES - 1, total):
@@ -315,12 +353,12 @@ def _handle_prefetch(document_id: str, doc_dir, start: int, end: int):
     except SegmentFailure as e:
         error = {"code": e.code, "message": _FAIL_MESSAGE[e.code]}
         return JSONResponse(
-            _prefetch_body(document_id, start, end, "failed", cacheHit=False, error=error),
+            _status_body(document_id, start, end, "failed", cacheHit=False, error=error),
             status_code=_FAIL_STATUS[e.code],
         )
     if reason is not None:
-        return _prefetch_body(document_id, start, end, "skipped", reason=reason)
-    return _prefetch_body(document_id, start, end, "done", cacheHit=hit)
+        return _status_body(document_id, start, end, "skipped", reason=reason)
+    return _status_body(document_id, start, end, "done", cacheHit=hit)
 
 
 @router.get("/api/documents/{documentId}/assets/{assetId}")

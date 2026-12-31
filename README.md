@@ -118,11 +118,11 @@ npm --prefix frontend run dev
 | --- | --- |
 | `GET /api/health` | 서버 상태와 파서 버전 확인 |
 | `POST /api/documents` | 멀티파트 `file` 업로드, 문서 ID와 총 쪽수 반환 |
-| `POST /api/documents/{id}/segments` | `startPage`, `endPage`(1부터, 양 끝 포함)로 구간 요청. `purpose: "prefetch"`는 바로 다음 한 구간 미리 준비 |
+| `POST /api/documents/{id}/segments` | `startPage`, `endPage`(1부터, 양 끝 포함)로 구간 요청. `purpose: "prefetch"`는 바로 다음 한 구간 미리 준비, `cachedOnly: true`는 이미 변환된 결과만 확인하고 없으면 변환하지 않음 |
 | `GET /api/documents/{id}/assets/{assetId}` | 추출한 그림 PNG 조회 |
 | `GET /api/documents/{id}/log` | 문서별 변환 이벤트 조회 |
 
-`documentId`는 업로드 응답에서 확인할 수 있습니다. 로그의 `open`은 파일 열기, `parse.processedPages`는 실제 변환한 쪽, `cache_hit`은 재사용을 나타냅니다. `source`는 사용자 요청(`user`)과 미리 준비(`prefetch`)를 구분합니다. 11쪽 샘플에서 1–5쪽으로 다시 이동했을 때 `cache_hit`은 늘고 `parse`는 늘지 않아야 합니다. 예외는 1–5쪽을 70% 읽었고 6–10쪽이 아직 변환되지 않았을 때 생길 수 있는 미리 준비(`source: "prefetch"`)의 `parse` 한 건입니다. 알려진 결함도 하나 있습니다. 저장 목록에서 다시 열었거나 다른 탭·기기에서 같은 파일을 다시 올린 문서에서, 서버에 PDF는 있고 1–5쪽 결과가 없으며, 문서를 연 뒤 1–5쪽이 화면에 있는 동안 사용자 구간 요청이 "문서 없음" 응답을 받은 적이 없으면, `준비 완료`인 1–5쪽을 누를 때 그 구간이 다시 변환될 수 있습니다(`source: "user"`의 `parse` 최대 한 건, [SPEC §3.2](docs/SPEC.md)). 로그에는 PDF 본문이나 파일 이름을 넣지 않습니다.
+`documentId`는 업로드 응답에서 확인할 수 있습니다. 로그의 `open`은 파일 열기, `parse.processedPages`는 실제 변환한 쪽, `cache_hit`은 재사용을 나타냅니다. `source`는 사용자 요청(`user`)과 미리 준비(`prefetch`)를 구분합니다. 파일을 선택해 연 11쪽 샘플에서 1–5쪽으로 다시 이동했을 때 `cache_hit`은 늘고 `parse`는 늘지 않아야 합니다. 예외는 1–5쪽을 70% 읽었고 6–10쪽이 아직 변환되지 않았을 때 생길 수 있는 미리 준비(`source: "prefetch"`)의 `parse` 한 건입니다. 화면에 있는 구간으로 다시 이동하며 서버에 확인했을 때 문서는 있고 그 구간 결과가 없으면 `code: "not_cached"`가 붙은 `segment_request` 한 줄만 남고 변환하지 않으며, 화면에 있던 결과를 씁니다. 저장 목록에서 다시 열 때 기기에서 불러온 구간은 서버에 묻지 않으므로, 그 구간으로 이동하는 것만으로는 `segment_request`와 `cache_hit`이 남지 않습니다. 로그에는 PDF 본문이나 파일 이름을 넣지 않습니다.
 
 ## 테스트와 빌드
 
