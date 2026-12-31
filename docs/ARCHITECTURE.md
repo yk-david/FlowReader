@@ -23,7 +23,7 @@
 - 파서는 **요청 구간만** 받는다. 전체 PDF를 파서에 넘기는 경로를 코드에 두지 않는다.
 - 외부 LLM API 호출 없음. 파서 설치·모델 다운로드 네트워크만 예외.
 - 원본 쪽 보기는 브라우저가 보유한 `File`을 PDF.js로 그린다. 서버에서 원본을 다시 내려받지 않는다 (D-006).
-- **브라우저 저장소(R2-002, T26, DEC-148·158)**: 연 PDF·준비 구간 결과·그림 바이트를 사용자 브라우저 IndexedDB(`flowreader` v1)에 저장해 목록에서 다시 연다. 서버는 여전히 문서를 30분만 보관하며, 서버가 잊은 뒤 사용자가 미준비 구간을 요청하면 저장 PDF를 다시 올린다(DEC-156. 미리 준비 요청은 다시 올리지 않는다, DEC-386). 저장 유지는 `navigator.storage.persist()`로 요청만 하고 보장하지 않는다(iOS Safari 7일 규칙). 북마크·설정은 localStorage 그대로.
+- **브라우저 저장소(R2-002, T26, DEC-148·158)**: 연 PDF·준비 구간 결과·그림 바이트를 사용자 브라우저 IndexedDB(`flowreader` v1)에 저장해 목록에서 다시 연다. 저장 구간이 하나라도 있으면 첫 구간이 없어도 문서 API 요청 없이 열고, 하나도 없을 때만 업로드 뒤 1–5쪽을 연다. 저장소가 불러온 구간은 칩을 눌러도 서버에 묻지 않는다(T40, DEC-445). 서버는 여전히 문서를 30분만 보관하며, 서버가 잊은 뒤 사용자가 미준비 구간을 요청하면 저장 PDF를 다시 올린다(DEC-156. 미리 준비 요청은 다시 올리지 않는다, DEC-386). 저장 유지는 `navigator.storage.persist()`로 요청만 하고 보장하지 않는다(iOS Safari 7일 규칙). 북마크·설정은 localStorage 그대로.
 - 과도한 계층 금지: DB·큐·계정 없음. 캐시는 프로세스 내 dict + 디스크 임시 폴더. **R2 예외(DEC-145·146, T25)**: Railway 서비스 1개 배포(Dockerfile 하나, FastAPI가 프런트 정적 파일과 `/api`를 함께 서빙)와 공유 비밀번호 1개(계정 없음)만 허용한다. 영구 볼륨·서버 여러 개·사용자별 저장은 두지 않는다.
 
 ## 2. 구간(Segment) 규칙
@@ -106,10 +106,10 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | 저장소 | 키 | 값 |
 |---|---|---|
 | `documents` | `documentId` | `fileName`, `totalPages`, `parserVersion`, `lastOpenedAt`(ISO), `pdf`(Blob), `size` |
-| `segments` | `[documentId, parserVersion, startPage, endPage]` | `blocks`, `noTextPages`, `savedAt` |
+| `segments` | `[documentId, parserVersion, startPage, endPage]` | `blocks`, `noTextPages`, `savedAt`, `schemaVersion`(T40, DEC-388. 없으면 1로 읽음) |
 | `assets` | `[documentId, parserVersion, assetId]` | 그림 Blob(원래 Content-Type) |
 
-앱 시작 때 `/api/health`의 `parserVersion`과 다른 `segments`·`assets`는 지운다(PDF·북마크 유지). 삭제는 그 문서의 세 저장소 항목만(북마크 유지).
+앱 시작 때 `/api/health`가 응답으로 알려 준 `parserVersion`과 다른 `segments`·`assets`는 지운다(PDF·북마크 유지). 네트워크 오류·오프라인·401에서는 아무것도 지우지 않는다. `schemaVersion`이 현재 값(`SEGMENT_SCHEMA_VERSION` = 1)과 다른 구간은 지우지 않고 쓰지 않는다. 구간과 그 그림은 한 트랜잭션으로 저장하고 커밋된 뒤에만 준비됨으로 표시한다(T40). 삭제는 그 문서의 세 저장소 항목만(북마크 유지).
 
 ## 5. API 계약
 
