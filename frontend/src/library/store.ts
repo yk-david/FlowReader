@@ -4,6 +4,8 @@ import type { Block, DocumentInfo } from "../api/types";
 
 export const DB_NAME = "flowreader";
 export const DB_VERSION = 1;
+/** 저장한 구간 값(blocks·noTextPages)의 형식 번호(T40, DEC-388). 형식을 바꾸면 올린다. 다른 번호의 구간은 지우지 않고 쓰지 않는다. */
+export const SEGMENT_SCHEMA_VERSION = 1;
 export const STORES = { documents: "documents", segments: "segments", assets: "assets" } as const;
 
 /** `documents` 값(키 = documentId). */
@@ -27,6 +29,10 @@ export interface StoredSegment {
   noTextPages: number[];
   savedAt: string;
 }
+
+/** 저장소가 구간에 붙이는 형식 번호. T40 전에 저장한 값에는 없고 1로 읽는다. */
+type Versioned = { schemaVersion?: number };
+const readable = (v: Versioned) => (v.schemaVersion ?? 1) === SEGMENT_SCHEMA_VERSION;
 
 /** 목록 한 줄: PDF Blob 없이 메타데이터와 준비된 구간(현재 저장된 parserVersion 무관, 무효화 뒤 남은 것만). */
 export interface LibraryEntry {
@@ -53,8 +59,9 @@ export interface LibraryStore {
   getDocument(documentId: string): Promise<Result<StoredDoc | null>>;
   /** 마지막 연 시각만 바꾼다(목록에서 열기). 기록이 없으면 아무것도 하지 않는다. */
   touchDocument(documentId: string, lastOpenedAt: string): Promise<Result<void>>;
-  /** 구간 결과와 그 구간 그림 바이트를 한 트랜잭션에 쓴다(둘 중 하나만 남지 않게). */
+  /** 구간 결과와 그 구간 그림 바이트를 한 트랜잭션에 쓴다(둘 중 하나만 남지 않게). 커밋된 뒤에만 ok다. */
   putSegment(seg: StoredSegment, assets: { assetId: string; blob: Blob }[]): Promise<Result<void>>;
+  /** 이 문서·파서 버전의 구간 중 지금 형식(SEGMENT_SCHEMA_VERSION)으로 읽을 수 있는 것만. */
   getSegments(documentId: string, parserVersion: string): Promise<Result<StoredSegment[]>>;
   getAssets(documentId: string, parserVersion: string): Promise<Result<Map<string, Blob>>>;
   /** 마지막 연 시각 내림차순(DEC-158 (3)). */
@@ -180,7 +187,7 @@ export function createIdbStore(factory: IDBFactory): LibraryStore {
     putSegment: (seg, assets) =>
       run([STORES.segments, STORES.assets], "readwrite", (tx) => {
         const key: SegKey = [seg.documentId, seg.parserVersion, seg.startPage, seg.endPage];
-        tx.objectStore(STORES.segments).put({ blocks: seg.blocks, noTextPages: seg.noTextPages, savedAt: seg.savedAt }, key);
+        tx.objectStore(STORES.segments).put({ blocks: seg.blocks, noTextPages: seg.noTextPages, savedAt: seg.savedAt, schemaVersion: SEGMENT_SCHEMA_VERSION }, key);
         const a = tx.objectStore(STORES.assets);
         for (const x of assets) a.put(x.blob, [seg.documentId, seg.parserVersion, x.assetId] as AssetKey);
       }),
@@ -192,8 +199,8 @@ export function createIdbStore(factory: IDBFactory): LibraryStore {
         const out: StoredSegment[] = [];
         keys.forEach((k, i) => {
           const [documentId, parserVersion, startPage, endPage] = k as SegKey;
-          const v = vals[i] as Pick<StoredSegment, "blocks" | "noTextPages" | "savedAt">;
-          if (parserVersion === version) out.push({ documentId, parserVersion, startPage, endPage, blocks: v.blocks, noTextPages: v.noTextPages, savedAt: v.savedAt });
+          const v = vals[i] as Pick<StoredSegment, "blocks" | "noTextPages" | "savedAt"> & Versioned;
+          if (parserVersion === version && readable(v)) out.push({ documentId, parserVersion, startPage, endPage, blocks: v.blocks, noTextPages: v.noTextPages, savedAt: v.savedAt });
         });
         return out.sort((a, b) => a.startPage - b.startPage);
       }),
@@ -212,7 +219,9 @@ export function createIdbStore(factory: IDBFactory): LibraryStore {
     list: () =>
       run([STORES.documents, STORES.segments], "readonly", async (tx) => {
         const docs = (await req(tx.objectStore(STORES.documents).getAll())) as StoredDoc[];
-        const segKeys = (await req(tx.objectStore(STORES.segments).getAllKeys())) as SegKey[];
+        const s = tx.objectStore(STORES.segments);
+        const [keys, vals] = await Promise.all([req(s.getAllKeys()), req(s.getAll())]);
+        const segKeys = (keys as SegKey[]).filter((_, i) => readable(vals[i] as Versioned)); // 쓰지 않을 구간은 준비 범위에 넣지 않는다
         return docs
           .map((d): LibraryEntry => ({
             documentId: d.documentId,
@@ -260,7 +269,7 @@ export function createIdbStore(factory: IDBFactory): LibraryStore {
 /** 같은 인터페이스의 메모리 구현. `failWrites`가 참이면 쓰기가 실패한다(저장 실패 주입, M). */
 export function createMemoryStore(opts: { failWrites?: boolean; failReads?: boolean } = {}) {
   const docs = new Map<string, StoredDoc>();
-  const segs = new Map<string, StoredSegment>();
+  const segs = new Map<string, StoredSegment & Versioned>();
   const assets = new Map<string, { documentId: string; parserVersion: string; assetId: string; blob: Blob }>();
   const state = { failWrites: !!opts.failWrites, failReads: !!opts.failReads, writes: 0 };
   const w = <T,>(f: () => T): Promise<Result<T>> => {
@@ -284,10 +293,10 @@ export function createMemoryStore(opts: { failWrites?: boolean; failReads?: bool
       }),
     putSegment: (seg, list) =>
       w(() => {
-        segs.set(JSON.stringify([seg.documentId, seg.parserVersion, seg.startPage, seg.endPage]), { ...seg });
+        segs.set(JSON.stringify([seg.documentId, seg.parserVersion, seg.startPage, seg.endPage]), { ...seg, schemaVersion: SEGMENT_SCHEMA_VERSION });
         for (const x of list) assets.set(JSON.stringify([seg.documentId, seg.parserVersion, x.assetId]), { documentId: seg.documentId, parserVersion: seg.parserVersion, assetId: x.assetId, blob: x.blob });
       }),
-    getSegments: (id, version) => r(() => [...segs.values()].filter((g) => g.documentId === id && g.parserVersion === version).sort((a, b) => a.startPage - b.startPage)),
+    getSegments: (id, version) => r(() => [...segs.values()].filter((g) => g.documentId === id && g.parserVersion === version && readable(g)).sort((a, b) => a.startPage - b.startPage)),
     getAssets: (id, version) => r(() => new Map([...assets.values()].filter((a) => a.documentId === id && a.parserVersion === version).map((a) => [a.assetId, a.blob] as const))),
     list: () =>
       r(() =>
@@ -299,7 +308,7 @@ export function createMemoryStore(opts: { failWrites?: boolean; failReads?: bool
             parserVersion: d.parserVersion,
             lastOpenedAt: d.lastOpenedAt,
             size: d.size,
-            ready: mergeRanges([...segs.values()].filter((g) => g.documentId === d.documentId && g.parserVersion === d.parserVersion)),
+            ready: mergeRanges([...segs.values()].filter((g) => g.documentId === d.documentId && g.parserVersion === d.parserVersion && readable(g))),
           }))
           .sort(byRecent),
       ),

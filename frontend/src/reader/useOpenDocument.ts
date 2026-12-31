@@ -113,6 +113,7 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
   latest.current = session;
   // 서버가 이 문서를 잊은 것(document_not_found)을 안 시점에 이미 화면에 있던 구간의 시작 쪽.
   // 이 구간들의 되읽기는 서버에 묻지 않고 메모리 블록을 쓴다: 재업로드 뒤 서버 캐시가 비어 있어 물으면 재변환되기 때문(DEC-156 (3) 재변환 0).
+  // 저장 목록에서 다시 열 때 저장소가 불러온 구간도 처음부터 여기에 든다(T40, DEC-445): 서버에 문서만 있고 결과가 없으면 물을 때 재변환된다.
   const memoryOnly = useRef(new Set<number>());
   const forget = () => {
     for (const g of latest.current.segments) memoryOnly.current.add(g.startPage);
@@ -187,8 +188,8 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
   );
 
   /**
-   * T26: 목록에서 저장 문서를 연다. 저장된 1–5쪽 구간이 있으면 서버 요청 없이 저장 구간·그림(Blob URL)으로 바로 읽기 상태가 되고,
-   * 없으면(무효화·저장 실패) 저장 PDF로 일반 열기(업로드 → 1–5쪽)를 한다. `parserVersion`은 시작 때 받은 서버 값(없으면 저장 값).
+   * T26·T40: 목록에서 저장 문서를 연다. 저장된 구간이 하나라도 있으면(1–5쪽이 아니어도) 서버 요청 없이 저장 구간·그림(Blob URL)으로 바로 읽기 상태가 되고,
+   * 하나도 없으면(무효화·저장 실패) 저장 PDF로 일반 열기(업로드 → 1–5쪽)를 한다. `parserVersion`은 시작 때 받은 서버 값(없으면 저장 값).
    */
   const openSaved = useCallback(
     async (documentId: string, parserVersion: string | null): Promise<OpenSavedResult> => {
@@ -203,7 +204,7 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
       const file = new File([d.pdf], d.fileName, { type: "application/pdf" });
       const segs = await library.store.getSegments(documentId, version);
       const stored = segs.ok ? segs.value : [];
-      if (!stored.some((g) => g.startPage === FIRST_START)) {
+      if (stored.length === 0) {
         if (id !== run.current) return "stale";
         void open(file); // 저장 구간 없음: 1–5쪽만 새로 변환(같은 바이트 → 같은 documentId·북마크)
         return "uploaded";
@@ -212,10 +213,12 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
       if (id !== run.current) return "stale";
       resetSaving();
       const srcs = new Map<string, string>();
-      if (assets.ok) for (const [assetId, blob] of assets.value) srcs.set(assetId, URL.createObjectURL(blob));
+      const used = new Set(stored.flatMap((g) => g.blocks.map((b) => b.assetId))); // 불러온 구간의 그림만(쓰지 않는 구간의 그림은 섞지 않는다)
+      if (assets.ok) for (const [assetId, blob] of assets.value) if (used.has(assetId)) srcs.set(assetId, URL.createObjectURL(blob));
       blobUrls.current = [...srcs.values()];
       setAssetSrcs(srcs);
       savedStarts.current = new Set(stored.map((g) => g.startPage));
+      memoryOnly.current = new Set(savedStarts.current);
       pdfSaved.current = Promise.resolve(true);
       dispatch({ type: "restore", file, document: docInfo(d, version), segments: stored.map(fromStored) });
       void library.store.touchDocument(documentId, library.now()).then((r) => {
