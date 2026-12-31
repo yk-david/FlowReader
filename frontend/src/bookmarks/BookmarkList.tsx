@@ -1,5 +1,6 @@
 import { useT } from "../i18n";
 import { PreparingIndicator } from "../reader/PreparingIndicator";
+import { ConvertNotice } from "../ui/OfflineNotices";
 import type { Bookmark } from "./bookmarks";
 
 interface Props {
@@ -8,12 +9,13 @@ interface Props {
   busy: boolean; // 구간 요청 중에는 이동을 막는다(DEC-071·074)
   waiting?: boolean; // 북마크 선택으로 미준비 구간을 요청하는 중: 목록 안 대기 표시(DEC-078·080)
   waitRange?: string; // 요청 중인 구간 라벨(예: "6–10쪽")
+  blockedId?: string; // 오프라인이라 이동하지 못한 북마크의 blockId(T42)
   onSelect: (b: Bookmark) => void;
   onRemove: (b: Bookmark) => void;
 }
 
 /** 현재 PDF의 북마크 목록(DEC-073). T23: 북마크 시트 안에 놓이며, 위에 선택 안내 배너(`bookmark.guide`)를 둔다. 접고 펴기는 독 칸(`bookmark-toggle`)이 한다. 상태는 색이 아닌 글자. */
-export function BookmarkList({ items, saveFailed, busy, waiting = false, waitRange = "", onSelect, onRemove }: Props) {
+export function BookmarkList({ items, saveFailed, busy, waiting = false, waitRange = "", blockedId, onSelect, onRemove }: Props) {
   const t = useT();
   return (
     <section className="bookmark-panel" data-testid="bookmark-panel" aria-label={t("bookmark.panel.aria")}>
@@ -34,6 +36,7 @@ export function BookmarkList({ items, saveFailed, busy, waiting = false, waitRan
                 <button type="button" data-testid="bookmark-item-remove" aria-label={t("bookmark.itemRemoveAria", { page: String(b.page), preview: b.textPreview })} onClick={() => onRemove(b)}>
                   {t("bookmark.itemRemove")}
                 </button>
+                {blockedId === b.blockId && <ConvertNotice kind="Segment" reveal />}
               </li>
             ))}
           </ul>

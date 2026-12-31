@@ -1,11 +1,13 @@
 import { useT } from "../i18n";
 import { rangeLabel } from "../reader/labels";
 import { useSettings } from "../settings/SettingsContext";
+import { ConvertNotice } from "../ui/OfflineNotices";
 import type { LibraryEntry } from "./store";
 
 interface Props {
   items: LibraryEntry[];
   busy: boolean; // 문서를 여는 중에는 열기·삭제를 막는다
+  blockedId?: string; // 저장된 구간이 없어 오프라인에서 열지 못한 문서(T42)
   onOpen: (entry: LibraryEntry) => void;
   onDelete: (entry: LibraryEntry) => void;
 }
@@ -22,7 +24,7 @@ export function formatOpenedAt(iso: string, lang: "ko" | "en"): string {
  * "총 N쪽 · 준비: 1–10쪽 · 마지막으로 연 시각" 한 줄. 새 디자인 값 없이 기존 카드·목록·버튼 클래스만 쓴다(DEC-160).
  * 알림(삭제 완료 등)은 AppShell의 상태 알림 한 곳에서 한다(여기에는 role/aria-live 없음).
  */
-export function LibraryList({ items, busy, onOpen, onDelete }: Props) {
+export function LibraryList({ items, busy, blockedId, onOpen, onDelete }: Props) {
   const t = useT();
   const { settings } = useSettings();
   return (
@@ -52,6 +54,7 @@ export function LibraryList({ items, busy, onOpen, onDelete }: Props) {
                   <p className="sheet-note" data-testid="library-meta">
                     {parts.join(" · ")}
                   </p>
+                  {blockedId === e.documentId && <ConvertNotice kind="Segment" />}
                 </li>
               );
             })}

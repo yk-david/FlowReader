@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { ApiError, assetUrl, defaultApi, type Api } from "../api/client";
+import { ApiError, assetUrl, defaultApi, isOffline, type Api } from "../api/client";
 import type { DocumentInfo, Segment } from "../api/types";
 import { defaultLibrary, docInfo, type Library, type StoredSegment } from "../library/store";
 import { FIRST_END, FIRST_START, INITIAL, reduce } from "./session";
@@ -165,7 +165,7 @@ export function useOpenDocument(api: Api = defaultApi, library: Library = defaul
       dispatch({ type: "more-start", start, end });
       try {
         let segment: Segment;
-        if (held && memoryOnly.current.has(start)) segment = held;
+        if (held && (memoryOnly.current.has(start) || isOffline())) segment = held; // 오프라인에서는 물을 수 없으니 화면의 결과를 쓴다(T42)
         else if (held) {
           try {
             const found = await api.requestSegment(documentId, start, end, true);

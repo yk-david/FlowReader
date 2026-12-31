@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useT } from "../i18n";
 import { BackIcon } from "../ui/icons";
 import { TAP_MOVE_PX, useImmersiveChrome } from "../ui/useImmersiveChrome";
@@ -15,6 +15,7 @@ interface Props {
   total: number; // 서버가 알려 준 총 쪽수
   engine: PdfEngine;
   onBack: () => void;
+  banner?: ReactNode; // 상단 1줄 바로 아래(오프라인 배너, T42). 상단이 숨으면 함께 숨는다
 }
 
 /** 탭 토글을 받는 원본 캔버스 스테이지(DR-03 §5 "원본 캔버스 빈 영역 1회 탭", T24). */
@@ -25,7 +26,7 @@ const STAGE = '[data-testid="original-view"] .orig-scroll';
  * DR-03 3단계(T24): 상단 1줄(읽기로 돌아가기·쪽 표시·맞춤) + 캔버스 스테이지 + 하단 플로팅 필(쪽 이동 | 확대·축소).
  * 로컬 파일이 있을 때만 상·하단 바를 화면에 고정하고 캔버스 1회 탭으로 숨긴다. 파일이 없으면 상단 1줄을 흐름 안에 두고(숨김 없음) 쪽 표시는 비우며, 쓸 수 없는 필·맞춤은 그리지 않는다(DR-04, T29).
  */
-export function OriginalView({ file, page: entryPage, total, engine, onBack }: Props) {
+export function OriginalView({ file, page: entryPage, total, engine, onBack, banner }: Props) {
   const t = useT();
   const [page, setPage] = useState(entryPage); // 현재 보는 쪽: 진입한 쪽으로 시작해 `<` `>`로 바뀐다(복귀 지점은 AppShell의 trip이라 영향 없음)
   const [zoomIdx, setZoomIdx] = useState(0);
@@ -142,6 +143,7 @@ export function OriginalView({ file, page: entryPage, total, engine, onBack }: P
       aria-label={t("screen.original")}
       data-bars={fixedBars ? "fixed" : "inline"}
       data-chrome={fixedBars ? (chrome.hidden ? "hidden" : "shown") : undefined}
+      data-banner={banner ? "" : undefined}
     >
       {/* 상단 1줄(DR-03 §4): ← 읽기로 돌아가기 · 쪽 표시(알림은 여기 한 곳) · 맞춤. 테마·언어 메뉴 없음(DEC-152) */}
       <div className="orig-top" data-chrome-bar="top">
@@ -158,6 +160,7 @@ export function OriginalView({ file, page: entryPage, total, engine, onBack }: P
           </button>
         )}
       </div>
+      {banner}
       {status}
       <div className="orig-scroll" ref={wrap} tabIndex={0} role="region" aria-label={t("original.canvas.aria", vars)}>
         {showCanvas && (
