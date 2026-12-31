@@ -11,7 +11,8 @@
  ├ Reader: 한 열 블록 렌더                 ├ segments: 쪽 범위 → 블록
  ├ SegmentStore: 메모리 상태               ├ SegmentCache: (docId, parserVer, start, end)
  ├ Bookmarks / Settings: localStorage      ├ Parser adapter: Docling → (대안) PyMuPDF
- ├ 홈 화면 웹앱(R2-012, T32): 매니페스트·아이콘, 서비스 워커 없음
+ ├ 홈 화면 웹앱(R2-012, T32): 매니페스트·아이콘
+ ├ 서비스 워커(R3-004, T42 구현 중, DEC-279·455): 앱·PDF.js 자산만 기기에 준비. `/api/*`는 가로채지도 저장하지도 않음, 비밀번호가 있으면 로그인 뒤에만 등록
  ├ Library(R2-002, T26): IndexedDB         │
  │   PDF·준비 구간·그림 저장, persist 요청 │
  └ 390px 인수 화면                         └ ConvertLog: JSONL (요청·실제 변환·캐시)
