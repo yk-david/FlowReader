@@ -109,7 +109,7 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | `segments` | `[documentId, parserVersion, startPage, endPage]` | `blocks`, `noTextPages`, `savedAt`, `schemaVersion`(T40, DEC-388. 없으면 1로 읽음) |
 | `assets` | `[documentId, parserVersion, assetId]` | 그림 Blob(원래 Content-Type) |
 
-앱 시작 때 `/api/health`가 응답으로 알려 준 `parserVersion`과 다른 `segments`·`assets`는 지운다(PDF·북마크 유지). 네트워크 오류·오프라인·401에서는 아무것도 지우지 않는다. `schemaVersion`이 현재 값(`SEGMENT_SCHEMA_VERSION` = 1)과 다른 구간은 지우지 않고 쓰지 않는다. 구간과 그 그림은 한 트랜잭션으로 저장하고 커밋된 뒤에만 준비됨으로 표시한다(T40). 삭제는 그 문서의 세 저장소 항목만(북마크 유지).
+앱 시작 때 `/api/health`가 응답으로 알려 준 `parserVersion`과 다른 `segments`·`assets`는 지운다(PDF·북마크 유지). 네트워크 오류·오프라인·401에서는 아무것도 지우지 않는다. `schemaVersion`이 현재 값(`SEGMENT_SCHEMA_VERSION` = 1)과 다른 구간은 지우지 않고 쓰지 않는다. 구간과 그 그림은 한 트랜잭션으로 저장하고 커밋된 뒤에만 저장 목록과 다시 열기에 준비됨으로 나온다. 읽기 화면의 "준비 완료"는 저장 여부와 무관하게 지금 읽을 수 있다는 뜻이다(T40, DEC-449). 삭제는 그 문서의 세 저장소 항목만(북마크 유지).
 
 ## 5. API 계약
 
