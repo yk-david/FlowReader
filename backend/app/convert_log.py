@@ -55,11 +55,12 @@ def log_open(document_id: str, total_pages: int) -> None:
     )
 
 
-# T05 이벤트. 허용 키는 13개로 고정이며 본문·파일 이름·경로·예외 문자열은 넣지 않는다(DEC-055, Q-NF-SEC-1).
-def log_segment_request(document_id: str, start: int, end: int) -> None:
+# 구간 이벤트. `open`까지 이벤트 6종, 허용 키는 14개로 고정이며 본문·파일 이름·경로·예외 문자열은 넣지 않는다(DEC-055·385, Q-NF-SEC-1).
+# `source`는 요청을 만든 쪽이다: "user" 또는 미리 준비 "prefetch"(T54). 이 키가 없는 옛 줄은 user로 읽는다.
+def log_segment_request(document_id: str, start: int, end: int, source: str) -> None:
     append(
         document_id,
-        {"ts": now_ts(), "event": "segment_request", "documentId": document_id, "start": start, "end": end},
+        {"ts": now_ts(), "event": "segment_request", "documentId": document_id, "start": start, "end": end, "source": source},
     )
 
 
@@ -73,6 +74,7 @@ def log_parse(
     elapsed_ms: int,
     block_count: int,
     skipped_items: int,
+    source: str,
 ) -> None:
     append(
         document_id,
@@ -88,18 +90,19 @@ def log_parse(
             "elapsedMs": elapsed_ms,
             "blockCount": block_count,
             "skippedItems": skipped_items,
+            "source": source,
         },
     )
 
 
-def log_cache_hit(document_id: str, start: int, end: int) -> None:
+def log_cache_hit(document_id: str, start: int, end: int, source: str) -> None:
     append(
         document_id,
-        {"ts": now_ts(), "event": "cache_hit", "documentId": document_id, "start": start, "end": end},
+        {"ts": now_ts(), "event": "cache_hit", "documentId": document_id, "start": start, "end": end, "source": source},
     )
 
 
-def log_parse_failed(document_id: str, start: int, end: int, code: str) -> None:
+def log_parse_failed(document_id: str, start: int, end: int, code: str, source: str) -> None:
     append(
         document_id,
         {
@@ -109,5 +112,21 @@ def log_parse_failed(document_id: str, start: int, end: int, code: str) -> None:
             "start": start,
             "end": end,
             "code": code,
+            "source": source,
+        },
+    )
+
+
+def log_prefetch_skipped(document_id: str, start: int, end: int, reason: str) -> None:
+    append(
+        document_id,
+        {
+            "ts": now_ts(),
+            "event": "prefetch_skipped",
+            "documentId": document_id,
+            "start": start,
+            "end": end,
+            "code": reason,
+            "source": "prefetch",
         },
     )

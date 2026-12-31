@@ -30,9 +30,9 @@ SAMPLES = ROOT / "samples"
 KEY = json.loads((SAMPLES / "sample-11p.answer.json").read_text(encoding="utf-8"))
 ALLOWED_LOG_KEYS = {
     "ts", "event", "documentId", "totalPages", "start", "end", "inputPages", "processedPages",
-    "parserVersion", "code", "elapsedMs", "blockCount", "skippedItems",
-}
-ALLOWED_EVENTS = {"open", "segment_request", "parse", "cache_hit", "parse_failed"}
+    "parserVersion", "code", "elapsedMs", "blockCount", "skippedItems", "source",
+}  # 14개(DEC-055·385)
+ALLOWED_EVENTS = {"open", "segment_request", "parse", "cache_hit", "parse_failed", "prefetch_skipped"}
 TOP_KEYS = {"documentId", "startPage", "endPage", "status", "cacheHit", "noTextPages", "blocks"}
 
 
@@ -322,6 +322,7 @@ def test_q_fr002_1_real_assets_png_and_log_security(rc):
     for line in txt.splitlines():
         e = json.loads(line)
         assert set(e) <= ALLOWED_LOG_KEYS and e["event"] in ALLOWED_EVENTS
+        assert e.get("source") == (None if e["event"] == "open" else "user")
         if e["event"] == "parse":
             assert all(isinstance(x, int) for x in e["processedPages"]) and isinstance(e["parserVersion"], str)
     assert "sample-11p" not in txt and "flowreader-" not in txt and not re.search(r"[A-Za-z]:[\\/]", txt)
@@ -631,6 +632,50 @@ def test_q_nf_sec_1_mock_unexpected_exception_message_hidden(client, monkeypatch
     assert "secret" not in txt and "C:" not in txt
     for line in txt.splitlines():
         assert set(json.loads(line)) <= ALLOWED_LOG_KEYS
+
+
+# ---------- T54 요청 출처 ----------
+
+class OneBlock:
+    """문단 하나만 돌려준다. fail이면 변환 실패."""
+
+    fail = False
+
+    def parse(self, source_pdf_path, start, end):
+        if self.fail:
+            raise ParseFailed()
+        return ParsedSegment(blocks=[{"page": start, "kind": "paragraph", "bbox": [0.1, 0.1, 0.9, 0.2], "text": "가 a"}],
+                             input_pages=end - start + 1, processed_pages=list(range(start, end + 1)), no_text_pages=[end])
+
+
+@pytest.mark.parametrize("extra", [{}, {"purpose": "user"}])
+def test_q_fr003_3_mock_user_response_bytes_are_unchanged(client, monkeypatch, extra):
+    """기대 글자는 T54 이전 코드(e4424a1)의 응답과 같다."""
+    parser = OneBlock()
+    monkeypatch.setattr(segments, "get_adapter", lambda: parser)
+    d = upload(client, SAMPLES / "sample-11p.pdf")["documentId"]
+
+    def ask(start, end):
+        r = client.post(f"/api/documents/{d}/segments", json={"startPage": start, "endPage": end, **extra})
+        return r.status_code, r.text
+
+    head = f'{{"documentId":"{d}","startPage":%d,"endPage":%d,"status":"%s","cacheHit":%s,"noTextPages":%s,"blocks":%s'
+    block = f'[{{"blockId":"{d}:p11:b0","kind":"paragraph","readingOrder":0,"page":11,"bbox":[0.1,0.1,0.9,0.2],"text":"가 a"}}]'
+    assert ask(11, 15) == (200, head % (11, 11, "done", "false", "[11]", block) + "}")
+    assert ask(11, 11) == (200, head % (11, 11, "done", "true", "[11]", block) + "}")
+    parser.fail = True
+    error = ',"error":{"code":"parse_failed","message":"The segment could not be converted."}}'
+    assert ask(1, 5) == (500, head % (1, 5, "failed", "false", "[]", "[]") + error)
+    invalid = '{"error":{"code":"range_invalid","message":"Request needs integer startPage and endPage within the document."}}'
+    assert ask(12, 16) == (400, invalid)
+
+
+@pytest.mark.parametrize("purpose", ["", "USER", "other", None, True, 1, ["prefetch"], {"a": 1}])
+def test_q_r3_prefetch_1_mock_unknown_purpose_is_range_invalid(client, fake, purpose):
+    d = upload(client, SAMPLES / "sample-11p.pdf")["documentId"]
+    r = client.post(f"/api/documents/{d}/segments", json={"startPage": 1, "endPage": 5, "purpose": purpose})
+    assert_error(r, 400, "range_invalid")
+    assert fake.calls == [] and [e["event"] for e in events(client, d)] == ["open"]
 
 
 def test_q_fr003_2_static_no_full_pdf_to_parser_and_no_lazy_violations():

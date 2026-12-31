@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from conftest import bar_toggle, close_sheet, move_segment, open_sheet, pick_menu
+from prefetch_rules import assert_prefetch_at_most_next, is_prefetch_request, log_counts, user_events
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,8 +27,9 @@ def log_events(page, doc_id):
 
 
 def delta(before, after):
-    """시작 스냅샷 대비 이벤트 이름별 증가 수와 새 이벤트."""
-    new = after[len(before):]
+    """시작 스냅샷 대비 사용자 요청의 이벤트 이름별 증가 수와 새 이벤트. 미리 준비 변환은 바로 다음 창 1건 이하인지 본다(T54)."""
+    assert_prefetch_at_most_next(log_counts(before), log_counts(after))
+    new = user_events(after)[len(user_events(before)):]
     out = {}
     for e in new:
         out[e["event"]] = out.get(e["event"], 0) + 1
@@ -41,6 +43,9 @@ def fresh(page):
 
 def delay_segments(page, ms=DELAY_MS):
     def handler(route):
+        if is_prefetch_request(route.request):  # T54: 미리 준비 요청은 붙잡거나 바꾸지 않고 서버로 보낸다
+            route.continue_()
+            return
         page.wait_for_timeout(ms)
         route.continue_()
 
@@ -226,6 +231,9 @@ def test_q_fr003_4_real_failure_removes_indicator_retry_shows_again_dark(page):
     state = {"n": 0}
 
     def handler(route):
+        if is_prefetch_request(route.request):  # T54: 미리 준비 요청은 붙잡거나 바꾸지 않고 서버로 보낸다
+            route.continue_()
+            return
         page.wait_for_timeout(DELAY_MS)
         state["n"] += 1
         if state["n"] == 1:
@@ -302,6 +310,9 @@ def test_q_fr004_3_real_bookmark_move_failure_and_collapsed_list_have_no_list_in
     state = {"n": 0}
 
     def handler(route):
+        if is_prefetch_request(route.request):  # T54: 미리 준비 요청은 붙잡거나 바꾸지 않고 서버로 보낸다
+            route.continue_()
+            return
         page.wait_for_timeout(DELAY_MS)
         state["n"] += 1
         if state["n"] == 1:

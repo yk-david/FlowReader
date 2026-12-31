@@ -145,6 +145,7 @@ T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드
 - T52(맥미니 벤치, bench/r3): Node 테스트 `node --test bench/r3/web/tests/*.test.mjs`(약 8초. `npm --prefix bench/r3 test`는 Node 26에서 폴더 인자 오류), pytest `backend/.venv/bin/python -m pytest bench/r3/tests -m "not real" -q`, 세 경로 재실행·채점·진단은 `bench/r3/README.md` T52 절 1)~5)(포트 8020, 경로당 1~2분)
 - T32: 아이콘 생성 `backend/.venv/bin/python scripts/build_app_icons.py`, e2e만 `backend/.venv/bin/python -m pytest e2e/test_t32_webapp.py -q`(약 25초, 포트 8014), 백엔드 `backend/.venv/bin/python -m pytest backend/tests/test_static_webapp.py -q`, 배포본 웹앱 확인 `backend/.venv/bin/python -m pytest e2e_deployed/test_deployed_webapp.py -rA`
 - T53: e2e만 `backend/.venv/bin/python -m pytest e2e/test_t53_warmup.py -q`(약 2분 30초, 시작 때 프런트 빌드 1회, 포트 8016·8017. 전체 e2e 전에도 두 포트를 비운다), 백엔드 `backend/.venv/bin/python -m pytest backend/tests/test_warmup.py -q`(약 16초, real 2건 포함), 배포 실측 `backend/.venv/bin/python e2e_deployed/t53_wake_measure.py init --set <묶음>` → `run --set <묶음> --wait --network <이름>`(한 회씩, 원인 측정 `diag-a` 3회·C8 재측정 `c8-2` 10회) → `report --set <묶음>` → `close --set <묶음>`(DEC-405~407·424·427. 측정 기간에는 `e2e_deployed` 전체를 돌리지 않는다)
+- T54: e2e만 `backend/.venv/bin/python -m pytest e2e/test_t54_prefetch.py -q`(약 50초, 포트 8000·5173), 서버 없는 반례만 `-k "mock and not delay"`, 백엔드 `backend/.venv/bin/python -m pytest backend/tests/test_prefetch.py -m "not real" -q`, 로그 집계 `backend/.venv/bin/python scripts/prefetch_stats.py <로그>`(테스트 `scripts/test_prefetch_stats.py`), C6 본 측정 `backend/.venv/bin/python e2e/t54_wait_sim.py`(단독 실행, 포트 8019, CPU·스레드 4, 읽기 시간만 35분, `docs/evidence/T54/e2e/c6/`에 `rows.jsonl`이 있으면 멈춤), 배포본 로그 수집 `backend/.venv/bin/python e2e_deployed/t54_collect_log.py <읽은 사본.pdf>`(승인 뒤, 읽기 직후. DEC-435). `e2e`와 `e2e_deployed`는 한 pytest 명령에 함께 넣지 않는다(수집 오류)
 
 ## 9. 디자인 라운드와 디자인 검토
 
@@ -190,7 +191,7 @@ CLAUDE.md에는 한 줄 요약만 남기고 원문을 여기에 그대로 둔다
 - 외부 LLM API를 호출하지 않는다. 누락된 내용을 생성해 채우지 않는다.
 
 변환 규칙
-- **전체 PDF 선변환 금지.** 첫 구간은 1–5쪽만 실제 변환한다. 다음은 사용자가 "다음 구간 읽기"를 눌렀을 때만 6–10쪽, 마지막은 11쪽.
+- **전체 PDF 선변환 금지.** 첫 구간은 1–5쪽만 실제 변환한다. 다음 구간은 사용자가 누르거나, 현재 구간을 정한 비율(70%, DEC-378)만큼 읽었을 때 바로 다음 한 구간만 변환한다(6–10쪽, 마지막은 11쪽). 두 구간 이상 앞선 준비는 하지 않는다(R3-013, DEC-377·385·386).
 - 파일 열기·총 쪽수 조회(`open`)는 변환이 아니다. 별도 이벤트로 센다.
 - 같은 세션 되읽기·북마크 저장·목록 열기·설정 변경·원본 왕복은 추가 변환 0회.
 

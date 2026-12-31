@@ -1,6 +1,6 @@
 """T28 배포본 최종 인수 공용 도구 (DEC-161 배포본 R: 운영 주소 + 배포 컨테이너의 실제 Docling + 시스템 Chrome + 정답표).
 
-- 로컬 `e2e/` 하네스를 가져오지 않는다(배포본용으로 따로 쓴다). 화면 조작 순서는 각 작업 지시서의 사용자 동작을 따른다.
+- 로컬 `e2e/` 하네스를 가져오지 않는다(배포본용으로 따로 쓴다). 예외는 화면·서버를 쓰지 않는 T54 로그 판정 규칙 `e2e/prefetch_rules.py`뿐이다. 화면 조작 순서는 각 작업 지시서의 사용자 동작을 따른다.
 - 비밀번호는 conftest의 `Secret`으로만 다루고 요청 본문에 넣을 때만 꺼낸다. 증거 파일에는 비밀 값·쿠키 값을 쓰지 않는다.
 - 배포 서버는 세션 동안 같은 문서(같은 바이트 = 같은 documentId)를 이미 갖고 있을 수 있다(30분 보관). 첫 변환을 확인해야 하는
   시나리오는 샘플 끝에 주석 한 줄(실행마다 다른 토큰)을 붙인 사본을 쓴다(T27 사본과 같은 방식, samples 변경 0). 사본은 별도 삭제
@@ -8,6 +8,7 @@
 - 증거: docs/evidence/T28/deployed/ (Git 제외).
 """
 
+import importlib.util
 import json
 import re
 import secrets
@@ -17,6 +18,9 @@ from pathlib import Path
 from conftest import REQUEST_TIMEOUT_S
 
 ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("prefetch_rules", ROOT / "e2e" / "prefetch_rules.py")
+prefetch_rules = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(prefetch_rules)
 SAMPLES = ROOT / "samples"
 SAMPLE = SAMPLES / "sample-11p.pdf"
 OTHER = SAMPLES / "sample-other-3p.pdf"
@@ -26,8 +30,7 @@ EVID = ROOT / "docs" / "evidence" / "T28" / "deployed"
 SLOW_MS = REQUEST_TIMEOUT_S * 1000  # 첫 구간 대기 상한 = T25 요청 상한(330초)
 SIZES = {390: 844, 360: 800}
 EXPECTED_PARSER = "docling-2.157.0"
-COUNTED = ("parse", "cache_hit", "segment_request", "open")
-ALLOWED_LOG_KEYS = {"ts", "event", "documentId", "totalPages", "start", "end", "inputPages", "processedPages", "parserVersion", "code", "elapsedMs", "blockCount", "skippedItems"}
+ALLOWED_LOG_KEYS = {"ts", "event", "documentId", "totalPages", "start", "end", "inputPages", "processedPages", "parserVersion", "code", "elapsedMs", "blockCount", "skippedItems", "source"}  # 14개(DEC-385)
 RUN_TOKEN = secrets.token_hex(4)  # 이 pytest 실행의 사본 구분용(비밀 아님)
 BODY_P = '[data-testid="reader-body"] p[data-kind="paragraph"]'
 NOTICE = {
@@ -111,7 +114,7 @@ def events(pg, base_url, doc):
 
 
 def counts(ev):
-    return {k: sum(1 for e in ev if e["event"] == k) for k in COUNTED}
+    return prefetch_rules.log_counts(ev)  # T54: 사용자 요청 수 + 미리 준비로 변환한 창
 
 
 def parses(ev):
@@ -300,6 +303,7 @@ def record_requests(pg):
 
 
 def api_paths(reqs, since=0):
+    """/api 요청 목록. 미리 준비 요청은 빼고 로그(`counts`의 prefetched)로 따로 판정한다(T54)."""
     from urllib.parse import urlparse
 
-    return [(r["method"], urlparse(r["url"]).path) for r in reqs[since:] if "/api/" in r["url"]]
+    return [(r["method"], urlparse(r["url"]).path) for r in reqs[since:] if "/api/" in r["url"] and not prefetch_rules.is_prefetch_body(r["body"])]

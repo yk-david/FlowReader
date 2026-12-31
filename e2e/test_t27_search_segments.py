@@ -19,6 +19,7 @@ from playwright.sync_api import sync_playwright
 from conftest import close_sheet, open_sheet, settle_frames, show_chrome
 from test_dr03_immersive import ENVS, new_page
 from test_t14_design import CONTRAST_JS
+from prefetch_rules import assert_user_unchanged, converted, is_prefetch_body, log_counts, user_events
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE = ROOT / "samples" / "sample-11p.pdf"
@@ -35,8 +36,7 @@ SLOW = 240_000  # SLOW: 사본의 각 창 첫 실제 Docling 변환
 Q4 = "첫차가 다리를 건널 때"
 Q4_VARIANT = "  첫차가   다리를\t건널   때 "  # 공백을 바꾼 형태(한국어 구절이라 대소문자 변형은 Vitest K7에서 확인)
 Q8 = "언덕 위 주택가"
-ALLOWED_LOG_KEYS = {"ts", "event", "documentId", "totalPages", "start", "end", "inputPages", "processedPages", "parserVersion", "code", "elapsedMs", "blockCount", "skippedItems"}
-COUNTED = ("parse", "cache_hit", "segment_request", "open")
+ALLOWED_LOG_KEYS = {"ts", "event", "documentId", "totalPages", "start", "end", "inputPages", "processedPages", "parserVersion", "code", "elapsedMs", "blockCount", "skippedItems", "source"}  # 14개(DEC-385)
 GAP_TEXT = {"ko": "6–10쪽 준비 안 됨", "en": "Pages 6–10 not ready"}
 GAP_LOAD = {"ko": "이 구간 변환", "en": "Convert this segment"}
 
@@ -102,7 +102,7 @@ def events(pg, doc):
 
 
 def counts(ev):
-    return {k: sum(1 for e in ev if e["event"] == k) for k in COUNTED}
+    return log_counts(ev)  # T54: 사용자 요청 수 + 미리 준비로 변환한 창
 
 
 def wait_status(pg, text):
@@ -204,10 +204,10 @@ def test_t27_k1_k2_k3_real_any_order_windows_gap_and_next_rule(browser, copy_a):
     pg.locator('[data-testid="segment-chip"][data-start="11"]').click()
     wait_status(pg, "1–5쪽 준비 완료, 11쪽 준비 완료")
     ev1 = events(pg, doc)
-    new = ev1[len(ev0):]
+    new = user_events(ev1)[len(user_events(ev0)):]
     assert [(e["start"], e["end"], e["processedPages"]) for e in new if e["event"] == "parse"] == [(11, 11, [11])], new
     assert [(e["start"], e["end"]) for e in new if e["event"] == "segment_request"] == [(11, 11)]
-    assert not any(e["event"] == "parse" and set(e["processedPages"]) & set(range(6, 11)) for e in ev1)
+    assert not any(e["event"] == "parse" and set(e["processedPages"]) & set(range(6, 11)) for e in user_events(ev1))
     # 화면 순서: 1–5 블록 → 빈칸(6–10) → 11쪽 블록, 블록은 정답표(1–5·11쪽)와 같은 순서·글자
     order = body_order(pg)
     assert order == [p for p in order if isinstance(p, int) and p <= 5] + ["gap6-10", 11], order
@@ -221,7 +221,7 @@ def test_t27_k1_k2_k3_real_any_order_windows_gap_and_next_rule(browser, copy_a):
     settle_frames(pg, 4)
     pg.screenshot(path=str(SHOTS / "k1-gap-light-ko-390.png"))
 
-    # K2: 빈칸이 있는 상태에서 문서 끝까지·처음까지 스크롤(휠)하고 5초 대기 → segment_request 증가 0
+    # K2: 빈칸이 있는 상태에서 문서 끝까지·처음까지 스크롤(휠)하고 5초 대기 → 사용자 segment_request 증가 0
     c_before = counts(events(pg, doc))
     api_before = len(reqs)
     pg.evaluate("window.scrollTo(0, 0)")
@@ -235,9 +235,11 @@ def test_t27_k1_k2_k3_real_any_order_windows_gap_and_next_rule(browser, copy_a):
         settle_frames(pg, 2)
     pg.evaluate("window.scrollTo(0, 0)")
     pg.wait_for_timeout(5_000)  # K2 판정 기준의 5초 대기(자동 요청이 없음을 보려면 시간이 지나야 한다)
+    pg.wait_for_function("document.querySelector('[data-testid=app-root]').dataset.prefetch === 'done'", timeout=SLOW)  # T54: 스크롤로 시작된 미리 준비가 끝난 뒤 센다
     c_after = counts(events(pg, doc))
-    assert c_after == c_before, (c_before, c_after)
-    assert [r["url"] for r in reqs[api_before:] if "/api/" in r["url"]] == []
+    assert_user_unchanged(c_before, c_after)
+    assert c_after["prefetched"] == [(6, 10)]  # T54: 1–5쪽을 끝까지 읽었으므로 바로 다음 창(빈칸) 하나만 미리 준비된다
+    assert [r["url"] for r in reqs[api_before:] if "/api/" in r["url"] and not is_prefetch_body(r["body"])] == []
     MEASURE["k2"] = {"countsBefore": c_before, "countsAfter": c_after, "apiRequestsDuringScroll": 0}
 
     # K3: 4쪽 첫 블록을 맨 위에 두면 읽은 위치 4쪽, 다음 구간 = 6–10(DEC-159 (6))
@@ -257,16 +259,18 @@ def test_t27_k1_k2_k3_real_any_order_windows_gap_and_next_rule(browser, copy_a):
     else:
         assert rp <= 5 and pg.get_by_test_id("next-segment").inner_text() == "다음 구간 읽기 · 6–10쪽"
     MEASURE["k3-bottom-reading-page"] = rp
-    assert counts(events(pg, doc)) == c_after  # K3 확인 동안에도 요청 0
+    assert_user_unchanged(c_after, counts(events(pg, doc)))  # K3 확인 동안에도 요청 0
 
     # 빈칸 버튼 → 6–10만 parse 1, 빈칸 사라짐, 전체 순서 = 정답표
     pg.get_by_test_id("segment-gap").scroll_into_view_if_needed()
     show_chrome(pg)
-    snap = len(events(pg, doc))
+    snap = len(user_events(events(pg, doc)))
     pg.get_by_test_id("segment-gap-load").click()
     wait_status(pg, "1–11쪽 준비 완료")
-    new = events(pg, doc)[snap:]
-    assert [(e["start"], e["end"], e["processedPages"]) for e in new if e["event"] == "parse"] == [(6, 10, [6, 7, 8, 9, 10])], new
+    ev_all = events(pg, doc)
+    new = user_events(ev_all)[snap:]
+    assert [e["processedPages"] for e in converted(ev_all, 6, 10)] == [[6, 7, 8, 9, 10]], ev_all  # T54: 누가 요청했든 정확히 한 번
+    assert [(e["start"], e["end"]) for e in new if e["event"] in ("parse", "cache_hit")] == [(6, 10)], new
     assert [(e["start"], e["end"]) for e in new if e["event"] == "segment_request"] == [(6, 10)]
     assert pg.get_by_test_id("segment-gap").count() == 0
     assert_blocks_match_key(pg, set(range(1, 12)))
@@ -297,7 +301,7 @@ def test_t27_k4_k5_k8_real_exact_search_preview_and_query_not_sent(browser, copy
     assert [r for r in r4 if r["kind"] == "preview"] == []  # 고유 구절: 미준비 쪽 텍스트층에도 없다
     assert live(pg) == "정확 1건 · 미리보기 0건"
     assert pg.locator('[role="status"]').count() == 1
-    assert [r["url"] for r in reqs[n0:] if "/api/" in r["url"]] == []
+    assert [r["url"] for r in reqs[n0:] if "/api/" in r["url"] and not is_prefetch_body(r["body"])] == []
     pg.screenshot(path=str(SHOTS / "k4-results-light-ko-390.png"))
     pg.locator('[data-testid=search-result][data-kind=exact] [data-testid=search-go]').first.click()
     pg.get_by_test_id("sheet-search").wait_for(state="detached")
@@ -305,8 +309,8 @@ def test_t27_k4_k5_k8_real_exact_search_preview_and_query_not_sent(browser, copy
     settle_frames(pg, 4)
     v4 = in_view_below_bar(pg, b4["text"])
     assert v4["found"] and v4["ok"], v4
-    assert counts(events(pg, doc)) == base  # 검색·이동 동안 parse·segment_request·cache_hit 증가 0
-    assert [r["url"] for r in reqs[n0:] if "/api/" in r["url"]] == []
+    assert_user_unchanged(base, counts(events(pg, doc)))  # 검색·이동 동안 parse·segment_request·cache_hit 증가 0
+    assert [r["url"] for r in reqs[n0:] if "/api/" in r["url"] and not is_prefetch_body(r["body"])] == []
     MEASURE["k4"] = {"searchMs": ms4, "landing": v4}
 
     # K5 미리보기: 1–5만 준비된 상태에서 8쪽 구절
@@ -317,25 +321,27 @@ def test_t27_k4_k5_k8_real_exact_search_preview_and_query_not_sent(browser, copy
     assert r8[0]["text"].startswith("미리보기(근사치) · 8쪽 · ")
     assert ns(Q8) in ns(r8[0]["text"])
     assert live(pg) == "정확 0건 · 미리보기 1건"
-    during = [r["url"] for r in reqs[n1:] if "/api/" in r["url"]]
+    during = [r["url"] for r in reqs[n1:] if "/api/" in r["url"] and not is_prefetch_body(r["body"])]
     assert during == [], during  # 텍스트층 읽기는 서버 요청 0
-    assert counts(events(pg, doc)) == base  # parse 0
+    assert_user_unchanged(base, counts(events(pg, doc)))  # parse 0
     pg.screenshot(path=str(SHOTS / "k5-preview-light-ko-390.png"))
-    snap = len(events(pg, doc))
+    snap = len(user_events(events(pg, doc)))
     pg.locator('[data-testid=search-result][data-kind=preview] [data-testid=search-go]').first.click()
     pg.wait_for_function("document.querySelector('[data-testid=live-region]')?.textContent === '8쪽 검색 결과로 이동했습니다.'", timeout=SLOW)
     settle_frames(pg, 4)
-    new = events(pg, doc)[snap:]
-    assert [(e["start"], e["end"], e["processedPages"]) for e in new if e["event"] == "parse"] == [(6, 10, [6, 7, 8, 9, 10])], new
+    ev_all = events(pg, doc)
+    new = user_events(ev_all)[snap:]
+    assert [e["processedPages"] for e in converted(ev_all, 6, 10)] == [[6, 7, 8, 9, 10]], ev_all  # T54: 누가 요청했든 정확히 한 번
+    assert [(e["start"], e["end"]) for e in new if e["event"] in ("parse", "cache_hit")] == [(6, 10)], new
     assert [(e["start"], e["end"]) for e in new if e["event"] == "segment_request"] == [(6, 10)]
-    assert not any(e["event"] == "parse" and 11 in e["processedPages"] for e in events(pg, doc))
+    assert not any(e["event"] == "parse" and 11 in e["processedPages"] for e in user_events(events(pg, doc)))
     v8 = in_view_below_bar(pg, b8["text"])
     assert v8["found"] and v8["ok"], v8
     assert pg.get_by_test_id("segment-status").inner_text() == "1–10쪽 준비 완료"
     pg.screenshot(path=str(SHOTS / "k5-landing-light-ko-390.png"))
     MEASURE["k5"] = {"searchMs": ms8, "landing": v8, "note": "searchMs includes PDF.js text-layer read of pages 6–11 (first search reads 6–11 once; memory cache)"}
 
-    # K8: 모든 요청 URL·본문에 검색어 0, 로그 키 허용 13개 안
+    # K8: 모든 요청 URL·본문에 검색어 0, 로그 키 허용 14개 안
     assert_query_not_sent(reqs, Q4, Q4_VARIANT, Q8)
     for e in events(pg, doc):
         assert set(e) <= ALLOWED_LOG_KEYS, e
@@ -465,7 +471,7 @@ def test_t27_k9_real_sheet_results_gap_layout_contrast(browser, copy_a, theme, l
     pg.keyboard.press("Escape")
     sheet.wait_for(state="detached")
     assert pg.evaluate("document.activeElement?.dataset.testid") == "search-open"
-    assert counts(events(pg, doc)) == base  # 검색·화면 확인 동안 변환·요청 0
+    assert_user_unchanged(base, counts(events(pg, doc)))  # 검색·화면 확인 동안 변환·요청 0
     MEASURE[f"k9|{theme}|{lang}|{width}"] = {"results": {"exact": kinds.count("exact"), "preview": kinds.count("preview")}}
     assert pg.page_errors == []
     pg.context.close()
@@ -495,7 +501,7 @@ def test_t27_k9_real_40_reading_combos_with_gap_no_clip_or_overlap(browser, copy
                 n += 1
     assert n == 40
     close_sheet(pg)
-    assert counts(events(pg, doc)) == base
+    assert_user_unchanged(base, counts(events(pg, doc)))
     MEASURE[f"k9-40|{theme}|{lang}|{width}"] = {"combos": n, "problems": 0}
     pg.context.close()
 
@@ -523,7 +529,7 @@ def test_t27_k14_real_search_input_font_16px_no_ios_focus_zoom(browser, copy_a, 
     assert abs(row["iTop"] - row["bTop"]) < 1 and row["iRight"] <= row["bLeft"] and row["bRight"] <= row["W"], row
     MEASURE[f"k14-input|{lang}|{width}"] = {"fontSize": fs, **row}
     pg.screenshot(path=str(SHOTS / f"k14-input-{lang}-{width}.png"))
-    assert counts(events(pg, doc)) == base
+    assert_user_unchanged(base, counts(events(pg, doc)))
     assert pg.page_errors == []
     pg.context.close()
 
@@ -605,6 +611,6 @@ def test_t27_k14_real_sheet_scroll_does_not_move_body_and_position_kept(browser,
     gesture(pg, cdp, kind, 195, 422, 300)
     assert pg.evaluate("window.scrollY") > y0
     MEASURE[f"k14-sheet-scroll|{kind}"] = {"y0": y0, "search": m_search, "segments": m_seg}
-    assert counts(events(pg, doc)) == base
+    assert_user_unchanged(base, counts(events(pg, doc)))
     assert pg.page_errors == []
     pg.context.close()

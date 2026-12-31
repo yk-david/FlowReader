@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import sync_playwright
 from conftest import MENU_TRIGGER, bar_toggle, chrome_state, close_menu, close_sheet, move_segment, open_menu, open_sheet, pick_menu, show_chrome
+from prefetch_rules import assert_user_unchanged, log_counts
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,7 +22,6 @@ KEY = json.loads((SAMPLES / "sample-11p.answer.json").read_text(encoding="utf-8"
 EVID = ROOT / "docs" / "evidence" / "T14"
 SLOW_MS = 240_000
 TARGET_TEXT = re.sub(r"\s+", "", KEY["designated"]["bookmarkBlock"]["text"])
-COUNTED = ("parse", "cache_hit", "segment_request", "open")
 BODY_P = '[data-testid="reader-body"] p[data-kind="paragraph"]'
 HEADER_MAX = 120
 BODY_MIN = {390: 340, 360: 310}
@@ -80,7 +80,7 @@ def log_events(page, doc_id):
 
 def counts(page, doc_id):
     ev = log_events(page, doc_id)
-    return {k: sum(1 for e in ev if e["event"] == k) for k in COUNTED}
+    return log_counts(ev)  # T54: 사용자 요청 수 + 미리 준비로 변환한 창
 
 
 def open_sample(page):
@@ -495,7 +495,7 @@ def test_q_ui_sticky_1_real_toggle_theme_lang_while_scrolled_and_landing_below_h
     assert pg.evaluate("document.documentElement.dataset.theme") == "dark"
     pick(pg, "lang-group", "ko")
     assert pg.evaluate("document.documentElement.lang") == "ko"
-    assert counts(pg, doc) == base  # parse·cache_hit·segment_request·open 증가 0
+    assert_user_unchanged(base, counts(pg, doc))  # parse·cache_hit·segment_request·open 증가 0
 
     # 원본 보기 -> 읽기로 돌아가기 : 착지 블록이 고정 영역 아래
     # T15: 문단 버튼 -> bid가 읽던 블록인 상태에서 그 쪽의 쪽 머리 버튼(화면 밖이라 dispatch)

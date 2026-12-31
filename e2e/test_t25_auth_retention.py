@@ -24,6 +24,7 @@ from playwright.sync_api import sync_playwright
 
 from conftest import _stop_backend, _wait, bar_toggle, dock_bookmark_count, move_segment
 from test_t14_design import CONTRAST_JS
+from prefetch_rules import is_prefetch_request, user_events
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "samples"
@@ -365,7 +366,7 @@ def test_q_r2_retention_1_real_expiry_reupload_converts_only_new_window(retentio
     assert r.status_code == 404 and r.json()["error"]["code"] == "document_not_found"
     # "다음 구간" -> 404 -> 들고 있는 파일 재업로드 1회 -> 같은 구간 재시도 1회
     seen = []
-    pg.on("request", lambda q: seen.append((q.method, q.url.split(base, 1)[-1])) if "/api/" in q.url else None)
+    pg.on("request", lambda q: seen.append((q.method, q.url.split(base, 1)[-1])) if "/api/" in q.url and not is_prefetch_request(q) else None)  # T54: 미리 준비(404 뒤 중단)는 세지 않는다
     pg.get_by_test_id("next-segment").click()
     pg.wait_for_function("document.querySelector('[data-testid=segment-status]')?.textContent === '1–10쪽 준비 완료'", timeout=SLOW_MS)
     api_calls = [c for c in seen if "/assets/" not in c[1]]
@@ -374,7 +375,7 @@ def test_q_r2_retention_1_real_expiry_reupload_converts_only_new_window(retentio
         ("POST", "/api/documents"),
         ("POST", f"/api/documents/{doc_id}/segments"),
     ], api_calls
-    events = _log(base, doc_id)
+    events = user_events(_log(base, doc_id))  # T54: 사용자 요청만. 전체 parse 수는 아래 events2가 본다
     kinds = [(e["event"], e.get("start"), e.get("end")) for e in events]
     assert [k for k in kinds if k[0] == "open"] == [("open", None, None)]
     assert [k for k in kinds if k[0] != "open"] == [("segment_request", 6, 10), ("parse", 6, 10)], kinds

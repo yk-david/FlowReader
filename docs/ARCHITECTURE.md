@@ -23,18 +23,20 @@
 - 파서는 **요청 구간만** 받는다. 전체 PDF를 파서에 넘기는 경로를 코드에 두지 않는다.
 - 외부 LLM API 호출 없음. 파서 설치·모델 다운로드 네트워크만 예외.
 - 원본 쪽 보기는 브라우저가 보유한 `File`을 PDF.js로 그린다. 서버에서 원본을 다시 내려받지 않는다 (D-006).
-- **브라우저 저장소(R2-002, T26, DEC-148·158)**: 연 PDF·준비 구간 결과·그림 바이트를 사용자 브라우저 IndexedDB(`flowreader` v1)에 저장해 목록에서 다시 연다. 서버는 여전히 문서를 30분만 보관하며, 서버가 잊은 뒤 미준비 구간 요청은 저장 PDF를 다시 올린다(DEC-156). 저장 유지는 `navigator.storage.persist()`로 요청만 하고 보장하지 않는다(iOS Safari 7일 규칙). 북마크·설정은 localStorage 그대로.
+- **브라우저 저장소(R2-002, T26, DEC-148·158)**: 연 PDF·준비 구간 결과·그림 바이트를 사용자 브라우저 IndexedDB(`flowreader` v1)에 저장해 목록에서 다시 연다. 서버는 여전히 문서를 30분만 보관하며, 서버가 잊은 뒤 사용자가 미준비 구간을 요청하면 저장 PDF를 다시 올린다(DEC-156. 미리 준비 요청은 다시 올리지 않는다, DEC-386). 저장 유지는 `navigator.storage.persist()`로 요청만 하고 보장하지 않는다(iOS Safari 7일 규칙). 북마크·설정은 localStorage 그대로.
 - 과도한 계층 금지: DB·큐·계정 없음. 캐시는 프로세스 내 dict + 디스크 임시 폴더. **R2 예외(DEC-145·146, T25)**: Railway 서비스 1개 배포(Dockerfile 하나, FastAPI가 프런트 정적 파일과 `/api`를 함께 서빙)와 공유 비밀번호 1개(계정 없음)만 허용한다. 영구 볼륨·서버 여러 개·사용자별 저장은 두지 않는다.
 
 ## 2. 구간(Segment) 규칙
 
 - 크기 5쪽 고정 창 `[5k+1, min(5k+5, 총 쪽수)]`, 양 끝 포함, 1-기반: `[1–5]`, `[6–10]`, `[11–11]`. 마지막 창은 총 쪽수에서 자른다.
 - 열기: 파일 업로드·총 쪽수 조회만 한다 (**파서 변환 0쪽**) → 곧바로 `[1–5]` 요청.
-- **(T27, DEC-150·159)** 어느 창이든 사용자 조작(다음 구간·구간 칩·빈칸 버튼·검색 결과·북마크)으로만 요청한다. 스크롤·화면 진입만으로는 요청하지 않는다(자동 선처리 없음).
+- **(T27, DEC-150·159)** 어느 창이든 사용자 조작(다음 구간·구간 칩·빈칸 버튼·검색 결과·북마크)으로만 요청한다. 스크롤·화면 진입만으로는 요청하지도, 화면에 구간을 더하지도 않는다. 예외는 바로 아래 미리 준비 하나다.
+- **(T54, DEC-377·378·385·386)** 예외는 미리 준비 하나다. 현재 창을 70% 읽었고, 읽기 화면이 보이고 온라인이며, 다음 창이 아직 화면에 없고 현재 창을 이 서버 세션에서 사용자 요청으로 받은 적이 있으면 바로 다음 한 창만 `purpose:"prefetch"`로 서버에 변환해 둔다. 동시에 하나, 사용자 요청이 먼저이며 결과는 화면·브라우저 저장소에 넣지 않는다. 두 창 이상 앞선 준비와 문서 전체 선변환은 없다.
+- **(T54, DEC-431)** 읽는 동안 서버 깨워 두기: 읽기 화면이 보이고 온라인이며, 서버에 문서가 있고 아직 열지 않은 창이 있으며 최근 10분 안에 조작이 있으면, 마지막 서버 응답 4분 뒤 `GET /api/warmup`을 한 번 보낸다(5분이 넘었으면 보내지 않음). 문서의 마지막 접근은 갱신하지 않는다.
 - "다음 구간 읽기": 읽던 블록이 속한 창 뒤의 첫 미준비 창(DEC-159, DEC-030 ① 대체). 뒤에 미준비 창이 없으면 버튼 대신 "뒤쪽 구간 모두 준비됨". 순서대로만 누르면 이전 규칙(준비된 마지막 쪽 + 1부터 5쪽)과 결과가 같다.
 - 화면은 준비된 창을 쪽 순서로 놓고, 사이의 미준비 창은 빈칸(요청 대기, "N–M쪽 준비 안 됨" + "이 구간 변환")으로 표시한다.
-- 북마크 이동: 문단이 속한 창이 캐시에 없을 때만 그 창 하나를 요청.
-- **(T27, DEC-149)** 본문 검색: 준비 창은 클라이언트에서 블록 정확 검색(변환 0). 미준비 쪽은 브라우저가 PDF.js 텍스트층을 읽어 미리보기("근사치", 서버 요청·`parse` 0). 결과를 누르면 그 창만 요청해 해당 블록으로 이동한다. 검색어는 서버로 보내지 않는다.
+- 북마크 이동: 문단이 속한 창이 화면에 준비돼 있지 않을 때만 그 창 하나를 요청하고, 서버 캐시에 있으면 그 결과를 재사용한다. 예외는 이동한 위치가 그 창의 70% 이상일 때의 위 미리 준비.
+- **(T27, DEC-149)** 본문 검색: 준비 창은 클라이언트에서 블록 정확 검색(변환 0). 미준비 쪽은 브라우저가 PDF.js 텍스트층을 읽어 미리보기("근사치", 서버 요청·`parse` 0). 결과를 누르면 그 창만 요청해 해당 블록으로 이동한다(예외는 이동 뒤의 위 미리 준비). 검색어는 서버로 보내지 않는다.
 - 캐시 키: `(documentId, parserVersion, startPage, endPage)`. 키가 다르면 결과를 섞지 않는다.
 
 ## 3. 파서 어댑터
@@ -89,12 +91,13 @@ Settings   { theme: "system"|"light"|"dark", lang: "ko"|"en",
 ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 ```json
 {"ts":"...","event":"open","documentId":"...","totalPages":11}
-{"ts":"...","event":"segment_request","documentId":"...","start":1,"end":5}
-{"ts":"...","event":"parse","documentId":"...","start":1,"end":5,"inputPages":5,"processedPages":[1,2,3,4,5],"parserVersion":"...","elapsedMs":9700,"blockCount":39,"skippedItems":0}
-{"ts":"...","event":"cache_hit","documentId":"...","start":1,"end":5}
-{"ts":"...","event":"parse_failed","documentId":"...","start":6,"end":10,"code":"..."}
+{"ts":"...","event":"segment_request","documentId":"...","start":1,"end":5,"source":"user"}
+{"ts":"...","event":"parse","documentId":"...","start":1,"end":5,"inputPages":5,"processedPages":[1,2,3,4,5],"parserVersion":"...","elapsedMs":9700,"blockCount":39,"skippedItems":0,"source":"user"}
+{"ts":"...","event":"cache_hit","documentId":"...","start":1,"end":5,"source":"user"}
+{"ts":"...","event":"parse_failed","documentId":"...","start":6,"end":10,"code":"...","source":"prefetch"}
+{"ts":"...","event":"prefetch_skipped","documentId":"...","start":6,"end":10,"code":"busy","source":"prefetch"}
 ```
-`open`(열기·쪽수 조회)과 `parse`(실제 변환)는 별도 이벤트다 (PRD 5.2). 이벤트는 `open`·`segment_request`·`parse`·`cache_hit`·`parse_failed` 5종이고 허용 키는 `ts`·`event`·`documentId`·`totalPages`·`start`·`end`·`inputPages`·`processedPages`·`parserVersion`·`elapsedMs`·`blockCount`·`skippedItems`·`code` 13개뿐이다(블록 텍스트·PDF 원문 없음, DEC-055). `elapsedMs`에는 직렬화 락 대기 시간이 포함된다.
+`open`(열기·쪽수 조회)과 `parse`(실제 변환)는 별도 이벤트다 (PRD 5.2). 이벤트는 `open`·`segment_request`·`parse`·`cache_hit`·`parse_failed`·`prefetch_skipped`(T54) 6종이고 허용 키는 `ts`·`event`·`documentId`·`totalPages`·`start`·`end`·`inputPages`·`processedPages`·`parserVersion`·`elapsedMs`·`blockCount`·`skippedItems`·`code`·`source` 14개뿐이다(블록 텍스트·PDF 원문 없음, DEC-055·385). `source`(`"user"`|`"prefetch"`)는 `open`을 뺀 이벤트에 항상 쓰고, 없는 옛 줄은 `user`로 읽는다. 합쳐진 요청은 변환을 맡은 쪽의 `source`로 `parse`를, 기다린 쪽의 `source`로 `cache_hit`를 남긴다. `prefetch_skipped`의 `code`는 건너뛴 이유다. `elapsedMs`에는 직렬화 락 대기 시간이 포함된다.
 
 **서버 준비 기록(T53, DEC-383)**: `<세션 폴더>/server.log.jsonl`(문서 폴더 밖, append 전용). 이벤트 `warm_start`·`warm_ready`·`warm_failed`, 허용 키 `ts`·`event`·`trigger`(`"warmup"`|`"segment"`)·`elapsedMs`·`code`. 문서 ID·파일 이름·경로·예외 문자열은 남기지 않는다. 문서별 ConvertLog와 별개다.
 
@@ -115,7 +118,8 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | 메서드·경로 | 요청 | 성공 응답 | 비고 |
 |---|---|---|---|
 | `POST /api/documents` | multipart `file` | `201 Document` | 저장·쪽수·식별자만. **파서 호출 금지.** 같은 바이트면 같은 `documentId`(재업로드 허용) |
-| `POST /api/documents/{id}/segments` | `{startPage, endPage}` | `200 Segment` | 멱등. 캐시 적중 시 `cacheHit:true`, 파서 미호출. 범위가 총 쪽수를 넘으면 잘라서 처리, 시작이 총 쪽수를 넘으면 `400` |
+| `POST /api/documents/{id}/segments` | `{startPage, endPage, purpose?}` | `200 Segment` | 멱등. 캐시 적중 시 `cacheHit:true`, 파서 미호출. 범위가 총 쪽수를 넘으면 잘라서 처리, 시작이 총 쪽수를 넘으면 `400`. `purpose`는 `"user"`(기본)·`"prefetch"`, 다른 값은 `400 range_invalid` |
+| 〃 `purpose:"prefetch"` (T54, DEC-385) | `{startPage, endPage, purpose}` | `200 {documentId, startPage, endPage, status: "done", cacheHit}` 또는 `200 {…, status: "skipped", reason}` | 블록을 돌려주지 않는다. 첫 창이 아닌 정확한 5쪽 창만(`400`, 마지막 창은 끝 쪽이 총 쪽수와 같아야 함, DEC-433). `reason`: `disabled`(`FLOWREADER_PREFETCH=0`)·`not_adjacent`(앞 창이 이 서버 세션에서 사용자 요청으로 `done`된 적 없음)·`busy`(서버 어느 문서든 변환 중, 락을 기다리지 않음). 실패는 사용자 경로와 같은 상태·`error`, 캐시하지 않음. 마지막 접근 갱신 |
 | `GET /api/documents/{id}/assets/{assetId}` | – | 이미지 바이너리 | 그림 자산 |
 | `GET /api/documents/{id}/log` | – | `{events: [...]}` | 검증 하네스용. 문서별 ConvertLog |
 | `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인. 인증 없이 공개 |
@@ -132,8 +136,8 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 
 오류 코드: `unsupported_file`(PDF 아님), `file_too_large`(업로드 크기 상한 초과, DEC-104), `encrypted_pdf`, `corrupt_pdf`, `no_text_layer`(구간 전체에 텍스트층 없음 → 원본 확인 안내), `range_invalid`, `parse_failed`, `document_not_found`(알 수 없거나 형식이 틀린 문서 ID, DEC-039), `internal_error`(저장소 미초기화 방어 분기, DEC-046), `not_found`·`http_<상태>`(라우트 밖 요청, DEC-045).
 HTTP 상태(T04 구현, DEC-039): `unsupported_file` 415(PDF 아님·0바이트·`file` 필드 누락) · `file_too_large` 413(업로드가 30 MiB = 31,457,280 B 초과, 크기 → 시그니처 → 쪽수 순으로 검사, DEC-104) · `corrupt_pdf` 422 · `encrypted_pdf` 422 · `document_not_found` 404 · `internal_error` 500. 구간 API(T05, DEC-048): `range_invalid` 400(정수가 아니거나 범위 밖. 끝이 총 쪽수를 넘는 것은 오류가 아니라 잘라서 처리) · `no_text_layer` 422 · `parse_failed` 500 · `asset_not_found` 404. 구간 변환 실패(`parse_failed`·`no_text_layer`)는 오류 본문이 아니라 `status:"failed"`와 `error`를 담은 Segment 본문으로 응답한다. 그 밖의 모든 오류 본문은 `{"error":{"code","message"}}`다.
-- FR-003 예외: 실패 시 `status:"failed"`와 `error`를 반환하고 캐시에 저장하지 않는다. 재시도는 같은 요청을 다시 보낸다. 클라이언트는 `blockId` 기준으로 중복을 제거한다.
-- 동시 같은 구간 요청은 서버에서 하나로 합친다 (중복 변환 방지, 구현 시 락 한 개).
+- FR-003 예외: 실패 시 `status:"failed"`와 `error`를 반환하고 캐시에 저장하지 않는다. 재시도는 같은 요청을 다시 보낸다(실패한 미리 준비는 다시 보내지 않고 사용자 요청에 맡긴다, DEC-386). 클라이언트는 `blockId` 기준으로 중복을 제거한다.
+- 동시 같은 구간 요청은 서버에서 하나로 합친다 (중복 변환 방지, 구현 시 락 한 개). 미리 준비 요청은 서버가 변환 중이면 합치지 않고 `busy`로 건너뛴다.
 
 ## 6. 프런트엔드 구조
 

@@ -17,12 +17,14 @@ import { ReaderDock, type SheetKind } from "../reader/ReaderDock";
 import { ReaderView } from "../reader/ReaderView";
 import { rangeLabel } from "../reader/labels";
 import { SegmentChips, SegmentPanel } from "../reader/SegmentPanel";
-import { gapRanges, mergeSegments, slots, windowOf, windowState } from "../reader/session";
+import { gapRanges, mergeSegments, pendingSlots, slots, windowOf, windowState } from "../reader/session";
 import { normalize, tooShort } from "../search/normalize";
 import { findTarget, runSearch, type SearchHit } from "../search/search";
 import { SearchSheet, searchStatusText, type SearchState } from "../search/SearchSheet";
 import { createTextLayerCache, pdfjsTextLayer, type TextLayerSource } from "../search/textLayer";
+import { useKeepAwake, useTrackedApi } from "../reader/useKeepAwake";
 import { useOpenDocument } from "../reader/useOpenDocument";
+import { usePrefetch } from "../reader/usePrefetch";
 import { ReadingSettings } from "../settings/ReadingSettings";
 import { SettingsControls } from "../settings/SettingsControls";
 import { BottomSheet } from "../ui/BottomSheet";
@@ -48,7 +50,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   const [screen, setScreen] = useState<Screen>("open");
   // 알림 문구는 상태에서 매번 계산한다: 언어를 바꾸면 알림도 선택 언어로 바뀐다
   const [source, setSource] = useState<"none" | "screen" | "session" | "bookmark" | "auth" | "library" | "search">("none");
-  const client = api ?? defaultApi;
+  const { client, contact } = useTrackedApi(api ?? defaultApi); // 성공 응답 시각을 남긴다(읽는 동안 깨워 두기, DEC-431)
   const { session, open, requestMore, openSaved, forgetSaved, saveFailed, assetSrcs } = useOpenDocument(client, library);
   // T26(DEC-158): 이 기기에 저장된 PDF 목록. null = 아직 읽지 않음(시작 때 파서 버전 무효화가 끝난 뒤 읽는다)
   const [libItems, setLibItems] = useState<LibraryEntry[] | null>(null);
@@ -90,6 +92,20 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   // 안 C 몰입형 크롬(DR-03 §5): 문서가 준비된 읽기 화면에서만. 잠금 = 시트 열림·선택 막대 활성(+ 훅 안의 키보드 초점·프로그램 스크롤)
   const readerReady = screen === "reader" && auth !== "required" && session.phase === "ready" && !!session.segment && !!session.document;
   const selectionActive = selTarget !== null && sheet === null;
+  // T54(DEC-377·386·431): 바로 다음 한 구간 서버 미리 준비와 읽는 동안 깨워 두기. 화면에는 아무것도 보이지 않고 app-root 속성에만 상태를 싣는다
+  const total = session.document?.totalPages;
+  const prefetch = usePrefetch({
+    api: client,
+    enabled: readerReady,
+    keep: session.phase === "ready" && screen !== "open",
+    file: session.file,
+    documentId,
+    total: total ?? 0,
+    segments: session.segments,
+    userBusy: session.more?.state === "loading",
+    readPage,
+  });
+  useKeepAwake({ client, contact, documentId, active: readerReady && pendingSlots(session.segments, total ?? 0).length > 0 });
   const chrome = useImmersiveChrome({ enabled: readerReady, sheet: sheet !== null, selection: selectionActive, tapRoot: 'main[data-testid="screen-reader"]' });
 
   const go = (s: Screen) => {
@@ -444,7 +460,6 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   }, [screen, trip]);
 
   const seg = session.segment;
-  const total = session.document?.totalPages;
   const preparingEnd = total ? Math.min(5, total) : 5;
   const locked = auth === "required";
   let announce = "";
@@ -504,7 +519,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   const origBar = screen === "original" && !locked && !!origFile;
 
   return (
-    <div className="app" data-testid="app-root" data-view={screen} data-chrome={ready ? (chrome.hidden ? "hidden" : "shown") : undefined} data-original-bar={origBar ? "" : undefined} data-warm-state={warmState}>
+    <div className="app" data-testid="app-root" data-view={screen} data-chrome={ready ? (chrome.hidden ? "hidden" : "shown") : undefined} data-original-bar={origBar ? "" : undefined} data-warm-state={warmState} data-prefetch={prefetch.state} data-prefetch-range={prefetch.range ? `${prefetch.range.start}-${prefetch.range.end}` : undefined}>
       <header className="app-header">
         {origBar ? (
           <h1 className="sr-only">{t("app.name")}</h1>

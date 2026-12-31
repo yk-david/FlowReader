@@ -16,6 +16,7 @@ from test_original import (  # noqa: E402
     KEY, PAIR, SAMPLES, SLOW_MS, count, entry_button, in_viewport, log_events, ns, open_app, pick, wait_rendered, watch,
 )
 from conftest import open_menu  # noqa: E402
+from prefetch_rules import assert_prefetch_at_most_next, log_counts  # noqa: E402
 
 
 def canvas_sig(page, w=48, h=64):
@@ -93,6 +94,7 @@ def test_q_fr001_2_q_ui_cache_1_real_paging_from_figure_source_matches_pdfium_ke
     after = log_events(page, doc_id)
     for name in ("parse", "cache_hit", "segment_request", "open"):
         assert count(after, name) == count(before, name), name
+    assert_prefetch_at_most_next(log_counts(before), log_counts(after))
     extra = reqs[n0:]
     assert [(m, u) for m, u in extra if m == "POST" or "/segments" in u or u.endswith("/api/documents")] == []
 
@@ -104,6 +106,7 @@ def test_q_fr001_2_q_ui_cache_1_real_paging_from_figure_source_matches_pdfium_ke
     final = log_events(page, doc_id)
     for name in ("parse", "cache_hit", "segment_request", "open"):
         assert count(final, name) == count(before, name), name
+    assert_prefetch_at_most_next(log_counts(before), log_counts(final))
 
 
 def test_q_fr001_2_real_paging_bounds_disable_prev_on_1_and_next_on_11_and_return_to_entry_paragraph(page):
@@ -180,6 +183,7 @@ def test_q_nf_a11y_1_q_ui_cache_1_real_paging_names_follow_language_and_390_no_o
     after = log_events(page, doc_id)
     for name in ("parse", "cache_hit", "segment_request", "open"):
         assert count(after, name) == count(before, name), name
+    assert_prefetch_at_most_next(log_counts(before), log_counts(after))
     page.get_by_test_id("back-to-reader").click()
     page.get_by_test_id("screen-reader").wait_for()
     assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")

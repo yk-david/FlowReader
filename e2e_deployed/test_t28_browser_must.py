@@ -17,8 +17,15 @@ from playwright.sync_api import sync_playwright
 from conftest import RESULTS
 from t28_lib import (BODY_P, INVALID, KEY, OTHER, SAMPLE, SIZES, assert_dom_matches_key, assert_no_overflow, back_to_reader, bar_toggle,
                      block_id_by_text, close_sheet, counts, enter_original_page, events, goto, in_viewport, live, login_context, merge_evidence,
-                     new_page, ns, open_pdf, open_sheet, parses, pick_menu, pick_setting, scroll_block_to_top, select_paragraph, set_size,
+                     new_page, ns, open_pdf, open_sheet, parses, pick_menu, pick_setting, prefetch_rules, scroll_block_to_top, select_paragraph, set_size,
                      settings_panel, settle_frames, show_chrome, top_of, unique_copy, wait_status)
+
+assert_prefetch_at_most_next = prefetch_rules.assert_prefetch_at_most_next
+assert_user_log_unchanged = prefetch_rules.assert_user_log_unchanged
+assert_user_unchanged = prefetch_rules.assert_user_unchanged
+converted = prefetch_rules.converted
+is_prefetch_request = prefetch_rules.is_prefetch_request
+user_events = prefetch_rules.user_events
 
 PAIR = KEY["designated"]["figurePair"]  # fig-2, 4쪽
 TARGET = KEY["designated"]["bookmarkBlock"]  # p04-b026, 4쪽
@@ -88,7 +95,7 @@ def test_t28_k3_q_fr001_1_2_q_fr002_2_3_4_q_fr003_1_real_open_read_figure_origin
     ctx = login_context(browser, base_url, password, width)
     pg = new_page(ctx, base_url)
     reqs = []
-    pg.on("request", lambda r: reqs.append((r.method, r.url)) if "/api/" in r.url else None)
+    pg.on("request", lambda r: reqs.append((r.method, r.url)) if "/api/" in r.url and not is_prefetch_request(r) else None)
     doc, first_s = open_pdf(pg, unique_copy(tmp_path, f"must{width}"))
     wait_status(pg, "1–5쪽 준비 완료")
     assert pg.get_by_test_id("total-pages").inner_text() == "총 11쪽"
@@ -133,7 +140,7 @@ def test_t28_k3_q_fr001_1_2_q_fr002_2_3_4_q_fr003_1_real_open_read_figure_origin
     vb, cb2 = img.bounding_box(), cap.bounding_box()
     assert vb["y"] + vb["height"] > 0 and cb2["y"] < SIZES[width], (vb, cb2)
     assert [(m, u) for m, u in reqs[n0:] if m == "POST"] == []
-    assert counts(events(pg, base_url, doc)) == base
+    assert_user_unchanged(base, counts(events(pg, base_url, doc)))
     # Q-FR003-1(화면): 다음 구간 1회 → 6–10만 parse, 11쪽 0
     show_chrome(pg)
     snap = len(events(pg, base_url, doc))
@@ -142,7 +149,9 @@ def test_t28_k3_q_fr001_1_2_q_fr002_2_3_4_q_fr003_1_real_open_read_figure_origin
     wait_status(pg, "1–10쪽 준비 완료")
     next_ms = round(pg.evaluate("performance.now()") - t0)
     ev = events(pg, base_url, doc)
-    assert parses(ev[snap:]) == [(6, 10, [6, 7, 8, 9, 10])], ev[snap:]
+    # T54: 그림·버튼까지 스크롤하면 미리 준비가 먼저 변환할 수 있다. 6–10은 누가 요청했든 정확히 한 번, 사용자 요청은 결과 1건
+    assert [e["processedPages"] for e in converted(ev, 6, 10)] == [[6, 7, 8, 9, 10]], ev
+    assert [(e["start"], e["end"]) for e in user_events(ev[snap:]) if e["event"] in ("parse", "cache_hit")] == [(6, 10)], ev[snap:]
     assert not any(11 in e["processedPages"] for e in ev if e["event"] == "parse")
     assert_dom_matches_key(pg, set(range(1, 11)))
     assert_no_overflow(pg, width)
@@ -172,7 +181,8 @@ def test_t28_k3_q_fr001_3_real_invalid_inputs_show_reason_and_reselect(browser, 
         seen[name] = up.value.status
         if name == "no-text-layer.pdf":
             doc = up.value.json()["documentId"]
-            assert counts(events(pg, base_url, doc))["parse"] == 0  # Docling 호출 0
+            now = counts(events(pg, base_url, doc))
+            assert now["parse"] == 0 and now["prefetched"] == []  # Docling 호출 0
     assert seen["not-a-pdf.pdf"] == 415 and seen["no-text-layer.pdf"] == 201
     assert pg.page_errors == []
     REC[f"fr001_3_{width}"] = seen
@@ -211,16 +221,16 @@ def test_t28_k3_q_fr004_1_2_3_real_bookmark_add_go_remove_reload_other_pdf_no_pa
     close_sheet(pg)
     bar_toggle(pg, bid)
     assert_no_overflow(pg, width)
-    assert events(pg, base_url, doc) == base  # Q-FR004-3: 저장·목록·이동·해제 동안 로그 증가 0
+    assert_user_log_unchanged(base, events(pg, base_url, doc))  # Q-FR004-3: 저장·목록·이동·해제 동안 사용자 요청 로그 증가 0, 미리 준비는 바로 다음 창 1건 이하(T54)
     # Q-FR004-2: 설정 3종을 바꾼 뒤 새로고침 → 같은 파일 재선택 → 목록 1건 → 이동 → 같은 문단(정답표 글자), [1–5] 밖 요청 0
     settings_panel(pg)
     pick_setting(pg, "font-group", "serif")
     set_size(pg, 24)
     pick_setting(pg, "lh-group", "2")
     close_sheet(pg)
-    snap = len(events(pg, base_url, doc))
+    snap = events(pg, base_url, doc)
     posts = []
-    pg.on("request", lambda r: posts.append(r.post_data_json) if r.method == "POST" and r.url.endswith("/segments") else None)
+    pg.on("request", lambda r: posts.append(r.post_data_json) if r.method == "POST" and r.url.endswith("/segments") and not is_prefetch_request(r) else None)
     pg.reload()
     pg.get_by_test_id("app-root").wait_for()
     assert open_pdf(pg, SAMPLE)[0] == doc
@@ -233,7 +243,9 @@ def test_t28_k3_q_fr004_1_2_3_real_bookmark_add_go_remove_reload_other_pdf_no_pa
     pg.get_by_test_id("bookmark-go").click()
     pg.wait_for_function("(id) => { const e=[...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].find(x=>x.dataset.blockId===id); const r=e.getBoundingClientRect(); return r.top>=0 && r.top<innerHeight; }", arg=bid)
     assert ns(pg.evaluate("(id) => [...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].find(x => x.dataset.blockId === id).textContent", bid)) == ns(TARGET["text"])
-    new = events(pg, base_url, doc)[snap:]
+    now = events(pg, base_url, doc)
+    assert_prefetch_at_most_next(counts(snap), counts(now))
+    new = user_events(now)[len(user_events(snap)):]
     assert all(e.get("end", 0) <= 5 for e in new) and all((s, e) == (1, 5) for s, e, _ in parses(new)), new
     assert [(p["startPage"], p["endPage"]) for p in posts] == [(1, 5)]
     assert_no_overflow(pg, width)
@@ -303,7 +315,7 @@ def test_t28_k3_q_ui001_2_q_ui002_2_q_ui003_2_q_ui_cache_1_real_five_settings_sa
         settle_frames(pg, 3)
         errs[name] = round(abs(top_of(pg, bid) - top0), 2)
         assert errs[name] <= 2, (name, errs)
-        assert counts(events(pg, base_url, doc)) == base, name
+        assert_user_unchanged(base, counts(events(pg, base_url, doc)), name)
     close_sheet(pg)
     assert pg.evaluate("[...document.querySelectorAll('[data-testid=reader-body] [data-block-id]')].map(e => e.textContent)") == texts0
     # DEC-152: 읽기 화면에서 바꾼 뒤 원본 왕복 → 원본은 바뀐 테마·언어, 복귀 같은 블록, 변환 0
@@ -313,7 +325,7 @@ def test_t28_k3_q_ui001_2_q_ui002_2_q_ui003_2_q_ui_cache_1_real_five_settings_sa
     back_to_reader(pg)
     assert in_viewport(pg, bid)
     errs["afterOriginal"] = round(abs(top_of(pg, bid) - top0), 2)
-    assert counts(events(pg, base_url, doc)) == base
+    assert_user_unchanged(base, counts(events(pg, base_url, doc)))
     # 새로고침 복원(5설정)
     pg.reload()
     pg.get_by_test_id("app-root").wait_for()
@@ -354,7 +366,7 @@ def test_t28_k3_q_ui003_1_q_ui004_1_q_ui005_1_real_defaults_steps_and_reset(brow
         assert abs(p["lh"] - 18 * float(v)) < 0.1 and abs(c["lh"] - 16.2 * float(v)) < 0.1, (v, p, c)
     pg.get_by_test_id("lh-reset").click()
     assert abs(style(pg, BODY_P)["lh"] - 28.8) < 0.1
-    assert counts(events(pg, base_url, doc)) == base
+    assert_user_unchanged(base, counts(events(pg, base_url, doc)))
     assert pg.page_errors == []
     ctx.close()
 
@@ -384,7 +396,7 @@ def test_t28_k3_q_ui005_2_q_fr002_2_real_40_combos_no_overflow_clip_overlap(brow
                 n += 1
     assert n == 40
     close_sheet(pg)
-    assert counts(events(pg, base_url, doc)) == base
+    assert_user_unchanged(base, counts(events(pg, base_url, doc)))
     assert pg.page_errors == []
     REC[f"ui005_2_{width}_{lang}_{theme}"] = {"combos": n, "problems": 0}
     ctx.close()

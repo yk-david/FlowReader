@@ -15,6 +15,7 @@ from playwright.sync_api import sync_playwright
 
 from conftest import MENU_TRIGGER, close_menu, open_menu, set_lang, set_theme
 from test_t14_design import CONTRAST_JS, counts, find_target, scroll_block_to, settle, top_of
+from prefetch_rules import assert_prefetch_at_most_next, assert_user_unchanged, converted, is_prefetch_request, log_counts, user_delta, user_events, watch_prefetch
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -373,7 +374,7 @@ def test_dr03_t22_k4_real_theme_lang_via_popover_keeps_block_position_and_log(br
         assert pg.evaluate("document.activeElement && document.activeElement.dataset.testid") in ("theme-menu-trigger", "lang-menu-trigger")
     assert pg.evaluate("document.querySelector('[data-testid=reader-body]').innerText") == text0
     assert pg.evaluate("[...document.querySelectorAll('[data-testid=reader-body] section.page')].map(e => e.dataset.page).join(',')") == pages0  # 준비 구간 유지
-    assert counts(pg, doc) == base
+    assert_user_unchanged(base, counts(pg, doc))
     assert pg.page_errors == []
     pg.context.close()
 
@@ -499,7 +500,7 @@ def fixed_rect(pg, tid_):
 
 def counts23(pg, doc):
     ev = pg.request.get(f"http://127.0.0.1:5173/api/documents/{doc}/log").json()["events"]
-    return {k: sum(1 for e in ev if e["event"] == k) for k in ("parse", "cache_hit", "segment_request", "open")}, ev
+    return log_counts(ev), ev  # T54: 사용자 요청 수 + 미리 준비로 변환한 창
 
 
 # ------------------------------------------------------------------------------------------------
@@ -769,9 +770,11 @@ def test_dr03_t23_k7_k13_real_segment_chips_and_next_from_sheet_logs(browser, co
     """K7: 칩 = 구간 칸, 상태 글자, 준비된 칩 → segment_request + cache_hit만(parse 0), 다음 구간(시트)은 누를 때만 6–10 1회, 11쪽 parse 0, 칩 [11] → 11만.
     K13: 칩 이동 착지 블록이 상단 바 아래."""
     pg = new_page(browser, 390, "light", "ko")
+    asked = watch_prefetch(pg)
     doc = open23(pg, copy_pdf)
     base, ev0 = counts23(pg, doc)
-    assert not any(e["event"] == "parse" and e["end"] >= 6 for e in ev0)  # 열기만으로 6쪽 이후 변환 0
+    # 열기만으로 6쪽 이후 변환 0: 사용자 요청 변환 0 + 이 화면이 보낸 미리 준비 요청 0(앞선 테스트의 미리 준비는 같은 서버 로그에 남아 있을 수 있다, C-09)
+    assert not any(e["event"] == "parse" and e["end"] >= 6 for e in user_events(ev0)) and asked == []
     sheet = open_sheet(pg, "segments")
     chips = pg.evaluate("[...document.querySelectorAll('[data-testid=segment-chip]')].map(c => ({ start: c.dataset.start, state: c.dataset.state, text: c.innerText.replace(/\\n/g, '|') }))")
     assert chips == [{"start": "1", "state": "ready", "text": "1–5쪽|준비 완료"}, {"start": "6", "state": "pending", "text": "6–10쪽|요청 대기"}, {"start": "11", "state": "pending", "text": "11쪽|요청 대기"}], chips
@@ -789,9 +792,13 @@ def test_dr03_t23_k7_k13_real_segment_chips_and_next_from_sheet_logs(browser, co
     assert t1 >= pg.evaluate("document.querySelector('.app-top').getBoundingClientRect().bottom") - 1  # K13 착지(잠금 중 표시 상태)
     assert chrome_state(pg) == "shown"
     c1, _ = counts23(pg, doc)
-    assert {k: c1[k] - base[k] for k in c1} == {"parse": 0, "cache_hit": 1, "segment_request": 1, "open": 0}
+    assert user_delta(base, c1) == {"parse": 0, "cache_hit": 1, "segment_request": 1, "open": 0}
+    assert_prefetch_at_most_next(base, c1)
     # 다음 구간(시트 버튼): 요청 중 두 다음 구간 버튼·칩 비활성, 끝나면 6–10만 1회
     def hold(route):
+        if is_prefetch_request(route.request):  # T54: 미리 준비 요청은 붙잡거나 바꾸지 않고 서버로 보낸다
+            route.continue_()
+            return
         pg.wait_for_timeout(1500)
         route.continue_()
     pg.route("**/segments", hold)
@@ -806,15 +813,18 @@ def test_dr03_t23_k7_k13_real_segment_chips_and_next_from_sheet_logs(browser, co
     assert c2["segment_request"] - c1["segment_request"] == 1 and c2["open"] == c1["open"]
     assert (c2["parse"] - c1["parse"]) + (c2["cache_hit"] - c1["cache_hit"]) == 1
     assert all(set(e["processedPages"]) <= set(range(6, 11)) for e in ev2[len(ev0):] if e["event"] == "parse")
-    assert not any(e["event"] == "parse" and 11 in e["processedPages"] for e in ev2)  # 11쪽 parse 0
+    assert [e["processedPages"] for e in converted(ev2, 6, 10)] == [[6, 7, 8, 9, 10]]  # 누가 요청했든 6–10 변환은 이 서버에서 한 번뿐
+    assert not any(e["event"] == "parse" and 11 in e["processedPages"] for e in user_events(ev2))  # 사용자 요청 11쪽 parse 0
+    assert_prefetch_at_most_next(c1, c2)
     assert pg.locator('[data-testid="segment-chip"][data-start="6"]').get_attribute("data-state") == "ready"
     # 칩 [11] → 11쪽만
     pg.locator('[data-testid="segment-chip"][data-start="11"]').click()
     pg.get_by_test_id("segment-status").filter(has_text="1–11쪽").wait_for(timeout=240_000)  # SLOW: 사본 11쪽 첫 변환
     c3, ev3 = counts23(pg, doc)
-    new = [e for e in ev3[len(ev2):] if e["event"] in ("parse", "cache_hit")]
+    new = [e for e in user_events(ev3)[len(user_events(ev2)):] if e["event"] in ("parse", "cache_hit")]
     assert [(e["start"], e["end"]) for e in new] == [(11, 11)], new
     assert c3["segment_request"] - c2["segment_request"] == 1
+    assert_prefetch_at_most_next(c2, c3)
     assert pg.page_errors == []
     pg.context.close()
 
@@ -884,7 +894,7 @@ def test_dr03_t23_k8_k9_k13_real_bookmark_sheet_settings_sheet_and_landing(brows
     pg.get_by_test_id("sheet-done").click()
     pg.get_by_test_id("sheet-settings").wait_for(state="detached")
     c1, _ = counts23(pg, doc)
-    assert c1 == base  # 설정 변경·북마크·이동 동안 변환 로그 증가 0
+    assert_user_unchanged(base, c1)  # 설정 변경·북마크·이동 동안 변환 로그 증가 0
     # K13 원본 복귀 착지
     scroll_block_to(pg, f'[data-block-id="{bid}"]', 0)
     bpage = pg.evaluate("(id) => [...document.querySelectorAll('[data-testid=\"reader-body\"] [data-block-id]')].find(x => x.dataset.blockId === id).dataset.page", bid)
@@ -998,7 +1008,7 @@ def test_dr03_t23_k12_real_40_combos_with_badge_figure_chip_page_head_and_dock(b
     worst["bottom"] = last
     MEASURE23[f"k12-{theme}-{lang}-{width}"] = {"combos": n, "readerBodyClientWidth": pg.evaluate("document.querySelector('[data-testid=reader-body]').clientWidth"), **worst}
     c1, _ = counts23(pg, doc)
-    assert c1 == base
+    assert_user_unchanged(base, c1)
     assert pg.page_errors == []
     pg.context.close()
 
@@ -1213,7 +1223,7 @@ def test_dr03_t24_k1_k2_k3_k4_k5_k8_k13_real_original_top_line_pill_stage_and_ta
     pg.get_by_test_id("back-to-reader").click()
     pg.get_by_test_id("screen-reader").wait_for()
     c1, _ = counts23(pg, doc)
-    assert c1 == base, (c1, base)
+    assert_user_unchanged(base, c1)
     assert pg.page_errors == []
     MEASURE24[f"{theme}-{lang}-{width}"] = meas
     pg.context.close()
@@ -1288,7 +1298,7 @@ def test_dr03_t24_k6_real_theme_lang_changed_in_reader_then_original_roundtrip_k
     status1 = pg.get_by_test_id("segment-status").inner_text()
     assert re.search(r"1–5", status0) and re.search(r"1–5", status1), (status0, status1)  # 준비 구간 유지
     c1, _ = counts23(pg, doc)
-    assert c1 == base, (c1, base)
+    assert_user_unchanged(base, c1)
     # 새로고침 복원
     pg.reload()
     pg.get_by_test_id("app-root").wait_for()

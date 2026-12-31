@@ -22,6 +22,7 @@ from playwright.sync_api import sync_playwright
 from conftest import _stop_backend, _wait, bar_toggle, open_sheet, close_sheet, settle_frames
 from test_dr03_immersive import hits, no_overflow
 from test_t14_design import CONTRAST_JS
+from prefetch_rules import is_prefetch_request, user_events
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "samples"
@@ -379,14 +380,14 @@ def test_t26_k1_k2_k3_k4_k5_k7_real_save_list_reopen_after_restart_reupload_book
 
     # --- K4: 11쪽 요청 → segments 404 → POST /api/documents 1 → segments 재시도 1, 서버 로그 open 1·segment_request(11) 1·parse(11) 1, 1–10 parse 0
     resp = []
-    pg.on("response", lambda r: resp.append((r.request.method, r.url.replace(BASE, ""), r.status)) if "/api/documents" in r.url else None)
+    pg.on("response", lambda r: resp.append((r.request.method, r.url.replace(BASE, ""), r.status)) if "/api/documents" in r.url and not is_prefetch_request(r.request) else None)  # T54: 버튼까지 스크롤할 때 나가는 미리 준비(404 뒤 중단)는 세지 않는다
     next_segment(pg, "1–11쪽 준비 완료")
     seq = [x for x in resp if not x[1].endswith("/log")]
     assert seq == [("POST", f"/api/documents/{doc_id}/segments", 404), ("POST", "/api/documents", 201), ("POST", f"/api/documents/{doc_id}/segments", 200)], seq
     ev = log_counts(pg, doc_id)
     kinds = [(e["event"], e.get("start"), e.get("end")) for e in ev]
     assert sum(1 for e in ev if e["event"] == "open") == 1, kinds
-    assert [(e["start"], e["end"]) for e in ev if e["event"] == "segment_request"] == [(11, 11)], kinds
+    assert [(e["start"], e["end"]) for e in user_events(ev) if e["event"] == "segment_request"] == [(11, 11)], kinds
     assert [(e["start"], e["end"]) for e in ev if e["event"] == "parse"] == [(11, 11)], kinds
     assert [e for e in ev if e["event"] == "parse" and e["start"] <= 10] == []
     assert all(e["documentId"] == doc_id for e in ev)

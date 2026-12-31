@@ -40,6 +40,7 @@ from test_dr03_immersive import (
     wheel,
 )
 from test_t14_design import CONTRAST_JS
+from prefetch_rules import assert_user_unchanged, is_prefetch_request
 
 # 비밀번호 화면(K6)은 T25와 같은 별도 서버 구성(8011, 빌드 결과 정적 서빙)을 쓴다
 auth_server = t25.auth_server
@@ -199,7 +200,7 @@ def test_t29_k1_k2_k4_k9_k11_k15_real_original_vertical_center_no_jump_stage(bro
     doc = open23(pg, pdf)
     base, ev0 = counts23(pg, doc)
     if kind == "slide":  # 16:9 입력 첫 변환은 열기 때 1회만(이 파일만 여는 문서), 1–2쪽만
-        assert base["parse"] == 1, base
+        assert base["parse"] == 1 and base["prefetched"] == [], base
         assert all(set(e["processedPages"]) <= {1, 2} for e in ev0 if e["event"] == "parse"), ev0
     enter_original_page(pg, page_no)
     tag = f"{kind}-{theme}-{lang}-{width}"
@@ -279,7 +280,7 @@ def test_t29_k1_k2_k4_k9_k11_k15_real_original_vertical_center_no_jump_stage(bro
     pg.get_by_test_id("back-to-reader").click()
     pg.get_by_test_id("screen-reader").wait_for()
     c1, _ = counts23(pg, doc)
-    assert c1 == base, (c1, base)
+    assert_user_unchanged(base, c1)
     assert pg.page_errors == []
     MEASURE[f"k1-{tag}"] = m
     pg.context.close()
@@ -320,7 +321,7 @@ def test_t29_k3_real_zoom_scroll_top_52_covers_top_band_no_stretch_no_left_clip(
         pg.evaluate("window.scrollTo(0, 0)")
     pg.get_by_test_id("back-to-reader").click()
     pg.get_by_test_id("screen-reader").wait_for()
-    assert counts23(pg, doc)[0] == base
+    assert_user_unchanged(base, counts23(pg, doc)[0])
     pg.context.close()
 
     # 16:9 슬라이드 200%: 가로 스크롤로 오른쪽 끝 도달, 왼쪽 시작
@@ -342,7 +343,7 @@ def test_t29_k3_real_zoom_scroll_top_52_covers_top_band_no_stretch_no_left_clip(
     res["slide200"] = {"canvasRight": r["canvas"]["right"], "stageRight": r["stage"]["right"], "scrollLeft": r["stage"]["scrollLeft"], "canvasTop": r["canvas"]["top"]}
     pg.get_by_test_id("back-to-reader").click()
     pg.get_by_test_id("screen-reader").wait_for()
-    assert counts23(pg, doc)[0] == base
+    assert_user_unchanged(base, counts23(pg, doc)[0])
     MEASURE[f"k3-{width}"] = res
     pg.context.close()
 
@@ -487,7 +488,7 @@ def test_t29_k6_real_status_texts_visible_while_live_region_is_visually_hidden(b
     assert pg.get_by_test_id("segment-status").is_visible() and done in pg.get_by_test_id("segment-status").inner_text()
     # 추가 구간 준비 중 → segment-more-status + 토스트, 실패 → segment-more-error + 토스트 (가짜 응답: 실제 변환 없음)
     held_more = []
-    pg.route("**/api/documents/*/segments", lambda route: held_more.append(route))
+    pg.route("**/api/documents/*/segments", lambda route: route.continue_() if is_prefetch_request(route.request) else held_more.append(route))
     pg.get_by_test_id("sheet-next-segment").click()
     prep2 = T["preparing"].format(r=rng(lang, 6, 10))
     pg.wait_for_function("(t) => document.querySelector('[data-testid=segment-more-status]')?.textContent.includes(t)", arg=prep2)
