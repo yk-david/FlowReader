@@ -97,7 +97,7 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 {"ts":"...","event":"parse_failed","documentId":"...","start":6,"end":10,"code":"...","source":"prefetch"}
 {"ts":"...","event":"prefetch_skipped","documentId":"...","start":6,"end":10,"code":"busy","source":"prefetch"}
 ```
-`open`(열기·쪽수 조회)과 `parse`(실제 변환)는 별도 이벤트다 (PRD 5.2). 이벤트는 `open`·`segment_request`·`parse`·`cache_hit`·`parse_failed`·`prefetch_skipped`(T54) 6종이고 허용 키는 `ts`·`event`·`documentId`·`totalPages`·`start`·`end`·`inputPages`·`processedPages`·`parserVersion`·`elapsedMs`·`blockCount`·`skippedItems`·`code`·`source` 14개뿐이다(블록 텍스트·PDF 원문 없음, DEC-055·385). `source`(`"user"`|`"prefetch"`)는 `open`을 뺀 이벤트에 항상 쓰고, 없는 옛 줄은 `user`로 읽는다. 합쳐진 요청은 변환을 맡은 쪽의 `source`로 `parse`를, 기다린 쪽의 `source`로 `cache_hit`를 남긴다. `prefetch_skipped`의 `code`는 건너뛴 이유다. `elapsedMs`에는 직렬화 락 대기 시간이 포함된다.
+`open`(열기·쪽수 조회)과 `parse`(실제 변환)는 별도 이벤트다 (PRD 5.2). 이벤트는 `open`·`segment_request`·`parse`·`cache_hit`·`parse_failed`·`prefetch_skipped`(T54) 6종이고 허용 키는 `ts`·`event`·`documentId`·`totalPages`·`start`·`end`·`inputPages`·`processedPages`·`parserVersion`·`elapsedMs`·`blockCount`·`skippedItems`·`code`·`source` 14개뿐이다(블록 텍스트·PDF 원문 없음, DEC-055·385). `source`(`"user"`|`"prefetch"`)는 `open`을 뺀 이벤트에 항상 쓰고, 없는 옛 줄은 `user`로 읽는다. 합쳐진 요청은 변환을 맡은 쪽의 `source`로 `parse`를, 기다린 쪽의 `source`로 `cache_hit`를 남긴다. `prefetch_skipped`의 `code`는 건너뛴 이유다. `segment_request`의 `code:"not_cached"`는 결과만 확인하는 되읽기(`cachedOnly`)에서 결과가 없어 변환 없이 끝났다는 뜻이다(T40, DEC-452). `elapsedMs`에는 직렬화 락 대기 시간이 포함된다.
 
 **서버 준비 기록(T53, DEC-383)**: `<세션 폴더>/server.log.jsonl`(문서 폴더 밖, append 전용). 이벤트 `warm_start`·`warm_ready`·`warm_failed`, 허용 키 `ts`·`event`·`trigger`(`"warmup"`|`"segment"`)·`elapsedMs`·`code`. 문서 ID·파일 이름·경로·예외 문자열은 남기지 않는다. 문서별 ConvertLog와 별개다.
 
@@ -120,6 +120,7 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | `POST /api/documents` | multipart `file` | `201 Document` | 저장·쪽수·식별자만. **파서 호출 금지.** 같은 바이트면 같은 `documentId`(재업로드 허용) |
 | `POST /api/documents/{id}/segments` | `{startPage, endPage, purpose?}` | `200 Segment` | 멱등. 캐시 적중 시 `cacheHit:true`, 파서 미호출. 범위가 총 쪽수를 넘으면 잘라서 처리, 시작이 총 쪽수를 넘으면 `400`. `purpose`는 `"user"`(기본)·`"prefetch"`, 다른 값은 `400 range_invalid` |
 | 〃 `purpose:"prefetch"` (T54, DEC-385) | `{startPage, endPage, purpose}` | `200 {documentId, startPage, endPage, status: "done", cacheHit}` 또는 `200 {…, status: "skipped", reason}` | 블록을 돌려주지 않는다. 첫 창이 아닌 정확한 5쪽 창만(`400`, 마지막 창은 끝 쪽이 총 쪽수와 같아야 함, DEC-433). `reason`: `disabled`(`FLOWREADER_PREFETCH=0`)·`not_adjacent`(앞 창이 이 서버 세션에서 사용자 요청으로 `done`된 적 없음)·`busy`(서버 어느 문서든 변환 중, 락을 기다리지 않음). 실패는 사용자 경로와 같은 상태·`error`, 캐시하지 않음. 마지막 접근 갱신 |
+| 〃 `cachedOnly:true` (T40, DEC-450·451) | `{startPage, endPage, cachedOnly}` | 결과가 있으면 `200 Segment`(`cacheHit:true`), 없으면 `200 {documentId, startPage, endPage, status: "skipped", reason: "not_cached"}` | 화면에 이미 있는 구간의 되읽기용. 변환하지 않고 진행 중인 변환도 기다리지 않는다. 문서가 없으면 `404`. 불리언이 아니거나 `purpose:"prefetch"`와 함께면 `400`. 마지막 접근 갱신 |
 | `GET /api/documents/{id}/assets/{assetId}` | – | 이미지 바이너리 | 그림 자산 |
 | `GET /api/documents/{id}/log` | – | `{events: [...]}` | 검증 하네스용. 문서별 ConvertLog |
 | `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인. 인증 없이 공개 |
@@ -137,7 +138,7 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 오류 코드: `unsupported_file`(PDF 아님), `file_too_large`(업로드 크기 상한 초과, DEC-104), `encrypted_pdf`, `corrupt_pdf`, `no_text_layer`(구간 전체에 텍스트층 없음 → 원본 확인 안내), `range_invalid`, `parse_failed`, `document_not_found`(알 수 없거나 형식이 틀린 문서 ID, DEC-039), `internal_error`(저장소 미초기화 방어 분기, DEC-046), `not_found`·`http_<상태>`(라우트 밖 요청, DEC-045).
 HTTP 상태(T04 구현, DEC-039): `unsupported_file` 415(PDF 아님·0바이트·`file` 필드 누락) · `file_too_large` 413(업로드가 30 MiB = 31,457,280 B 초과, 크기 → 시그니처 → 쪽수 순으로 검사, DEC-104) · `corrupt_pdf` 422 · `encrypted_pdf` 422 · `document_not_found` 404 · `internal_error` 500. 구간 API(T05, DEC-048): `range_invalid` 400(정수가 아니거나 범위 밖. 끝이 총 쪽수를 넘는 것은 오류가 아니라 잘라서 처리) · `no_text_layer` 422 · `parse_failed` 500 · `asset_not_found` 404. 구간 변환 실패(`parse_failed`·`no_text_layer`)는 오류 본문이 아니라 `status:"failed"`와 `error`를 담은 Segment 본문으로 응답한다. 그 밖의 모든 오류 본문은 `{"error":{"code","message"}}`다.
 - FR-003 예외: 실패 시 `status:"failed"`와 `error`를 반환하고 캐시에 저장하지 않는다. 재시도는 같은 요청을 다시 보낸다(실패한 미리 준비는 다시 보내지 않고 사용자 요청에 맡긴다, DEC-386). 클라이언트는 `blockId` 기준으로 중복을 제거한다.
-- 동시 같은 구간 요청은 서버에서 하나로 합친다 (중복 변환 방지, 구현 시 락 한 개). 미리 준비 요청은 서버가 변환 중이면 합치지 않고 `busy`로 건너뛴다.
+- 동시 같은 구간 요청은 서버에서 하나로 합친다 (중복 변환 방지, 구현 시 락 한 개). 미리 준비 요청은 서버가 변환 중이면 합치지 않고 `busy`로 건너뛴다. `cachedOnly` 요청도 합치지 않는다. 같은 구간이 변환 중이면 `not_cached`로 바로 답한다.
 
 ## 6. 프런트엔드 구조
 

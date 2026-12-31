@@ -18,7 +18,7 @@
 - 그 이전 이력은 `docs/PROGRESS.md` 변경 기록 참고.
 
 ## 바로 다음 할 일
-1. T40 라운드 2까지 C1~C13 PASS, C14만 남음(누적 FAIL 1). P5(다시 열지 않은 화면의 칩 재변환)는 서버까지 고치기로 함(DEC-450 승인, T40.md 갱신 2). 사용자에게 DEC-451~453 확인을 받고 실행 동의를 따로 받는다.
+1. T40 라운드 2까지 C1~C13 PASS, C14만 남음(누적 FAIL 1). P5(다시 열지 않은 화면의 칩 재변환)는 서버까지 고치기로 함(DEC-450 승인, T40.md 갱신 2). 세부 계약 DEC-451~453도 승인. 사용자에게 재개 실행 동의를 받는다.
 2. 구현·평가(C15~C20, 재판정 C7~C10·C12·C13) 뒤 C14(예외 문장 되돌리기, static 한 번 더). T53 원자료 `docs/evidence/T53/deployed/`는 맥미니에만 있다.
 3. 새 기기·세션은 먼저 `git fetch`로 원격과 비교한 뒤 이 파일을 믿는다.
 
@@ -26,7 +26,7 @@
 - 열린 PR 없음. PR #50까지 병합됨(main 415697a). `feat/t40-reopen`(T40, 푸시함, PR 없음). `docs/t38-prep`은 main에 포함됨.
 
 ## 사용자에게 받을 것
-- T18분 DEC-258·259·261·262, DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200, T54분 DEC-433~442, T40분 DEC-446~448·451~453)
+- T18분 DEC-258·259·261·262, DEC-235(T33 헤더 값), DEC-226~230, 확인 대기 DEC 목록(DECISION.md 부록 B: T25분 DEC-164~176, T22분 DEC-178~184, T23분 DEC-188~192, T24분 DEC-193~196, T29분 DEC-198~200, T54분 DEC-433~442, T40분 DEC-446~448)
 
 ## 이 기기에만 있던 것 (새 기기에서 다시 준비)
 - `~/.flowreader_pw`(배포본 확인용 비밀번호 파일, 권한 600, 이 Mac에 2026-12-13 생성): 새 기기에서는 별도 터미널에서 bash `read -s -p "password: " P && (umask 077; printf %s "$P" > ~/.flowreader_pw) && unset P` / zsh `read -s "P?password: " && (umask 077; printf %s "$P" > ~/.flowreader_pw) && unset P` (Claude Code `!` 실행은 입력을 받지 못함)

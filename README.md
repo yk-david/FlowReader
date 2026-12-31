@@ -118,7 +118,7 @@ npm --prefix frontend run dev
 | --- | --- |
 | `GET /api/health` | 서버 상태와 파서 버전 확인 |
 | `POST /api/documents` | 멀티파트 `file` 업로드, 문서 ID와 총 쪽수 반환 |
-| `POST /api/documents/{id}/segments` | `startPage`, `endPage`(1부터, 양 끝 포함)로 구간 요청. `purpose: "prefetch"`는 바로 다음 한 구간 미리 준비 |
+| `POST /api/documents/{id}/segments` | `startPage`, `endPage`(1부터, 양 끝 포함)로 구간 요청. `purpose: "prefetch"`는 바로 다음 한 구간 미리 준비, `cachedOnly: true`는 이미 변환된 결과만 확인하고 없으면 변환하지 않음 |
 | `GET /api/documents/{id}/assets/{assetId}` | 추출한 그림 PNG 조회 |
 | `GET /api/documents/{id}/log` | 문서별 변환 이벤트 조회 |
 
