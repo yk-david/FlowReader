@@ -1,5 +1,6 @@
 // T27 미준비 쪽 텍스트층 읽기(DEC-149): 브라우저가 들고 있는 로컬 File을 PDF.js로 읽는다. 변환이 아니다(서버 요청·parse 0).
 // 읽은 쪽 글자는 문서별 메모리에만 둔다(저장·전송 없음).
+import { PDFJS_DATA } from "../original/pdfjsEngine";
 
 /** 쪽 글자 읽기 엔진. 실제 구현은 PDF.js, 테스트는 가짜(M)로 바꿔 넣는다. */
 export interface TextLayerSource {
@@ -22,7 +23,7 @@ export const pdfjsTextLayer: TextLayerSource = {
     const pdfjs = await import("pdfjs-dist");
     const worker = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
     pdfjs.GlobalWorkerOptions.workerSrc = worker;
-    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), ...PDFJS_DATA });
     try {
       const doc = await task.promise;
       const out = new Map<number, string>();

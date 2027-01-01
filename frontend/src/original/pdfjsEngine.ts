@@ -9,6 +9,9 @@ export function outputScale(dpr: number, cssWidth: number, cssHeight: number): n
   return Math.max(1, Math.min(dpr || 1, cap));
 }
 
+/** 글꼴을 담지 않은 PDF(특히 한중일)에 필요한 cMap·표준 글꼴. 빌드가 같은 출처에 낸다(vite.config.ts, T42). */
+export const PDFJS_DATA = { cMapUrl: "/pdfjs/cmaps/", standardFontDataUrl: "/pdfjs/standard_fonts/" } as const;
+
 // PDF.js는 원본 보기에 들어갈 때 처음 불러온다(첫 화면 번들에서 뺀다). 워커는 같은 출처의 번들 파일이다(외부 CDN 없음).
 export const pdfjsEngine: PdfEngine = {
   async load(file: File): Promise<PdfHandle> {
@@ -16,7 +19,7 @@ export const pdfjsEngine: PdfEngine = {
     const worker = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
     pdfjs.GlobalWorkerOptions.workerSrc = worker;
     const data = new Uint8Array(await file.arrayBuffer());
-    const task = pdfjs.getDocument({ data });
+    const task = pdfjs.getDocument({ data, ...PDFJS_DATA });
     const doc = await task.promise;
     return {
       numPages: doc.numPages,

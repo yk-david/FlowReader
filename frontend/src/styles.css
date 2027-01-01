@@ -21,6 +21,8 @@
   --lightbox-btn-bg: rgba(255, 255, 255, 0.12); --lightbox-btn-border: #7b8290;
   --lightbox-orig-bg: rgba(127, 169, 232, 0.22); --lightbox-orig-fg: #d8e7ff; --lightbox-orig-border: #7fa9e8;
   --fig-badge-bg: rgba(18, 20, 24, 0.78);
+  /* DR-07 §3(T42): 오프라인·준비 실패 안내 면 */
+  --warn-bg: #fef6e7; --warn-fg: #6e4200; --warn-border: #9c6309;
 }
 :root[data-theme="dark"] {
   --bg: #121315; --surface: #1c1e21; --fg: #e6e7e9; --muted: #a0a6ae;
@@ -33,6 +35,7 @@
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4); --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.55);
   --pill-glass: rgba(38, 41, 45, 0.85); --pill-fg: #e6e7e9; --dock-h: 54px;
   --toast-glass: rgba(38, 41, 45, 0.92);
+  --warn-bg: #332614; --warn-fg: #f7ca79; --warn-border: #d49a38;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -266,9 +269,34 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 .toast { position: fixed; left: 14px; right: 14px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 45; max-width: 612px; margin: 0 auto; padding: 10px 14px; border-radius: 12px; background: var(--toast-glass); color: var(--pill-fg); font-size: 14px; line-height: 1.4; box-shadow: var(--shadow-lg); pointer-events: none; transition: opacity 180ms ease-out; }
 .toast[data-state="out"] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .app[data-chrome] .app-top, .reader-dock, .toast, .original[data-bars="fixed"] .orig-top, .original[data-bars="fixed"] .orig-pill { transition: none; }
+  .app[data-chrome] .app-top, .reader-dock, .toast, .original[data-bars="fixed"] .orig-top, .original[data-bars="fixed"] .orig-pill, .original[data-bars="fixed"] .offline-banner { transition: none; }
   .sheet { animation: none; }
 }
+
+/* ---- 오프라인 배너·읽기 준비 카드·변환 불가 안내(DR-07 §4.3, T42) ---- */
+.offline-banner { margin: 8px 0 0; padding: 8px 12px; border: 1px solid var(--warn-border); border-radius: 10px; background: var(--warn-bg); color: var(--warn-fg); font-size: 12.5px; line-height: 1.45; }
+.offline-banner p, .offline-card p { margin: 0; }
+.offline-title { font-weight: 700; }
+/* 읽기 화면: 본문 여백 66px 안에서 상단 바(52px) 8px 아래로 올리고, 본문과는 기존 간격(66 - 52)을 둔다 */
+.app[data-chrome] .offline-banner { margin: -6px 0 14px; }
+/* 원본 보기: 배너가 자리를 차지하고(캔버스와 겹치지 않음) 스크롤해도 상단 1줄 아래에 붙는다. 상단이 숨으면 함께 나간다 */
+.original[data-bars="fixed"][data-banner] { display: flex; flex-direction: column; min-height: 100dvh; }
+.original[data-bars="fixed"] .offline-banner { position: sticky; top: calc(52px + 8px); z-index: 24; margin: calc(52px + 8px) 8px 8px; transition: transform 180ms ease-out; }
+.original[data-chrome="hidden"] .offline-banner { transform: translateY(calc(-105% - 60px)); }
+.original[data-bars="fixed"][data-banner] .orig-scroll { flex: 1 0 auto; min-height: 0; padding-top: 0; }
+.original[data-bars="fixed"][data-banner] > [data-testid="original-error"], .original[data-bars="fixed"][data-banner] > [data-testid="original-loading"] { margin-top: 0; }
+.offline-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 13px; line-height: 1.45; }
+.offline-card[data-state="failed"] { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-fg); }
+.offline-card-text { flex: 1 1 auto; min-width: 0; }
+.offline-card-desc { font-size: 12px; color: var(--muted); }
+.offline-card[data-state="failed"] .offline-card-desc { color: inherit; }
+.offline-card button { flex: none; min-width: 44px; }
+.offline-card .offline-retry { border-color: var(--accent); background: var(--sel-bg); color: var(--accent-ink); }
+.offline-badge { flex: none; display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--sel-bg); color: var(--accent-ink); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.offline-badge[data-state="notReady"] { background: var(--tint); color: var(--muted); }
+.inline-alert { flex: 1 1 100%; margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--warn-border); border-radius: 10px; background: var(--warn-bg); color: var(--warn-fg); font-family: var(--ui); font-size: 13px; line-height: 1.5; }
+/* 읽기 화면에서는 하단 독(아래 여백 포함 74px, 토스트와 같은 값)에 가리지 않는 곳까지 올린다 */
+.notext .inline-alert, .segment-panel .inline-alert { scroll-margin-bottom: calc(74px + env(safe-area-inset-bottom)); }
 
 /* ---- 본문 그림 라이트박스(앨범 뷰, DR-05 §4·§5, T30) ---- */
 /* 열려 있는 동안 문서 스크롤 잠금. 본문 폭이 바뀌지 않게(블록 위치 변화 0) 스크롤바 자리는 열기 전 일반 스크롤바가 폭을 차지했을 때

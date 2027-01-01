@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Api } from "../api/client";
-import { ApiError, defaultApi, errorKey, isOffline, retryTransient } from "../api/client";
+import { ApiError, defaultApi, errorKey, isOffline, retryTransient, sleep } from "../api/client";
 import type { Block } from "../api/types";
 import { BookmarkList } from "../bookmarks/BookmarkList";
 import { SelectionBar } from "../bookmarks/SelectionBar";
@@ -20,7 +20,7 @@ import { SegmentChips, SegmentPanel } from "../reader/SegmentPanel";
 import { gapRanges, mergeSegments, pendingSlots, slots, windowOf, windowState } from "../reader/session";
 import { normalize, tooShort } from "../search/normalize";
 import { findTarget, runSearch, type SearchHit } from "../search/search";
-import { SearchSheet, searchStatusText, type SearchState } from "../search/SearchSheet";
+import { hitKey, SearchSheet, searchStatusText, type SearchState } from "../search/SearchSheet";
 import { createTextLayerCache, pdfjsTextLayer, type TextLayerSource } from "../search/textLayer";
 import { useKeepAwake, useTrackedApi } from "../reader/useKeepAwake";
 import { useOpenDocument } from "../reader/useOpenDocument";
@@ -29,8 +29,10 @@ import { ReadingSettings } from "../settings/ReadingSettings";
 import { SettingsControls } from "../settings/SettingsControls";
 import { BottomSheet } from "../ui/BottomSheet";
 import { BackIcon, BookIcon, SearchIcon } from "../ui/icons";
+import { KeepPlace, OfflineBanner, readinessKey } from "../ui/OfflineNotices";
 import { useImmersiveChrome } from "../ui/useImmersiveChrome";
 import { AuthScreen } from "./AuthScreen";
+import { defaultServiceWorker, useOfflineSetup, useOnline } from "./offline";
 import { OpenScreen } from "./OpenScreen";
 import { useWarmup } from "./useWarmup";
 
@@ -43,24 +45,36 @@ const SHEET_OPENER: Record<AnySheet, string> = { segments: "dock-segments", book
 const SHEET_TESTID: Record<AnySheet, string> = { segments: "sheet-segments", bookmarks: "sheet-bookmarks", settings: "sheet-settings", search: "sheet-search" };
 export const TOAST_MS = 2400; // 시각 토스트 표시 시간(DR-03 §5)
 const TOAST_FADE_MS = 200; // 사라짐 전환 뒤 DOM에서 뺀다(T23)
+/** 서버 파서 버전을 이만큼 기다린 뒤에는 저장 목록을 먼저 보인다(T42: 서버가 답하지 않아도 저장 문서를 막지 않음). */
+export const LIBRARY_WAIT_MS = 3000;
+
+/**
+ * 접근 확인 상태. `offline`·`unverified`는 인증 성공이 아니다(DEC-279): 저장된 문서만 읽을 수 있고, 서버는 요청마다 따로 401을 준다.
+ * `offline` = 확인이 네트워크 오류로 끝남, `unverified` = 그 밖의 이유로 확인하지 못함(구버전 서버 등) 또는 연결만 돌아옴.
+ */
+type Auth = "unknown" | "required" | "ok" | "offline" | "unverified";
+
+/** 오프라인이라 보내지 않은 조작의 자리(DEC-416 (가): 화면에 하나). */
+type Blocked = "file" | "panel" | "segments" | `library:${string}` | `gap:${number}` | `search:${string}` | `bookmarks:${string}`;
 
 // 화면 전환은 라우터 없이 메모리 상태로 한다(DEC-060). 원본 왕복 상태(trip)도 메모리에만 둔다(DEC-065).
-export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, textLayer = pdfjsTextLayer }: { api?: Api; pdf?: PdfEngine; library?: Library; textLayer?: TextLayerSource } = {}) {
+export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, textLayer = pdfjsTextLayer, serviceWorker = defaultServiceWorker }: { api?: Api; pdf?: PdfEngine; library?: Library; textLayer?: TextLayerSource; serviceWorker?: ServiceWorkerContainer } = {}) {
   const t = useT();
   const [screen, setScreen] = useState<Screen>("open");
   // 알림 문구는 상태에서 매번 계산한다: 언어를 바꾸면 알림도 선택 언어로 바뀐다
-  const [source, setSource] = useState<"none" | "screen" | "session" | "bookmark" | "auth" | "library" | "search">("none");
+  const [source, setSource] = useState<"none" | "screen" | "session" | "bookmark" | "auth" | "library" | "search" | "offline" | "blocked" | "readiness">("none");
   const { client, contact } = useTrackedApi(api ?? defaultApi); // 성공 응답 시각을 남긴다(읽는 동안 깨워 두기, DEC-431)
   const { session, open, requestMore, openSaved, forgetSaved, saveFailed, assetSrcs } = useOpenDocument(client, library);
   // T26(DEC-158): 이 기기에 저장된 PDF 목록. null = 아직 읽지 않음(시작 때 파서 버전 무효화가 끝난 뒤 읽는다)
   const [libItems, setLibItems] = useState<LibraryEntry[] | null>(null);
   const [libReady, setLibReady] = useState(false);
+  const [libChecked, setLibChecked] = useState(false);
   const serverParser = useRef<string | null>(null); // 시작 때 `/api/health`에서 받은 parserVersion
   // 목록이 비어 있으면 목록 카드를 그리지 않는다(문서 열기 첫 화면 높이 유지). 마지막 항목을 지운 직후에만 같은 자리에 "없음" 글자를 둔다
   const [libEmptied, setLibEmptied] = useState(false);
   const [libNote, setLibNote] = useState<{ kind: "deleted"; name: string } | { kind: "saveFailed" } | { kind: "failed" } | null>(null);
   // T25(DEC-155): 비밀번호 화면. 확인 전("unknown")과 인증 불필요("ok")는 지금 화면 그대로 보인다(비밀번호 미설정 = 1차와 같음).
-  const [auth, setAuth] = useState<"unknown" | "required" | "ok">(client.getSession ? "unknown" : "ok");
+  const [auth, setAuth] = useState<Auth>(client.getSession ? "unknown" : "ok");
   const [authError, setAuthError] = useState<string | null>(null); // 비밀번호 화면의 글자 안내(auth_failed·auth_required·network 등)
   const sessionCheck = useRef(0); // 진행 중인 세션 확인의 번호. 로그인에 성공하면 올려서 남은 확인·재시도를 버린다(T53)
   // T53(DEC-384): 서버 준비. 401이면 비밀번호 화면으로(오류 문구 없이 auth.required 안내만)
@@ -68,6 +82,20 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
     setAuth("required");
     setSource("auth");
   });
+  // T42(DEC-279·389): 오프라인 = 기기가 끊겼거나, 시작 때 서버에 끝내 닿지 못함. 오프라인 읽기 준비는 인증이 확인된 뒤에만 등록한다
+  const online = useOnline();
+  const offline = !online || auth === "offline";
+  const setup = useOfflineSetup(serviceWorker, auth === "ok" ? "register" : auth === "offline" || auth === "unverified" ? "attach" : "none");
+  const [blocked, setBlocked] = useState<Blocked | null>(null);
+  useEffect(() => {
+    if (online) setAuth((cur) => (cur === "offline" ? "unverified" : cur)); // 연결이 돌아온 것은 인증이 아니다. 세션을 자동으로 다시 묻지 않는다(DEC-384)
+  }, [online]);
+  useEffect(() => {
+    contact.onServed = () => setAuth((cur) => (cur === "offline" || cur === "unverified" ? "ok" : cur));
+    return () => {
+      contact.onServed = null;
+    };
+  }, [contact]);
   const [readPage, setReadPage] = useState(1); // 읽은 위치: 뷰포트 상단 블록의 쪽
   const [scrollTo, setScrollTo] = useState<number | null>(null); // 구간 이동 뒤 스크롤할 쪽
   const documentId = session.document?.documentId ?? null;
@@ -96,7 +124,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   const total = session.document?.totalPages;
   const prefetch = usePrefetch({
     api: client,
-    enabled: readerReady,
+    enabled: readerReady && auth !== "offline", // 서버에 닿지 못해 오프라인으로 본 동안에도 보내지 않는다(T42 C14)
     keep: session.phase === "ready" && screen !== "open",
     file: session.file,
     documentId,
@@ -138,8 +166,31 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   useEffect(() => {
     if (screen !== "reader") setSheet(null);
   }, [screen]);
+  // 변환 불가 안내는 화면·문서를 바꾸거나 그 시트를 닫으면 사라진다. 연결이 돌아온 것만으로는 지우지 않는다(DEC-416 (가))
+  useEffect(() => setBlocked(null), [screen, session.file]);
+  useEffect(() => {
+    setBlocked((cur) => (cur && /^(segments|search|bookmarks)/.test(cur) && !cur.startsWith(sheet ?? "-") ? null : cur));
+  }, [sheet]);
+  // 오프라인이 되면 한 번 알린다. 읽는 중에는 토스트로도 보인다(DEC-416 (다))
+  useEffect(() => {
+    if (offline) setSource("offline");
+  }, [offline]);
+  // 준비 상태는 카드가 있는 문서 열기 화면에서 바뀔 때만 알린다. 처음 나타난 상태와 파일을 여는 중의 알림은 건드리지 않는다
+  const readiness = setup.state;
+  const lastReadiness = useRef(readiness);
+  useEffect(() => {
+    const before = lastReadiness.current;
+    lastReadiness.current = readiness;
+    if (before && readiness && before !== readiness && screen === "open" && session.phase !== "uploading" && session.phase !== "preparing") setSource("readiness");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readiness]);
+  // 준비한 파일이 그 사이 지워졌는지: 문서 열기로 올 때, 연결이 바뀔 때 다시 본다
+  const refreshSetup = setup.refresh;
+  useEffect(() => {
+    if (screen === "open") refreshSetup();
+  }, [screen, offline, refreshSetup]);
 
-  // 시작 때 한 번 `GET /api/session`(일시 오류는 조용히 다시 시도, T53 DEC-384). 끝내 실패(네트워크·구버전 서버)하면 제한 없음으로 보고, 이후 401이 오면 그때 비밀번호 화면으로 간다.
+  // 시작 때 한 번 `GET /api/session`(일시 오류는 조용히 다시 시도, T53 DEC-384). 끝내 실패하면 인증 성공으로 보지 않고 저장 문서 읽기만 연 채(네트워크 오류면 오프라인 표시, DEC-279), 이후 401이 오면 그때 비밀번호 화면으로 간다.
   // 인증됨·인증 불필요가 확인된 직후에만 서버 준비를 한 번 시작한다. 세션 확인이 실패하면 시작하지 않는다.
   useEffect(() => {
     if (!client.getSession) return;
@@ -156,9 +207,10 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
           startWarmup();
         }
       },
-      () => {
+      (e: unknown) => {
         if (stale()) return;
-        setAuth((cur) => (cur === "required" ? cur : "ok")); // 재시도하는 동안 다른 요청의 401로 뜬 비밀번호 화면은 닫지 않는다
+        const unreachable = isOffline() || (e instanceof ApiError && e.code === "network");
+        setAuth((cur) => (cur === "required" ? cur : unreachable ? "offline" : "unverified")); // 재시도하는 동안 다른 요청의 401로 뜬 비밀번호 화면은 닫지 않는다
         if (isOffline()) startWarmup(); // 요청 없이 상태만 offline으로 둔다
       },
     );
@@ -172,12 +224,15 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
     if (!library.enabled) return;
     let alive = true;
     void (async () => {
-      const v = await library.parserVersion();
-      if (v) {
+      const checked = library.parserVersion().then(async (v) => {
+        if (!v) return;
         serverParser.current = v;
         await library.store.invalidate(v);
-      }
+      });
+      await Promise.race([checked, sleep(LIBRARY_WAIT_MS)]);
       if (alive) setLibReady(true);
+      await checked;
+      if (alive) setLibChecked(true); // 늦게 끝났으면 목록을 다시 읽는다
     })();
     return () => {
       alive = false;
@@ -190,7 +245,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   // 문서 열기 화면이 보일 때마다 목록을 다시 읽는다(읽는 동안 저장된 구간이 "준비" 글자에 반영된다)
   useEffect(() => {
     if (library.enabled && libReady && screen === "open") void reloadLibrary();
-  }, [library, libReady, screen, reloadLibrary, session.phase]);
+  }, [library, libReady, libChecked, screen, reloadLibrary, session.phase]);
   useEffect(() => {
     if (screen !== "open") setLibEmptied(false);
   }, [screen]);
@@ -200,7 +255,25 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
     setLibNote({ kind: "saveFailed" });
     setSource("library");
   }, [saveFailed]);
+  const block = (at: Blocked) => {
+    setBlocked(at);
+    setSource("blocked");
+  };
+  /** 오프라인이면 보내지 않고 누른 자리에 이유를 보인다(DEC-389). 보내도 되면 앞의 안내를 지운다. */
+  const canSend = (at: Blocked): boolean => {
+    if (isOffline()) {
+      block(at);
+      return false;
+    }
+    setBlocked(null);
+    return true;
+  };
+  const isHeld = (page: number) => session.segments.some((g) => g.startPage <= page && page <= g.endPage);
+  const onPickFile = (file: File) => {
+    if (canSend("file")) void open(file); // 선택 창을 연 사이 끊겼으면 보내지 않는다(DEC-414)
+  };
   const onOpenSaved = async (e: LibraryEntry) => {
+    if (e.ready.length === 0 && !canSend(`library:${e.documentId}`)) return; // 저장된 구간이 없으면 다시 올려 변환해야 한다
     const r = await openSaved(e.documentId, serverParser.current);
     if (r === "restored") {
       setScreen("reader"); // 이미 읽기 상태(phase ready)였어도 화면을 바꾼다
@@ -360,6 +433,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   const onRequest = useCallback(
     async (start: number, end: number, scroll: boolean): Promise<boolean> => {
       if (!session.document) return false;
+      if (!isOffline()) setBlocked(null);
       const ok = await requestMore(session.document.documentId, start, end);
       if (ok && scroll) setScrollTo(start);
       return ok;
@@ -402,10 +476,11 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   const onPickHit = async (h: SearchHit) => {
     const doc = session.document;
     if (!doc) return;
+    if (!isHeld(h.page) && !canSend(`search:${hitKey(h)}`)) return; // 시트를 닫기 전에 막는다
     const q = normalize(query);
     closeSheet();
     setSearchJump({ blockId: h.blockId, page: h.page, query: q });
-    if (!session.segments.some((g) => g.startPage <= h.page && h.page <= g.endPage)) {
+    if (!isHeld(h.page)) {
       const w = windowOf(h.page, doc.totalPages);
       const ok = await onRequest(w.start, w.end, false);
       if (!ok) setSearchJump(null);
@@ -428,8 +503,8 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   // 북마크 선택: 준비된 구간이면 요청 없이 이동, 아니면 그 쪽의 5쪽 구간 칸 하나만 요청한 뒤 이동(DEC-074)
   const onSelectBookmark = async (b: Bookmark) => {
     if (!session.document) return;
-    const ready = session.segments.some((g) => g.startPage <= b.page && b.page <= g.endPage);
-    if (!ready) {
+    if (!isHeld(b.page)) {
+      if (!canSend(`bookmarks:${b.blockId}`)) return;
       const slot = slots(session.document.totalPages).find((r) => r.start <= b.page && b.page <= r.end);
       if (!slot) return;
       setBmWaiting(true); // 목록 안 대기 표시용 출처 구분(DEC-080)
@@ -466,6 +541,9 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   if (locked) announce = authError ? t(errorKey(authError)) : t("auth.required");
   else if (source === "bookmark" && bmNote) announce = t(`bookmark.${bmNote.kind}` as DictKey, { page: String(bmNote.page) });
   else if (source === "search") announce = searchNote ? t(searchNote.kind === "moved" ? "search.moved" : "search.notFoundOnPage", { page: String(searchNote.page) }) : searchStatusText(t, search);
+  else if (source === "offline") announce = offline ? `${t("offline.banner.title")} · ${t("offline.banner.body")}` : "";
+  else if (source === "blocked") announce = blocked ? t(blocked === "file" ? "offline.cannotConvertFile" : "offline.cannotConvertSegment") : "";
+  else if (source === "readiness") announce = readiness ? `${t("offline.ready.title")} · ${t(readinessKey(readiness))}` : "";
   else if (source === "screen") announce = t("announce.screen", { name: t(`screen.${screen}` as DictKey) });
   else if (source === "library" && libNote)
     announce = libNote.kind === "deleted" ? t("library.deleted", { name: libNote.name }) : libNote.kind === "saveFailed" ? t("library.saveFailed") : t("error.generic");
@@ -488,13 +566,14 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   // 같은 문구가 다시 알림되면(북마크 알림 객체가 새로 생김) 시간만 다시 센다. role=status 글자는 live-region에 그대로 있고
   // 토스트는 aria-hidden 시각 미러다(알림 영역 1곳 원칙, Q-NF-A11Y-1).
   const [toast, setToast] = useState<{ text: string; n: number; out: boolean } | null>(null);
+  const quiet = source === "blocked" || source === "readiness"; // 누른 자리·카드에 이미 보인다(DEC-416 (다))
   const toastOn = readerReady; // 독이 있는 읽기 화면에서만(토스트는 독 위 자리)
   useEffect(() => {
     if (!toastOn) {
       setToast(null);
       return;
     }
-    if (announce) setToast((cur) => ({ text: announce, n: (cur?.n ?? 0) + 1, out: false }));
+    if (announce && !quiet) setToast((cur) => ({ text: announce, n: (cur?.n ?? 0) + 1, out: false }));
   }, [announce, bmNote, toastOn]);
   const toastN = toast?.n ?? 0;
   const toastOut = toast?.out ?? false;
@@ -517,6 +596,8 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   // 파일이 없는 원본 화면은 이동 수단을 남기려고 기존 머리글·세그먼트 트랙을 둔다(T23의 문서 없는 읽기 화면과 같은 규칙)
   const origFile = session.document ? session.file : null;
   const origBar = screen === "original" && !locked && !!origFile;
+  // 오프라인 배너는 화면마다 상단 바 바로 아래 한 곳(DR-07 §4.3). 비밀번호 화면에서는 저장 문서를 읽을 수 없으므로 그리지 않는다
+  const banner = offline && !locked ? <OfflineBanner /> : null;
 
   return (
     <div className="app" data-testid="app-root" data-view={screen} data-chrome={ready ? (chrome.hidden ? "hidden" : "shown") : undefined} data-original-bar={origBar ? "" : undefined} data-warm-state={warmState} data-prefetch={prefetch.state} data-prefetch-range={prefetch.range ? `${prefetch.range.start}-${prefetch.range.end}` : undefined}>
@@ -547,6 +628,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
           <SettingsControls />
         </div>
         )}
+        {!readerBar && !origBar && banner}
         {!locked && !readerBar && !origBar && (
           <nav aria-label={t("nav.aria")} className="nav">
             {SCREENS.map((s) => (
@@ -565,9 +647,12 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
         </main>
       )}
       <main data-testid={`screen-${screen}`} hidden={locked}>
+        <KeepPlace on={!!banner} onShift={chrome.rebase}>
+          {readerBar && banner}
+        </KeepPlace>
         {/* 읽기 화면의 화면 제목은 보조기기용으로만 남긴다(DR-03 §6) */}
         <h2 className={readerBar || origBar ? "sr-only" : undefined}>{t(`screen.${screen}`)}</h2>
-        {screen === "open" && <OpenScreen session={session} onPick={open} library={library.enabled ? { items: libReady && libItems && (libItems.length > 0 || libEmptied) ? libItems : null, onOpen: onOpenSaved, onDelete: onDeleteSaved } : undefined} />}
+        {screen === "open" && <OpenScreen session={session} onPick={onPickFile} canChoose={() => canSend("file")} fileBlocked={blocked === "file"} offline={readiness ? { state: readiness, onCancel: setup.cancel, onRetry: setup.retry, onApply: setup.applyNow } : undefined} library={library.enabled ? { items: libReady && libItems && (libItems.length > 0 || libEmptied) ? libItems : null, onOpen: onOpenSaved, onDelete: onDeleteSaved, blockedId: blocked?.startsWith("library:") ? blocked.slice(8) : undefined } : undefined} />}
         {(screen === "reader" || (screen === "original" && trip && session.phase === "ready")) && (
           <div hidden={screen !== "reader"} data-testid="reader-pane">
             {session.phase === "ready" && seg && session.document ? (
@@ -583,11 +668,11 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
                   bookmarked={new Set(bookmarks.items.map((x) => x.blockId))}
                   onToggleBookmark={onToggleBookmark}
                   assetSrcs={assetSrcs}
-                  gaps={gapRanges(session.segments, session.document.totalPages).map((range) => ({ range, state: windowState(session, range) }))}
+                  gaps={gapRanges(session.segments, session.document.totalPages).map((range) => ({ range, state: windowState(session, range), blocked: blocked === `gap:${range.start}` }))}
                   gapBusy={session.more?.state === "loading"}
-                  onLoadGap={(start, end) => void onRequest(start, end, true)}
+                  onLoadGap={(start, end) => canSend(`gap:${start}`) && void onRequest(start, end, true)}
                 />
-                <SegmentPanel session={session} readPage={readPage} onRequest={onRequest} />
+                <SegmentPanel session={session} readPage={readPage} blocked={blocked === "panel"} onRequest={(start, end, scroll) => (isHeld(start) || canSend("panel")) && void onRequest(start, end, scroll)} />
               </>
             ) : (
               <p data-testid="reader-empty">{t("reader.empty")}</p>
@@ -595,7 +680,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
           </div>
         )}
         {screen === "original" && (
-          <OriginalView file={origFile} page={trip?.page ?? 1} total={session.document?.totalPages ?? 0} engine={pdf} onBack={() => go("reader")} />
+          <OriginalView file={origFile} page={trip?.page ?? 1} total={session.document?.totalPages ?? 0} engine={pdf} onBack={() => go("reader")} banner={origBar && banner} />
         )}
       </main>
       {ready && (
@@ -616,11 +701,13 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
           <SegmentChips
             session={session}
             readPage={readPage}
+            blocked={blocked === "segments"}
             onMove={(start, end) => {
+              if (!isHeld(start) && !canSend("segments")) return;
               closeSheet(); // 칩 = 기존 "구간 선택 → 이동"과 같은 요청·스크롤, 시트는 닫는다(T23 D-5)
               void onRequest(start, end, true);
             }}
-            onNext={(start, end) => void onRequest(start, end, false)}
+            onNext={(start, end) => canSend("segments") && void onRequest(start, end, false)}
           />
         </BottomSheet>
       )}
@@ -632,6 +719,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
             busy={session.more?.state === "loading"}
             waiting={bmWaiting && session.more?.state === "loading"}
             waitRange={session.more ? rangeLabel(t, session.more.start, session.more.end) : ""}
+            blockedId={blocked?.startsWith("bookmarks:") ? blocked.slice(10) : undefined}
             onSelect={onSelectBookmark}
             onRemove={(b) => {
               bookmarks.remove(b.blockId);
@@ -642,7 +730,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
       )}
       {ready && sheet === "search" && (
         <BottomSheet testId={SHEET_TESTID.search} label={t("search.open")} onClose={closeSheet}>
-          <SearchSheet query={query} state={search} busy={session.more?.state === "loading"} onQuery={setQuery} onSubmit={(q) => void runSearchNow(q)} onPick={(h) => void onPickHit(h)} />
+          <SearchSheet query={query} state={search} busy={session.more?.state === "loading"} onQuery={setQuery} onSubmit={(q) => void runSearchNow(q)} onPick={(h) => void onPickHit(h)} blockedHit={blocked?.startsWith("search:") ? blocked.slice(7) : undefined} />
         </BottomSheet>
       )}
       {ready && sheet === "settings" && (

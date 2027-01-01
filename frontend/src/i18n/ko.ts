@@ -173,6 +173,25 @@ export const ko = {
   "search.previewFailed": "준비 안 된 쪽의 미리보기를 읽지 못했습니다.",
   "search.moved": "{page}쪽 검색 결과로 이동했습니다.",
   "search.notFoundOnPage": "정확한 위치를 찾지 못해 {page}쪽 처음으로 이동했습니다",
+  // T42(DR-07 §7.2, DEC-411): 오프라인 상태·읽기 준비·변환 불가 안내
+  "offline.banner.title": "오프라인 상태",
+  "offline.banner.body": "저장한 구간·그림·원본 보기는 계속 읽을 수 있습니다.",
+  "offline.ready.title": "오프라인 읽기 준비",
+  "offline.ready.preparing": "준비 중",
+  "offline.ready.preparingDesc": "앱 화면과 원본 보기 파일을 내려받는 중입니다. (홈 화면 추가와는 별도)",
+  "offline.ready.ready": "준비됨",
+  "offline.ready.readyDesc": "저장한 구간·그림·원본 보기를 오프라인에서도 열 수 있습니다. (홈 화면 추가와는 별도)",
+  "offline.ready.failed": "실패",
+  "offline.ready.failedDesc": "일부 파일을 받지 못해 준비가 완료되지 않았습니다. 온라인에서 다시 준비해 주세요.",
+  "offline.ready.notReady": "준비 안 됨",
+  "offline.ready.notReadyDesc": "오프라인 읽기가 준비되어 있지 않습니다. 온라인에서 다시 준비할 수 있습니다. (홈 화면 추가와는 별도)",
+  "offline.ready.updateWaiting": "업데이트 대기",
+  "offline.ready.updateDesc": "새 버전이 준비되었습니다. 다음 실행 시 자동 적용되며, 지금 적용할 수도 있습니다.",
+  "offline.ready.cancel": "취소",
+  "offline.ready.retry": "다시 준비",
+  "offline.ready.applyNow": "지금 적용",
+  "offline.cannotConvertFile": "오프라인에서는 새 PDF를 변환할 수 없습니다. 연결이 돌아온 뒤 파일을 다시 선택해 주세요.",
+  "offline.cannotConvertSegment": "오프라인에서는 미준비 구간을 변환할 수 없습니다. 연결이 돌아온 뒤 다시 눌러 주세요.",
 } as const;
 
 export type DictKey = keyof typeof ko;

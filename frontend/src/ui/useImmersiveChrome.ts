@@ -199,5 +199,9 @@ export function useImmersiveChrome({
 
   const reveal = useCallback(() => commit(revealed(state.current)), [commit]);
   const markProgramScroll = useCallback(() => commit(programScroll(state.current, now())), [commit]);
-  return { hidden: enabled && hidden, reveal, markProgramScroll };
+  /** 본문 위에 무엇이 끼어들어 스크롤 값만 바뀐 뒤: 지금 위치를 기준으로 삼는다. 사용자의 스크롤로 세지 않아 바가 숨거나 나타나지 않는다(T42). */
+  const rebase = useCallback(() => {
+    state.current = { ...state.current, lastY: Math.max(0, window.scrollY), acc: 0 };
+  }, []);
+  return { hidden: enabled && hidden, reveal, markProgramScroll, rebase };
 }

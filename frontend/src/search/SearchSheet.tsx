@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from "react";
 import { useT } from "../i18n";
+import { ConvertNotice } from "../ui/OfflineNotices";
 import type { SearchHit, SearchResult } from "./search";
 
 /** 검색 시트 상태(AppShell이 들고 있다: 알림 1곳·언어 전환 때 다시 계산). */
@@ -16,6 +17,9 @@ const INPUT_STYLE: CSSProperties = {
   background: "var(--surface)", color: "var(--fg)", border: "1px solid var(--border-strong)", borderRadius: 8,
 };
 const FORM_STYLE: CSSProperties = { display: "flex", flexWrap: "wrap", gap: 8, margin: 0 };
+
+/** 결과 하나를 가리키는 값(목록 key, 오프라인 안내 자리). */
+export const hitKey = (h: SearchHit) => `${h.kind}-${h.blockId ?? h.page}`;
 
 /** 검색 상태 글자(시트 안 표시와 상태 알림이 같은 문구를 쓴다). */
 export function searchStatusText(t: ReturnType<typeof useT>, s: SearchState): string {
@@ -34,7 +38,7 @@ export function searchStatusText(t: ReturnType<typeof useT>, s: SearchState): st
  * (목록 `.bookmark-panel`·`.bm-go`, 라벨 `.rs-label`, 안내 `.sheet-note`, 실행 `.btn-primary`).
  * 결과는 정확 결과(쪽 순) 다음 미리보기(근사치, 쪽 순). 항목마다 종류 글자·쪽 번호·문맥.
  */
-export function SearchSheet({ query, state, busy, onQuery, onSubmit, onPick }: { query: string; state: SearchState; busy: boolean; onQuery: (q: string) => void; onSubmit: (q: string) => void; onPick: (hit: SearchHit) => void }) {
+export function SearchSheet({ query, state, busy, onQuery, onSubmit, onPick, blockedHit }: { query: string; state: SearchState; busy: boolean; onQuery: (q: string) => void; onSubmit: (q: string) => void; onPick: (hit: SearchHit) => void; blockedHit?: string }) {
   const t = useT();
   const id = useId();
   const status = searchStatusText(t, state);
@@ -65,10 +69,11 @@ export function SearchSheet({ query, state, busy, onQuery, onSubmit, onPick }: {
       {hits.length > 0 && (
         <ul data-testid="search-results">
           {hits.map((h) => (
-            <li key={`${h.kind}-${h.blockId ?? h.page}`} data-testid="search-result" data-kind={h.kind} data-page={h.page} data-for-block={h.blockId ?? undefined}>
+            <li key={hitKey(h)} data-testid="search-result" data-kind={h.kind} data-page={h.page} data-for-block={h.blockId ?? undefined}>
               <button type="button" className="bm-go" data-testid="search-go" disabled={busy} onClick={() => onPick(h)}>
                 {t("search.item", { kind: t(h.kind === "exact" ? "search.exact" : "search.preview"), page: String(h.page), context: h.context })}
               </button>
+              {blockedHit === hitKey(h) && <ConvertNotice kind="Segment" />}
             </li>
           ))}
         </ul>

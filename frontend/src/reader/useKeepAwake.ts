@@ -16,6 +16,8 @@ export interface ServerContact {
   /** 이 페이지에서 업로드·구간 요청이 성공해 서버에 있는 것으로 아는 문서 */
   docs: Set<string>;
   listener: (() => void) | null;
+  /** 인증이 필요한 문서 요청에 서버가 성공으로 답함: 시작 때 확인하지 못한 접근 권한이 확인된 것(T42, DEC-279) */
+  onServed?: (() => void) | null;
 }
 const newContact = (): ServerContact => ({ lastAt: null, paused: false, pinging: false, docs: new Set(), listener: null });
 
@@ -24,7 +26,10 @@ export function trackApi(api: Api, c: ServerContact): Api {
   const ok = (user: boolean, documentId?: string) => {
     c.lastAt = Date.now();
     if (user) c.paused = false;
-    if (documentId) c.docs.add(documentId);
+    if (documentId) {
+      c.docs.add(documentId);
+      c.onServed?.();
+    }
     c.listener?.();
   };
   const forgotten = (documentId: string, e: unknown): never => {

@@ -3,6 +3,7 @@ import { assetUrl } from "../api/client";
 import type { Block, Segment } from "../api/types";
 import { useT } from "../i18n";
 import type { Entry } from "../original/roundtrip";
+import { ConvertNotice } from "../ui/OfflineNotices";
 import { ExpandIcon, ExternalIcon, RibbonIcon } from "../ui/icons";
 import { readingVars } from "../settings/readingStyle";
 import { useSettings } from "../settings/SettingsContext";
@@ -16,6 +17,7 @@ import type { Range, WindowState } from "./session";
 export interface Gap {
   range: Range;
   state: WindowState; // pending | loading | failed
+  blocked?: boolean; // 오프라인이라 "이 구간 변환"을 보내지 않음(T42)
 }
 
 /**
@@ -40,6 +42,7 @@ function GapBox({ gap, busy, onLoad }: { gap: Gap; busy: boolean; onLoad?: (star
           </button>
         )
       )}
+      {gap.blocked && <ConvertNotice kind="Segment" />}
     </div>
   );
 }

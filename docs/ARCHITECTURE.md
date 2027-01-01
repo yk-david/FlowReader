@@ -11,7 +11,8 @@
  ├ Reader: 한 열 블록 렌더                 ├ segments: 쪽 범위 → 블록
  ├ SegmentStore: 메모리 상태               ├ SegmentCache: (docId, parserVer, start, end)
  ├ Bookmarks / Settings: localStorage      ├ Parser adapter: Docling → (대안) PyMuPDF
- ├ 홈 화면 웹앱(R2-012, T32): 매니페스트·아이콘, 서비스 워커 없음
+ ├ 홈 화면 웹앱(R2-012, T32): 매니페스트·아이콘
+ ├ 서비스 워커(R3-004, T42 구현 중, DEC-279·455): 앱·PDF.js 자산만 기기에 준비. `/api/*`는 가로채지도 저장하지도 않음, 비밀번호가 있으면 로그인 뒤에만 등록
  ├ Library(R2-002, T26): IndexedDB         │
  │   PDF·준비 구간·그림 저장, persist 요청 │
  └ 390px 인수 화면                         └ ConvertLog: JSONL (요청·실제 변환·캐시)
@@ -131,7 +132,7 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 
 **정적 파일 MIME(T32)**: `.webmanifest`는 `application/manifest+json`으로 명시 등록한다(이미지의 `/etc/mime.types` 유무와 무관하게). 매니페스트·아이콘은 정적 파일이라 비밀번호 없이 공개.
 
-**정적 파일 캐시(T33, DEC-235)**: 실제로 내보낸 파일 기준으로 정한다. 정적 루트 `assets/` 안의 Vite 해시 자산은 `Cache-Control: public, max-age=31536000, immutable`, 그 밖의 정적 응답(index.html·SPA 폴백·없는 자산의 폴백·매니페스트·아이콘)은 `no-cache`(매번 재검증). `/api/*`·그림 자산(`private, max-age=86400`)은 바꾸지 않는다.
+**정적 파일 캐시(T33, DEC-235)**: 실제로 내보낸 파일 기준으로 정한다. 정적 루트 `assets/` 안의 Vite 해시 자산은 `Cache-Control: public, max-age=31536000, immutable`, 그 밖의 정적 응답(index.html·SPA 폴백·없는 자산의 폴백·매니페스트·아이콘·`sw.js`·`/pdfjs/`의 cMap과 표준 글꼴)은 `no-cache`(매번 재검증). `sw.js`는 로그인 없이도 받을 수 있는 정적 파일이고, 서비스 워커가 기기에 준비하는 캐시는 이 HTTP 캐시와 별개다(DEC-456·457). `/api/*`·그림 자산(`private, max-age=86400`)은 바꾸지 않는다.
 
 **접근 제한(T25)**: 환경 변수 `FLOWREADER_PASSWORD`가 있으면 `/api/health`·`/api/session` 밖의 모든 `/api/*`는 유효한 쿠키 없이 `401 auth_required`. 인증 검사는 업로드 크기 검사보다 먼저 한다. 정적 파일은 공개. 비밀번호·쿠키 값은 로그·응답 본문에 남기지 않는다. 미설정이면 1차와 같다(로컬 개발·e2e).
 

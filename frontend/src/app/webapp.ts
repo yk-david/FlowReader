@@ -1,4 +1,4 @@
-// T32 홈 화면 웹앱(R2-012, DEC-218·219). 서비스 워커·설치 배너 없음.
+// T32 홈 화면 웹앱(R2-012, DEC-218·219). 설치 배너 없음. 오프라인 읽기 준비(서비스 워커)는 offline.ts가 따로 맡는다(T42).
 
 /** 테마별 `--surface` 값(styles.css 기존 토큰). 머리글 바탕과 같은 색을 브라우저·상태 표시줄 색(theme-color)으로 쓴다. */
 export const THEME_COLOR = { light: "#ffffff", dark: "#1c1e21" } as const;
