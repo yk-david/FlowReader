@@ -101,6 +101,18 @@ backend/.venv/Scripts/python.exe -m pytest e2e_deployed -rA
 | 사용량 | Workspace Usage 화면에서 이번 달 사용량·알림·한도를 본다 |
 | 빌드 확인 | 서비스 **Deployments** → 해당 배포 → Build Logs. `docling 2.157.0 torch 2.15.0+cpu`, `docling models cached`, `docling models load offline` 줄이 보여야 한다. 이미지 크기·빌드 시간을 이 화면에서 기록한다 |
 
+### 서비스 워커 해제 (오프라인 준비에 문제가 생겼을 때, T42·DEC-458)
+
+배포를 되돌리거나 `sw.js`를 지우는 것으로는 이미 설치된 기기가 풀리지 않는다. 옛 화면이 계속 보이거나 앱이 열리지 않으면 이렇게 한다.
+
+1. `frontend/vite.config.ts`의 `const SERVICE_WORKER = true;`를 `false`로 바꿔 커밋하고 배포한다.
+2. `<배포 주소>/sw.js`를 열어 `const BUILD = {…"off":true…}`인지 확인한다.
+3. 사용자가 온라인에서 앱을 열거나 새로고침하면 기기가 스스로 앱 캐시를 지우고 등록을 푼 뒤 화면을 새로 불러온다. 저장한 PDF·구간·북마크·설정은 그대로다.
+4. 해제 중에는 오프라인으로 앱을 열 수 없고 준비 카드도 보이지 않는다. 오래 열지 않은 기기를 위해 해제 배포를 충분히 유지한다.
+5. 원인을 고친 뒤 `true`로 되돌려 배포하면 다음에 접속할 때 다시 준비한다.
+
+해제 배포 중에는 `e2e_deployed/test_deployed_offline.py`가 실패하는 것이 정상이다.
+
 ## 5. 비용 주의
 
 - Hobby는 월 $5이고 그 안에 사용량 $5가 포함된다. 넘으면 초과분이 청구된다. 빌드는 무료다.
