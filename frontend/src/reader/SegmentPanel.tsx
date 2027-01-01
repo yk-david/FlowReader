@@ -106,7 +106,7 @@ export function SegmentChips({ session, readPage, onMove, onNext, blocked = fals
       ) : (
         <p className="sheet-note">{t(noNextKey(segments, total))}</p>
       )}
-      {blocked && <ConvertNotice kind="Segment" reveal />}
+      {blocked && <ConvertNotice kind="Segment" />}
     </div>
   );
 }

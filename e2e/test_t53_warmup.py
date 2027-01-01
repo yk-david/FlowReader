@@ -35,6 +35,9 @@ _KO = (ROOT / "frontend" / "src" / "i18n" / "ko.ts").read_text(encoding="utf-8")
 # 오류 문구 전부(사전에서 읽는다). {range} 같은 자리는 뺀 나머지 글자로 찾는다
 ERROR_TEXTS = [re.sub(r"\{\w+\}", "", v).strip() for v in re.findall(r'"(?:error\.\w+|auth\.failed|library\.saveFailed|segment\.failed\w*)":\s*"([^"]+)"', _KO)]
 
+# T42가 더한 알림(준비 상태가 바뀔 때 1회, T42 C9). 깨우기와 무관하므로 이 한 문장만 정확히 뺀다. 그 밖의 알림은 그대로 실패다
+OFFLINE_READY = "오프라인 읽기 준비 · 준비됨"
+
 # 페이지 수명 동안 나타난 오류 요소와 상태 알림 글자를 모두 모은다(잠깐 떴다 사라진 것도 남는다)
 INIT_JS = """(() => {
     window.__errs = []; window.__live = [];
@@ -127,7 +130,8 @@ def assert_no_error_shown(pg):
     assert pg.evaluate("window.__errs") == []
     live = pg.evaluate("window.__live")
     assert [t for t in live if any(e in t for e in ERROR_TEXTS)] == [], live
-    return live
+    assert live.count(OFFLINE_READY) <= 1, live
+    return [t for t in live if t != OFFLINE_READY]
 
 
 def doc_dirs(tmp):
@@ -203,7 +207,7 @@ def test_q_r3_warm_1_real_password_server_starts_only_after_login(auth_server, c
 
 def test_q_r3_warm_1_real_offline_context_makes_no_attempt_and_opens_saved_document(open_server, ctx):
     """저장 문서가 있는 컨텍스트를 실제로 오프라인(navigator.onLine=false)으로 만들어 새로 연다. 앱 파일만 빌드 결과로 채운다
-    (서비스 워커가 아직 없어 오프라인에서 앱을 불러올 방법이 없다, T42). /api는 그대로 끊긴다."""
+    (서비스 워커로 여는 오프라인 시작은 test_t42_offline.py가 본다). /api는 그대로 끊긴다."""
     pg = new_page(ctx)
     goto(pg, BASE)
     open_sample(pg)

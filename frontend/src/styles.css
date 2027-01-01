@@ -295,6 +295,8 @@ main[data-testid="screen-open"] { background: transparent; padding: 12px 0 0; }
 .offline-badge { flex: none; display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--sel-bg); color: var(--accent-ink); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 .offline-badge[data-state="notReady"] { background: var(--tint); color: var(--muted); }
 .inline-alert { flex: 1 1 100%; margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--warn-border); border-radius: 10px; background: var(--warn-bg); color: var(--warn-fg); font-family: var(--ui); font-size: 13px; line-height: 1.5; }
+/* 읽기 화면에서는 하단 독(아래 여백 포함 74px, 토스트와 같은 값)에 가리지 않는 곳까지 올린다 */
+.notext .inline-alert, .segment-panel .inline-alert { scroll-margin-bottom: calc(74px + env(safe-area-inset-bottom)); }
 
 /* ---- 본문 그림 라이트박스(앨범 뷰, DR-05 §4·§5, T30) ---- */
 /* 열려 있는 동안 문서 스크롤 잠금. 본문 폭이 바뀌지 않게(블록 위치 변화 0) 스크롤바 자리는 열기 전 일반 스크롤바가 폭을 차지했을 때

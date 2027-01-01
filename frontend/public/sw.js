@@ -7,6 +7,7 @@ const CACHE = PREFIX + BUILD.version;
 const PARALLEL = 4; // HTTP/1.1의 연결 6개를 다 쓰지 않아 파일 열기와 구간 요청이 막히지 않게 한다
 
 let job = null; // 진행 중인 준비 { controller }
+let cancelled = false; // 설치가 시작되기 전에 온 취소도 잊지 않는다
 
 const isHtml = (res) => (res.headers.get("content-type") ?? "").startsWith("text/html");
 
@@ -18,6 +19,7 @@ async function store(cache, path, signal) {
 }
 
 async function missing() {
+  if (!(await caches.has(CACHE))) return Object.keys(BUILD.files); // 묻기만 해도 open은 빈 캐시를 다시 만든다(해제·업데이트로 지운 뒤)
   const have = new Set((await (await caches.open(CACHE)).keys()).map((r) => new URL(r.url).pathname));
   return Object.keys(BUILD.files).filter((p) => !have.has(p));
 }
@@ -49,12 +51,16 @@ async function prepare() {
 self.addEventListener("install", (e) => {
   if (BUILD.off) return e.waitUntil(self.skipWaiting());
   // 실패하면 이 버전은 버려지고 이전 버전이 계속 맡는다. 새 버전은 이전 화면이 모두 닫히거나 "apply"를 받을 때까지 기다린다
-  e.waitUntil(
-    prepare().catch(async (err) => {
+  const setup = async () => {
+    if (cancelled) throw new Error("cancelled");
+    try {
+      await prepare();
+    } catch (err) {
       await caches.delete(CACHE);
       throw err;
-    }),
-  );
+    }
+  };
+  e.waitUntil(setup());
 });
 
 self.addEventListener("activate", (e) => {
@@ -94,7 +100,10 @@ self.addEventListener("message", (e) => {
   const reply = (complete) => e.ports[0]?.postMessage({ complete });
   const type = e.data?.type;
   if (type === "apply") void self.skipWaiting();
-  else if (type === "cancel") job?.controller.abort();
+  else if (type === "cancel") {
+    cancelled = true;
+    job?.controller.abort();
+  }
   else if (type === "status") e.waitUntil(missing().then((m) => reply(m.length === 0)));
   else if (type === "prepare") e.waitUntil(prepare().then(() => reply(true), () => reply(false)));
 });

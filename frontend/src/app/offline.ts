@@ -91,6 +91,8 @@ export function createOfflineSetup(sw: ServiceWorkerContainer, notify: (s: Readi
     if (r && r !== reg) {
       r.addEventListener("updatefound", () => {
         if (outcome === "failed") outcome = null;
+        // 취소한 실행에서 브라우저가 스스로 업데이트를 다시 확인해(새로 불러올 때마다 함) 시작된 설치도 바로 멈춘다(DEC-411)
+        if (outcome === "cancelled" || outcome === "previous") r.installing?.postMessage({ type: "cancel" });
         watch(r.installing);
         void refresh();
       });
@@ -101,9 +103,13 @@ export function createOfflineSetup(sw: ServiceWorkerContainer, notify: (s: Readi
   };
 
   const start = async (register: boolean) => {
+    // 취소한 실행에서는 다시 로그인하거나 연결이 확인돼도 스스로 다시 받지 않는다(DEC-411). "다시 준비"는 outcome을 비우고 부른다
+    if (outcome === "cancelled" || outcome === "previous") return refresh();
+    if (register && outcome === "failed") outcome = null;
     const before = await sw.getRegistration().catch(() => undefined);
     attach(before);
-    if (register) {
+    void refresh(); // 등록은 진행 중인 설치가 끝나야 응답한다. 아는 상태를 먼저 보인다
+    if (register && !before?.installing) { // 이미 받는 중이면 그것을 지켜본다(등록을 더 줄 세우면 취소한 뒤 다시 시작된다)
       try {
         attach(await sw.register("/sw.js", { scope: "/", updateViaCache: "none" }));
         if (before?.active) void reg?.update().catch(() => {}); // 같은 주소의 재등록은 새 버전을 찾지 않는다
@@ -119,8 +125,10 @@ export function createOfflineSetup(sw: ServiceWorkerContainer, notify: (s: Readi
     refresh,
     cancel() {
       const downloading = reg?.installing;
-      (downloading ?? reg?.active)?.postMessage({ type: "cancel" });
-      outcome = downloading && reg?.active ? "previous" : "cancelled";
+      if (downloading || repairing) {
+        (downloading ?? reg?.active)?.postMessage({ type: "cancel" });
+        outcome = downloading && reg?.active ? "previous" : "cancelled";
+      } // 그 사이 다 받았으면 취소할 것이 없다: 실제 상태를 다시 보인다
       void refresh();
     },
     async retry() {
@@ -168,10 +176,9 @@ export function useOfflineSetup(sw: ServiceWorkerContainer | undefined, mode: "n
   const [wiped] = useState(() => storageWiped(sw)); // 첫 렌더에서: 저장소를 여는 effect보다 먼저
   const setup = useRef<OfflineSetup | null>(null);
   useEffect(() => {
-    if (!sw || mode === "none") return;
+    if (!sw) return;
     const s = createOfflineSetup(sw, setState, wiped, () => window.location.reload());
-    setup.current = s;
-    void s.start(mode === "register");
+    setup.current = s; // 인증 상태가 바뀌어도 하나를 이어 쓴다(취소한 것을 잊지 않게)
     const onVisible = () => {
       if (document.visibilityState === "visible") void s.refresh();
     };
@@ -180,7 +187,10 @@ export function useOfflineSetup(sw: ServiceWorkerContainer | undefined, mode: "n
       s.stop();
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [sw, mode, wiped]);
+  }, [sw, wiped]);
+  useEffect(() => {
+    if (mode !== "none") void setup.current?.start(mode === "register");
+  }, [sw, wiped, mode]);
   return {
     state,
     refresh: useCallback(() => void setup.current?.refresh(), []),

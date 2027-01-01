@@ -73,7 +73,7 @@ export function SearchSheet({ query, state, busy, onQuery, onSubmit, onPick, blo
               <button type="button" className="bm-go" data-testid="search-go" disabled={busy} onClick={() => onPick(h)}>
                 {t("search.item", { kind: t(h.kind === "exact" ? "search.exact" : "search.preview"), page: String(h.page), context: h.context })}
               </button>
-              {blockedHit === hitKey(h) && <ConvertNotice kind="Segment" reveal />}
+              {blockedHit === hitKey(h) && <ConvertNotice kind="Segment" />}
             </li>
           ))}
         </ul>

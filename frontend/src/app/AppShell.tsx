@@ -124,7 +124,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
   const total = session.document?.totalPages;
   const prefetch = usePrefetch({
     api: client,
-    enabled: readerReady,
+    enabled: readerReady && auth !== "offline", // 서버에 닿지 못해 오프라인으로 본 동안에도 보내지 않는다(T42 C14)
     keep: session.phase === "ready" && screen !== "open",
     file: session.file,
     documentId,
@@ -647,7 +647,7 @@ export function AppShell({ api, pdf = pdfjsEngine, library = defaultLibrary, tex
         </main>
       )}
       <main data-testid={`screen-${screen}`} hidden={locked}>
-        <KeepPlace on={!!banner} onShift={() => !chrome.hidden && chrome.markProgramScroll()}>
+        <KeepPlace on={!!banner} onShift={chrome.rebase}>
           {readerBar && banner}
         </KeepPlace>
         {/* 읽기 화면의 화면 제목은 보조기기용으로만 남긴다(DR-03 §6) */}

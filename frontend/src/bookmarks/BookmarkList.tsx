@@ -36,7 +36,7 @@ export function BookmarkList({ items, saveFailed, busy, waiting = false, waitRan
                 <button type="button" data-testid="bookmark-item-remove" aria-label={t("bookmark.itemRemoveAria", { page: String(b.page), preview: b.textPreview })} onClick={() => onRemove(b)}>
                   {t("bookmark.itemRemove")}
                 </button>
-                {blockedId === b.blockId && <ConvertNotice kind="Segment" reveal />}
+                {blockedId === b.blockId && <ConvertNotice kind="Segment" />}
               </li>
             ))}
           </ul>

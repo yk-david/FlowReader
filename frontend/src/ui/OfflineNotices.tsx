@@ -15,13 +15,13 @@ export function OfflineBanner() {
   );
 }
 
-/** 변환할 수 없다는 안내(DEC-416): 누른 자리에 하나. `reveal`은 스크롤되는 시트 안에서 안내가 보이게 한다. */
-export function ConvertNotice({ kind, reveal = false }: { kind: "File" | "Segment"; reveal?: boolean }) {
+/** 변환할 수 없다는 안내(DEC-416): 누른 자리에 하나. 버튼이 화면·시트 아래 끝에 있어도 안내가 보이게 필요한 만큼만 스크롤한다. */
+export function ConvertNotice({ kind }: { kind: "File" | "Segment" }) {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (reveal) ref.current?.scrollIntoView({ block: "nearest" });
-  }, [reveal]);
+    ref.current?.scrollIntoView({ block: "nearest" }); // 반환값(Promise)을 정리 함수로 넘기지 않는다
+  }, []);
   return (
     <div ref={ref} className="inline-alert" data-testid="offline-convert-notice">
       {t(`offline.cannotConvert${kind}`)}
@@ -94,10 +94,8 @@ export class KeepPlace extends Component<{ on: boolean; onShift: () => void; chi
   }
   componentDidUpdate(_p: unknown, _s: unknown, anchor: Anchor | null) {
     if (!anchor) return;
-    restoreAnchor(document, anchor, (dy) => {
-      this.props.onShift();
-      window.scrollBy(0, dy);
-    });
+    restoreAnchor(document, anchor, (dy) => window.scrollBy(0, dy));
+    this.props.onShift(); // 브라우저가 스스로 맞춘 경우(Chrome 스크롤 앵커)에도 위치는 바뀌었다
   }
   render() {
     return this.props.children ?? null;
